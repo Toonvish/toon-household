@@ -85,6 +85,9 @@ export interface NavigationGuard {
  * It also registers the same flag with {@link useUnsavedWork}, because a service-worker
  * update reloads the document — which is a navigation the router cannot block. Doing it
  * here means every existing caller is covered without knowing about it.
+ *
+ * The guard sees the `dirty` of the last render. A screen that leaves after a save lowers the flag first and navigates
+ * in an effect once it is down (`EditTransactionPage`, `useEntryEditor`); `setDirty(false); navigate(…)` still asks.
  */
 export function useNavigationGuard(dirty: boolean): NavigationGuard {
   useUnsavedWork(dirty);

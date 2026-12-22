@@ -10,11 +10,9 @@
  * would 409 `transaction_generated` anyway, so this screen shows the same
  * non-editable notice as the detail page instead of a doomed submit button.
  *
- * `lib/unsavedWork.ts` ([WEB-KERN]/[OFFLINE]) exposes a claim counter, not a
- * navigation blocker — there is no `useNavigationGuard` export to reuse, so
- * the guard below is built locally from the two primitives that DO exist:
- * `useUnsavedWork` (feeds the same "don't reload mid-edit" signal `/new`
- * uses) and TanStack Router's own `useBlocker`.
+ * After a save the screen leaves in an effect, once the dirty flag is down:
+ * the guard keeps the `dirty` of the last render, so navigating straight from
+ * `onSuccess` asked about input that was already saved.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useAppNavigate, useNavigationGuard, useRouteParam } from "@/lib/nav";
@@ -56,6 +54,7 @@ export function EditTransactionPage() {
 
   const [state, setState] = useState<TransactionFormState | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [categoryPicked, setCategoryPicked] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -74,6 +73,12 @@ export function EditTransactionPage() {
     // `state !== null` above keeps a later refetch from resetting an in-progress edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactionQuery.data, categoriesQuery.isPending, viewer.id]);
+
+  useEffect(() => {
+    if (saved && !dirty) goToDetail();
+    // One redirect after the save; `goToDetail` is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved, dirty]);
 
   function patch(next: Partial<TransactionFormState>) {
     setState((current) => (current ? { ...current, ...next } : current));
@@ -117,9 +122,9 @@ export function EditTransactionPage() {
       },
       {
         onSuccess: () => {
-          setDirty(false);
           toast.success(t("finance.transactions.toast.updated"));
-          goToDetail();
+          setDirty(false);
+          setSaved(true);
         },
         onError: (error) => toast.fromError(error),
       },
