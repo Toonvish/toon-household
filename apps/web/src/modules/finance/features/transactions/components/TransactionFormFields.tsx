@@ -122,6 +122,18 @@ export function formStateFromTransaction(
   };
 }
 
+/**
+ * The category an edit saves: the picked one, or the stored one while nobody touched the picker. The form cannot always
+ * show the stored category (the list failed to load, or the category is hidden), and "not shown" must never clear it.
+ */
+export function categoryIdToSave(
+  state: Pick<TransactionFormState, "category">,
+  storedId: string | null,
+  picked: boolean,
+): string | null {
+  return picked ? (state.category?.id ?? null) : storedId;
+}
+
 export interface TransactionFormFieldsProps {
   householdId: string;
   /** `null` while the other member is still loading — `KindPicker` shows a placeholder in that case. */

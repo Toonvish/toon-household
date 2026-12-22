@@ -30,6 +30,7 @@ import { useOtherParticipant } from "@/modules/finance/lib/participants";
 import { clearField, type FieldErrors } from "@/lib/validation";
 import { AmountInput } from "./components/AmountInput";
 import {
+  categoryIdToSave,
   formStateFromTransaction,
   resolvedBookedAtIso,
   TransactionFormFields,
@@ -55,6 +56,7 @@ export function EditTransactionPage() {
 
   const [state, setState] = useState<TransactionFormState | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [categoryPicked, setCategoryPicked] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const blocker = useNavigationGuard(dirty);
@@ -62,17 +64,21 @@ export function EditTransactionPage() {
   useEffect(() => {
     if (!transactionQuery.data || state !== null) return;
     if (transactionQuery.data.origin !== "manual") return;
+    // The form shows the category by name, so it waits for the list (a reload has the row first). A failed load does not
+    // block the edit: `categoryIdToSave` keeps the stored category.
+    if (transactionQuery.data.categoryId && categoriesQuery.isPending) return;
     const category = transactionQuery.data.categoryId
       ? (categoriesQuery.data?.items.find((item) => item.id === transactionQuery.data?.categoryId) ?? null)
       : null;
     setState(formStateFromTransaction(transactionQuery.data, viewer.id, category));
-    // Only re-run when the fetched row itself changes — categories arriving a tick later must not reset an in-progress edit.
+    // `state !== null` above keeps a later refetch from resetting an in-progress edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transactionQuery.data, viewer.id]);
+  }, [transactionQuery.data, categoriesQuery.isPending, viewer.id]);
 
   function patch(next: Partial<TransactionFormState>) {
     setState((current) => (current ? { ...current, ...next } : current));
     setDirty(true);
+    if ("category" in next) setCategoryPicked(true);
     for (const key of Object.keys(next)) {
       if (key === "amountCents") setErrors((current) => clearField(current, "amountCents"));
       if (key === "description") setErrors((current) => clearField(current, "description"));
@@ -85,7 +91,7 @@ export function EditTransactionPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!state) return;
+    if (!state || !transactionQuery.data) return;
 
     const description = state.description.trim();
     const nextErrors: FieldErrors = {};
@@ -104,7 +110,7 @@ export function EditTransactionPage() {
         kind: state.kind,
         amountCents: state.amountCents as number,
         description,
-        categoryId: state.category?.id ?? null,
+        categoryId: categoryIdToSave(state, transactionQuery.data.categoryId, categoryPicked),
         tags: state.tags,
         bookedAt: resolvedBookedAtIso(state),
         mutationId: crypto.randomUUID(),
