@@ -64,7 +64,7 @@ describe("docker-compose.yml", () => {
   });
 
   test("the caddy is pinned, owns 80/443/443-udp and keeps its capabilities", () => {
-    expect(caddy.image).toBe("caddy:2.11.4-alpine");
+    expect(caddy.image).toBe("caddy:2.11.9-alpine");
     expect(caddy.ports).toEqual(["80:80", "443:443", "443:443/udp"]);
     expect(caddy.volumes).toEqual([
       "./docker/Caddyfile:/etc/caddy/Caddyfile:ro",

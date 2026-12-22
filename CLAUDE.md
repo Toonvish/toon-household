@@ -146,6 +146,8 @@ the calendar); the gzipped web JS is 470.31 kB in 102 chunks (M9; 462.95 kB at M
 After ADR 0019 (Bun 1.5, 2026-12-22): `bun test` 15888 pass, 1 skip, 0 fail; the web JS is 462 kB gzipped in 53 files; `bun run lint` exits 0 with warnings.
 After M10 (module-first design, ADR 0020, 2026-12-22; `docs/plans/m10-module-first-design.md`): `bun test` 15898 pass, 1 skip, 0 fail in 232 files;
 `bun run i18n:check` 152 leftover-German lines, all in comments and recipe vocabulary; the web JS is 474 kB gzipped in 60 files.
+After the version updates (Effect 4.2.1, ADR 0021, unpdf 3, React 19.3, Caddy 2.11.9; 2026-12-22): `bun test` 15926 pass, 1 skip, 0 fail in 237
+files; the web JS is 493 kB gzipped in 57 files.
 
 ## Layout (as built)
 

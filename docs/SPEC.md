@@ -129,7 +129,7 @@ changes none of them.
 - **D11 — Deployment: one stack with its own Caddy, a new hostname, toon-edge retired.**
   `docker-compose.yml` has the shape toon-recipe had before toon-edge (commit `a369217^`: `app` +
   `caddy`, bridge network `toon`, volumes `toon-data`, `caddy-data`, `caddy-config`, Caddy
-  `2.11.4-alpine` pinned), with the Caddyfile's hardening and `fwd` snippets taken verbatim from
+  `2.11.9-alpine` pinned), with the Caddyfile's hardening and `fwd` snippets taken verbatim from
   toon-edge and the recipe import timeouts kept. One `TOON_HOSTNAME` (e.g. `haushalt.<domain>`),
   `TOON_TLS_ISSUER` acme/internal as before. The Caddyfile may serve the two old hostnames when `RECIPE_HOSTNAME` /
   `FINANCE_HOSTNAME` are set, so old bookmarks land on the new app: each block maps its source's

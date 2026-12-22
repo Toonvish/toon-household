@@ -157,7 +157,7 @@ services:
     # can change the TLS terminator underneath a running install, and the symptom
     # of a bad Caddy release is "the whole site is gone", on a machine you reach
     # over that same site. Bump deliberately.
-    image: caddy:2.11.4-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     environment:
       TOON_HOSTNAME: ${TOON_HOSTNAME:?TOON_HOSTNAME is missing - see docker/env.example}

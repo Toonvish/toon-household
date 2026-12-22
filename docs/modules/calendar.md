@@ -421,8 +421,8 @@ section 10 has the full list):
 - **A weekday item can carry the holiday name.** The flyer prints "Sa Tag der Arbeit" as ONE text item; the weekday
   check reads its first token. Without it May and December failed validation in every copy.
 - **pdf.js finishes on microtasks alone.** `WastePdfText` yields one event-loop turn between pages; without it the 20 s
-  Effect timeout could never fire. It does not pass `isEvalSupported: false` (design §5.2): the pdf.js inside unpdf 1.8
-  no longer has that option.
+  Effect timeout could never fire. It does not pass `isEvalSupported: false` (design §5.2): the pdf.js inside unpdf
+  has not had that option since 1.8.
 - **Route tests reach the flyer fetch through a seam.** The route tests run on the one shared runtime, whose layer a
   test cannot swap, so `apps/api/src/modules/calendar/services/waste/fetch.ts` has the test seam
   `setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(bytesByUrl))` (throws outside `NODE_ENV=test`; a file that sets

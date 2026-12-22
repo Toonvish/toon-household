@@ -22,8 +22,8 @@
     "@effect/platform-bun": "4.2.1",
     "@toon/shared": "workspace:*",
     "arctic": "^3.7.0",
-    "drizzle-orm": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
     "effect": "4.2.1",
-    "unpdf": "^1.8.1"
+    "unpdf": "^3.1.0"
   }
 }

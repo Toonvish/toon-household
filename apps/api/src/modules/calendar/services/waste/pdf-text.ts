@@ -97,7 +97,7 @@ const yieldToEventLoop = (): Promise<void> => new Promise((resolve) => setTimeou
 async function extractItems(bytes: Uint8Array, maxPages: number, signal: AbortSignal): Promise<ExtractOutcome> {
   const { getDocumentProxy } = await import("unpdf");
   // A fresh copy: pdf.js transfers (detaches) the buffer it is handed. No `isEvalSupported: false` (design §5.2): the
-  // pdf.js unpdf 1.8 bundles has dropped that option along with every `eval` (it is not in its `DocumentInitParameters`).
+  // pdf.js unpdf bundles (since 1.8) has dropped that option along with every `eval` (it is not in its `DocumentInitParameters`).
   // `verbosity: 0` keeps pdf.js's own console warnings about broken files out of the server log.
   const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
   // Destroying the loading task frees the document (and stops a run the timeout interrupted).
