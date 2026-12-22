@@ -88,6 +88,7 @@ export function FixedCostItemList({
               <AmountText cents={item.amountCents} colorNegative={false} className="shrink-0" />
               <ActionMenu
                 label={t("finance.common.actions")}
+                title={item.label}
                 triggerVariant="ghost"
                 className="-mr-3 -ml-2 text-fg-muted"
                 items={[

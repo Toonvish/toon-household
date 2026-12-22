@@ -376,31 +376,33 @@ export function RecipeForm({
       {/* Always within the thumb's reach. `bottom-tabbar`, never `bottom-0`; the spacer above keeps it at the bottom of a
           short form, since a `sticky` bar is only ever pushed UP. */}
       <div className="flex-1" />
-      <div className="sticky bottom-tabbar z-20 flex flex-col gap-2 rounded-block bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
-        {/* Offline support is read-only (no mutation outbox, no conflict story for
-            two members editing one recipe), so say so instead of letting the save
-            fail after the user typed a whole recipe. */}
-        {canMutate ? null : (
-          <p role="status" className="flex items-center gap-2 px-4 pt-2 text-sm text-warning">
-            <WifiOff aria-hidden className="size-4 shrink-0" />
-            {offlineReason}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
-            {t("recipe.recipes.form.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            loading={pending}
-            disabled={!canMutate}
-            title={offlineReason}
-            fullWidth
-            className="max-sm:px-3 max-sm:whitespace-nowrap"
-            leftIcon={<Save className="size-5 max-sm:hidden" />}
-          >
-            {submitLabel}
-          </Button>
+      <div className="bar-fade sticky bottom-tabbar z-20">
+        <div className="flex flex-col gap-2 rounded-block bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
+          {/* Offline support is read-only (no mutation outbox, no conflict story for
+              two members editing one recipe), so say so instead of letting the save
+              fail after the user typed a whole recipe. */}
+          {canMutate ? null : (
+            <p role="status" className="flex items-center gap-2 px-4 pt-2 text-sm text-warning">
+              <WifiOff aria-hidden className="size-4 shrink-0" />
+              {offlineReason}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
+              {t("recipe.recipes.form.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              loading={pending}
+              disabled={!canMutate}
+              title={offlineReason}
+              fullWidth
+              className="max-sm:px-3 max-sm:whitespace-nowrap"
+              leftIcon={<Save className="size-5 max-sm:hidden" />}
+            >
+              {submitLabel}
+            </Button>
+          </div>
         </div>
       </div>
 

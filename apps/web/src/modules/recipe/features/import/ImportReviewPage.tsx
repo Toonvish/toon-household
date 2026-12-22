@@ -368,36 +368,38 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
       {/* `sticky bottom-tabbar`, never `bottom-0`, which would put it under the dock where there is one. In flow, so the
           content needs no clearance of its own; the spacer keeps it at the bottom under a short draft. */}
       <div className="flex-1" />
-      <div className="sticky bottom-tabbar z-20 flex items-center gap-2 rounded-full bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setConfirmOpen(true)}
-          disabled={remove.isPending || commit.isPending}
-          leftIcon={<Trash2 aria-hidden className="size-5" />}
-        >
-          {t("recipe.import.review.discard")}
-        </Button>
-        <span className="hidden min-w-0 flex-1 truncate text-sm text-fg-muted sm:block">
-          {offline.enabled ? (validation.ok ? autosave.label : (validation.problems[0] ?? "")) : offline.reason}
-        </span>
-        <Button
-          type="button"
-          className="ml-auto flex-1 sm:flex-none"
-          onClick={() => void handleSave()}
-          // Offline the commit would fail after the whole review was typed, and
-          // the autosave PATCH cannot land either — the offline support here is
-          // read-only on purpose (see lib/persist.ts).
-          disabled={commit.isPending || !validation.ok || !offline.enabled}
-          title={offline.reason}
-        >
-          {commit.isPending ? (
-            <LoaderCircle aria-hidden className="size-5 animate-spin" />
-          ) : (
-            <Save aria-hidden className="size-5" />
-          )}
-          {commit.isPending ? t("recipe.import.review.saving") : t("recipe.import.review.save")}
-        </Button>
+      <div className="bar-fade sticky bottom-tabbar z-20">
+        <div className="flex items-center gap-2 rounded-full bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setConfirmOpen(true)}
+            disabled={remove.isPending || commit.isPending}
+            leftIcon={<Trash2 aria-hidden className="size-5" />}
+          >
+            {t("recipe.import.review.discard")}
+          </Button>
+          <span className="hidden min-w-0 flex-1 truncate text-sm text-fg-muted sm:block">
+            {offline.enabled ? (validation.ok ? autosave.label : (validation.problems[0] ?? "")) : offline.reason}
+          </span>
+          <Button
+            type="button"
+            className="ml-auto flex-1 sm:flex-none"
+            onClick={() => void handleSave()}
+            // Offline the commit would fail after the whole review was typed, and
+            // the autosave PATCH cannot land either — the offline support here is
+            // read-only on purpose (see lib/persist.ts).
+            disabled={commit.isPending || !validation.ok || !offline.enabled}
+            title={offline.reason}
+          >
+            {commit.isPending ? (
+              <LoaderCircle aria-hidden className="size-5 animate-spin" />
+            ) : (
+              <Save aria-hidden className="size-5" />
+            )}
+            {commit.isPending ? t("recipe.import.review.saving") : t("recipe.import.review.save")}
+          </Button>
+        </div>
       </div>
 
       <ConfirmDialog

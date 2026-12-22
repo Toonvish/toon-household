@@ -23,7 +23,7 @@ export function Dock({ items, onCreate }: DockProps) {
       aria-label={t("common.nav.mainNavLabel")}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-safe lg:hidden"
     >
-      <div aria-hidden="true" className="dock-fade absolute inset-x-0 bottom-0 h-32" />
+      <div aria-hidden="true" className="dock-fade absolute inset-x-0 bottom-0" />
       <div className="relative mx-auto flex max-w-lg items-center gap-2 px-3 pb-3">
         <ul className="pointer-events-auto flex min-w-0 flex-1 rounded-full bg-dock p-1 shadow-pop">
           {items.map((item) => (

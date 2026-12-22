@@ -284,7 +284,7 @@ export default function ShoppingListDetailPage() {
           {wide ? null : <div className="pt-4">{frequentlyUsed}</div>}
           <div className="flex-1" />
           {/* The last thing of the column, so it floats above the dock while the list scrolls under it. */}
-          <div className="sticky bottom-tabbar z-20 -mx-1 pt-3">
+          <div className="bar-fade sticky bottom-tabbar z-20 -mx-1 pt-3 [--gutter:0.75rem]">
             <AddItemBar onAdd={(newItems) => add.add(newItems)} disabled={!canMutate} />
           </div>
         </div>

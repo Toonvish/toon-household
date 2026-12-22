@@ -870,6 +870,8 @@ ones; the module gotchas are indexed below and live in the module docs.
   `bleed-gutter` or `bleed-gutter-inset`. `top-topbar` is dead (a sticky header uses `top-0`, the status-bar
   inset is `<main>`'s). `.bottom-tabbar` keeps clear of the
   floating dock through `--tabbar-h`, which the shell sets to 0 where the dock is hidden.
+  A floating bar adds `.bar-fade`, which hides the rows behind and below it (the home-indicator area); a bar with its own background goes in a
+  wrapper that carries the class.
   No test pins the cascade; `apps/web/src/styles/index.css` holds the utilities.
 - **Theme colour has one source.** `apps/web/src/lib/theme-colors.ts` `THEME_COLORS = { light: "#f2f3f1", dark:
   "#0f1115" }` (the light and dark `--bg`; a coloured header band repaints the browser's bar through `paintBrowserBar`); `apps/web/index.html`'s inline pre-paint script keeps the literals

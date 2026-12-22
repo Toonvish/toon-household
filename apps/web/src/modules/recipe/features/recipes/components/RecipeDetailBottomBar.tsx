@@ -29,7 +29,7 @@ export function RecipeDetailBottomBar({
 }: RecipeDetailBottomBarProps) {
   const t = useT();
   return (
-    <div data-print="hide" className="sticky bottom-tabbar z-20 flex items-center gap-2.5">
+    <div data-print="hide" className="bar-fade sticky bottom-tabbar z-20 flex items-center gap-2.5">
       <Button
         size="lg"
         fullWidth

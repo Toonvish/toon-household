@@ -192,7 +192,7 @@ export function EditTransactionPage() {
           />
         </div>
 
-        <div className="sticky bottom-tabbar z-20 -mb-1 bleed-gutter-inset bg-bg pt-3 shadow-[0_2rem_0_0_var(--bg)]">
+        <div className="sticky bottom-tabbar z-20 -mb-1 bleed-gutter-inset bg-bg pt-3 after:absolute after:inset-x-0 after:top-full after:h-[calc(env(safe-area-inset-bottom,0px)+1rem)] after:bg-bg">
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
             <Button type="submit" size="lg" fullWidth loading={updateMutation.isPending}>
               {t("finance.transactions.form.submitEdit")}

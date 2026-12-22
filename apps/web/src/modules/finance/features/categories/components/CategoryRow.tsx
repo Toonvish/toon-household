@@ -91,6 +91,7 @@ export function CategoryRow({
         {!editing ? (
           <ActionMenu
             label={t("finance.common.actions")}
+            title={category.label}
             triggerVariant="ghost"
             className="-mr-3 text-fg-muted"
             items={[

@@ -52,7 +52,7 @@ export function HouseholdSwitcher({ maxFaces = 3, className }: HouseholdSwitcher
         aria-label={t("home.household.open", { name })}
         className={cn("flex min-h-11 shrink-0 items-center rounded-full px-1", className)}
       >
-        <span className="flex -space-x-2">
+        <span className="flex -space-x-1">
           {faces.length > 0 ? (
             faces
               .slice(0, maxFaces)
@@ -62,6 +62,7 @@ export function HouseholdSwitcher({ maxFaces = 3, className }: HouseholdSwitcher
                   name={member.user.name}
                   src={member.user.avatarUrl}
                   colorIndex={member.colorIndex}
+                  size="sm"
                   className="size-9 ring-3 ring-bg"
                 />
               ))

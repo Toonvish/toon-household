@@ -7,7 +7,7 @@ const MAX_FACES = 3;
 export function PersonStack({ ids, members }: { ids: ReadonlyArray<string>; members: MemberMap }) {
   if (ids.length === 0) return null;
   return (
-    <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+    <span aria-hidden="true" className="flex shrink-0 -space-x-1">
       {ids.slice(0, MAX_FACES).map((id) => (
         <Avatar
           key={id}

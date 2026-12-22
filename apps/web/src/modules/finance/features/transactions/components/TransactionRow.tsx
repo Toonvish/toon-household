@@ -151,7 +151,12 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
       </span>
 
       {!generated && actions && actions.length > 0 ? (
-        <ActionMenu items={actions} triggerVariant="ghost" className="-mr-3 -ml-2 shrink-0 text-fg-muted" />
+        <ActionMenu
+          title={transaction.description}
+          items={actions}
+          triggerVariant="ghost"
+          className="-mr-3 -ml-2 shrink-0 text-fg-muted"
+        />
       ) : generated ? (
         // As wide as the menu of the other rows, so the amounts stay in one column.
         <span aria-hidden="true" className="w-6 shrink-0" />

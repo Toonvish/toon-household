@@ -302,9 +302,35 @@
   .tile > * {
     --well: var(--line);
   }
-  /* The fade behind the dock, so rows do not run into it. */
+  /* The fade behind the dock, so rows do not run into it. No higher than `--tabbar-h`: a bar above the dock stays clear. */
   .dock-fade {
-    background: linear-gradient(to bottom, transparent, var(--bg) 72%);
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to bottom, transparent, var(--bg) 2rem);
+  }
+  /*
+   * On a `.bottom-tabbar` bar: the page fades out behind it, down to the screen's edge. Without it, rows show in the gap
+   * between the bar and the dock, and in the home-indicator area of a notched phone.
+   */
+  .bar-fade {
+    isolation: isolate;
+  }
+  .bar-fade::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -1rem;
+    bottom: calc(-1 * (max(var(--tabbar-h), 0.75rem) + env(safe-area-inset-bottom, 0px)));
+    left: calc(-1 * max(var(--gutter, 1rem), env(safe-area-inset-left, 0px)));
+    right: calc(-1 * max(var(--gutter, 1rem), env(safe-area-inset-right, 0px)));
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--bg) 2.5rem);
+  }
+  /* Beside another column the fade stays with its own. */
+  @media (width >= 640px) {
+    .bar-fade::before {
+      left: -0.5rem;
+      right: -0.5rem;
+    }
   }
 }
 

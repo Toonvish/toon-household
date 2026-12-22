@@ -89,6 +89,7 @@ export function IncomeList({
               <AmountText cents={income.amountCents} colorNegative={false} className="shrink-0" />
               <ActionMenu
                 label={t("finance.common.actions")}
+                title={nameOf(income.personId)}
                 triggerVariant="ghost"
                 className="-mr-3 -ml-2 text-fg-muted"
                 items={[

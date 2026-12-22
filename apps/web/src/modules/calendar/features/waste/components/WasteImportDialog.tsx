@@ -113,7 +113,7 @@ export function WasteImportDialog({
       title={t("calendar.waste.import.title")}
       size="md"
       footer={
-        <div className="flex flex-wrap justify-end gap-2">
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("calendar.common.cancel")}
           </Button>
@@ -123,7 +123,7 @@ export function WasteImportDialog({
           <Button loading={runImport.isPending} disabled={result === null} onClick={runTheImport}>
             {t("calendar.waste.import.run")}
           </Button>
-        </div>
+        </>
       }
     >
       <div className="flex flex-col gap-4">
