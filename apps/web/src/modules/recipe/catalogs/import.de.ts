@@ -280,6 +280,7 @@ export const importDe = {
   "recipe.import.editor.source.placeholder": "z. B. chefkoch.de oder Omas Kochbuch",
   "recipe.import.editor.tags.label": "Tags",
   "recipe.import.editor.tags.placeholder": "Tag hinzufügen (Enter)",
+  "recipe.import.editor.tags.add": "Tag hinzufügen",
   "recipe.import.editor.tags.remove": "Tag {tag} entfernen",
 
   "recipe.import.editor.ingredients.title": "Zutaten ({count})",

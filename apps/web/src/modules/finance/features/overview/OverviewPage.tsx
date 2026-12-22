@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Info, Search } from "lucide-react";
 import { currentPeriod, previousPeriod } from "@toon/shared";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { IconButton, iconButtonClasses } from "@/components/ui/IconButton";
+import { useT } from "@/lib/i18n";
+import { AppLink, useAppNavigate } from "@/lib/nav";
+import { useSearchParams } from "@/lib/navigation";
+import { PageHeader } from "@/modules/finance/components/PageHeader";
+import { formatDateTime } from "@/modules/finance/lib/format";
 import { categoriesQuery } from "@/modules/finance/lib/queries";
-import { useRequiredHouseholdId } from "@/lib/session";
-import { BalanceHero } from "./components/BalanceHero";
+import { useCanMutate, useRequiredHouseholdId } from "@/lib/session";
+import { BalanceBand, BalanceDetailsDialog } from "./components/BalanceBand";
 import { FixedCostCard } from "./components/FixedCostCard";
 import { MonthSummaryCard } from "./components/MonthSummaryCard";
 import { RecentTransactionsCard } from "./components/RecentTransactionsCard";
@@ -36,20 +42,20 @@ function rangeBounds(range: SpendRangeKey): { from?: string; to: string } {
 }
 
 /**
- * `/` — the startscreen (docs/spec.md §4.3). Card order is fixed: the balance
- * first (the reason anyone opens this app), the fixed-cost plan second (the
- * reason the app exists), then the two "Auswertung" cards, then the recent
- * list. `RequireHousehold` already guarantees a household by the time this
- * mounts.
+ * `/finance` — the start screen (docs/spec.md §4.3): the balance in the band (the reason anyone opens this app), then
+ * this month, what it went on, the fixed-cost plan and the recent list. Two columns from `md` up.
  *
- * No `PageHeader` (the screen has no title), but on phones it still opens with the shell's
- * `PhoneHeaderRow` (household + module chips, SPEC D6/§5): the TopBar is gone, so without it a
- * phone user landing here from Home could not switch module or household. It is also in the
- * error state, so a failing balance query never strands the user. Hidden from `lg`.
+ * `?settle=1` IS the settle dialog's open state: "Ausgleichen", the create sheet's "Ausgleich" and a link all set it,
+ * so the back gesture closes the dialog. Where there is nothing to settle, or writes are blocked, the parameter is
+ * dropped instead of waiting to open a dialog later.
  */
 export function OverviewPage() {
+  const t = useT();
   const householdId = useRequiredHouseholdId();
-  const [settleOpen, setSettleOpen] = useState(false);
+  const navigate = useAppNavigate();
+  const search = useSearchParams();
+  const { canMutate, reason } = useCanMutate();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [categoryRange, setCategoryRange] = useState<SpendRangeKey>("thisMonth");
 
   const balance = useBalance(householdId);
@@ -62,10 +68,22 @@ export function OverviewPage() {
   const otherName = members.other?.displayName ?? "";
   const ownName = members.own?.displayName ?? "";
 
+  const settleRequested = search.settle !== undefined;
+  const canSettle = canMutate && balance.data !== undefined && balance.data.viewerBalanceCents !== 0;
+  // Decided when the dialog opens, not on every render: a connection that drops for a second must not take a typed amount.
+  const [settleOpen, setSettleOpen] = useState(false);
+  if (settleRequested !== settleOpen && (!settleRequested || canSettle)) setSettleOpen(settleRequested);
+  const settleIsPointless =
+    settleRequested && !settleOpen && !canSettle && (balance.data !== undefined || balance.isError);
+  useEffect(() => {
+    if (settleIsPointless) navigate({ to: "/finance", replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settleIsPointless]);
+
   if (balance.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <PhoneHeaderRow />
+        <PageHeader />
         <ErrorState error={balance.error} onRetry={() => void balance.refetch()} />
       </div>
     );
@@ -73,45 +91,80 @@ export function OverviewPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PhoneHeaderRow />
+      <PageHeader
+        actions={
+          <>
+            <AppLink
+              to="/finance/transactions"
+              aria-label={t("finance.common.search")}
+              title={t("finance.common.search")}
+              className={iconButtonClasses()}
+            >
+              <Search aria-hidden="true" />
+            </AppLink>
+            <IconButton
+              label={t("finance.balance.breakdown.title")}
+              icon={<Info />}
+              disabled={balance.data === undefined}
+              onClick={() => setDetailsOpen(true)}
+            />
+          </>
+        }
+      >
+        <BalanceBand
+          balance={members.isLoading ? undefined : balance.data}
+          otherName={otherName}
+          onSettle={() => navigate({ to: "/finance", search: { settle: "1" } })}
+          settleBlockedReason={canMutate ? undefined : (reason ?? "")}
+        />
+      </PageHeader>
 
-      <BalanceHero
-        balance={balance.data}
-        isLoading={balance.isPending || members.isLoading}
-        otherName={otherName}
-        onSettle={() => setSettleOpen(true)}
-      />
-
-      <FixedCostCard householdId={householdId} plan={plan.data} isLoading={plan.isPending} otherName={otherName} />
-
-      <MonthSummaryCard householdId={householdId} />
-
-      <SpendByCategoryCard
-        range={categoryRange}
-        onRangeChange={setCategoryRange}
-        isLoading={summary.isPending}
-        isError={summary.isError}
-        onRetry={() => void summary.refetch()}
-        byCategory={summary.data?.byCategory ?? []}
-        categories={categories.data?.items ?? []}
-      />
-
-      <RecentTransactionsCard
-        items={recent.data?.items ?? []}
-        isLoading={recent.isPending}
-        isError={recent.isError}
-        onRetry={() => void recent.refetch()}
-      />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <MonthSummaryCard householdId={householdId} />
+          <SpendByCategoryCard
+            range={categoryRange}
+            onRangeChange={setCategoryRange}
+            isLoading={summary.isPending}
+            isError={summary.isError}
+            onRetry={() => void summary.refetch()}
+            byCategory={summary.data?.byCategory ?? []}
+            categories={categories.data?.items ?? []}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <FixedCostCard householdId={householdId} plan={plan.data} isLoading={plan.isPending} otherName={otherName} />
+          <RecentTransactionsCard
+            items={recent.data?.items ?? []}
+            categories={categories.data?.items ?? []}
+            isLoading={recent.isPending}
+            isError={recent.isError}
+            onRetry={() => void recent.refetch()}
+          />
+        </div>
+      </div>
 
       {balance.data ? (
-        <SettleDialog
-          open={settleOpen}
-          onClose={() => setSettleOpen(false)}
-          householdId={householdId}
-          balance={balance.data}
-          ownName={ownName}
-          otherName={otherName}
-        />
+        <>
+          <p className="text-center text-sm text-fg-subtle">
+            {t("finance.balance.asOf", { date: formatDateTime(balance.data.asOf) })}
+          </p>
+          <BalanceDetailsDialog
+            open={detailsOpen}
+            onClose={() => setDetailsOpen(false)}
+            balance={balance.data}
+            otherName={otherName}
+          />
+          {settleOpen ? (
+            <SettleDialog
+              onClose={() => navigate({ to: "/finance", replace: true })}
+              householdId={householdId}
+              balance={balance.data}
+              ownName={ownName}
+              otherName={otherName}
+            />
+          ) : null}
+        </>
       ) : null}
     </div>
   );

@@ -7,7 +7,7 @@ import { RepeatFields } from "./RepeatFields";
 import { AssigneeFields, SINGLE_ASSIGNEE_MODES, WhoFields } from "./WhoFields";
 
 /**
- * Neu / Bearbeiten (design §4.5): the segmented control Termin · Aufgabe · Auto (fixed on edit), Titel,
+ * Neu / Bearbeiten (plan m8 P7): the segmented control Termin · Aufgabe · Auto (fixed on edit), Titel,
  * all-day, date and times, repeat, who, location, note. An imported waste entry shows only its note
  * and who puts the bin out (plan m8 P8). The page owns the state, the submit and the navigation guard; `notice`
  * is the conflict answer above the submit bar.
@@ -52,9 +52,9 @@ export function EntryForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-5">
+    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-5 lg:max-w-3xl">
       {errors._form ? (
-        <p role="alert" className="rounded-card border border-danger/30 bg-danger-soft p-3 text-sm text-danger-soft-fg">
+        <p role="alert" className="rounded-card bg-danger-soft p-4 text-sm text-danger-soft-fg">
           {errors._form}
         </p>
       ) : null}
@@ -172,8 +172,8 @@ export function EntryForm({
 
       <div className="flex-1" />
 
-      <div className="sticky bottom-tabbar z-20 -mb-4 bleed-gutter-inset border-t border-line bg-bg/95 py-3 backdrop-blur-sm">
-        <Button type="submit" fullWidth loading={pending} disabled={disabled} title={disabledReason}>
+      <div className="sticky bottom-tabbar z-20 bleed-gutter-inset bg-bg pt-3 after:absolute after:inset-x-0 after:top-full after:h-[calc(env(safe-area-inset-bottom,0px)+1rem)] after:bg-bg">
+        <Button type="submit" size="lg" fullWidth loading={pending} disabled={disabled} title={disabledReason}>
           {submitLabel}
         </Button>
         {disabledReason ? <p className="pt-2 text-center text-sm text-fg-muted">{disabledReason}</p> : null}

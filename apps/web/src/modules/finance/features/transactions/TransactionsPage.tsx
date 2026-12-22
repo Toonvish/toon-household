@@ -1,12 +1,11 @@
 /**
- * `/transactions` — Buchungen (Tab 2, docs/spec.md §4.4). A single
- * `ActionMenu` in the header (never a row of icon buttons), an always-visible
- * search field, a horizontally scrolling row of active-filter chips, and the
+ * `/finance/transactions` — Buchungen (docs/spec.md §4.4). The filter button and a single
+ * `ActionMenu` in the band, an always-visible search field, a horizontally scrolling row of active-filter chips, and the
  * grouped-by-day list with "Mehr laden".
  */
 import { useMemo, useState } from "react";
 import { useAppNavigate } from "@/lib/nav";
-import { Filter, Pencil, Search, Trash2 } from "lucide-react";
+import { Pencil, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { TransactionListQuery, TransactionResponse } from "@toon/shared";
 import { PageHeader } from "@/modules/finance/components/PageHeader";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/ActionMenu";
@@ -103,25 +102,30 @@ export function TransactionsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <PageHeader title={t("finance.transactions.title")} actions={<ActionMenu items={headerActions} />} />
+      <PageHeader
+        actions={
+          <>
+            <IconButton
+              label={t("finance.transactions.filter.title")}
+              icon={<SlidersHorizontal />}
+              variant={urlFilters.hasFilters ? "brand" : "ghost"}
+              aria-pressed={urlFilters.hasFilters}
+              onClick={() => setFilterPanelOpen(true)}
+            />
+            <ActionMenu items={headerActions} triggerVariant="ghost" />
+          </>
+        }
+      />
 
       <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
-          <Input
-            leftIcon={<Search />}
-            placeholder={t("finance.common.searchPlaceholder")}
-            aria-label={t("finance.common.search")}
-            value={urlFilters.searchText}
-            onChange={(event) => urlFilters.setSearchText(event.currentTarget.value)}
-            containerClassName="flex-1"
-          />
-          <IconButton
-            label={t("finance.transactions.filter.title")}
-            icon={<Filter />}
-            variant={urlFilters.hasFilters ? "brand" : "surface"}
-            onClick={() => setFilterPanelOpen(true)}
-          />
-        </div>
+        <Input
+          type="search"
+          leftIcon={<Search />}
+          placeholder={t("finance.common.searchPlaceholder")}
+          aria-label={t("finance.common.search")}
+          value={urlFilters.searchText}
+          onChange={(event) => urlFilters.setSearchText(event.currentTarget.value)}
+        />
         <ActiveFilterChips
           urlFilters={urlFilters}
           categoryLabel={

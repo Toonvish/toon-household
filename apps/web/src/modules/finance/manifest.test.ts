@@ -6,7 +6,7 @@
 import { financeModule } from "./index";
 /**
  * The finance manifest (SPEC §2, D3, D6, D9; F/CLAUDE.md "Navigation"; docs/plans/
- * m3-finance-module.md §1 decisions 4, 7, 12, 13): its tabs, its sidebar-only items, its route
+ * m3-finance-module.md §1 decisions 4, 7, 12, 13; ADR 0020): its sections, its create actions, its route
  * tree behind the participant gate, its outbox registration, the core hooks (settings section,
  * enable dialog) and the strict registered route tree for raw `<Link>`s.
  */
@@ -16,12 +16,7 @@ import type { AnyRoute, LinkProps } from "@tanstack/react-router";
 // Type-only: brings `router.tsx`'s `Register` augmentation into this program for the
 // strict-tree check below; erased at runtime, so the import order above still holds.
 import type { router } from "@/router";
-import {
-  HOUSEHOLDS_NAV_ITEM,
-  PROFILE_NAV_ITEM,
-  primaryNavItems,
-  secondaryNavItems,
-} from "@/components/layout/nav-items";
+import { dockItems, isTopScreen, sectionRoot } from "@/components/layout/nav-items";
 import { EnableFinanceDialog } from "./features/participants/EnableFinanceDialog";
 import { ParticipantsSection } from "./features/participants/ParticipantsSection";
 import { TX_MUTATION_KEYS } from "./features/transactions/lib/offline";
@@ -39,8 +34,6 @@ function childrenOf(route: AnyRoute): readonly AnyRoute[] {
   return (route.children ?? []) as readonly AnyRoute[];
 }
 
-const context = { modules: [financeModule], enabledModuleIds: ["finance"] } as const;
-
 describe("financeModule — identity", () => {
   test("id, base path and module name", () => {
     expect(financeModule.id).toBe("finance");
@@ -56,44 +49,53 @@ describe("financeModule — identity", () => {
   });
 });
 
-describe("financeModule — navigation (F/CLAUDE.md 'Navigation')", () => {
-  test("inside the module: Übersicht · Buchungen · Erfassen, then the shell's Profil", () => {
-    const items = primaryNavItems({ ...context, pathname: "/finance/transactions" });
-    expect(items.map((item) => item.to)).toEqual(["/finance", "/finance/transactions", "/finance/new", "/settings"]);
-    expect(items.map((item) => item.labelKey)).toEqual([
+describe("financeModule — navigation (ADR 0020)", () => {
+  const to = financeModule.sections.map((section): string => section.to);
+
+  test("the sections: Übersicht · Buchungen · Fixkosten · Kategorien, in that order (the order is copy)", () => {
+    expect(to).toEqual(["/finance", "/finance/transactions", "/finance/plan", "/finance/categories"]);
+    expect(financeModule.sections.map((section) => section.labelKey)).toEqual([
       "finance.nav.overview",
       "finance.nav.transactions",
-      "finance.nav.create",
-      PROFILE_NAV_ITEM.labelKey,
-    ]);
-    expect(items.at(-1)).toBe(PROFILE_NAV_ITEM);
-  });
-
-  test("only the overview tab matches exactly (F: only `/` is exact)", () => {
-    expect(financeModule.navItems.map((item) => item.exact)).toEqual([true, false, false]);
-  });
-
-  test("sidebar-only: Fixkosten, Kategorien, Gruppen — in that order (the order is copy)", () => {
-    const items = secondaryNavItems({ ...context, pathname: "/finance" });
-    expect(items.map((item) => item.labelKey)).toEqual([
       "finance.nav.plan",
       "finance.nav.categories",
-      HOUSEHOLDS_NAV_ITEM.labelKey,
     ]);
-    expect(items.map((item) => item.to)).toEqual(["/finance/plan", "/finance/categories", "/households"]);
   });
 
-  test("Erfassen is a tab, not a FAB; F's Haushalt item is not the module's (the core's Gruppen)", () => {
-    expect(financeModule.navItems.map((item) => item.to as string)).toContain("/finance/new");
-    const all = [...financeModule.navItems, ...financeModule.secondaryNavItems].map((item) => item.to as string);
+  test("only the overview matches exactly (F: only `/` is exact)", () => {
+    expect(financeModule.sections.map((section) => section.exact)).toEqual([true, false, false, false]);
+  });
+
+  test("a section screen is a top screen; Erfassen, a booking and its edit form are not (they carry a back arrow)", () => {
+    for (const path of to) {
+      expect(sectionRoot(path, financeModule)?.to as string).toBe(path);
+      expect(isTopScreen(path, [financeModule])).toBe(true);
+    }
+    for (const path of ["/finance/new", "/finance/transactions/t1", "/finance/transactions/t1/edit"]) {
+      expect(isTopScreen(path, [financeModule])).toBe(false);
+    }
+  });
+
+  test("Erfassen and Ausgleich are create actions; F's Haushalt item is not the module's (the core's Gruppen)", () => {
+    expect(financeModule.createActions.map((action) => action.to as string)).toEqual(["/finance/new", "/finance"]);
+    expect(financeModule.createActions[1]?.search).toEqual({ settle: "1" });
+    const all = [...to, ...financeModule.createActions.map((action) => action.to as string)];
     expect(all).not.toContain("/finance/household");
-    expect(all.every((to) => to === "/finance" || to.startsWith("/finance/"))).toBe(true);
+    expect(all.every((path) => path === "/finance" || path.startsWith("/finance/"))).toBe(true);
   });
 
-  test("outside a module, Home · Rezepte · Finanzen · Profil with both enabled", async () => {
+  test("the overview's route keeps `?settle=1`, the create action's way to open the settle dialog", () => {
+    const gate = childrenOf(financeModule.route)[0] as AnyRoute;
+    const overview = childrenOf(gate).find((child) => (child.options as { path?: string }).path === "/");
+    const validate = (overview?.options as { validateSearch: (raw: Record<string, unknown>) => unknown })
+      .validateSearch;
+    expect(validate({ settle: "1", x: "drop" })).toEqual({ settle: "1" });
+  });
+
+  test("the dock lists the module between Heute and Alle", async () => {
     const { WEB_MODULES } = await import("@/modules");
-    const items = primaryNavItems({ pathname: "/", modules: WEB_MODULES, enabledModuleIds: ["recipe", "finance"] });
-    expect(items.map((item) => item.to)).toEqual(["/", "/recipe", "/finance", "/settings"]);
+    const items = dockItems({ pathname: "/", modules: WEB_MODULES, enabledModuleIds: ["recipe", "finance"] });
+    expect(items.map((item): string => item.to)).toEqual(["/", "/recipe", "/finance", "/modules"]);
   });
 });
 
@@ -120,7 +122,7 @@ describe("financeModule — route tree (decision 13)", () => {
     );
   });
 
-  test("every sidebar-only destination has a route (their phone routes link there)", () => {
+  test("every section and create destination has a route", () => {
     for (const path of [
       "/finance/plan",
       "/finance/categories",

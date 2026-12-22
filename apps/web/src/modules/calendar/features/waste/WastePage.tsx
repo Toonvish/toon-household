@@ -1,12 +1,12 @@
 /**
- * The waste screen (`/calendar/waste`, design §5, plan m8 P15-P17, P20): the settings (Stadt Hattingen, the tour of the
+ * The waste screen (`/calendar/waste`, plan m8 P15-P17, P20): the settings (Stadt Hattingen, the tour of the
  * street, who puts the bins out), the import of the city's flyer (by URL or as an uploaded PDF, with a preview),
  * the imports, and the next pickup per type. The header action opens the import.
  */
 import { useQuery } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Card, ErrorState, Skeleton } from "@/components/ui";
+import { Card, ErrorState, IconButton, Skeleton } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useCanMutate } from "@/lib/session";
 import { CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
@@ -32,28 +32,20 @@ export function WastePage() {
     if (settings !== null) setTour((current) => (current === "" ? String(settings.tour) : current));
   }, [settings]);
 
-  const action = (
-    // The phone header row holds the household chip, the module chip and this ONE action: a short label, the full
-    // one as the accessible name (a long label squeezed the household chip at 390, M8-T19), and below `lg` the icon
-    // alone (even "Importieren" cut "Familie" to its initial at 390, M8 UI check).
-    <Button
-      size="sm"
-      leftIcon={<Upload className="size-4" />}
-      disabled={!canMutate}
-      title={reason ?? t("calendar.waste.import.open")}
-      aria-label={t("calendar.waste.import.open")}
-      onClick={() => setImportOpen(true)}
-    >
-      <span className="max-lg:sr-only">{t("calendar.waste.import.action")}</span>
-    </Button>
-  );
+  const openImport = () => setImportOpen(true);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-5">
       <CalendarPageHeader
-        title={t("calendar.waste.title")}
-        description={t("calendar.waste.description")}
-        actions={action}
+        actions={
+          <IconButton
+            label={t("calendar.waste.import.open")}
+            title={reason ?? t("calendar.waste.import.open")}
+            icon={<Upload />}
+            disabled={!canMutate}
+            onClick={openImport}
+          />
+        }
       />
       {query.isPending ? (
         <Skeleton lines={6} />
@@ -73,10 +65,15 @@ export function WastePage() {
               canMutate={canMutate}
               reason={reason}
             />
-            <WasteImportList householdId={householdId} imports={query.data.imports} canMutate={canMutate} />
+            <WasteImportList
+              householdId={householdId}
+              imports={query.data.imports}
+              canMutate={canMutate}
+              onImport={openImport}
+            />
           </div>
           <Card as="section" aria-labelledby="calendar-waste-next" className="flex h-fit min-w-0 flex-col gap-3">
-            <h2 id="calendar-waste-next" className="font-display text-display-md font-medium text-fg">
+            <h2 id="calendar-waste-next" className="font-display text-display-md font-bold text-fg">
               {t("calendar.waste.next.title")}
             </h2>
             {settings === null ? (

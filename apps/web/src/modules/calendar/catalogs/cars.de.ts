@@ -2,8 +2,6 @@ import type { NamespaceCatalog } from "@toon/shared";
 
 /** Autos (`/calendar/cars`, design §4.1; plan m8 P13). */
 export const calendarCarsDe = {
-  "calendar.cars.title": "Autos",
-  "calendar.cars.description": "Wer braucht wann das Auto?",
   "calendar.cars.add.label": "Neues Auto",
   "calendar.cars.add.placeholder": "z. B. Familienauto",
   "calendar.cars.add.submit": "Hinzufügen",
@@ -12,7 +10,8 @@ export const calendarCarsDe = {
   "calendar.cars.toast.deleted": "Auto gelöscht.",
   "calendar.cars.empty.title": "Noch kein Auto",
   "calendar.cars.empty.description": "Leg euer Auto an, dann könnt ihr es buchen.",
-  "calendar.cars.book": "Auto buchen",
+  "calendar.cars.book": "Buchen",
+  "calendar.cars.menu": "Aktionen für {name}",
   "calendar.cars.rename": "Umbenennen",
   "calendar.cars.renameTitle": "Auto umbenennen",
   "calendar.cars.archive": "Archivieren",

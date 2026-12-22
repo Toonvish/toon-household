@@ -1,37 +1,46 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { Check, CircleUser, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
-import { useActiveHousehold } from "@/lib/session";
+import { withPersonColors } from "@/lib/people";
+import { useActiveHousehold, useCurrentUser } from "@/lib/session";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ROLE_LABEL_KEYS } from "./lib/roleLabels";
+import { useHouseholdMembers } from "./lib/queries";
 
 export interface HouseholdSwitcherProps {
-  /**
-   * `chip` = the artboards' quiet inline chip (a 22px initials tile, a truncating
-   * name and a chevron, in a 44px hit target) — the top bar's default. `block` =
-   * the bordered full-width button for the sidebar, with a 28px tile and the
-   * two-line name/summary stack.
-   */
-  variant?: "chip" | "block";
+  /** How many faces the button shows: three on Heute, two on the narrow rail. */
+  maxFaces?: number;
   className?: string;
 }
 
 /**
- * Active-household switcher. Everything household-scoped (recipes, tags, collections,
- * imports) follows this selection, which is persisted per device.
+ * Who you are here (ADR 0020): the household's people as a button, on Heute and at the foot of the rail. The sheet
+ * switches the household and leads to Gruppen and Profil. The one switcher of the app.
+ *
+ * It must work without any household too: a fresh OAuth sign-up has none, and this is a way to create one.
  */
-export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwitcherProps) {
+export function HouseholdSwitcher({ maxFaces = 3, className }: HouseholdSwitcherProps) {
   const t = useT();
+  const user = useCurrentUser();
   const { household, households, householdId, setActiveHousehold } = useActiveHousehold();
+  const members = useHouseholdMembers(householdId ?? undefined);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
-  const label = household?.name ?? t("household.switcher.noGroup");
+  const name = household?.name ?? t("household.switcher.noGroup");
+  const people = withPersonColors(members.data ?? []);
+  // The viewer first: with more people than faces theirs is always there.
+  const faces = [...people].sort((a, b) => Number(b.userId === user.id) - Number(a.userId === user.id));
+
+  function go(to: "/households" | "/settings") {
+    setOpen(false);
+    void navigate({ to });
+  }
 
   return (
     <>
@@ -40,22 +49,26 @@ export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwit
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={cn(
-          "flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-left transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          variant === "block" && "w-full border border-line bg-surface px-3 shadow-soft",
-          className,
-        )}
+        aria-label={t("home.household.open", { name })}
+        className={cn("flex min-h-11 shrink-0 items-center rounded-full px-1", className)}
       >
-        <Avatar name={household?.name} shape="square" tone="brand" size={variant === "block" ? "xs" : "2xs"} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-fg">{label}</span>
-          {variant === "block" && household ? (
-            <span className="block truncate text-xs text-fg-muted">
-              {t("household.count.members", { count: household.memberCount })}
-            </span>
-          ) : null}
+        <span className="flex -space-x-2">
+          {faces.length > 0 ? (
+            faces
+              .slice(0, maxFaces)
+              .map((member) => (
+                <Avatar
+                  key={member.userId}
+                  name={member.user.name}
+                  src={member.user.avatarUrl}
+                  colorIndex={member.colorIndex}
+                  className="size-9 ring-3 ring-bg"
+                />
+              ))
+          ) : (
+            <Avatar name={user.name} src={user.avatarUrl} colorIndex={1} className="size-9" />
+          )}
         </span>
-        <ChevronDown className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
       </button>
 
       <Dialog
@@ -65,34 +78,35 @@ export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwit
         description={t("household.switcher.description")}
         size="sm"
       >
-        <ul className="flex flex-col gap-1 pb-2">
+        <ul className="flex flex-col gap-2 pb-4">
           {households.map((entry) => {
             const active = entry.id === householdId;
             return (
               <li key={entry.id}>
                 <button
                   type="button"
+                  aria-current={active ? "true" : undefined}
                   onClick={() => {
                     if (!active) setActiveHousehold(entry.id);
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full min-h-14 items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-150",
-                    active ? "bg-brand-soft" : "hover:bg-surface-2",
+                    "flex min-h-16 w-full items-center gap-3 rounded-card px-4 py-2 text-left transition-colors duration-150",
+                    active ? "bg-brand-soft text-brand-soft-fg" : "bg-well hover:bg-line",
                   )}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-medium text-fg">{entry.name}</span>
+                      <span className="truncate font-semibold">{entry.name}</span>
                       <Badge size="sm" variant={active ? "brand" : "neutral"}>
                         {t(ROLE_LABEL_KEYS[entry.role])}
                       </Badge>
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-fg-muted">
+                    <span className="mt-0.5 block truncate text-sm opacity-80">
                       {t("household.count.members", { count: entry.memberCount })}
                     </span>
                   </span>
-                  {active ? <Check className="size-5 shrink-0 text-brand" aria-hidden="true" /> : null}
+                  {active ? <Check className="size-5 shrink-0" aria-hidden="true" /> : null}
                 </button>
               </li>
             );
@@ -102,17 +116,24 @@ export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwit
           ) : null}
         </ul>
 
-        <Button
-          variant="secondary"
-          fullWidth
-          leftIcon={<Plus className="size-4" />}
-          onClick={() => {
-            setOpen(false);
-            void navigate({ to: "/households" });
-          }}
-        >
-          {t("household.switcher.manageButton")}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="secondary"
+            fullWidth
+            leftIcon={<Users className="size-5" />}
+            onClick={() => go("/households")}
+          >
+            {t("household.switcher.manageButton")}
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            leftIcon={<CircleUser className="size-5" />}
+            onClick={() => go("/settings")}
+          >
+            {t("common.nav.profile")}
+          </Button>
+        </div>
       </Dialog>
     </>
   );

@@ -49,7 +49,7 @@ export function PlaceholderForm({ householdId, onCreated, className }: Placehold
       }}
     >
       <div>
-        <h3 className="text-sm font-semibold text-fg">{t("finance.settings.household.placeholderTitle")}</h3>
+        <h3 className="text-item font-semibold text-fg">{t("finance.settings.household.placeholderTitle")}</h3>
         <p className="mt-1 text-sm text-fg-muted">{t("finance.settings.household.placeholderDescription")}</p>
       </div>
       {add.isError ? (

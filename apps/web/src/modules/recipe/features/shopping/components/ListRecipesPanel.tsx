@@ -1,6 +1,5 @@
 /**
- * "Rezepte auf dieser Liste" — the desktop right rail's second panel (artboard
- * `1d` §8.1), reading the `shopping_list_recipes` join the API resolves per list
+ * "Rezepte auf dieser Liste", beside the open list on a tablet, reading the `shopping_list_recipes` join the API resolves per list
  * (D9/R10). Both numbers in `{onList} von {total} Zutaten · {servings} Portionen`
  * are drawn on purpose: `total`/`onList` are `ingredientTotal`/`onListCount` AS THE
  * RECIPE STANDS TODAY, not as it was when added, so a recipe that gained a line
@@ -27,10 +26,10 @@
  * the two contributions are not recoverable afterwards.
  */
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RecipeListItem, ShoppingList, ShoppingListRecipe } from "@toon/shared";
-import { Button, ConfirmDialog, Dialog, Input, SkeletonList, Spinner, useToast } from "@/components/ui";
+import { Button, ConfirmDialog, Dialog, IconButton, Input, SkeletonList, Spinner, useToast } from "@/components/ui";
 import { errorMessage, mediaUrl, removeRecipeFromShoppingList } from "@/modules/recipe/lib/api";
 import { formatServingsLabel } from "@/modules/recipe/lib/format";
 import { useT } from "@/lib/i18n";
@@ -92,9 +91,7 @@ export function ListRecipesPanel({ householdId, listId, list, recipes, canMutate
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="font-display text-display-sm font-medium text-fg">
-        {t("recipe.shopping.listRecipe.heading")}
-      </span>
+      <h2 className="font-display text-display-md font-bold text-fg">{t("recipe.shopping.listRecipe.heading")}</h2>
 
       {recipes.length > 0 ? (
         <ul className="flex flex-col gap-2">
@@ -111,11 +108,8 @@ export function ListRecipesPanel({ householdId, listId, list, recipes, canMutate
                   })
                 : ingredientsOf;
             return (
-              <li
-                key={recipe.recipeId}
-                className="flex items-center gap-3 rounded-card border border-line bg-surface p-2.5"
-              >
-                <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+              <li key={recipe.recipeId} className="flex items-center gap-3 rounded-card bg-surface p-2.5">
+                <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-tone-soft">
                   {recipe.thumbnailUrl ? (
                     <img
                       src={mediaUrl(recipe.thumbnailUrl)}
@@ -127,18 +121,17 @@ export function ListRecipesPanel({ householdId, listId, list, recipes, canMutate
                   ) : null}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="font-display block truncate text-[15px] font-medium text-fg">{recipe.title}</span>
-                  <span className="block truncate text-xs text-fg-muted">{meta}</span>
+                  <span className="block text-control font-bold break-words text-fg">{recipe.title}</span>
+                  <span className="block text-sm text-fg-muted">{meta}</span>
                 </span>
-                <button
-                  type="button"
+                <IconButton
+                  label={`${t("recipe.shopping.listRecipe.remove")}: ${recipe.title}`}
+                  title={removeTitle ?? t("recipe.shopping.listRecipe.remove")}
+                  icon={<X />}
                   disabled={removeDisabled}
-                  title={removeTitle}
                   onClick={() => setRemoving(recipe)}
-                  className="shrink-0 text-xs font-semibold text-fg-muted hover:text-danger disabled:pointer-events-none disabled:opacity-55"
-                >
-                  {t("recipe.shopping.listRecipe.remove")}
-                </button>
+                  className="text-fg-muted"
+                />
               </li>
             );
           })}

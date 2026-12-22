@@ -43,7 +43,7 @@ export function UploadProgress({
   return (
     <div className={clsx("space-y-2", className)}>
       <div className="flex items-center gap-2 text-sm">
-        <Icon aria-hidden className="h-4 w-4 shrink-0 text-fg-muted" />
+        <Icon aria-hidden className="size-5 shrink-0 text-fg-muted" />
         <span className="min-w-0 flex-1 truncate text-fg">
           {fileName ?? t("recipe.import.upload.defaultFileName")}
           {typeof bytes === "number" ? <span className="text-fg-muted"> · {formatBytes(bytes)}</span> : null}
@@ -54,7 +54,7 @@ export function UploadProgress({
         <div
           role="progressbar"
           aria-label={t("recipe.import.upload.ariaLabel")}
-          className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+          className="h-2 w-full overflow-hidden rounded-full bg-well"
         >
           <div className="h-full w-full animate-pulse rounded-full bg-brand" />
         </div>

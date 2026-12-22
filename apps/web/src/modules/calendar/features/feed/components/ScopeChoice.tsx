@@ -28,11 +28,9 @@ export function ScopeChoice({
           <label
             key={scope}
             className={cn(
-              "flex min-h-11 min-w-0 cursor-pointer items-start gap-3 rounded-control border px-3 py-2.5 transition-colors duration-150",
+              "flex min-h-14 min-w-0 cursor-pointer items-start gap-3 rounded-control px-4 py-3 transition-colors duration-150",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-              checked
-                ? "border-brand bg-brand-soft text-brand-soft-fg"
-                : "border-line bg-surface text-fg hover:border-line-strong",
+              checked ? "bg-tone-soft text-tone-soft-fg" : "bg-well",
               disabled && "cursor-not-allowed opacity-60",
             )}
           >
@@ -42,11 +40,13 @@ export function ScopeChoice({
               value={scope}
               checked={checked}
               onChange={() => onChange(scope)}
-              className="mt-0.5 size-4 shrink-0 accent-brand"
+              className="mt-0.5 size-5 shrink-0 accent-brand"
             />
             <span className="flex min-w-0 flex-col">
               <span className="text-control font-semibold">{t(`calendar.feed.scope.${scope}`)}</span>
-              <span className="text-sm text-fg-muted">{t(`calendar.feed.scope.${scope}Hint`)}</span>
+              <span className={cn("text-sm", !checked && "text-fg-muted")}>
+                {t(`calendar.feed.scope.${scope}Hint`)}
+              </span>
             </span>
           </label>
         );

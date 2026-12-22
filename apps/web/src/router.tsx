@@ -7,7 +7,7 @@
  *     public              /login  /register  /oauth/callback  /invite/$token
  *                         /forgot-password  /reset-password/$token  /verify-email/$token
  *     app (pathless)      RequireAuth + AppShell + Outlet (attached here, see AppLayout)
- *       /households  /households/$householdId  /settings
+ *       /modules  /households  /households/$householdId  /settings
  *                         session only: how a user WITHOUT a household gets one
  *       household-scoped (pathless)  RequireActiveHousehold
  *         /               Home (module-less)
@@ -118,7 +118,7 @@ function AppLayout() {
 
 /**
  * The shell is attached HERE, not in `route-roots.tsx` (plan m2-recipe-module §1
- * decision 15): `AppShell` reaches the registry (`BottomTabBar` → `use-nav-items` →
+ * decision 15): `AppShell` reaches the registry (`Dock` → `use-nav-items` →
  * `@/modules`), and the registry's manifests import their route trees, whose parent
  * lives in `route-roots.tsx`. Keeping the shell out of that file keeps every manifest's
  * static import graph free of the registry, so importing a manifest first (its tests do)
@@ -132,6 +132,12 @@ const homeRoute = createRoute({
   getParentRoute: () => householdScopedRoute,
   path: "/",
   component: lazyRouteComponent(() => import("@/core/features/home/HomePage")),
+});
+
+const modulesRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/modules",
+  component: lazyRouteComponent(() => import("@/core/features/home/ModulesPage")),
 });
 
 /**
@@ -196,6 +202,7 @@ const routeTree = rootRoute.addChildren([
     // Needs an active household.
     householdScopedRoute.addChildren([homeRoute, ...moduleRoutes]),
     // Session only — these are how a user without a household gets one.
+    modulesRoute,
     householdsRoute,
     householdDetailRoute,
     settingsRoute,
@@ -226,6 +233,7 @@ export const routes = {
   app: appRoute,
   householdScoped: householdScopedRoute,
   home: homeRoute,
+  modules: modulesRoute,
   households: householdsRoute,
   householdDetail: householdDetailRoute,
   settings: settingsRoute,

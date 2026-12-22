@@ -55,7 +55,7 @@ export function LoginPage() {
           <Link
             to="/register"
             search={next === "/" ? {} : { next }}
-            className="font-semibold text-brand underline-offset-2 hover:underline"
+            className="font-semibold text-brand-text underline-offset-2 hover:underline"
           >
             {t("auth.login.registerLink")}
           </Link>
@@ -77,7 +77,7 @@ export function LoginPage() {
       {search.reset === "1" ? (
         <p
           role="status"
-          className="mb-4 flex items-start gap-2 rounded-card border border-success/30 bg-success-soft p-3 text-sm text-success-soft-fg"
+          className="mb-4 flex items-start gap-2 rounded-control bg-success-soft p-3 text-sm text-success-soft-fg"
         >
           <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("auth.login.resetSuccess")}
@@ -125,7 +125,7 @@ export function LoginPage() {
           />
           <Link
             to="/forgot-password"
-            className="self-end text-sm font-medium text-brand underline-offset-2 hover:underline"
+            className="self-end text-sm font-medium text-brand-text underline-offset-2 hover:underline"
           >
             {t("auth.login.forgotPasswordLink")}
           </Link>

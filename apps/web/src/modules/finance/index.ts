@@ -9,29 +9,27 @@
  * (H gotcha "`MessageKey` must stay a literal union").
  *
  * STATIC IMPORT GRAPH (H/CLAUDE.md "A module owns its layout route and its static import graph
- * stays shell-free"): this file, `routes.tsx`, `HomeCard.tsx`, the catalogs,
+ * stays shell-free"): this file, `routes.tsx`, `TodayBlock.tsx`, `StatusLine.tsx`, the catalogs,
  * `features/transactions/lib/offline.ts`, `features/participants/{ParticipantsSection,
  * EnableFinanceDialog}.tsx` never import the module registry, the shell (the layout components,
- * `use-nav-items`) or the module `PageHeader` (which renders `PhoneHeaderRow`). The registry
+ * `use-nav-items`) or the module `PageHeader` (which renders `ScreenHeader`). The registry
  * evaluates `WEB_MODULES = [recipeModule, financeModule]`; a path back into it from here would
  * read `financeModule` in its temporal dead zone the moment anything imports this manifest
  * first — which `manifest.test.ts` and `persist.test.ts` do on purpose. Screens are lazy.
  *
- * Navigation (F/CLAUDE.md "Navigation"): tabs Übersicht · Buchungen · Erfassen (the shell
- * appends Profil); Erfassen stays a tab, not a FAB. Sidebar-only Fixkosten · Kategorien (the
- * shell appends Gruppen). Their phone routes (F's reachability rules): `FixedCostCard` on
- * `/finance` → `/finance/plan`; the `SpendByCategoryCard` footer and `CategorySheet` →
- * `/finance/categories`. F's "Haushalt" item is the core's Gruppen plus the participants
- * section on `/settings`.
+ * Navigation (ADR 0020): four sections as tabs in the header band. Erfassen (`/finance/new`) and Ausgleich
+ * (`/finance?settle=1`) are the module's create actions. F's "Haushalt" item is the core's Gruppen plus the
+ * participants section on `/settings`.
  */
-import { List, PlusCircle, Repeat, Tags, Wallet } from "lucide-react";
+import { ArrowLeftRight, List, Receipt, Repeat, Tags, Wallet } from "lucide-react";
 import type { WebModule } from "@/modules/types";
 import { financeDe, financeEn } from "./catalogs/index.ts";
 import { EnableFinanceDialog } from "./features/participants/EnableFinanceDialog";
 import { ParticipantsSection } from "./features/participants/ParticipantsSection";
 import { registerTransactionMutationDefaults } from "./features/transactions/lib/offline";
-import { FinanceHomeCard } from "./HomeCard";
 import { financeRouteTree } from "./routes";
+import { FinanceStatusLine } from "./StatusLine";
+import { BalanceBlock } from "./TodayBlock";
 
 export const financeModule = {
   id: "finance",
@@ -39,16 +37,19 @@ export const financeModule = {
   icon: Wallet,
   basePath: "/finance",
   route: financeRouteTree,
-  navItems: [
+  tone: "periwinkle",
+  sections: [
     { to: "/finance", labelKey: "finance.nav.overview", icon: Wallet, exact: true },
     { to: "/finance/transactions", labelKey: "finance.nav.transactions", icon: List, exact: false },
-    { to: "/finance/new", labelKey: "finance.nav.create", icon: PlusCircle, exact: false },
-  ],
-  secondaryNavItems: [
     { to: "/finance/plan", labelKey: "finance.nav.plan", icon: Repeat, exact: false },
     { to: "/finance/categories", labelKey: "finance.nav.categories", icon: Tags, exact: false },
   ],
-  homeCard: FinanceHomeCard,
+  createActions: [
+    { labelKey: "finance.create.transaction", icon: Receipt, to: "/finance/new" },
+    { labelKey: "finance.create.settlement", icon: ArrowLeftRight, to: "/finance", search: { settle: "1" } },
+  ],
+  todayBlocks: [{ id: "balance", size: "small", component: BalanceBlock }],
+  statusLine: FinanceStatusLine,
   /**
    * What is persisted for offline reading (SPEC D9; F `lib/persist.ts`
    * `PERSISTED_HOUSEHOLD_SEGMENTS` plus `participants`, decision 12). Keys are

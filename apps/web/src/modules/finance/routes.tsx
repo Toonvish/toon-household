@@ -21,7 +21,7 @@
  * F's `lazyPage` — hides `.preload` from the router and kills intent preloading). It is also
  * what keeps this file's static import graph clear of the shell (H/CLAUDE.md "A module owns
  * its layout route and its static import graph stays shell-free"): the screens import the
- * module `PageHeader`, which imports `PhoneHeaderRow` from the layout components, which reach
+ * module `PageHeader`, which imports `ScreenHeader` from the layout components, which reach
  * the registry (`@/modules`). So: never a static screen import, never an import from the
  * layout components, never the module registry in this file. The gate is lazy too.
  *
@@ -84,6 +84,8 @@ const financeGateRoute = createRoute({
 const overviewRoute = createRoute({
   getParentRoute: () => financeGateRoute,
   path: "/",
+  // `?settle=1`: the create sheet's "Ausgleich" opens the settle dialog.
+  validateSearch: (search: Record<string, unknown>) => pick(search, ["settle"]),
   component: lazyRouteComponent(() => import("./features/overview/OverviewPage"), "OverviewPage"),
 });
 

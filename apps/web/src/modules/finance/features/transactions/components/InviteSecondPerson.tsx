@@ -9,7 +9,7 @@
  * destination are identical in both, and only the sheet has anything extra to do on the way out.
  */
 import { UserPlus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useT } from "@/lib/i18n";
 import { AppLink } from "@/lib/nav";
@@ -29,8 +29,8 @@ export function InviteSecondPerson({ onNavigate, className }: InviteSecondPerson
       title={t("finance.nav.household")}
       description={t("finance.settings.household.invite")}
       action={
-        <AppLink to="/settings" onClick={onNavigate} className="w-full">
-          <Button fullWidth>{t("finance.settings.household.manage")}</Button>
+        <AppLink to="/settings" onClick={onNavigate} className={buttonClasses({ fullWidth: true })}>
+          {t("finance.settings.household.manage")}
         </AppLink>
       }
     />

@@ -3,7 +3,7 @@
  *
  * Route map (all below `householdScopedRoute`, so an active household is guaranteed):
  *   /calendar                            layout: moduleLayoutComponent("calendar") (RequireModule)
- *     /                                  Übersicht            features/agenda/AgendaPage
+ *     /                                  Agenda               features/agenda/AgendaPage
  *     /month?month=YYYY-MM&day=YYYY-MM-DD  Monat              features/month/MonthPage
  *     /tasks                             Aufgaben             features/tasks/TasksPage
  *     /new?kind=&date=                   Neu                  features/entries/NewEntryPage

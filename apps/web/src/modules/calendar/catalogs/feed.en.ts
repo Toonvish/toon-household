@@ -3,11 +3,7 @@ import type { CalendarFeedCatalog } from "./feed.de.ts";
 
 export const calendarFeedEn: LocaleCatalog<CalendarFeedCatalog> = {
   "calendar.feed.title": "Calendar feed",
-  "calendar.feed.description": "The household's dates in your phone's calendar.",
   "calendar.feed.offline": "The calendar feed needs a connection.",
-
-  "calendar.feed.agendaLink": "Calendar feed",
-  "calendar.feed.agendaHint": "Dates in your phone's calendar",
 
   "calendar.feed.intro":
     "With a feed link, the calendar on your phone shows the household's events, tasks, car bookings and pickup days. It keeps itself up to date. You can't change anything there, only here in the app.",

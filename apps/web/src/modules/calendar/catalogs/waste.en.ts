@@ -8,10 +8,6 @@ export const calendarWasteEn: LocaleCatalog<CalendarWasteCatalog> = {
   "calendar.waste.type.waste_paper": "Paper bin",
   "calendar.waste.type.waste_tree": "Christmas tree",
   "calendar.waste.withCleaning": "{label} + cleaning",
-  "calendar.waste.tonight": "Put out tonight",
-
-  "calendar.waste.title": "Waste collection",
-  "calendar.waste.description": "The City of Hattingen's pickup dates for your district, right in the calendar.",
 
   "calendar.waste.settings.title": "Settings",
   "calendar.waste.settings.provider": "Provider",
@@ -33,7 +29,6 @@ export const calendarWasteEn: LocaleCatalog<CalendarWasteCatalog> = {
     "Import the City of Hattingen's waste calendar: pick your district, done. The pickup dates then show up in the calendar.",
 
   "calendar.waste.import.open": "Import waste calendar",
-  "calendar.waste.import.action": "Import",
   "calendar.waste.import.title": "Import waste calendar",
   "calendar.waste.import.source": "Source",
   "calendar.waste.import.sourceUrl": "City website",

@@ -1,5 +1,5 @@
 /**
- * Bearbeiten (`/calendar/entries/$entryId/edit`, design §4.5; plan m8 P7, P8): the stored series as a draft, the
+ * Bearbeiten (`/calendar/entries/$entryId/edit`, plan m8 P7, P8): the stored series as a draft, the
  * kind fixed; the PATCH carries every field but `kind` and the server validates the merged entry. An imported
  * waste entry edits only its note and who puts the bin out.
  */
@@ -9,7 +9,7 @@ import { ConfirmDialog, ErrorState, Skeleton } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useRouteParam } from "@/lib/nav";
 import { useCanMutate } from "@/lib/session";
-import { BackLink, CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
+import { CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
 import { entryTitle } from "@/modules/calendar/lib/format";
 import { useCalendarContext, useCalendarMembers, useCars } from "@/modules/calendar/lib/hooks";
 import { memberMap } from "@/modules/calendar/lib/people";
@@ -52,13 +52,13 @@ export function EditEntryPage() {
   const header = (title: string) => (
     <CalendarPageHeader
       title={title}
-      above={<BackLink to="/calendar/entries/$entryId" params={{ entryId }} label={t("calendar.common.back")} />}
+      back={{ to: "/calendar/entries/$entryId", params: { entryId }, label: t("calendar.common.back") }}
     />
   );
 
   if (query.isPending || (query.data && editor.state === null)) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-5">
         {header(t("calendar.entries.edit.title"))}
         <Skeleton lines={6} />
       </div>
@@ -66,7 +66,7 @@ export function EditEntryPage() {
   }
   if (query.isError) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-5">
         {header(t("calendar.entries.edit.title"))}
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       </div>
@@ -79,7 +79,7 @@ export function EditEntryPage() {
   const carName = cars.find((car) => car.id === state.resourceId)?.name ?? "";
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col gap-5">
       {header(imported ? entryTitle(query.data) : t("calendar.entries.edit.title"))}
       <EntryForm
         state={state}

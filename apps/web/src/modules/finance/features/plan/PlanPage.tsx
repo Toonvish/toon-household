@@ -1,8 +1,8 @@
 import { currentPeriod } from "@toon/shared";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { useRequiredHouseholdId } from "@/lib/session";
+import { PageHeader } from "@/modules/finance/components/PageHeader";
 import { FixedCostItemList } from "./components/FixedCostItemList";
 import { IncomeList } from "./components/IncomeList";
 import { PlanPeriodList } from "./components/PlanPeriodList";
@@ -11,11 +11,8 @@ import { RecalculateDialog } from "./components/RecalculateDialog";
 import { useBookedPeriods, useHouseholdMembers, usePlan } from "./lib/queries";
 
 /**
- * `/plan` — sidebar destination, reachable on mobile via `FixedCostCard` on
- * `/` (docs/spec.md §4.6). `PlanSummary`'s own `CardHeader` carries the
- * screen's title, so there is no separate `PageHeader` here. On phones the screen still opens with
- * the shell's `PhoneHeaderRow` (household + module chips, SPEC D6/§5), also while loading and in
- * the error state: the TopBar is gone, so this row is the only way to switch module or household.
+ * `/finance/plan` — Fixkosten (docs/spec.md §4.6): what the plan books each month, what it is made of, and what it has
+ * booked. Two columns from `md` up.
  */
 export function PlanPage() {
   const householdId = useRequiredHouseholdId();
@@ -27,7 +24,7 @@ export function PlanPage() {
   if (plan.isPending || members.isLoading) {
     return (
       <div className="flex flex-col gap-4">
-        <PhoneHeaderRow />
+        <PageHeader />
         <LoadingBlock />
       </div>
     );
@@ -35,7 +32,7 @@ export function PlanPage() {
   if (plan.isError || !plan.data) {
     return (
       <div className="flex flex-col gap-4">
-        <PhoneHeaderRow />
+        <PageHeader />
         <ErrorState error={plan.error} onRetry={() => void plan.refetch()} />
       </div>
     );
@@ -43,19 +40,25 @@ export function PlanPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PhoneHeaderRow />
-      <PlanSummary householdId={householdId} plan={plan.data} members={members} />
-      <FixedCostItemList householdId={householdId} items={plan.data.items} currentPeriod={period} />
-      <IncomeList householdId={householdId} incomes={plan.data.incomes} members={members} currentPeriod={period} />
-      <PlanPeriodList
-        householdId={householdId}
-        bookedTransactions={booked.data?.items ?? []}
-        isLoading={booked.isPending}
-        isError={booked.isError}
-        onRetry={() => void booked.refetch()}
-        pendingPeriods={plan.data.pendingPeriods}
-      />
-      <RecalculateDialog householdId={householdId} />
+      <PageHeader />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <PlanSummary householdId={householdId} plan={plan.data} members={members} />
+          <PlanPeriodList
+            householdId={householdId}
+            bookedTransactions={booked.data?.items ?? []}
+            isLoading={booked.isPending}
+            isError={booked.isError}
+            onRetry={() => void booked.refetch()}
+            pendingPeriods={plan.data.pendingPeriods}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <FixedCostItemList householdId={householdId} items={plan.data.items} currentPeriod={period} />
+          <IncomeList householdId={householdId} incomes={plan.data.incomes} members={members} currentPeriod={period} />
+          <RecalculateDialog householdId={householdId} />
+        </div>
+      </div>
     </div>
   );
 }

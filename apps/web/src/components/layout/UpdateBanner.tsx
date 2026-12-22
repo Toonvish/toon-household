@@ -31,7 +31,7 @@ export function UpdateBanner() {
       <button
         type="button"
         onClick={apply}
-        className="rounded-lg border border-brand/40 bg-surface px-2.5 py-1 font-semibold text-brand hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="min-h-9 rounded-full bg-brand px-4 font-semibold text-brand-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {t("common.updateBanner.reload")}
       </button>

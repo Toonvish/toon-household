@@ -21,9 +21,10 @@ import { X } from "lucide-react";
 import type { TransactionListQuery, TransactionOriginValue, TxKindValue } from "@toon/shared";
 import { useSearchParams } from "@/lib/navigation";
 import { useT } from "@/lib/i18n";
-import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { Dialog } from "@/components/ui/Dialog";
+import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useCategoriesForPicker, useTagSuggestions } from "../lib/queries";
 import { TX_KIND_LABEL_KEYS, TX_KINDS, translateKind } from "../lib/kinds";
@@ -200,27 +201,34 @@ export function TransactionFilterPanel({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={t("finance.transactions.filter.title")} size="lg">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={t("finance.transactions.filter.title")}
+      size="lg"
+      footer={
+        <>
+          <Button variant="secondary" onClick={reset}>
+            {t("finance.common.filterReset")}
+          </Button>
+          <Button onClick={onClose}>{t("finance.common.close")}</Button>
+        </>
+      }
+    >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-fg">
-            {t("finance.common.from")}
-            <input
-              type="date"
-              value={filters.from ?? ""}
-              onChange={(event) => setFilters({ ...filters, from: event.currentTarget.value || undefined })}
-              className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-fg shadow-soft focus:border-brand focus:outline-2 focus:outline-brand/40"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-fg">
-            {t("finance.common.to")}
-            <input
-              type="date"
-              value={filters.to ?? ""}
-              onChange={(event) => setFilters({ ...filters, to: event.currentTarget.value || undefined })}
-              className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-fg shadow-soft focus:border-brand focus:outline-2 focus:outline-brand/40"
-            />
-          </label>
+          <Input
+            type="date"
+            label={t("finance.common.from")}
+            value={filters.from ?? ""}
+            onChange={(event) => setFilters({ ...filters, from: event.currentTarget.value || undefined })}
+          />
+          <Input
+            type="date"
+            label={t("finance.common.to")}
+            value={filters.to ?? ""}
+            onChange={(event) => setFilters({ ...filters, to: event.currentTarget.value || undefined })}
+          />
         </div>
 
         <Select
@@ -260,41 +268,24 @@ export function TransactionFilterPanel({
         />
 
         {(tags.data?.items.length ?? 0) > 0 ? (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-fg">{t("finance.transactions.filter.tags")}</span>
-            <ul className="flex flex-wrap gap-1.5">
-              {tags.data?.items.map((tag) => {
-                const active = selectedTagIds.has(tag.id);
-                return (
-                  <li key={tag.id}>
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleTag(tag.id)}
-                      className={cn(
-                        "min-h-8 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150",
-                        active
-                          ? "border-brand bg-brand-soft text-brand-soft-fg"
-                          : "border-line bg-surface text-fg hover:border-line-strong",
-                      )}
-                    >
-                      {tag.name}
-                    </button>
-                  </li>
-                );
-              })}
+          <div role="group" aria-label={t("finance.transactions.filter.tags")} className="flex flex-col gap-2">
+            <span aria-hidden="true" className="text-control font-medium text-fg">
+              {t("finance.transactions.filter.tags")}
+            </span>
+            <ul className="flex flex-wrap gap-2">
+              {tags.data?.items.map((tag) => (
+                <li key={tag.id}>
+                  <Chip
+                    label={tag.name}
+                    selected={selectedTagIds.has(tag.id)}
+                    onSelect={() => toggleTag(tag.id)}
+                    className="min-h-11"
+                  />
+                </li>
+              ))}
             </ul>
           </div>
         ) : null}
-
-        <div className="flex flex-col gap-2 border-t border-line pt-4 sm:flex-row-reverse">
-          <Button onClick={onClose} fullWidth>
-            {t("finance.common.close")}
-          </Button>
-          <Button variant="secondary" onClick={reset} fullWidth>
-            {t("finance.common.filterReset")}
-          </Button>
-        </div>
       </div>
     </Dialog>
   );
@@ -358,16 +349,17 @@ export function ActiveFilterChips({
   if (chips.length === 0) return null;
 
   return (
-    <ul className="scroll-x no-scrollbar flex gap-1.5 pb-1">
+    <ul className="scroll-x no-scrollbar bleed-gutter-inset flex gap-2">
       {chips.map((chip) => (
         <li key={chip.key} className="shrink-0">
           <button
             type="button"
             onClick={chip.onRemove}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tone-soft pr-3 pl-4 text-control font-semibold text-tone-soft-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
             {chip.label}
-            <X aria-hidden="true" className="size-3.5" />
+            <X aria-hidden="true" className="size-4" />
+            <span className="sr-only">{t("finance.common.remove")}</span>
           </button>
         </li>
       ))}

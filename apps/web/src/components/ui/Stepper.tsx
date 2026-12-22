@@ -55,7 +55,7 @@ export function Stepper({
   const delta = typeof step === "function" ? step(value) : step;
 
   return (
-    <div className={cn("inline-flex items-center rounded-control border border-line bg-surface-inset", className)}>
+    <div className={cn("inline-flex items-center rounded-full bg-well", className)}>
       {srLabel != null ? (
         <span id={labelId} className="sr-only">
           {srLabel}
@@ -64,7 +64,7 @@ export function Stepper({
       <button
         type="button"
         className={cn(
-          "flex items-center justify-center rounded-l-control text-fg-muted hover:text-fg disabled:opacity-40",
+          "flex items-center justify-center rounded-full text-fg-muted hover:text-fg disabled:opacity-40",
           buttonSizes[size],
         )}
         onClick={() => onChange(Math.max(min, value - delta))}
@@ -83,7 +83,7 @@ export function Stepper({
       <button
         type="button"
         className={cn(
-          "flex items-center justify-center rounded-r-control text-fg-muted hover:text-fg disabled:opacity-40",
+          "flex items-center justify-center rounded-full text-fg-muted hover:text-fg disabled:opacity-40",
           buttonSizes[size],
         )}
         onClick={() => onChange(Math.min(max, value + delta))}

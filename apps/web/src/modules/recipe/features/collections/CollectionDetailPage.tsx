@@ -1,5 +1,5 @@
 /**
- * CollectionDetailPage — the recipes of one collection in their stored order, with
+ * CollectionDetailPage: the recipes of one collection in their stored order, with
  * add/remove and touch-friendly reordering (up/down buttons, never drag & drop).
  *
  * Reordering is optimistic in the local list and then persisted by
@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, ListPlus, Pencil, Save, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { UpdateCollectionRequestSchema, type RecipeListItem } from "@toon/shared";
 import {
+  ActionMenu,
   Button,
   ConfirmDialog,
   Dialog,
@@ -22,7 +23,7 @@ import {
   Textarea,
   buttonClasses,
 } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
@@ -67,7 +68,10 @@ export default function CollectionDetailPage() {
   if (query.isPending) {
     return (
       <>
-        <PhoneHeaderRow />
+        <ScreenHeader
+          title={t("recipe.collections.title")}
+          back={{ to: "/recipe/collections", label: t("recipe.collectionDetail.backToList") }}
+        />
         <LoadingBlock label={t("recipe.collectionDetail.loading")} />
       </>
     );
@@ -76,7 +80,10 @@ export default function CollectionDetailPage() {
   if (query.isError || !query.data) {
     return (
       <>
-        <PhoneHeaderRow />
+        <ScreenHeader
+          title={t("recipe.collections.title")}
+          back={{ to: "/recipe/collections", label: t("recipe.collectionDetail.backToList") }}
+        />
         <ErrorState
           error={query.error}
           onRetry={() => void query.refetch()}
@@ -110,38 +117,34 @@ export default function CollectionDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PhoneHeaderRow />
-      <header className="flex flex-col gap-2">
-        <AppLink to="/recipe/collections" className="text-sm text-fg-muted hover:text-fg">
-          {t("recipe.collectionDetail.backLink")}
-        </AppLink>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg lg:text-display-3xl lg:leading-[1.1]">
-              {collection.name}
-            </h1>
-            {collection.description ? <p className="mt-1 text-fg-muted">{collection.description}</p> : null}
-            <p className="mt-1 text-sm text-fg-subtle">{t("recipe.count.recipes", { count: order.length })}</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setAddOpen(true)} leftIcon={<ListPlus className="size-4" />}>
-              {t("recipe.collectionDetail.addRecipes")}
-            </Button>
+      <ScreenHeader
+        title={collection.name}
+        meta={order.length}
+        description={collection.description ?? undefined}
+        back={{ to: "/recipe/collections", label: t("recipe.collectionDetail.backToList") }}
+        actions={
+          <>
             <IconButton
-              label={t("recipe.collectionDetail.editLabel")}
-              icon={<Pencil />}
-              variant="surface"
-              onClick={() => setEditOpen(true)}
+              label={t("recipe.collectionDetail.addRecipes")}
+              icon={<ListPlus />}
+              onClick={() => setAddOpen(true)}
             />
-            <IconButton
-              label={t("recipe.collectionDetail.deleteLabel")}
-              icon={<Trash2 />}
-              variant="danger"
-              onClick={() => setConfirmDelete(true)}
+            <ActionMenu
+              title={collection.name}
+              triggerVariant="ghost"
+              items={[
+                { label: t("recipe.collectionDetail.editLabel"), icon: <Pencil />, onSelect: () => setEditOpen(true) },
+                {
+                  label: t("recipe.collectionDetail.deleteLabel"),
+                  icon: <Trash2 />,
+                  variant: "danger",
+                  onSelect: () => setConfirmDelete(true),
+                },
+              ]}
             />
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <p aria-live="polite" className="sr-only">
         {status}
@@ -159,39 +162,35 @@ export default function CollectionDetailPage() {
           }
         />
       ) : (
-        <ol className="flex flex-col divide-y divide-line">
+        <ol className="mx-auto flex w-full max-w-3xl flex-col gap-2">
           {order.map((recipe, index) => (
-            <li key={recipe.id} className="flex items-center gap-1">
-              <span className="w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-fg-subtle">
+            <li key={recipe.id} className="flex items-center gap-1 rounded-card bg-surface py-1 pr-1 pl-3">
+              <span className="w-5 shrink-0 max-[23.5rem]:sr-only text-sm font-semibold tabular-nums text-fg-muted">
                 {index + 1}
               </span>
-              {/*
-                The shared row (also the library list, the plan picker, `ListRecipesPanel`)
-                owns its own thumbnail/title/meta layout and its own `useIsWideViewport()`
-                density split — this page only adds the position number and the three
-                reorder/remove controls around it, never a second row implementation.
-              */}
               <RecipeEditorialRow recipe={recipe} className="min-w-0 flex-1" />
-              <div className="flex shrink-0 items-center gap-1">
-                <IconButton
-                  label={t("recipe.collectionDetail.moveUpLabel", { title: recipe.title })}
-                  icon={<ArrowUp />}
-                  size="sm"
-                  onClick={() => move(index, -1)}
-                  disabled={index === 0 || reorder.isPending}
-                />
-                <IconButton
-                  label={t("recipe.collectionDetail.moveDownLabel", { title: recipe.title })}
-                  icon={<ArrowDown />}
-                  size="sm"
-                  onClick={() => move(index, 1)}
-                  disabled={index === order.length - 1 || reorder.isPending}
-                />
+              {/* Up and down stand on top of each other on a phone: side by side they would leave the title no room. */}
+              <div className="flex shrink-0 items-center">
+                <div className="flex flex-col sm:flex-row">
+                  <IconButton
+                    label={t("recipe.collectionDetail.moveUpLabel", { title: recipe.title })}
+                    icon={<ArrowUp />}
+                    size="sm"
+                    onClick={() => move(index, -1)}
+                    disabled={index === 0 || reorder.isPending}
+                  />
+                  <IconButton
+                    label={t("recipe.collectionDetail.moveDownLabel", { title: recipe.title })}
+                    icon={<ArrowDown />}
+                    size="sm"
+                    onClick={() => move(index, 1)}
+                    disabled={index === order.length - 1 || reorder.isPending}
+                  />
+                </div>
                 <IconButton
                   label={t("recipe.collectionDetail.removeLabel", { title: recipe.title })}
                   icon={<X />}
-                  size="sm"
-                  variant="danger"
+                  className="text-fg-muted"
                   onClick={async () => {
                     try {
                       await removeRecipe.mutateAsync({
@@ -385,11 +384,19 @@ function AddRecipesDialog({
             {recipes.map((recipe) => {
               const already = existingIds.includes(recipe.id);
               return (
-                <li key={recipe.id} className="relative">
+                <li key={recipe.id}>
                   <RecipeEditorialRow
                     recipe={recipe}
                     as="button"
                     className={already ? "pointer-events-none opacity-60" : undefined}
+                    note={
+                      already ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-brand-text">
+                          <Check aria-hidden="true" className="size-4" />
+                          {t("recipe.collectionDetail.included")}
+                        </span>
+                      ) : undefined
+                    }
                     onSelect={
                       already
                         ? undefined
@@ -403,12 +410,6 @@ function AddRecipesDialog({
                           }
                     }
                   />
-                  {already ? (
-                    <span className="pointer-events-none absolute top-3.5 right-2 inline-flex items-center gap-1 text-sm text-success">
-                      <Check aria-hidden="true" className="size-4" />
-                      {t("recipe.collectionDetail.included")}
-                    </span>
-                  ) : null}
                 </li>
               );
             })}

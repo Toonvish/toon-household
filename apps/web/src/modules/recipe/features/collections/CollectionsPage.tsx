@@ -1,11 +1,11 @@
 /**
- * CollectionsPage — list and create collections ("Sammlungen") of the active household.
+ * CollectionsPage: list and create collections ("Sammlungen") of the active household.
  */
 import { useState } from "react";
-import { FolderPlus, Library, Plus } from "lucide-react";
+import { ChevronRight, FolderPlus, Library, Plus } from "lucide-react";
 import { CreateCollectionRequestSchema } from "@toon/shared";
-import { Button, Card, Dialog, EmptyState, ErrorState, Input, Skeleton, Textarea } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { Button, Card, Dialog, EmptyState, ErrorState, IconButton, Input, Skeleton, Textarea } from "@/components/ui";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
@@ -21,21 +21,14 @@ export default function CollectionsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PhoneHeaderRow />
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg lg:text-display-3xl lg:leading-[1.1]">
-            {t("recipe.collections.title")}
-          </h1>
-          <p className="text-sm text-fg-muted">{t("recipe.collections.subtitle")}</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="size-4" />}>
-          {t("recipe.collections.create")}
-        </Button>
-      </header>
+      <ScreenHeader
+        actions={
+          <IconButton label={t("recipe.collections.create")} icon={<Plus />} onClick={() => setCreateOpen(true)} />
+        }
+      />
 
       {collections.isPending ? (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((index) => (
             <li key={index}>
               <Card padding="md" className="flex flex-col gap-2">
@@ -59,21 +52,27 @@ export default function CollectionsPage() {
           }
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(collections.data ?? []).map((collection) => (
             <li key={collection.id} className="flex">
               <AppLink
                 to="/recipe/collections/$collectionId"
                 params={{ collectionId: collection.id }}
-                className="flex w-full flex-col gap-1 rounded-card border border-line bg-surface p-4 text-fg transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex w-full items-center gap-3.5 rounded-card bg-surface p-4 text-fg transition-transform duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <span className="font-display text-display-md font-medium">{collection.name}</span>
-                {collection.description ? (
-                  <span className="line-clamp-2 text-sm text-fg-muted">{collection.description}</span>
-                ) : null}
-                <span className="mt-auto pt-2 text-sm tabular-nums text-fg-subtle">
-                  {t("recipe.count.recipes", { count: collection.recipeCount ?? 0 })}
+                <span className="grid size-12 shrink-0 place-items-center rounded-control bg-tone-soft text-tone-soft-fg">
+                  <Library aria-hidden="true" className="size-5.5" />
                 </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-item font-bold break-words hyphens-auto">{collection.name}</span>
+                  {collection.description ? (
+                    <span className="line-clamp-2 text-sm text-fg-muted">{collection.description}</span>
+                  ) : null}
+                  <span className="text-sm text-fg-muted">
+                    {t("recipe.count.recipes", { count: collection.recipeCount ?? 0 })}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
               </AppLink>
             </li>
           ))}

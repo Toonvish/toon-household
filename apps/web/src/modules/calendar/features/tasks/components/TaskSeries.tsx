@@ -1,16 +1,16 @@
 import type { CalendarEntry, CalendarMember } from "@toon/shared";
 import { Repeat } from "lucide-react";
 import { Card, EmptyState } from "@/components/ui";
+import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { AppLink } from "@/lib/nav";
-import { PersonDot } from "@/modules/calendar/components/PersonDot";
 import { entryTitle, formatShortDate } from "@/modules/calendar/lib/format";
 import { memberName, type MemberMap } from "@/modules/calendar/lib/people";
 import { nextAssignment, rhythmLabel } from "@/modules/calendar/lib/rhythm";
 
 /**
- * Aufgaben "Wiederkehrend" (design §4.4): every task series with its rhythm in words, its next date and person,
+ * Aufgaben "Wiederkehrend": every task series with its rhythm in words, its next date and person,
  * and a rotation's order with the next one marked. Every series is listed, also one with no date in sight
  * (`GET /entries`, plan m8 P9b).
  */
@@ -27,23 +27,23 @@ export function TaskSeries({
   const byId: MemberMap = new Map(members.map((member) => [member.userId, member]));
   return (
     <section aria-labelledby="calendar-tasks-recurring" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-tasks-recurring" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-tasks-recurring" className="px-1 font-display text-display-md font-bold">
         {t("calendar.tasks.recurring")}
       </h2>
       {entries.length === 0 ? (
         <EmptyState icon={<Repeat />} title={t("calendar.tasks.recurringEmpty")} />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-1.5">
           {entries.map((entry) => {
             const next = nextAssignment(entry, today);
             return (
               <li key={entry.id}>
-                <Card padding="sm" className="flex min-w-0 flex-col gap-1.5">
+                <Card className="relative flex min-w-0 flex-col gap-1">
                   <AppLink
                     to="/calendar/entries/$entryId"
                     params={{ entryId: entry.id }}
                     search={next ? { date: next.date } : undefined}
-                    className="font-medium break-words text-fg hover:underline"
+                    className="text-item font-semibold break-words after:absolute after:inset-0 after:rounded-card"
                   >
                     {entryTitle(entry)}
                   </AppLink>
@@ -59,19 +59,22 @@ export function TaskSeries({
                     </p>
                   ) : null}
                   {entry.assigneeMode === "rotate" ? (
-                    <div className="flex flex-wrap items-center gap-1.5" aria-label={t("calendar.tasks.rotationOrder")}>
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 pt-2"
+                      aria-label={t("calendar.tasks.rotationOrder")}
+                    >
                       {entry.assigneeIds.map((id, index) => (
                         <span
                           key={id}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm",
+                            "inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-sm",
                             next?.userId === id
-                              ? "border-brand bg-brand-soft font-semibold text-brand-soft-fg"
-                              : "border-line text-fg-muted",
+                              ? "bg-tone-soft font-semibold text-tone-soft-fg"
+                              : "bg-well text-fg-muted",
                           )}
                         >
+                          <Avatar name={memberName(byId, id)} colorIndex={byId.get(id)?.colorIndex ?? 1} size="xs" />
                           <span className="tabular-nums">{index + 1}.</span>
-                          <PersonDot colorIndex={byId.get(id)?.colorIndex ?? 1} />
                           {memberName(byId, id)}
                         </span>
                       ))}

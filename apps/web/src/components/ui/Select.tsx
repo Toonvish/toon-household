@@ -58,7 +58,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           ref={ref}
           required={required}
           {...aria}
-          className={cn(controlClasses, size === "lg" ? "min-h-13" : "min-h-11", "appearance-none pr-10", className)}
+          className={cn(controlClasses, size === "lg" ? "min-h-15" : "min-h-13", "appearance-none pr-10", className)}
           {...rest}
         >
           {placeholder ? (

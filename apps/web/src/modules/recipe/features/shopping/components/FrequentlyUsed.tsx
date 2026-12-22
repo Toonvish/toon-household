@@ -1,28 +1,13 @@
 /**
- * "Häufig gekauft" — one-tap suggestions, restyled onto the shared `Chip` primitive
- * (R7) and relocated into the desktop right rail (artboard `1d`, §8.1). On a phone
- * it renders `compact`: the bare chip scroller that lives INSIDE the docked add
- * bar (§8.2) — no heading, no hint line, no "Show all" link, because there is no
- * room for them there and the long-press affordance still works without a printed
- * explanation on a screen that small.
+ * "Häufig gekauft": one-tap suggestions as chips, beside the open list on a tablet and below it on a phone.
  *
- * The per-chip `×` is gone: SPEC §4.6 moves hiding to a long-press / right-click,
- * which is exactly what `Chip`'s own `onContextMenu` slot exists for — a real
- * right-click on desktop, and the `contextmenu` event mobile browsers already fire
- * for a press-and-hold, so no extra pointer-handler wiring is needed here (unlike
- * `ShoppingItemTile`, which has no such native event to lean on). A hidden entry
- * keeps its `useCount` (`PATCH …/catalog/:entryId {hidden:true}`), so unhiding it
- * from the "Alle {n} anzeigen" sheet does not reset its rank.
+ * Hiding one is a long press or a right click (`Chip`'s `onContextMenu`: mobile browsers fire `contextmenu` for a
+ * press-and-hold), never an `×` on each chip. A hidden entry keeps its `useCount`, so unhiding it does not reset its rank.
  *
- * Selection (which entries make the row) and display order (how they are sorted)
- * are two different operations, done as two calls — R8. `sortEntriesByFoldedName`
- * runs again inside the "Show all" sheet, this time over the WHOLE catalog.
- *
- * "Alle {n} anzeigen" expands `catalog` — already in the detail payload, so no
- * fetch, and it works offline (R20). Only the "Ausgeblendete anzeigen" toggle
- * INSIDE that sheet reaches the network (`GET …/catalog?includeHidden=1`), and it
- * is a toggle on the sheet's own header row, not a second sheet nested inside the
- * first — two focus traps for one hint sentence would be the wrong trade.
+ * Selection (which entries make the row) and display order (how they are sorted) are two different operations, done as
+ * two calls (R8). `sortEntriesByFoldedName` runs again inside the "Alle {n} anzeigen" sheet, over the WHOLE catalog,
+ * which is already in the detail payload: no fetch, and it works offline (R20). Only "Ausgeblendete anzeigen" INSIDE that
+ * sheet reaches the network, and it is a toggle there, not a second sheet nested in the first.
  */
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -52,19 +37,9 @@ export interface FrequentlyUsedProps {
    * connection rather than opening a confirm whose request can only fail.
    */
   isOnline: boolean;
-  /** The phone bottom bar's bare chip scroller — no heading, no hint, no "Show all". */
-  compact?: boolean;
 }
 
-export function FrequentlyUsed({
-  householdId,
-  listId,
-  catalog,
-  onAdd,
-  canMutate,
-  isOnline,
-  compact = false,
-}: FrequentlyUsedProps) {
+export function FrequentlyUsed({ householdId, listId, catalog, onAdd, canMutate, isOnline }: FrequentlyUsedProps) {
   const t = useT();
   const client = useQueryClient();
   const toast = useToast();
@@ -110,36 +85,18 @@ export function FrequentlyUsed({
     if (canHide) setHideTarget(entry);
   };
 
-  if (compact) {
-    return (
-      <ul aria-label={t("recipe.shopping.frequentlyUsed.heading")} className="scroll-x no-scrollbar flex gap-2">
-        {chips.map((entry) => (
-          <li key={entry.id} className="shrink-0">
-            <Chip
-              label={entry.name}
-              leadingIcon={<Plus aria-hidden="true" className="size-3.5 text-fg-muted" />}
-              disabled={!canMutate}
-              onSelect={() => onAdd(entry)}
-              onContextMenu={onContextMenuFor(entry)}
-            />
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   const allSorted = sortEntriesByFoldedName(catalog);
 
   return (
     <section aria-labelledby="frequently-used-heading" className="flex flex-col gap-3">
-      <div className="flex items-baseline gap-2">
-        <span id="frequently-used-heading" className="font-display text-display-sm font-medium text-fg">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="frequently-used-heading" className="font-display text-display-md font-bold text-fg">
           {t("recipe.shopping.frequentlyUsed.heading")}
-        </span>
+        </h2>
         <button
           type="button"
           onClick={() => setShowAllOpen(true)}
-          className="ml-auto text-xs font-semibold text-brand-hover"
+          className="min-h-11 shrink-0 px-1 text-sm font-semibold text-brand-text"
         >
           {t("recipe.shopping.frequentlyUsed.showAll", { count: catalog.length })}
         </button>
@@ -149,15 +106,16 @@ export function FrequentlyUsed({
           <li key={entry.id}>
             <Chip
               label={entry.name}
-              leadingIcon={<Plus aria-hidden="true" className="size-3.5 text-fg-muted" />}
+              leadingIcon={<Plus aria-hidden="true" className="size-4 text-fg-muted" />}
               disabled={!canMutate}
+              className="min-h-11!"
               onSelect={() => onAdd(entry)}
               onContextMenu={onContextMenuFor(entry)}
             />
           </li>
         ))}
       </ul>
-      {canHide ? <p className="text-xs text-fg-faint">{t("recipe.shopping.frequentlyUsed.hideHint")}</p> : null}
+      {canHide ? <p className="text-sm text-fg-muted">{t("recipe.shopping.frequentlyUsed.hideHint")}</p> : null}
 
       <Dialog
         open={showAllOpen}
@@ -176,8 +134,9 @@ export function FrequentlyUsed({
               <li key={entry.id}>
                 <Chip
                   label={entry.name}
-                  leadingIcon={<Plus aria-hidden="true" className="size-3.5 text-fg-muted" />}
+                  leadingIcon={<Plus aria-hidden="true" className="size-4 text-fg-muted" />}
                   disabled={!canMutate}
+                  className="min-h-11!"
                   onSelect={() => onAdd(entry)}
                   onContextMenu={onContextMenuFor(entry)}
                 />
@@ -195,7 +154,7 @@ export function FrequentlyUsed({
                       disabled={!canHide}
                       title={isOnline ? undefined : t("recipe.shopping.lists.offlineHint")}
                       onClick={() => void setHidden(entry, false)}
-                      className="shrink-0 font-semibold text-brand-hover disabled:pointer-events-none disabled:opacity-55"
+                      className="min-h-11 shrink-0 font-semibold text-brand-text disabled:pointer-events-none disabled:opacity-55"
                     >
                       {t("recipe.shopping.frequentlyUsed.unhide")}
                     </button>

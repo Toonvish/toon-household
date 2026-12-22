@@ -14,7 +14,7 @@
  *    from here would re-enter while a manifest is still evaluating — a TDZ
  *    `ReferenceError` the moment a test imports a manifest first);
  *  - no app shell and no layout barrel (the shell reaches the registry through
- *    `BottomTabBar` → `use-nav-items` → the registry, the same cycle).
+ *    `Dock` → `use-nav-items` → the registry, the same cycle).
  *    `NotFoundPage` is imported as its own file; it imports no layout.
  *
  * `appRoute` therefore has no component here: `router.tsx` attaches `AppLayout`

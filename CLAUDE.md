@@ -60,7 +60,9 @@ token in the URL as the credential like the signed `/uploads` URLs, every feed p
 0018 the stack's Caddy also fronts the separate space-miner game stack on its own optional `SPACE_MINER_HOSTNAME` (D11: a
 second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by the Caddyfile guard test); 0019 Bun 1.5 replaces `tsc`,
 Vite, workbox, `sharp` and `@libsql/client`, and `bun run compile` builds one executable (D7, D11: no Turso, no AVIF/HEIC/TIFF decoding,
-no `db:studio`; what replaced what and what stays third-party is the ADR's table).
+no `db:studio`; what replaced what and what stays third-party is the ADR's table); 0020 the module-first design (replaces D5's look, reworks
+D6; supersedes 0010 and 0016's tab rule: one tone per module, a constant dock with Heute, three modules, Alle and +, section tabs in the header
+band, `ScreenHeader`, the manifest fields `tone`, `sections`, `createActions`, `quickAdd`, `todayBlocks`, `dayItems`, `statusLine`; dark and light).
 
 `docs/EFFECT.md` §1 (E1–E12) is fixed in the same way as D1–D15: it changes only through an ADR, and a task that
 forces a deviation makes the smallest one and records it (ADR 0012, `docs/adr/0012-effect-application-framework.md`).
@@ -141,6 +143,8 @@ after its review fixes and the fix round, `docs/plans/m9-calendar-feed.md` secti
 parity cases of `packages/shared/test/parity/`); `bun run i18n:check` exits 1 by design with 148 classified false positives (`docs/open-work.md` O-5; none in
 the calendar); the gzipped web JS is 470.31 kB in 102 chunks (M9; 462.95 kB at M8, 419.99 kB at E6); `git status --porcelain repos/` is empty.
 After ADR 0019 (Bun 1.5, 2026-12-22): `bun test` 15888 pass, 1 skip, 0 fail; the web JS is 462 kB gzipped in 53 files; `bun run lint` exits 0 with warnings.
+After M10 (module-first design, ADR 0020, 2026-12-22; `docs/plans/m10-module-first-design.md`): `bun test` 15898 pass, 1 skip, 0 fail in 232 files;
+`bun run i18n:check` 152 leftover-German lines, all in comments and recipe vocabulary; the web JS is 474 kB gzipped in 60 files.
 
 ## Layout (as built)
 
@@ -193,7 +197,7 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
   `hooks.ts`, `seed.ts`, `routes/` with `core.index.ts`, `waste.index.ts` and `feed.index.ts`, `services/members.ts`, `services/entries/`,
   `services/waste/` with the pure parser `services/waste/hattingen.ts`, `services/feed/` (M9: `tokens.service.ts`, `feed.service.ts`, the pure
   writer `ics.ts` and mapper `vevent.ts`; the public route `routes/feed-public.ts`, ADR 0017)), web `apps/web/src/modules/calendar/` (manifest, `routes.tsx`,
-  `HomeCard.tsx`, `catalogs/`, `components/`, `lib/`, `features/{agenda,month,tasks,entries,cars,waste,feed}/`). Tests: `packages/shared/test/calendar*.test.ts`,
+  `TodayBlock.tsx`, `StatusLine.tsx`, `catalogs/`, `components/`, `lib/`, `features/{agenda,month,tasks,entries,cars,waste,feed}/`). Tests: `packages/shared/test/calendar*.test.ts`,
   `apps/api/test/calendar-*.test.ts`, `apps/api/test/db-calendar-migration.test.ts`, `apps/api/test/web-contract-calendar.test.ts`, the harness
   `apps/api/test/support/calendar-harness.ts`, the flyer fixture `apps/api/test/fixtures/calendar/hattingen-abfall-2027.pdf` with its recorded
   items `apps/api/test/fixtures/calendar/hattingen-2027.items.json` (`apps/api/test/fixtures/calendar/record-items.ts`), and the web's
@@ -217,14 +221,14 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
   `docs/API.md`, the module docs and `docs/open-work.md` exists).
 - Web: `apps/web/src/{main,app,route-roots,router}.tsx` (`route-roots.tsx` imports no shell and no registry;
   `router.tsx` attaches `AppLayout` = `RequireAuth` + `AppShell` and builds the tree: auth routes,
-  `/households`, `/households/$householdId`, `/settings`, `/` Home, `WEB_MODULES.map((m) => m.route)`),
+  `/households`, `/households/$householdId`, `/settings`, `/` Heute, `/modules` Alle Module, `WEB_MODULES.map((m) => m.route)`),
   `apps/web/src/lib/` (`runtime.ts` and `api-client.ts` (E6, below), `api`, `queries`, `query-client`, `session.tsx`, `persist`, `nav.tsx`, `permissions.ts`,
   `share.ts`, `i18n/` with the core catalogs), `apps/web/src/components/ui/` (toon-recipe's primitives, the only
-  ones), `apps/web/src/components/layout/` (AppShell, BottomTabBar, SideNav, ModuleSwitcher, PhoneHeaderRow,
-  nav items), `apps/web/src/core/features/{auth,home,households,settings}/`,
-  `apps/web/src/modules/{index,catalogs,persist,types,enabled}.ts`, `apps/web/src/styles/{theme,index,fonts}.css`;
+  ones), `apps/web/src/components/layout/` (`AppShell`, `Dock`, `SideRail`, `ScreenHeader`, `CreateSheet`,
+  `nav-items.ts`; ADR 0020), `apps/web/src/core/features/{auth,home,households,settings}/`,
+  `apps/web/src/modules/{index,catalogs,persist,types,enabled,day-items}.ts`, `apps/web/src/styles/{theme,index,fonts}.css`;
   the web modules `apps/web/src/modules/recipe/` and `apps/web/src/modules/finance/` (manifest, `routes.tsx`,
-  `HomeCard.tsx`, `catalogs/`, `lib/`, `features/`). Nothing lives under `apps/web/src/features/` (SPEC §3). Web
+  the Heute blocks, `StatusLine.tsx`, `catalogs/`, `lib/`, `features/`). Nothing lives under `apps/web/src/features/` (SPEC §3). Web
   tests are co-located `*.test.ts(x)` under `apps/web/tsconfig.test.json`. PWA: `apps/web/pwa-manifest.ts`,
   `apps/web/public/icons/` and `apps/web/public/favicon.svg` (from `scripts/icons.ts`).
 - CI and deploy: `.github/workflows/ci.yml` (verify job with a poppler step and SHA-pinned actions; the
@@ -824,7 +828,7 @@ ones; the module gotchas are indexed below and live in the module docs.
   is built in `modules/<id>/routes.tsx` with `getParentRoute: () => householdScopedRoute` from
   `apps/web/src/route-roots.tsx`, which imports neither `@/modules` nor the shell; `AppLayout` is attached in
   `apps/web/src/router.tsx` via `appRoute.update({ component })`. Nothing the manifest imports statically
-  (`index.ts`, `routes.tsx`, `HomeCard.tsx`, catalogs, `offline.ts`, the `settingsSections` and `enableDialog`
+  (`index.ts`, `routes.tsx`, the Heute blocks, `StatusLine.tsx`, quick-add, `lib/day-items.ts`, catalogs, `offline.ts`, the `settingsSections` and `enableDialog`
   components) may import `@/modules`, `@/components/layout` or `use-nav-items`: the registry would re-enter a
   manifest that is still evaluating (TDZ `ReferenceError` when a test imports the manifest first). Screens are
   `lazyRouteComponent`s, which keeps them out of that graph. `apps/web/src/modules/recipe/manifest.test.ts`,
@@ -838,21 +842,25 @@ ones; the module gotchas are indexed below and live in the module docs.
   Pinned by `apps/web/src/lib/query-client.test.ts`.
 - **`ActionMenu` has `renderTrigger` and `item.current`.** `renderTrigger(props)`
   (`apps/web/src/components/ui/ActionMenu.tsx`) replaces the icon button with the caller's element (spread
-  `props`; the phone module chip is one); a `current` item is the brand-soft row with `aria-current="true"` and a
-  check. Both are optional.
-  No test pins them; `apps/web/src/components/layout/ModuleSwitcher.tsx` is the `renderTrigger` caller.
-- **Every shell screen renders `PhoneHeaderRow` itself** (no global top bar, ADR 0010): the recipe screens
-  (guard `apps/web/src/modules/recipe/phone-header.test.ts`, reading `routes.tsx` for the screen list; the detail
-  is exempt: its hero owns the top edge), finance's (`apps/web/src/modules/finance/phone-header.test.ts` and its
-  `PageHeader`), the calendar's (`apps/web/src/modules/calendar/phone-header.test.ts` and its `CalendarPageHeader`), and the core's Home, Settings, Gruppen and Gruppe detail
-  (`apps/web/src/core/features/phone-header.test.ts`). It is a `<header data-app-shell>`: `print.css` hides it.
-- **The design-system test is the Table D gate (M4-T08).** `apps/web/src/styles/design-system.test.ts` makes the
-  design greps permanent: the four `apps/web/src/styles/theme.css` blocks define the same 50 tokens (39 plus the calendar's eleven, ADR 0016,
-  `apps/web/src/styles/calendar-tokens.test.ts`), no
-  `fonts.googleapis`, arbitrary `text-[…]` sizes only where the pinned record says (the 34 inherited toon-recipe
-  hits in 17 files; a cleanup edits the record in the same commit), `bottom-0` only on the tab bar and the recipe
-  hero overlay, no `font-display` beside `font-semibold`, no bare `1fr` track in an arbitrary grid template, text
-  arrows only on the four pinned catalog lines, `data-app-shell` only on header/nav/aside. A new violation fails
+  `props`; the members' faces of `apps/web/src/core/features/households/HouseholdSwitcher.tsx` are one); a `current` item is the brand-soft
+  row with `aria-current="true"` and a check. Both are optional. No test pins them.
+- **Every shell screen starts with `ScreenHeader` (ADR 0020).** `<main>` has no top padding, so a screen without it runs under the status
+  bar; on a detail screen it also carries the only way back (`back`), because the dock shows on top-level screens only (`isTopScreen`). The
+  recipe detail and the cook mode own their top edge instead. It is a `<header data-app-shell>`: `print.css` hides it. Guards:
+  `apps/web/src/core/features/screen-header.test.ts` and one per module (`apps/web/src/modules/recipe/phone-header.test.ts`,
+  `apps/web/src/modules/finance/phone-header.test.ts`, `apps/web/src/modules/calendar/phone-header.test.ts`).
+- **A screen never names a tone (ADR 0020).** The shell puts the active module's `tone` on `<html data-tone>` and Heute, Alle and the + sheet put
+  one on single blocks; components use `bg-brand`, `bg-band`, `text-brand-text`, never `lime` or a hex. A custom property is computed where it
+  is DECLARED, so the rules that derive `--brand*` and `--band*` in `apps/web/src/styles/theme.css` are written on `[data-tone]` as well as
+  `:root`; a token derived from `--tone` anywhere else keeps the outer tone. Sheets render at the end of `<body>` and take the tone of `<html>`.
+  Two modules never share one, and every text pair is at least 4.5:1 in both themes: `apps/web/src/components/layout/nav-items.test.ts`,
+  `apps/web/src/styles/tone-tokens.test.ts`.
+- **A font-size and a colour token must not share a name.** Both become `text-<name>`: a size called `dock` beside the colour `dock` made the
+  dock's labels invisible. The smallest size is `text-micro`.
+- **The design-system test is the Table D gate (M4-T08, pins of ADR 0020).** `apps/web/src/styles/design-system.test.ts` makes the
+  design greps permanent: the four `apps/web/src/styles/theme.css` blocks define the same 66 tokens, no
+  `fonts.googleapis`, no arbitrary `text-[…]` size, `bottom-0` only on the dock, `font-display` never with another weight than `font-bold` (the one weight shipped), no bare `1fr` track in an arbitrary grid
+  template, no arrow glyphs as text, `data-app-shell` only on header/nav/aside. A new violation fails
   `bun test` with file:line and the rule; never relax a rule to get green. Table D is in plan
   `docs/plans/m4-design-pass.md` §2.
 - **Hand-written utilities beat breakpoint variants.** `.px-gutter`, `.bleed-gutter`, `.bleed-gutter-inset`,
@@ -860,10 +868,11 @@ ones; the module gotchas are indexed below and live in the module docs.
   generates, so `lg:mx-0` / `lg:px-8` cannot override them (a media query adds no specificity); change the
   `--gutter` variable (`lg:[--gutter:2rem]` on `<main>`) instead. `-mx-gutter` does NOT exist: use
   `bleed-gutter` or `bleed-gutter-inset`. `top-topbar` is dead (a sticky header uses `top-0`, the status-bar
-  inset is `<main>`'s). `.bottom-tabbar` adds 1px for the tab bar's own top border.
+  inset is `<main>`'s). `.bottom-tabbar` keeps clear of the
+  floating dock through `--tabbar-h`, which the shell sets to 0 where the dock is hidden.
   No test pins the cascade; `apps/web/src/styles/index.css` holds the utilities.
-- **Theme colour has one source.** `apps/web/src/lib/theme-colors.ts` `THEME_COLORS = { light: "#faf5ee", dark:
-  "#17120f" }` (the light and dark `--bg`); `apps/web/index.html`'s inline pre-paint script keeps the literals
+- **Theme colour has one source.** `apps/web/src/lib/theme-colors.ts` `THEME_COLORS = { light: "#f2f3f1", dark:
+  "#0f1115" }` (the light and dark `--bg`; a coloured header band repaints the browser's bar through `paintBrowserBar`); `apps/web/index.html`'s inline pre-paint script keeps the literals
   (it cannot import), `apps/web/src/lib/theme.ts` and the manifest import the module;
   `apps/web/src/lib/theme-colors.test.ts` enforces agreement with `theme.css`. Tokens, `body` background and
   `<meta name="theme-color">` follow the resolved scheme in all four combinations (OS light/dark x no
@@ -909,7 +918,7 @@ ones; the module gotchas are indexed below and live in the module docs.
   error` block in the log; a bare count hides which test it was.
 - **Headless runs.** Install Playwright in a scratch directory outside the repo (a `bun add` log ending in
   `exit=$?`), log in with `fetch("/api/auth/login")` from the page, assert `scrollWidth <= clientWidth`, and never
-  match the tab bar by its `aria-label` (`SideNav` carries the same one): the tab bar is `nav.fixed`, the sidebar
+  match the dock by its `aria-label` (`SideRail` carries the same one): the dock is `nav.fixed`, the rail
   `aside[data-app-shell]`. Login is rate limited per address in memory (`429` after a few runs): reuse a saved
   `storageState` per user across contexts and runs, or restart the API. `position: fixed` elements have
   `offsetParent === null`; test visibility with `getBoundingClientRect` and computed `display`. A module disabled
@@ -1091,8 +1100,8 @@ gotchas 62, 63, 65)."; "F gotcha numbers are F's numbering at `1715207`."
 grid."; "Hidden copies may be older drafts."; "A weekday item can carry the holiday name."; "pdf.js finishes on microtasks
 alone."; "Route tests reach the flyer fetch through a seam."; "The server never decides today."; "`resource_id` is NO ACTION,
 the refusal is the service's."; "A car booking can lose its person."; "The calendar must be enabled before its routes
-answer."; "Imported waste entries are read-mostly"; "API sub-paths are built from segments on the web."; "Three module tabs
-fill the phone bar."; "A phone header action has a short label."; "A member who leaves keeps nobody on their waste days."; "The feed token
+answer."; "Imported waste entries are read-mostly"; "API sub-paths are built from segments on the web."; "A header action is an icon with a full name (ADR 0020)."; "The week strip shows what is loaded, nothing
+more."; "A member who leaves keeps nobody on their waste days."; "The feed token
 is a credential in a URL."; "Every feed refusal is the same 404."; "The feed's bytes change only with the data or the window."
 
 ### Retired gotchas
@@ -1133,9 +1142,9 @@ is a credential in a URL."; "Every feed refusal is the same 404."; "The feed's b
 ## Open work
 
 What is deliberately not done lives in `docs/open-work.md`: owner actions (A1 to A11, among them the cutover, the first
-`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-8: "Gruppe" vs
+`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-9: "Gruppe" vs
 "Haushalt", the pinned design exceptions, finance print styles, a per-household PWA name or icon, `@effect/sql-libsql`,
-`@effect/atom-react`), items deferred by design (X-1 to X-14: the N-person ledger, D3; the member-leaves veto beyond finance; the
+`@effect/atom-react`), items deferred by design (X-1 to X-16: the N-person ledger, D3; the member-leaves veto beyond finance; the
 declared HttpApi schemas, a typed `HttpApiClient`, the request log format; the calendar's per-occurrence edits, reminders, ICS import,
 offline writes, other waste providers, sharing outside the household and the next year's flyer) and recorded observations (O-1 to O-13). New open items
 go there, not here.

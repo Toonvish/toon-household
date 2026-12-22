@@ -55,16 +55,16 @@ export function TagInput({ householdId, value, onChange }: TagInputProps) {
       <Label optional>{t("finance.transactions.form.tags")}</Label>
 
       {value.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5">
+        <ul className="flex flex-wrap gap-2">
           {value.map((name) => (
             <li key={name}>
               <button
                 type="button"
                 onClick={() => removeTag(name)}
-                className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-soft-fg"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand pr-3 pl-4 text-control font-semibold text-brand-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {name}
-                <X aria-hidden="true" className="size-3.5" />
+                <X aria-hidden="true" className="size-4" />
                 <span className="sr-only">{t("finance.common.remove")}</span>
               </button>
             </li>
@@ -99,14 +99,14 @@ export function TagInput({ householdId, value, onChange }: TagInputProps) {
 
       {availableSuggestions.length > 0 ? (
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-fg-muted">{t("finance.transactions.form.tagsSuggestions")}</span>
-          <ul className="flex flex-wrap gap-1.5">
+          <span className="text-sm text-fg-muted">{t("finance.transactions.form.tagsSuggestions")}</span>
+          <ul className="flex flex-wrap gap-2">
             {availableSuggestions.map((tag) => (
               <li key={tag.id}>
                 <button
                   type="button"
                   onClick={() => addTag(tag.name)}
-                  className="min-h-8 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg transition-colors duration-150 hover:border-line-strong"
+                  className="min-h-11 rounded-full bg-tone-soft px-4 text-control font-semibold text-tone-soft-fg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {tag.name}
                 </button>

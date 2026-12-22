@@ -1,9 +1,9 @@
 import type { CalendarMember } from "@toon/shared";
 import { Chip } from "@/components/ui";
 import { useT } from "@/lib/i18n";
-import { PersonDot } from "./PersonDot";
+import { MemberChip } from "./MemberChip";
 
-/** `[Alle] [Eric] [Robin] [Kim]` (design §4.2): one selected at a time; `undefined` is everybody. */
+/** `[Alle] [Robin] [Kim]`: one selected at a time; `undefined` is everybody. One line that scrolls. */
 export function MemberFilterChips({
   members,
   value,
@@ -16,17 +16,22 @@ export function MemberFilterChips({
   const t = useT();
   if (members.length < 2) return null;
   return (
-    <div role="group" aria-label={t("calendar.common.filterLabel")} className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label={t("calendar.common.filterLabel")}
+      className="no-scrollbar bleed-gutter-inset flex gap-2 overflow-x-auto py-0.5"
+    >
       <Chip
         label={t("calendar.common.everybody")}
+        size="md"
         selected={value === undefined}
         onSelect={() => onChange(undefined)}
+        className="shrink-0"
       />
       {members.map((member) => (
-        <Chip
+        <MemberChip
           key={member.userId}
-          label={member.name}
-          leadingIcon={<PersonDot colorIndex={member.colorIndex} />}
+          member={member}
           selected={value === member.userId}
           onSelect={() => onChange(value === member.userId ? undefined : member.userId)}
         />

@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { Camera, FileText, Globe, PenLine, Trash2 } from "lucide-react";
 import type { ImportDraft } from "@toon/shared";
 import { formatRelative } from "@/modules/recipe/lib/format";
+import { IconButton } from "@/components/ui";
 import { translate, useT } from "@/lib/i18n";
 import { ConfidenceBadge } from "./ConfidenceBadge";
 import { resolveDescribedError } from "../lib/importErrorText";
@@ -61,7 +62,7 @@ export function PendingDraftsList({
     return (
       <ul className={clsx("space-y-2", className)} aria-busy="true">
         {[0, 1].map((key) => (
-          <li key={key} className="h-16 animate-pulse rounded-card bg-surface-2" />
+          <li key={key} className="h-19 animate-pulse rounded-card bg-surface" />
         ))}
       </ul>
     );
@@ -70,11 +71,11 @@ export function PendingDraftsList({
   if (error !== undefined && error !== null) {
     const described = resolveDescribedError(t, error);
     return (
-      <div className={clsx("rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm", className)}>
-        <p className="font-medium text-warning-soft-fg">
+      <div className={clsx("rounded-card bg-warning-soft px-4 py-3 text-sm", className)}>
+        <p className="font-bold text-warning-soft-fg">
           {t("recipe.import.pendingDrafts.loadError", { title: described.title })}
         </p>
-        <p className="mt-1 text-xs text-warning-soft-fg">{described.hint}</p>
+        <p className="mt-0.5 text-warning-soft-fg">{described.hint}</p>
       </div>
     );
   }
@@ -89,41 +90,42 @@ export function PendingDraftsList({
         const title = (draft.parsed.title ?? "").trim();
         const isDeleting = deletingDraftId === draft.id;
         return (
-          <li key={draft.id} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
-            <Icon aria-hidden className="h-5 w-5 shrink-0 text-fg-subtle" />
+          <li key={draft.id} className="flex items-center gap-1 rounded-card bg-surface pr-2">
             <button
               type="button"
               onClick={() => onOpen(draft.id)}
-              className="min-w-0 flex-1 text-left"
+              className="flex min-h-19 min-w-0 flex-1 items-center gap-3.5 rounded-card py-3 pl-4 text-left focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t("recipe.import.pendingDrafts.openLabel", {
                 title: title.length > 0 ? title : t("recipe.import.pendingDrafts.untitledLower"),
               })}
             >
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="truncate font-display text-display-sm font-medium text-fg">
-                  {title.length > 0 ? title : t("recipe.import.pendingDrafts.untitled")}
-                </span>
-                <ConfidenceBadge value={draft.confidence ?? draft.parsed.confidence.overall} />
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-tone-soft text-tone-soft-fg">
+                <Icon aria-hidden className="size-5.5" />
               </span>
-              <span className="mt-0.5 block truncate text-xs text-fg-muted">
-                {t("recipe.import.pendingDrafts.summary", {
-                  source: source.label,
-                  ingredients: draft.parsed.ingredients.length,
-                  steps: draft.parsed.steps.length,
-                  date: formatRelative(draft.updatedAt),
-                })}
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <span className="min-w-0 text-item font-bold break-words">
+                    {title.length > 0 ? title : t("recipe.import.pendingDrafts.untitled")}
+                  </span>
+                  <ConfidenceBadge value={draft.confidence ?? draft.parsed.confidence.overall} />
+                </span>
+                <span className="block text-sm text-fg-muted">
+                  {t("recipe.import.pendingDrafts.summary", {
+                    source: source.label,
+                    ingredients: draft.parsed.ingredients.length,
+                    steps: draft.parsed.steps.length,
+                    date: formatRelative(draft.updatedAt),
+                  })}
+                </span>
               </span>
             </button>
-            <button
-              type="button"
+            <IconButton
+              label={t("recipe.import.pendingDrafts.deleteLabel")}
+              icon={<Trash2 />}
               onClick={() => onDelete(draft.id)}
               disabled={isDeleting}
-              aria-label={t("recipe.import.pendingDrafts.deleteLabel")}
-              title={t("recipe.import.pendingDrafts.deleteLabel")}
-              className="shrink-0 rounded-md p-2 text-fg-subtle transition hover:bg-danger-soft hover:text-danger disabled:opacity-40"
-            >
-              <Trash2 aria-hidden className="h-4 w-4" />
-            </button>
+              className="text-fg-muted"
+            />
           </li>
         );
       })}

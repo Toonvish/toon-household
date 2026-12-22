@@ -7,19 +7,19 @@ export type IconButtonSize = "sm" | "md" | "lg";
 export type IconButtonShape = "square" | "circle";
 
 const variants: Record<IconButtonVariant, string> = {
-  ghost: "text-fg hover:bg-surface-2",
-  surface: "bg-surface border border-line text-fg hover:bg-surface-2",
-  brand: "bg-brand text-brand-fg hover:bg-brand-hover shadow-soft",
+  ghost: "text-current hover:bg-current/10",
+  surface: "bg-well text-fg hover:bg-line",
+  brand: "bg-brand text-brand-fg hover:bg-brand-hover",
   danger: "text-danger hover:bg-danger-soft",
-  /** `--bg` at 70% — the artboard's `rgba(23,18,15,.7)` scrim over a hero photo. */
-  scrim: "bg-bg/70 text-fg backdrop-blur-sm hover:bg-bg/85",
+  /** Dark and round, over a photo. */
+  scrim: "bg-dock text-white hover:bg-dock/85",
 };
 
-/** Sizes stay 36/44/52 — the repo's 44px touch floor, no 40px entry (R14). */
+/** 44px is the touch floor; `sm` (40) only inside a row that is itself a target. */
 const sizes: Record<IconButtonSize, string> = {
-  sm: "size-9 [&_svg]:size-4",
+  sm: "size-10 [&_svg]:size-4.5",
   md: "size-11 [&_svg]:size-5",
-  lg: "size-13 [&_svg]:size-6",
+  lg: "size-14 [&_svg]:size-6",
 };
 
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
@@ -28,9 +28,25 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   icon: ReactNode;
   variant?: IconButtonVariant;
   size?: IconButtonSize;
-  /** `circle` for a control floating on a photo; `square` (default) everywhere else. */
+  /** `circle` (default); `square` inside a square row. */
   shape?: IconButtonShape;
   loading?: boolean;
+}
+
+/** The look of an {@link IconButton} for a link (`AppLink`) that stands beside icon buttons. */
+export function iconButtonClasses({
+  variant = "ghost",
+  size = "md",
+  shape = "circle",
+}: { variant?: IconButtonVariant; size?: IconButtonSize; shape?: IconButtonShape } = {}): string {
+  return cn(
+    "inline-flex shrink-0 items-center justify-center transition-colors duration-150",
+    shape === "square" ? "rounded-control" : "rounded-full",
+    "active:scale-95 disabled:pointer-events-none disabled:opacity-55",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    variants[variant],
+    sizes[size],
+  );
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -39,7 +55,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     icon,
     variant = "ghost",
     size = "md",
-    shape = "square",
+    shape = "circle",
     loading = false,
     className,
     disabled,
@@ -55,15 +71,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       disabled={disabled ?? loading}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center transition-colors duration-150",
-        shape === "circle" ? "rounded-full" : "rounded-control",
-        "active:scale-95 disabled:pointer-events-none disabled:opacity-55",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      className={cn(iconButtonClasses({ variant, size, shape }), className)}
       {...rest}
     >
       {loading ? <Spinner size="sm" label="" /> : icon}

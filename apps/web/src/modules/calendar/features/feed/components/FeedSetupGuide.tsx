@@ -16,7 +16,7 @@ export function FeedSetupGuide({ order }: { order: ReadonlyArray<FeedPlatform> }
   const t = useT();
   return (
     <Card as="section" aria-labelledby="calendar-feed-setup" className="flex min-w-0 flex-col gap-4">
-      <h2 id="calendar-feed-setup" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-feed-setup" className="font-display text-display-md font-bold text-fg">
         {t("calendar.feed.setup.title")}
       </h2>
       {order.map((platform) => (
@@ -39,7 +39,7 @@ export function FeedSetupGuide({ order }: { order: ReadonlyArray<FeedPlatform> }
 function PlatformSteps({ platform }: { platform: FeedPlatform }) {
   const t = useT();
   const text = "text-sm text-fg-muted";
-  const link = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline";
+  const link = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-text hover:underline";
   switch (platform) {
     case "ios":
       return (

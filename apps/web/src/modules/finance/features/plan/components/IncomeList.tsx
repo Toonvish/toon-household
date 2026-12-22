@@ -6,13 +6,13 @@ import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/lib/i18n";
-import { Wallet } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { HouseholdMembers } from "../lib/queries";
 import { useCreateIncome, useDeleteIncome, useUpdateIncome } from "../lib/queries";
 
@@ -55,25 +55,29 @@ export function IncomeList({
   const sorted = [...incomes].sort((a, b) => b.validFrom.localeCompare(a.validFrom));
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col">
       <CardHeader
         title={t("finance.plan.incomes.title")}
         action={
-          <Button size="sm" variant="secondary" onClick={() => setDialog({ mode: "create" })}>
-            {t("finance.plan.incomes.add")}
-          </Button>
+          <IconButton
+            label={t("finance.plan.incomes.add")}
+            icon={<Plus />}
+            variant="surface"
+            onClick={() => setDialog({ mode: "create" })}
+          />
         }
+        className="mb-1 items-center"
       />
 
       {sorted.length === 0 ? (
-        <EmptyState icon={<Wallet />} title={t("finance.plan.incomes.empty")} />
+        <p className="py-2 text-sm text-fg-muted">{t("finance.plan.incomes.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {sorted.map((income) => (
-            <li key={income.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+            <li key={income.id} className="flex min-h-16 items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-fg">{nameOf(income.personId)}</p>
-                <p className="text-xs text-fg-muted">
+                <p className="text-item font-semibold break-words text-fg">{nameOf(income.personId)}</p>
+                <p className="text-sm text-fg-muted">
                   {income.validTo
                     ? t("finance.plan.items.validity", {
                         from: periodShort(income.validFrom),
@@ -82,9 +86,11 @@ export function IncomeList({
                     : t("finance.plan.items.validityOpen", { from: periodShort(income.validFrom) })}
                 </p>
               </div>
-              <AmountText cents={income.amountCents} colorNegative={false} size="sm" className="shrink-0" />
+              <AmountText cents={income.amountCents} colorNegative={false} className="shrink-0" />
               <ActionMenu
                 label={t("finance.common.actions")}
+                triggerVariant="ghost"
+                className="-mr-3 -ml-2 text-fg-muted"
                 items={[
                   { label: t("finance.common.edit"), onSelect: () => setDialog({ mode: "edit", income }) },
                   {
@@ -193,12 +199,12 @@ function IncomeDialog({
       onClose={onClose}
       title={state?.mode === "create" ? t("finance.plan.incomes.add") : t("finance.common.edit")}
       footer={
-        <Button fullWidth loading={pending} onClick={submit}>
+        <Button size="lg" fullWidth loading={pending} onClick={submit}>
           {t("finance.common.save")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-3 pb-2">
+      <div className="flex flex-col gap-4 pb-2">
         {error ? <ErrorState inline description={error} /> : null}
         {state?.mode === "create" ? (
           <Select

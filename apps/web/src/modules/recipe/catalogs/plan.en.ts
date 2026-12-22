@@ -7,8 +7,6 @@ import type { PlanCatalog } from "./plan.de.ts";
 
 export const planEn: LocaleCatalog<PlanCatalog> = {
   /* --------------------------- PlanPage / PlanWeekNav ------------------------ */
-  "recipe.plan.title": "Meal plan",
-  "recipe.plan.weekRange": "{start} – {end}",
   "recipe.plan.thisWeek": "This week",
   "recipe.plan.prevWeek": "Previous week",
   "recipe.plan.nextWeek": "Next week",
@@ -17,14 +15,10 @@ export const planEn: LocaleCatalog<PlanCatalog> = {
 
   /* -------------------------------- PlanDayCard ------------------------------ */
   "recipe.plan.day.eyebrow": "{weekday} {day}",
-  "recipe.plan.day.empty": "Plan",
+  "recipe.plan.day.empty": "Plan a dish",
   "recipe.plan.day.addAriaLabel": "Plan a recipe for {day}",
   "recipe.plan.day.today": "today",
   "recipe.plan.day.cooked": "cooked",
-  "recipe.plan.day.more": {
-    one: "+{count} more recipe",
-    other: "+{count} more recipes",
-  },
 
   /* ------------------------- Empty state + recipe picker --------------------- */
   "recipe.plan.empty.title": "Nothing is planned for this week yet.",
@@ -64,7 +58,6 @@ export const planEn: LocaleCatalog<PlanCatalog> = {
 
   "recipe.plan.remove.confirmTitle": "Remove “{title}” from the plan?",
 
-  /* ------------------------- WeekStrip (the library strip) -------------------- */
+  /* ------------------------- the week on the plan-for-a-day dialog ------------- */
   "recipe.plan.strip.heading": "This week",
-  "recipe.plan.strip.link": "Plan",
 };

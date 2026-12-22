@@ -58,7 +58,7 @@ export function Switch({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-0.5 size-6 rounded-full bg-surface shadow-soft transition-transform duration-150 peer-checked:translate-x-5"
+          className="pointer-events-none absolute left-0.5 size-6 rounded-full bg-white shadow-soft transition-transform duration-150 peer-checked:translate-x-5"
         />
       </span>
     </label>

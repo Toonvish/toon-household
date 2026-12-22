@@ -27,7 +27,7 @@ export function UnverifiedEmailBanner() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-warning-soft px-3 py-2 text-center text-xs text-warning-soft-fg"
+      className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-warning-soft px-3 py-2 text-center text-sm text-warning-soft-fg"
     >
       <span className="flex items-center gap-2 font-medium">
         <MailWarning className="size-4 shrink-0" aria-hidden="true" />

@@ -2,7 +2,7 @@ import type { LocaleCatalog } from "@toon/shared";
 import type { CalendarNavCatalog } from "./nav.de.ts";
 
 export const calendarNavEn: LocaleCatalog<CalendarNavCatalog> = {
-  "calendar.nav.overview": "Overview",
+  "calendar.nav.overview": "Agenda",
   "calendar.nav.month": "Month",
   "calendar.nav.tasks": "Tasks",
   "calendar.nav.cars": "Cars",

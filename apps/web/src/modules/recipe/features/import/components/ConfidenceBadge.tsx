@@ -2,13 +2,7 @@
  * "bitte prüfen" marker for low-confidence fields and rows.
  * Purely informational — it never blocks saving.
  *
- * Composes the restyled `Badge` (T1.9) rather than carrying its own pill markup —
- * `size="sm"` for the dense row context, `icon` for the confidence glyph. Imported
- * straight from `@/components/ui`, not through `../lib/shell`: the shell's
- * `BadgeProps` cast is a narrower typing seam (no `icon`/`title`) built for the
- * handful of plain-label badges the rest of the feature used before this one
- * existed, and widening it belongs to whoever next needs it there, not to a
- * restyle task that does not own `lib/shell.tsx`.
+ * `Badge` comes straight from `@/components/ui`: the cast in `../lib/shell` has no `icon` or `title`.
  */
 import { CircleCheck, CircleQuestionMark, TriangleAlert } from "lucide-react";
 import clsx from "clsx";
@@ -75,7 +69,7 @@ export function ConfidenceBadge({
 /** Multi-line reason list under a flagged row. */
 export function ConfidenceReasons({ reasons, className }: { reasons: readonly string[]; className?: string }) {
   if (reasons.length === 0) return null;
-  return <p className={clsx("text-[11px] leading-4 text-warning", className)}>{reasons.join(" · ")}</p>;
+  return <p className={clsx("text-sm text-warning", className)}>{reasons.join(" · ")}</p>;
 }
 
 export default ConfidenceBadge;

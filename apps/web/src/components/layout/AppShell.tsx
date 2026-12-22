@@ -1,86 +1,52 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
-import { BottomTabBar } from "./BottomTabBar";
-import { InstallPrompt } from "./InstallPrompt";
+import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
+import { CreateSheet } from "./CreateSheet";
+import { Dock } from "./Dock";
 import { OfflineBanner } from "./OfflineBanner";
-import { SideNav } from "./SideNav";
+import { SideRail } from "./SideRail";
 import { UnverifiedEmailBanner } from "./UnverifiedEmailBanner";
 import { UpdateBanner } from "./UpdateBanner";
+import { useShellNav } from "./use-nav-items";
 
 /**
- * The authenticated app frame (`RequireAuth` wraps it in router.tsx).
- *  - phones: fixed bottom tab bar, content padded for it (no more sticky top bar — see
- *    the note below),
- *  - >= lg: fixed sidebar + centred content column.
+ * Application frame (ADR 0020):
+ *  - < lg:  one column under a floating dock; a screen below a section has no dock, so its own action bar has the room.
+ *  - >= lg: the left rail and a centred content column.
  *
- * `<main>` owns the page's `mx-auto max-w-content px-gutter pt-4 pb-tabbar` — a page
- * root must not re-apply any of them (a doubled `pb-tabbar` leaves a screenful of dead
- * space under the content and strands a sticky bottom bar above the tab bar).
+ * `<main>` owns the page's `mx-auto max-w-content px-gutter pb-tabbar`: a page root must not re-apply any of them (a
+ * doubled `pb-tabbar` leaves a screenful of dead space under every screen). It has NO top padding: every screen starts
+ * with `ScreenHeader`, whose band reaches the physical top edge. The wider desktop gutter is `--gutter`, NOT `lg:px-8`:
+ * hand-written utilities are emitted after everything Tailwind generates, so `.px-gutter` would win.
  *
- * It is also a growing FLEX ITEM *and* a flex column itself, so a page root can say
- * `flex-1` and fill the screen — which is how the shopping list pushes its add bar down
- * to the tab bar on a short list. It has to be the flex chain: `min-h-full` on the page
- * root looks equivalent and measurably is not, because a percentage min-height needs a
- * definite parent height and a flex-grown item does not count as one (Chromium leaves
- * the root at its content height, 493px of 695 — the bar then floats mid-screen).
- *
- * `TopBar` is gone (no artboard draws a global phone top bar — each screen's own header
- * carries the household chip and its primary action instead, via `PhoneHeaderRow`), so
- * `pt-safe` moves here, onto the inner column, or a home-screen install renders the
- * first banner under the status bar. `lg:pt-0` because from `lg` the sidebar owns the
- * top edge and the inset is 0 there anyway.
+ * The page's tone goes on <html>, not on a wrapper: sheets and toasts are portals beside the app root.
  */
 export function AppShell({ children }: { children: ReactNode }) {
+  const { dock, tone, isTop, pathname } = useShellNav();
+  const [createdAt, setCreatedAt] = useState<string | null>(null);
+  const openCreate = useCallback(() => setCreatedAt(pathname), [pathname]);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.tone = tone;
+    return () => {
+      delete document.documentElement.dataset.tone;
+    };
+  }, [tone]);
+
   return (
-    <div className="min-h-dvh bg-bg">
-      <SideNav />
-      <div className="flex min-h-dvh flex-col pt-safe lg:pl-sidebar lg:pt-0">
-        <OfflineBanner />
-        <UnverifiedEmailBanner />
-        <UpdateBanner />
-        {/*
-          The wider desktop gutter is `--gutter`, NOT `lg:px-8`: the hand-written
-          utilities in styles/index.css are emitted after everything Tailwind
-          generates, so `.px-gutter` would win over `lg:px-8` (a media query adds no
-          specificity) and desktop would quietly keep the phone gutter.
-        */}
-        <main className="mx-auto flex w-full max-w-content flex-1 flex-col px-gutter pt-4 pb-tabbar lg:pt-8 lg:[--gutter:2rem]">
-          <InstallPrompt />
+    <div className="min-h-dvh bg-bg" data-dock={isTop ? "on" : "off"}>
+      <SideRail items={dock} onCreate={openCreate} />
+      <div className="shell-column flex min-h-dvh flex-col lg:pl-rail">
+        <div className="shell-banners">
+          <OfflineBanner />
+          <UnverifiedEmailBanner />
+          <UpdateBanner />
+        </div>
+        <main className="mx-auto flex w-full max-w-content flex-1 flex-col px-gutter pb-tabbar lg:[--gutter:1.75rem]">
           {children}
         </main>
       </div>
-      <BottomTabBar />
-    </div>
-  );
-}
-
-export interface PageHeaderProps {
-  title: ReactNode;
-  description?: ReactNode;
-  /** Buttons on the right (desktop) / below the title (mobile). */
-  actions?: ReactNode;
-  /** Back link / breadcrumb slot above the title. */
-  above?: ReactNode;
-  className?: string;
-}
-
-/**
- * Consistent screen heading. Other feature agents should use this so every page
- * looks the same: `<PageHeader title="Rezepte" actions={<Button …/>} />`.
- */
-export function PageHeader({ title, description, actions, above, className }: PageHeaderProps) {
-  return (
-    <div className={cn("mb-4 flex flex-col gap-3 sm:mb-6", className)}>
-      {above}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl leading-tight font-medium tracking-tight text-fg sm:text-3xl">
-            {title}
-          </h1>
-          {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
-        </div>
-        {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
-      </div>
+      {isTop ? <Dock items={dock} onCreate={openCreate} /> : null}
+      {/* Closed by any navigation, the back gesture included: it belongs to the screen it was opened on. */}
+      <CreateSheet open={createdAt === pathname} onClose={() => setCreatedAt(null)} />
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function ErrorState({ error, title, description, onRetry, action, classNa
       <div
         role="alert"
         className={cn(
-          "flex items-start gap-3 rounded-xl border border-danger/40 bg-danger-soft p-3 text-sm text-danger-soft-fg",
+          "flex items-start gap-3 rounded-control bg-danger-soft p-3 text-sm text-danger-soft-fg",
           className,
         )}
       >
@@ -51,7 +51,7 @@ export function ErrorState({ error, title, description, onRetry, action, classNa
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface px-6 py-12 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-card tile px-6 py-12 text-center",
         className,
       )}
     >
@@ -61,7 +61,7 @@ export function ErrorState({ error, title, description, onRetry, action, classNa
       >
         {offline ? <WifiOff /> : <CircleAlert />}
       </span>
-      <h2 className="font-display text-display-md font-medium text-fg">{heading}</h2>
+      <h2 className="font-display text-display-md font-bold text-fg">{heading}</h2>
       {message ? <p className="max-w-prose text-sm text-fg-muted">{message}</p> : null}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
         {onRetry ? (

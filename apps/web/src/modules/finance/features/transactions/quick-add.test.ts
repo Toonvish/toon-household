@@ -97,6 +97,7 @@ describe("wiring pins", () => {
       const source = code(rel);
       expect(source).toContain("useCreateTransactionForm");
       expect(source).toContain("<TransactionFormFields");
+      expect(source).toContain("<AmountInput");
       expect(source).not.toContain("useCreateTransactionMutation");
     }
   });
@@ -108,9 +109,7 @@ describe("wiring pins", () => {
     expect(gate).toMatch(
       /import \{ QuickAddHost \} from "@\/modules\/finance\/features\/transactions\/QuickAddDialog";/,
     );
-    expect(gate).toMatch(
-      /<QuickAddProvider>\s*<PendingSyncNote \/>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/,
-    );
+    expect(gate).toMatch(/<QuickAddProvider>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/);
   });
 
   test("the provider mounts in the participant branch only (after the non-participant return)", () => {

@@ -42,7 +42,6 @@ export const calendarEntriesEn: LocaleCatalog<CalendarEntriesCatalog> = {
   "calendar.entries.who.pick": "Please choose",
   "calendar.entries.who.rotationHint": "Tap the people in the order they take turns.",
   "calendar.entries.who.moveUp": "Move {name} up",
-  "calendar.entries.who.membersError": "The members could not be loaded.",
 
   "calendar.entries.car.label": "Car",
   "calendar.entries.car.manage": "Manage cars",

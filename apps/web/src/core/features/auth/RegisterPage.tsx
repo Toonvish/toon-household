@@ -89,7 +89,7 @@ export function RegisterPage() {
           <Link
             to="/login"
             search={next === "/" ? {} : { next }}
-            className="font-semibold text-brand underline-offset-2 hover:underline"
+            className="font-semibold text-brand-text underline-offset-2 hover:underline"
           >
             {t("auth.common.signIn")}
           </Link>
@@ -97,7 +97,7 @@ export function RegisterPage() {
       }
     >
       {invite.data ? (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-brand/30 bg-brand-soft p-3 text-sm text-brand-soft-fg">
+        <div className="mb-4 flex items-start gap-3 rounded-control bg-brand-soft p-3 text-sm text-brand-soft-fg">
           <Users className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <p>
             {claimName !== null

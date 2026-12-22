@@ -1,5 +1,7 @@
 import type { FinanceParticipantResponse } from "@toon/shared";
-import { Card } from "@/components/ui/Card";
+import { Users } from "lucide-react";
+import { buttonClasses } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useT } from "@/lib/i18n";
 import { AppLink } from "@/lib/nav";
 import { useActiveHousehold } from "@/lib/session";
@@ -13,26 +15,31 @@ import { PageHeader } from "@/modules/finance/components/PageHeader";
 export function NonParticipantState({ participants }: { participants: readonly FinanceParticipantResponse[] }) {
   const t = useT();
   const { hasRole } = useActiveHousehold();
+  const isAdmin = hasRole("admin");
   const first = participants.find((item) => item.memberSlot === 1)?.displayName ?? "";
   const second = participants.find((item) => item.memberSlot === 2)?.displayName ?? "";
 
   return (
     <>
-      <PageHeader title={t("finance.module.name")} />
-      <Card padding="lg" className="flex flex-col gap-3">
-        <h2 className="font-display text-display-md font-medium text-fg">
-          {t("finance.participants.notParticipantTitle")}
-        </h2>
-        <p className="text-sm text-fg-muted">{t("finance.participants.notParticipantBody", { first, second })}</p>
-        {hasRole("admin") ? (
+      <PageHeader />
+      <EmptyState
+        className="mt-4"
+        icon={<Users />}
+        title={t("finance.participants.notParticipantTitle")}
+        description={
           <>
-            <p className="text-sm text-fg-muted">{t("finance.participants.notParticipantAdminHint")}</p>
-            <AppLink to="/settings" className="text-sm font-medium text-brand hover:underline">
+            {t("finance.participants.notParticipantBody", { first, second })}
+            {isAdmin ? <span className="mt-2 block">{t("finance.participants.notParticipantAdminHint")}</span> : null}
+          </>
+        }
+        action={
+          isAdmin ? (
+            <AppLink to="/settings" className={buttonClasses({ fullWidth: true })}>
               {t("finance.participants.toSettings")}
             </AppLink>
-          </>
-        ) : null}
-      </Card>
+          ) : null
+        }
+      />
     </>
   );
 }

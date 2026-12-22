@@ -1,9 +1,8 @@
 import { Outlet } from "@tanstack/react-router";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { useActiveHousehold } from "@/lib/session";
-import { PendingSyncNote } from "@/modules/finance/components/PendingSyncNote";
 import { QuickAddProvider } from "@/modules/finance/lib/quick-add";
 import { QuickAddHost } from "@/modules/finance/features/transactions/QuickAddDialog";
 import { NonParticipantState } from "./NonParticipantState";
@@ -19,11 +18,10 @@ export default function FinanceGate() {
   const { householdId } = useActiveHousehold();
   const participants = useFinanceParticipants(householdId);
 
-  // The phone chips stay reachable while loading and on error (the TopBar is gone).
   if (participants.isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <PhoneHeaderRow />
+        <ScreenHeader />
         <LoadingBlock />
       </div>
     );
@@ -31,7 +29,7 @@ export default function FinanceGate() {
   if (participants.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <PhoneHeaderRow />
+        <ScreenHeader />
         <ErrorState error={participants.error} onRetry={() => void participants.refetch()} />
       </div>
     );
@@ -46,7 +44,6 @@ export default function FinanceGate() {
   // the outlet, for participants only: this is already the participant-only branch.
   return (
     <QuickAddProvider>
-      <PendingSyncNote />
       <Outlet />
       <QuickAddHost />
     </QuickAddProvider>

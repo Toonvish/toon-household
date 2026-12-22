@@ -73,7 +73,10 @@ export function ResetPasswordPage() {
               {t("auth.resetPassword.requestNew.action")}
             </Button>
           </Link>
-          <Link to="/login" className="text-center text-sm font-semibold text-brand underline-offset-2 hover:underline">
+          <Link
+            to="/login"
+            className="text-center text-sm font-semibold text-brand-text underline-offset-2 hover:underline"
+          >
             {t("auth.common.backToLoginLink")}
           </Link>
         </div>
@@ -86,7 +89,7 @@ export function ResetPasswordPage() {
       title={t("auth.resetPassword.title")}
       description={t("auth.resetPassword.description")}
       footer={
-        <Link to="/login" className="font-semibold text-brand underline-offset-2 hover:underline">
+        <Link to="/login" className="font-semibold text-brand-text underline-offset-2 hover:underline">
           {t("auth.common.backToLoginLink")}
         </Link>
       }

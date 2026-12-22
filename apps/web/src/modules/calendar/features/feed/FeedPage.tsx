@@ -1,8 +1,7 @@
 /**
  * The subscription screen (`/calendar/feed`, plan m9 P16, P17; ADR 0017): the member's OWN link for the phone
  * calendar. Three states (`feedViewState`): no link, a link created on this visit (its URL, the webcal button and the
- * setup per platform), an existing link (scope, created, last fetch, a new link, end). Sidebar-only; the phone
- * reaches it from the overview. No header action.
+ * setup per platform), an existing link (scope, created, last fetch, a new link, end). No header action.
  *
  * THE URL CARRIES THE TOKEN: it arrives only in the POST answer and lives in this component's state, never in the
  * query cache (the GET answer has no URL). Leaving the screen forgets it; a new link is the way to see one again.
@@ -111,11 +110,11 @@ export function FeedPage() {
       },
     );
 
-  const header = <CalendarPageHeader title={t("calendar.feed.title")} description={t("calendar.feed.description")} />;
+  const header = <CalendarPageHeader />;
 
   if (query.isPending) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-5">
         {header}
         {query.fetchStatus === "paused" ? (
           <p className="text-sm text-fg-muted">{t("calendar.feed.offline")}</p>
@@ -127,7 +126,7 @@ export function FeedPage() {
   }
   if (query.isError) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-5">
         {header}
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       </div>
@@ -140,7 +139,7 @@ export function FeedPage() {
   const shown = withChosenScope(state, chosenScope);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-5">
       {header}
       <FeedView
         state={shown}

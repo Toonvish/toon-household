@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 export type ChipSize = "sm" | "md";
 
 const sizes: Record<ChipSize, string> = {
-  sm: "min-h-9",
-  md: "min-h-10",
+  sm: "min-h-10",
+  md: "min-h-12",
 };
 
 export interface ChipProps {
@@ -45,12 +45,10 @@ export function Chip({
   // emits same-property utilities alphabetically, so a stacked `bg-surface` would
   // silently win over `bg-brand-soft` and a selected chip would look unselected.
   const classes = cn(
-    "inline-flex items-center gap-1.5 rounded-full border pr-3.5 pl-2.5 text-control font-medium",
+    "inline-flex items-center gap-1.5 rounded-full px-4 text-control font-semibold",
     "transition-colors duration-150",
     sizes[size],
-    selected
-      ? "border-brand bg-brand-soft text-brand-soft-fg"
-      : "border-line bg-surface text-fg-body hover:border-brand hover:text-brand-soft-fg",
+    selected ? "bg-brand text-brand-fg" : "bg-well text-fg-body hover:bg-line",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     disabled && "pointer-events-none opacity-55",
     className,

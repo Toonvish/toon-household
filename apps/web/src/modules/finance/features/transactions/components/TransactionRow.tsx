@@ -2,13 +2,12 @@
  * One row of the transaction list (docs/spec.md §4.4): description, an icon
  * for the Art, the category and the viewer's own share, and the amount
  * (negative coloured). A generated row (`origin !== "manual"`) carries an
- * origin `KindBadge` instead of the edit/delete menu — it is shown, never
+ * origin badge and no edit/delete menu — it is shown, never
  * hidden, but not freely editable (docs/spec.md §4.4, "Automatisch erzeugte
  * Monatsbuchungen").
  *
- * The row is FLAT — no border, no background, no shadow. It lives inside the
- * day card `TransactionList` draws, which owns the frame and the date; a row
- * that repeated either would spend a third of a phone screen on chrome.
+ * The row is FLAT: it lives inside the day card `TransactionList` draws, which
+ * owns the frame and the date.
  * The date survives only as the `~` prefix on an ESTIMATED one, where it is
  * information rather than repetition.
  *
@@ -55,9 +54,9 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
   const iconBadge = (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-fg-muted"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tone-soft text-tone-soft-fg"
     >
-      <Icon className="size-4" />
+      <Icon className="size-5" />
     </span>
   );
 
@@ -88,7 +87,10 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
       node: <span title={t("finance.transactions.dateEstimated")}>~ {formatDate(transaction.bookedAt)}</span>,
     });
   }
-  if (categoryLabel) {
+  const generated = transaction.origin !== "manual";
+  if (generated) metaParts.push({ key: "origin", node: <OriginBadge origin={transaction.origin} /> });
+  // A generated row's badge says as much as its category ("Fixkosten"); a phone has room for one of them.
+  if (categoryLabel && (isWide || !generated)) {
     metaParts.push({ key: "category", node: <span className="truncate">{categoryLabel}</span> });
   }
   if (isWide) {
@@ -99,7 +101,7 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
         node: (
           <span className="flex items-center gap-x-1.5">
             {tagNames.map((name) => (
-              <span key={name} className="rounded-full bg-surface-2 px-1.5 py-0.5">
+              <span key={name} className="rounded-full bg-well px-2 py-0.5 text-xs">
                 {name}
               </span>
             ))}
@@ -112,7 +114,7 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
 
   const meta: ReactNode =
     metaParts.length > 0 ? (
-      <span className="flex min-w-0 items-center gap-x-1.5 overflow-hidden text-xs whitespace-nowrap text-fg-muted">
+      <span className="flex min-w-0 items-center gap-x-1.5 overflow-hidden text-sm whitespace-nowrap text-fg-muted">
         {joinMetaParts(metaParts).map((part) => (
           <Fragment key={part.key}>
             {part.kind === "separator" ? <span aria-hidden="true">·</span> : part.node}
@@ -122,32 +124,37 @@ export function TransactionRow({ transaction, viewerId, categoryLabel, onOpen, a
     ) : null;
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-2/60">
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+    <div className="flex items-center gap-3 px-5">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-control text-left focus-visible:outline-2 focus-visible:outline-ring"
+      >
         {iconBadge}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm leading-tight font-medium text-fg">{transaction.description}</span>
+          <span className="block truncate text-item font-semibold text-fg">{transaction.description}</span>
           {meta}
         </span>
       </button>
 
       <span className="flex shrink-0 flex-col items-end gap-0.5">
-        <AmountText cents={transaction.amountCents} size={isWide ? "md" : "sm"} />
+        <AmountText cents={transaction.amountCents} />
         {/* The bare figure, with the sentence on `aria-label`: spelling out
             "Dein Anteil" here costs ~85px and truncates the DESCRIPTION,
             which is the one thing a row cannot lose. From `sm` up it is
             spelled out, in `meta`. */}
         {!isWide ? (
-          <span className="text-xs whitespace-nowrap text-fg-muted" aria-label={shareText}>
+          <span className="text-sm whitespace-nowrap tabular-nums text-fg-muted" aria-label={shareText}>
             {formatCurrency(ownShareCents)}
           </span>
         ) : null}
       </span>
 
-      {transaction.origin !== "manual" ? (
-        <OriginBadge origin={transaction.origin} />
-      ) : actions && actions.length > 0 ? (
-        <ActionMenu items={actions} triggerVariant="ghost" triggerSize="sm" className="-mr-2 shrink-0" />
+      {!generated && actions && actions.length > 0 ? (
+        <ActionMenu items={actions} triggerVariant="ghost" className="-mr-3 -ml-2 shrink-0 text-fg-muted" />
+      ) : generated ? (
+        // As wide as the menu of the other rows, so the amounts stay in one column.
+        <span aria-hidden="true" className="w-6 shrink-0" />
       ) : null}
     </div>
   );

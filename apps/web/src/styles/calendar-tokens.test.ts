@@ -1,5 +1,4 @@
-// The calendar's eleven tokens (plan m8 P29, ADR 0016, design §4.6): defined in all four theme.css blocks (the
-// override set grows from 39 to 50), mapped in index.css `@theme inline` so `bg-waste-*` and `bg-person-*` exist,
+// The calendar's eleven tokens (plan m8 P29, ADR 0016; values of ADR 0020): defined in all four theme.css blocks, mapped in index.css `@theme inline` so `bg-waste-*` and `bg-person-*` exist,
 // and each at least 3:1 against `--surface` of the same scheme (WCAG 2 relative luminance on the hex values), so a
 // dot reads on a card in light and dark.
 import { describe, expect, test } from "bun:test";
@@ -78,12 +77,6 @@ describe("the calendar tokens (ADR 0016)", () => {
         expect(block.get(token), `${name} ${token}`).toMatch(/^#[0-9a-f]{6}$/);
       }
     }
-  });
-
-  test("the override set is 50: the design pass's 39 plus the eleven", () => {
-    expect(media.size).toBe(50);
-    expect(light.size).toBe(50);
-    expect(dark.size).toBe(50);
   });
 
   test("light equals :root and the explicit light block; dark equals the media block and the explicit dark block", () => {

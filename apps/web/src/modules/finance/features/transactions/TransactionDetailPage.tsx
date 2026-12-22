@@ -6,7 +6,7 @@
  * one shows `finance.transactions.generatedHint` and a link to `/plan` instead
  * (docs/spec.md §4.4, "Automatisch erzeugte Monatsbuchungen").
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AppLink, useAppNavigate, useRouteParam } from "@/lib/nav";
 import { Pencil, Trash2 } from "lucide-react";
 import { projectKind } from "@toon/shared";
@@ -21,6 +21,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/lib/i18n";
+import { categoryIcon } from "@/modules/finance/lib/category-icons";
 import { formatCurrency, formatDate, formatDateTime } from "@/modules/finance/lib/format";
 import { useCurrentUser, useRequiredHouseholdId } from "@/lib/session";
 import { useFinanceHousehold, useOtherParticipant } from "@/modules/finance/lib/participants";
@@ -42,9 +43,19 @@ export function TransactionDetailPage() {
   const categoriesQuery = useCategoriesForPicker(householdId);
   const deleteMutation = useDeleteTransactionMutation();
 
-  if (transactionQuery.isPending) return <LoadingBlock />;
-  if (transactionQuery.isError) {
-    return <ErrorState error={transactionQuery.error} onRetry={() => void transactionQuery.refetch()} />;
+  const back = { to: "/finance/transactions", label: t("finance.common.back") };
+
+  if (transactionQuery.isPending || transactionQuery.isError) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title={t("finance.transactions.detail.title")} back={back} />
+        {transactionQuery.isError ? (
+          <ErrorState error={transactionQuery.error} onRetry={() => void transactionQuery.refetch()} />
+        ) : (
+          <LoadingBlock />
+        )}
+      </div>
+    );
   }
 
   const tx = transactionQuery.data;
@@ -58,6 +69,7 @@ export function TransactionDetailPage() {
   const category = tx.categoryId
     ? (categoriesQuery.data?.items.find((item) => item.id === tx.categoryId) ?? null)
     : null;
+  const CategoryIcon = categoryIcon(category?.slug);
   const createdByName =
     tx.createdBy === null ? null : tx.createdBy === viewer.id ? viewer.name : (other?.displayName ?? null);
 
@@ -69,9 +81,11 @@ export function TransactionDetailPage() {
     <div className="flex flex-1 flex-col gap-4">
       <PageHeader
         title={t("finance.transactions.detail.title")}
+        back={back}
         actions={
           isManual ? (
             <ActionMenu
+              triggerVariant="ghost"
               items={[
                 {
                   label: t("finance.common.edit"),
@@ -87,87 +101,90 @@ export function TransactionDetailPage() {
                 },
               ]}
             />
-          ) : (
-            <OriginBadge origin={tx.origin} />
-          )
+          ) : null
         }
-      />
-
-      <Card className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate font-display text-display-md font-medium text-fg">{tx.description}</p>
-            <p className="mt-1 text-sm text-fg-muted">
-              {tx.dateSource === "estimated" ? "~ " : ""}
-              {formatDate(tx.bookedAt)}
-              {tx.dateSource === "estimated" ? ` · ${t("finance.transactions.dateEstimated")}` : ""}
-            </p>
-          </div>
-          <AmountText cents={tx.amountCents} size="xl" />
+      >
+        <div className="pb-2">
+          <p className="font-display text-display-4xl font-bold break-words tabular-nums">
+            {formatCurrency(tx.amountCents)}
+          </p>
+          <p className="mt-2 text-item font-semibold break-words">{tx.description}</p>
+          <p className="mt-0.5 text-sm">
+            {tx.dateSource === "estimated" ? "~ " : ""}
+            {formatDate(tx.bookedAt)}
+            {tx.dateSource === "estimated" ? ` · ${t("finance.transactions.dateEstimated")}` : ""}
+          </p>
         </div>
+      </PageHeader>
 
-        {kind ? (
-          <div className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-fg-muted">
-            {translateKind(t, TX_KIND_HINT_KEYS[kind], { name: otherName })}
-          </div>
-        ) : null}
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <div>
-            <dt className="text-fg-muted">{t("finance.common.category")}</dt>
-            <dd className="mt-0.5 font-medium text-fg">
-              {category?.label ?? t("finance.transactions.form.categoryNone")}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-fg-muted">{t("finance.transactions.form.kind")}</dt>
-            <dd className="mt-0.5 font-medium text-fg">
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <Card className="flex flex-col">
+          <dl className="flex flex-col">
+            <DetailRow label={t("finance.transactions.form.kind")}>
               {kind ? translateKind(t, TX_KIND_LABEL_KEYS[kind], { name: otherName }) : "—"}
-            </dd>
-          </div>
-          <div className="col-span-2">
-            <dt className="text-fg-muted">{t("finance.transactions.detail.balanceEffect")}</dt>
-            <dd className="mt-0.5">
-              <AmountText cents={viewerBalanceDelta} showPlusSign size="sm" />
-            </dd>
-          </div>
-        </dl>
+            </DetailRow>
+            <DetailRow label={t("finance.common.category")}>
+              <span className="inline-flex items-center gap-2">
+                <CategoryIcon aria-hidden="true" className="size-5 shrink-0 text-tone-soft-fg" />
+                {category?.label ?? t("finance.transactions.form.categoryNone")}
+              </span>
+            </DetailRow>
+            {!isManual ? (
+              <DetailRow label={t("finance.transactions.filter.origin")}>
+                <OriginBadge origin={tx.origin} />
+              </DetailRow>
+            ) : null}
+          </dl>
+          {kind ? (
+            <p className="mt-1 text-sm text-fg-muted">
+              {translateKind(t, TX_KIND_HINT_KEYS[kind], { name: otherName })}
+            </p>
+          ) : null}
+          {tx.tags.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {tx.tags.map((tag) => (
+                <Badge key={tag.id}>{tag.name}</Badge>
+              ))}
+            </div>
+          ) : null}
+        </Card>
 
-        <ul className="flex flex-col gap-1 text-sm text-fg-muted">
-          <li>
-            {paidByViewer ? t("finance.transactions.paidByYou") : t("finance.transactions.paidBy", { name: otherName })}
-          </li>
-          <li>{t("finance.transactions.yourShare", { amount: formatCurrency(ownShareCents) })}</li>
-          <li>{t("finance.transactions.theirShare", { name: otherName, amount: formatCurrency(theirShareCents) })}</li>
-        </ul>
-
-        {tx.tags.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {tx.tags.map((tag) => (
-              <Badge key={tag.id} size="sm">
-                {tag.name}
-              </Badge>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="flex flex-col gap-0.5 border-t border-line pt-3 text-xs text-fg-muted">
-          {createdByName ? <p>{t("finance.transactions.detail.createdBy", { name: createdByName })}</p> : null}
-          <p>{t("finance.transactions.detail.createdAt", { date: formatDateTime(tx.createdAt) })}</p>
-        </div>
-      </Card>
+        <Card className="flex flex-col">
+          <ul className="flex flex-col gap-1.5 text-item text-fg">
+            <li>
+              {paidByViewer
+                ? t("finance.transactions.paidByYou")
+                : t("finance.transactions.paidBy", { name: otherName })}
+            </li>
+            <li>{t("finance.transactions.yourShare", { amount: formatCurrency(ownShareCents) })}</li>
+            <li>
+              {t("finance.transactions.theirShare", { name: otherName, amount: formatCurrency(theirShareCents) })}
+            </li>
+          </ul>
+          <dl className="mt-2">
+            <DetailRow label={t("finance.transactions.detail.balanceEffect")}>
+              <AmountText cents={viewerBalanceDelta} showPlusSign />
+            </DetailRow>
+          </dl>
+        </Card>
+      </div>
 
       {!isManual ? (
         <Card>
           <p className="text-sm text-fg-muted">{t("finance.transactions.generatedHint")}</p>
           <AppLink
             to="/finance/plan"
-            className="mt-3 inline-block text-sm font-medium text-brand underline-offset-2 hover:underline"
+            className="-mb-2 inline-flex min-h-11 items-center text-control font-semibold text-brand-text underline-offset-2 hover:underline"
           >
             {t("finance.nav.plan")}
           </AppLink>
         </Card>
       ) : null}
+
+      <p className="text-center text-sm text-fg-subtle">
+        {createdByName ? <>{t("finance.transactions.detail.createdBy", { name: createdByName })} · </> : null}
+        {t("finance.transactions.detail.createdAt", { date: formatDateTime(tx.createdAt) })}
+      </p>
 
       <ConfirmDialog
         open={deleteOpen}
@@ -197,6 +214,15 @@ export function TransactionDetailPage() {
         })}
         destructive
       />
+    </div>
+  );
+}
+
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4">
+      <dt className="shrink-0 text-sm text-fg-muted">{label}</dt>
+      <dd className="min-w-0 text-right text-item font-semibold text-fg">{children}</dd>
     </div>
   );
 }

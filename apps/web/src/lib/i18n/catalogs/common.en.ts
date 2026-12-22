@@ -34,11 +34,10 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
   "common.nav.collections": "Collections",
   "common.nav.tags": "Tags",
   "common.nav.mainNavLabel": "Main navigation",
+  "common.nav.all": "All",
   // "Plan" is the same word in both locales — not a missing translation, see
   // common.de.ts.
   "common.nav.plan": "Plan",
-  "common.nav.planNewBadge": "New",
-  "common.nav.organiseLabel": "Organise",
 
   "common.sidenav.newRecipe": "New recipe",
 
@@ -105,7 +104,4 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
   "common.session.noGroupDescription":
     "Recipes always belong to a group. Create a group (e.g. “Family”) or accept an invite.",
   "common.session.createGroup": "Create group",
-
-  /* -------------------------------- SideNav.tsx ------------------------------ */
-  "common.sidenav.accountAction": "Account and settings",
 };

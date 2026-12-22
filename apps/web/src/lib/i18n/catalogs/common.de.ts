@@ -46,15 +46,12 @@ export const commonDe = {
   "common.nav.collections": "Sammlungen",
   "common.nav.tags": "Tags",
   "common.nav.mainNavLabel": "Hauptnavigation",
+  "common.nav.all": "Alle",
   // "Plan" is the same word in both locales — not a missing translation, it's
   // just the tab bar's name for the /plan screen and reads fine unchanged.
   "common.nav.plan": "Plan",
-  "common.nav.planNewBadge": "Neu",
-  // Used twice in SideNav.tsx: the visible eyebrow above the secondary nav
-  // items AND that <nav>'s own aria-label. One key, two slots, one sentence.
-  "common.nav.organiseLabel": "Organisieren",
 
-  /* -------------------------------- SideNav.tsx ------------------------------ */
+  /* -------------------------------- Recipe library ------------------------------ */
   "common.sidenav.newRecipe": "Neues Rezept",
 
   /* ----------------------------- OfflineBanner.tsx --------------------------- */
@@ -136,11 +133,6 @@ export const commonDe = {
   "common.session.noGroupDescription":
     "Rezepte gehören immer zu einer Gruppe. Lege eine Gruppe an (z. B. „Familie“) oder nimm eine Einladung an.",
   "common.session.createGroup": "Gruppe anlegen",
-
-  /* -------------------------------- SideNav.tsx ------------------------------ */
-  // The footer user row's aria-label: the row's *visible* name is the user's
-  // own name, which does not say where the link goes.
-  "common.sidenav.accountAction": "Konto und Einstellungen",
 } as const satisfies NamespaceCatalog<"common">;
 
 export type CommonCatalog = typeof commonDe;

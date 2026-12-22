@@ -89,6 +89,8 @@ export function DeleteCategoryDialog({
               onChange={(event) => setReassignTo(event.currentTarget.value)}
             />
           </>
+        ) : category ? (
+          <p className="text-item font-semibold text-fg">{category.label}</p>
         ) : null}
       </div>
     </Dialog>

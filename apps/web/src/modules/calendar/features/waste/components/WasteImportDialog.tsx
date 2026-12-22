@@ -8,7 +8,7 @@ import {
 import { useState, type ChangeEvent } from "react";
 import { Button, Dialog, Input, Select, Tabs, useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
-import { WasteDot } from "@/modules/calendar/components/WasteDot";
+import { WasteIcon } from "@/modules/calendar/components/WasteIcon";
 import { formatShortDate, wasteLabel } from "@/modules/calendar/lib/format";
 import { useImportWaste, usePreviewWaste, type WasteSource } from "@/modules/calendar/lib/queries";
 import { wasteErrorMessage, wasteWarningGroups } from "../lib/errors";
@@ -17,7 +17,7 @@ import { TOURS } from "./WasteSettingsForm";
 type SourceType = "url" | "file";
 
 /**
- * Abfallkalender importieren (design §5, plan m8 P17, P20): the tour, the source (the city's URL, prefilled with the
+ * Abfallkalender importieren (plan m8 P17, P20): the tour, the source (the city's URL, prefilled with the
  * provider's default or the last one used, or an uploaded PDF), "Vorschau" (counts per type and the parser's notes;
  * nothing is written), then "Importieren". Every refusal has its own sentence (`wasteErrorMessage`).
  */
@@ -176,10 +176,7 @@ export function WasteImportDialog({
         )}
 
         {problem !== null ? (
-          <div
-            role="alert"
-            className="flex flex-col gap-1 rounded-card border border-danger/30 bg-danger-soft p-3 text-sm text-danger-soft-fg"
-          >
+          <div role="alert" className="flex flex-col gap-1 rounded-card bg-danger-soft p-4 text-sm text-danger-soft-fg">
             <p className="font-semibold">{t("calendar.waste.error.title")}</p>
             <p>{problem.message}</p>
             {problem.hint ? <p>{problem.hint}</p> : null}
@@ -187,17 +184,14 @@ export function WasteImportDialog({
         ) : null}
 
         {result !== null ? (
-          <section
-            aria-labelledby="calendar-waste-preview"
-            className="flex flex-col gap-3 rounded-card border border-line bg-surface-2 p-3"
-          >
+          <section aria-labelledby="calendar-waste-preview" className="flex flex-col gap-3 rounded-card tile p-4">
             <h3 id="calendar-waste-preview" className="font-semibold text-fg">
               {t("calendar.waste.import.previewTitle", { year: result.year, tour: result.tour })}
             </h3>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-2">
               {WASTE_CATEGORIES.map((category) => (
-                <li key={category} className="flex items-center gap-2.5 text-sm">
-                  <WasteDot category={category} />
+                <li key={category} className="flex items-center gap-3">
+                  <WasteIcon category={category} />
                   <span className="min-w-0 flex-1 text-fg">{wasteLabel(category)}</span>
                   <span className="text-fg-muted tabular-nums">
                     {t("calendar.waste.import.count", { count: result.counts[category] })}
@@ -205,7 +199,7 @@ export function WasteImportDialog({
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-fg">{t("calendar.waste.import.total", { count: total })}</p>
+            <p className="font-semibold">{t("calendar.waste.import.total", { count: total })}</p>
             {result.warnings.length > 0 ? (
               <div className="flex flex-col gap-1 text-sm text-warning-soft-fg">
                 <p className="font-semibold">{t("calendar.waste.import.warnings")}</p>
@@ -234,7 +228,7 @@ export function WasteImportDialog({
   );
 }
 
-/** The URL the dialog starts with: the last one used, else the provider's default (design §5.1). */
+/** The URL the dialog starts with: the last one used, else the provider's default (plan m8 P17). */
 export function initialWasteUrl(sourceUrl: string | null | undefined): string {
   return sourceUrl ?? WASTE_PROVIDERS.hattingen.defaultUrl;
 }

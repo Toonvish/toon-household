@@ -5,20 +5,15 @@
 import { calendarModule } from "./index";
 /**
  * The calendar manifest (SPEC §2, D6, D9; docs/modules/calendar.md §4.1; ADR 0016; plan m8 section 5.5): its
- * identity, its tabs and sidebar-only items, every route lazy at its path, the registry order, the phone tab bar
- * outside a module, and the strict registered route tree for raw `<Link>`s.
+ * identity, its sections, what the + creates, every route lazy at its path, the registry order, its
+ * place in the dock, and the strict registered route tree for raw `<Link>`s.
  */
 import { describe, expect, test } from "bun:test";
 import type { AnyRoute, LinkProps } from "@tanstack/react-router";
 // Type-only: brings `router.tsx`'s `Register` augmentation into this program for the strict-tree check below;
 // erased at runtime, so the import order above still holds.
 import type { router } from "@/router";
-import {
-  HOUSEHOLDS_NAV_ITEM,
-  PROFILE_NAV_ITEM,
-  primaryNavItems,
-  secondaryNavItems,
-} from "@/components/layout/nav-items";
+import { dockItems, isTopScreen } from "@/components/layout/nav-items";
 import { CALENDAR_MONTH_PARAMS, CALENDAR_NEW_PARAMS, CALENDAR_OCCURRENCE_PARAMS } from "./routes";
 
 /** Every full path of the module's route tree (router-core joins them the same way at init). */
@@ -31,8 +26,6 @@ function fullPaths(route: AnyRoute, prefix = ""): string[] {
 function childrenOf(route: AnyRoute): readonly AnyRoute[] {
   return (route.children ?? []) as readonly AnyRoute[];
 }
-
-const context = { modules: [calendarModule], enabledModuleIds: ["calendar"] } as const;
 
 describe("calendarModule — identity", () => {
   test("id, base path, module name and icon", () => {
@@ -57,54 +50,56 @@ describe("calendarModule — identity", () => {
   });
 });
 
-describe("calendarModule — navigation (design §4.1, D6)", () => {
-  test("inside the module: Übersicht · Monat · Aufgaben, then the shell's Profil", () => {
-    const items = primaryNavItems({ ...context, pathname: "/calendar/month" });
-    expect(items.map((item) => item.to)).toEqual(["/calendar", "/calendar/month", "/calendar/tasks", "/settings"]);
-    expect(items.map((item) => item.labelKey)).toEqual([
-      "calendar.nav.overview",
-      "calendar.nav.month",
-      "calendar.nav.tasks",
-      PROFILE_NAV_ITEM.labelKey,
-    ]);
-  });
-
-  test("only the overview tab matches exactly", () => {
-    expect(calendarModule.navItems.map((item) => item.exact)).toEqual([true, false, false]);
-  });
-
-  test("sidebar-only: Autos, Müllabfuhr, Kalender-Abo (plan m9 P16), then the shell's Gruppen", () => {
-    const items = secondaryNavItems({ ...context, pathname: "/calendar" });
-    expect(items.map((item) => item.labelKey)).toEqual([
-      "calendar.nav.cars",
-      "calendar.nav.waste",
-      "calendar.nav.feed",
-      HOUSEHOLDS_NAV_ITEM.labelKey,
-    ]);
-    expect(items.map((item) => item.to)).toEqual([
+describe("calendarModule — navigation (ADR 0020)", () => {
+  test("six sections: Agenda, Monat, Aufgaben, Autos, Müllabfuhr, Kalender-Abo", () => {
+    expect(calendarModule.sections.map((item) => item.to)).toEqual([
+      "/calendar",
+      "/calendar/month",
+      "/calendar/tasks",
       "/calendar/cars",
       "/calendar/waste",
       "/calendar/feed",
-      "/households",
     ]);
-    expect(calendarModule.secondaryNavItems).toHaveLength(3);
-    expect(calendarModule.catalogs.de["calendar.nav.feed"]).toBe("Kalender-Abo");
+    expect(calendarModule.sections.map((item) => calendarModule.catalogs.de[item.labelKey])).toEqual([
+      "Agenda",
+      "Monat",
+      "Aufgaben",
+      "Autos",
+      "Müllabfuhr",
+      "Kalender-Abo",
+    ]);
   });
 
-  test("outside a module the phone tab bar shows Home · Rezepte · Finanzen · Kalender · Profil (ADR 0016)", async () => {
+  test("only the agenda matches exactly", () => {
+    expect(calendarModule.sections.map((item) => item.exact)).toEqual([true, false, false, false, false, false]);
+  });
+
+  test("the sections are top screens, a form and a detail are not", () => {
+    for (const { to } of calendarModule.sections) expect(isTopScreen(to, [calendarModule])).toBe(true);
+    expect(isTopScreen("/calendar/new", [calendarModule])).toBe(false);
+    expect(isTopScreen("/calendar/entries/1", [calendarModule])).toBe(false);
+  });
+
+  test("the dock shows Kalender third, in its own tone, active below /calendar", async () => {
     const { WEB_MODULES } = await import("@/modules");
-    const items = primaryNavItems({
-      pathname: "/",
-      modules: WEB_MODULES,
-      enabledModuleIds: ["recipe", "finance", "calendar"],
-    });
-    const moduleTabs = ["recipe", "finance", "calendar"].map((id) => `/${id}`);
-    expect(items.map((item): string => item.to)).toEqual(["/", ...moduleTabs, "/settings"]);
+    const enabledModuleIds = ["recipe", "finance", "calendar"];
+    const items = dockItems({ pathname: "/calendar/month", modules: WEB_MODULES, enabledModuleIds });
+    expect(items.map((item): string => item.to)).toEqual(["/", ...enabledModuleIds.map((id) => `/${id}`), "/modules"]);
+    expect(items.filter((item) => item.isActive).map((item): string => item.to)).toEqual(["/calendar"]);
+    expect(items[3]?.tone).toBe("apricot");
   });
 
-  test("every navigation target of the module is under /calendar", () => {
-    const all = [...calendarModule.navItems, ...calendarModule.secondaryNavItems].map((item) => item.to as string);
-    expect(all.every((to) => to === "/calendar" || to.startsWith("/calendar/"))).toBe(true);
+  test("the + creates an entry of each kind, on a route that exists", () => {
+    const paths = fullPaths(calendarModule.route);
+    const targets = calendarModule.createActions.map((action) => ({ to: action.to, search: action.search }));
+    expect(targets.length).toBeGreaterThan(0);
+    for (const { to } of targets) expect(paths).toContain(to);
+    expect(targets.map((target) => target.search?.kind)).toEqual(["event", "task", "car"]);
+  });
+
+  test("every navigation target of the module is a route under /calendar", () => {
+    const paths = fullPaths(calendarModule.route);
+    for (const { to } of calendarModule.sections) expect(paths).toContain(to);
   });
 });
 
@@ -116,7 +111,7 @@ describe("calendarModule — route tree (plan m8 section 5.5)", () => {
     expect([...paths].sort()).toEqual(
       [
         "/calendar", // layout
-        "/calendar", // Übersicht
+        "/calendar", // Agenda
         "/calendar/month",
         "/calendar/tasks",
         "/calendar/new",

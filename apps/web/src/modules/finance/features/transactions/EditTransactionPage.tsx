@@ -16,7 +16,7 @@
  * `useUnsavedWork` (feeds the same "don't reload mid-edit" signal `/new`
  * uses) and TanStack Router's own `useBlocker`.
  */
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useAppNavigate, useNavigationGuard, useRouteParam } from "@/lib/nav";
 import { PageHeader } from "@/modules/finance/components/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -28,6 +28,7 @@ import { useT } from "@/lib/i18n";
 import { useCurrentUser, useRequiredHouseholdId } from "@/lib/session";
 import { useOtherParticipant } from "@/modules/finance/lib/participants";
 import { clearField, type FieldErrors } from "@/lib/validation";
+import { AmountInput } from "./components/AmountInput";
 import {
   formStateFromTransaction,
   resolvedBookedAtIso,
@@ -35,6 +36,9 @@ import {
   type TransactionFormState,
 } from "./components/TransactionFormFields";
 import { useCategoriesForPicker, useTransaction, useUpdateTransactionMutation } from "./lib/queries";
+
+/** The amount stands in the band, outside the `<form>`: the id ties them together. */
+const FORM_ID = "edit-transaction-form";
 
 export function EditTransactionPage() {
   const t = useT();
@@ -116,18 +120,32 @@ export function EditTransactionPage() {
     );
   }
 
-  if (transactionQuery.isPending || (transactionQuery.data && !state && transactionQuery.data.origin === "manual")) {
-    return <LoadingBlock />;
-  }
+  const header = (children?: ReactNode) => (
+    <PageHeader
+      title={t("finance.transactions.edit.title")}
+      back={{
+        to: "/finance/transactions/$transactionId",
+        params: { transactionId },
+        label: t("finance.common.back"),
+      }}
+    >
+      {children}
+    </PageHeader>
+  );
 
   if (transactionQuery.isError) {
-    return <ErrorState error={transactionQuery.error} onRetry={() => void transactionQuery.refetch()} />;
-  }
-
-  if (transactionQuery.data.origin !== "manual") {
     return (
       <div className="flex flex-col gap-4">
-        <PageHeader title={t("finance.transactions.edit.title")} />
+        {header()}
+        <ErrorState error={transactionQuery.error} onRetry={() => void transactionQuery.refetch()} />
+      </div>
+    );
+  }
+
+  if (transactionQuery.data && transactionQuery.data.origin !== "manual") {
+    return (
+      <div className="flex flex-col gap-4">
+        {header()}
         <ErrorState
           title={t("finance.transactions.detail.title")}
           description={t("finance.transactions.generatedHint")}
@@ -137,26 +155,43 @@ export function EditTransactionPage() {
     );
   }
 
-  if (!state) return <LoadingBlock />;
+  if (!state) {
+    return (
+      <div className="flex flex-col gap-4">
+        {header()}
+        <LoadingBlock />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-1 flex-col">
-      <PageHeader title={t("finance.transactions.edit.title")} />
-      <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-5">
-        <TransactionFormFields
-          householdId={householdId}
-          otherName={other?.displayName ?? null}
-          value={state}
-          onChange={patch}
-          errors={errors}
-        />
+    <div className="flex flex-1 flex-col gap-5">
+      {header(
+        <AmountInput
+          form={FORM_ID}
+          valueCents={state.amountCents}
+          onChange={(amountCents) => patch({ amountCents })}
+          error={errors.amountCents}
+          autoFocus
+        />,
+      )}
+      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-1 flex-col gap-5">
+        <div className="mx-auto w-full max-w-2xl flex-1">
+          <TransactionFormFields
+            householdId={householdId}
+            otherName={other?.displayName ?? null}
+            value={state}
+            onChange={patch}
+            errors={errors}
+          />
+        </div>
 
-        <div className="flex-1" />
-
-        <div className="sticky bottom-tabbar z-20 -mb-4 bleed-gutter-inset border-t border-line bg-bg/95 py-3 backdrop-blur-sm">
-          <Button type="submit" fullWidth loading={updateMutation.isPending}>
-            {t("finance.transactions.form.submitEdit")}
-          </Button>
+        <div className="sticky bottom-tabbar z-20 -mb-1 bleed-gutter-inset bg-bg pt-3 shadow-[0_2rem_0_0_var(--bg)]">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
+            <Button type="submit" size="lg" fullWidth loading={updateMutation.isPending}>
+              {t("finance.transactions.form.submitEdit")}
+            </Button>
+          </div>
         </div>
       </form>
 

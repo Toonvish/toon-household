@@ -21,7 +21,7 @@ export function NotFoundPage() {
           <Compass className="size-7" />
         </span>
         <p className="eyebrow mt-4 text-fg-faint">404</p>
-        <h1 className="mt-1 font-display text-display-md font-medium text-fg">{t("common.notFound.title")}</h1>
+        <h1 className="mt-1 font-display text-display-md font-bold text-fg">{t("common.notFound.title")}</h1>
         <p className="mt-2 text-sm text-fg-muted">{t("common.notFound.description")}</p>
         <Link to="/" className={buttonClasses({ fullWidth: true, className: "mt-5" })}>
           {t("common.notFound.cta")}

@@ -1,300 +1,402 @@
 /*
- * toon-recipe design tokens.
+ * The design tokens (ADR 0020: one quiet neutral ground, one bright tone per module).
  *
- * ONE warm, food-appropriate palette. Every colour the app uses is a CSS custom
- * property here; components only ever reference the semantic Tailwind tokens that
- * styles/index.css maps onto these variables (bg-surface, text-fg, border-line, ...).
- * Dark mode swaps the variables, so no component needs `dark:` classes.
- */
-
-/*
- * FOUR BLOCKS, ONE LIST. The palette is declared four times — :root (light), the
- * prefers-color-scheme:dark media query, :root[data-theme="light"] and
- * :root[data-theme="dark"] — and the two attribute blocks only override what they
- * NAME. A token added to some of them is a silent bug: the media query's value stands
- * for anything [data-theme] omits, so "light theme on a dark phone" renders that
- * token's DARK value. This is not hypothetical — [data-theme="light"] was missing
- * accent/success/warning/ring and all three --elevation-*, and [data-theme="dark"] was
- * missing the elevations, which is why an explicitly-dark app on a light OS had no
- * card shadows. ADD EVERY NEW TOKEN TO ALL FOUR BLOCKS.
+ * Every colour the app uses is a CSS custom property here; components only reference the semantic Tailwind tokens
+ * that styles/index.css maps onto these variables (bg-surface, text-fg, bg-brand, ...). Dark mode swaps the
+ * variables, so no component needs `dark:` classes.
  *
- * The override set is 50 tokens: the 39 of the design pass plus the calendar's eleven (M8, ADR 0016:
- * --waste-rest/-yellow/-bio/-paper/-tree, --person-1 … --person-6), pinned by styles/calendar-tokens.test.ts.
+ * FOUR BLOCKS, ONE LIST. The neutral palette is declared four times: :root (light), the prefers-color-scheme:dark
+ * media query, :root[data-theme="light"] and :root[data-theme="dark"]. The two attribute blocks only override what
+ * they NAME, so a token added to some of them is a silent bug ("light theme on a dark phone" renders that token's DARK
+ * value). ADD EVERY NEW TOKEN TO ALL FOUR BLOCKS. The override set is 66 tokens, pinned by styles/design-system.test.ts.
+ *
+ * TONES. A module owns one tone (`WebModule.tone`); the core's is `sun`. The shell puts `data-tone` on <html>, so the
+ * whole page, sheets included, speaks the active module's colour through `--brand*` and `--band*`; Home puts it on
+ * single blocks. The rules at the end derive those from the tone and `--dim`, which is why they are written once.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* --- brand: paprika / terracotta ------------------------------------- */
-  --toon-brand-50: #fdf3ef;
-  --toon-brand-100: #fbe3da;
-  --toon-brand-200: #f6c5b4;
-  --toon-brand-300: #eb9d84;
-  --toon-brand-400: #dc7051;
-  --toon-brand-500: #c2532c;
-  --toon-brand-600: #a44121;
-  --toon-brand-700: #82331b;
-  --toon-brand-800: #5f2614;
-  --toon-brand-900: #40190d;
-
-  /* --- accent: safran / honey ------------------------------------------- */
-  --toon-accent-300: #f4cf87;
-  --toon-accent-400: #eab54f;
-  --toon-accent-500: #d99a24;
-  --toon-accent-600: #b47a15;
-  --toon-accent-700: #9a6710;
-
-  /* --- herbs, warnings, danger ------------------------------------------ */
-  --toon-herb-400: #7ba05b;
-  --toon-herb-500: #5b8040;
-  --toon-herb-600: #47652f;
-  --toon-danger-400: #e2685f;
-  --toon-danger-500: #c0392b;
-  --toon-danger-600: #9b2c20;
-
-  /* --- warm neutrals ---------------------------------------------------- */
-  --toon-sand-25: #fdfaf6;
-  --toon-sand-50: #faf5ee;
-  --toon-sand-100: #f3ebe0;
-  --toon-sand-200: #e7dbcb;
-  --toon-sand-300: #d5c5b0;
-  --toon-sand-400: #b6a28a;
-  --toon-sand-500: #8d7c67;
-  --toon-sand-600: #6b5c4b;
-  --toon-sand-700: #4c4036;
-  --toon-sand-800: #322a23;
-  --toon-sand-900: #211b16;
-  --toon-sand-950: #17120f;
-
-  /* --- semantic (light) -------------------------------------------------- */
-  --bg: var(--toon-sand-50);
-  --bg-elevated: var(--toon-sand-25);
+  --bg: #f2f3f1;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #e6e8e4;
   --surface: #ffffff;
-  --surface-2: var(--toon-sand-100);
-  --surface-inset: var(--toon-sand-100);
-  --line: var(--toon-sand-200);
-  --line-strong: var(--toon-sand-300);
-  --fg: #291f18;
-  --fg-muted: var(--toon-sand-600);
-  --fg-subtle: var(--toon-sand-500);
-  --brand: var(--toon-brand-500);
-  --brand-hover: var(--toon-brand-600);
-  --brand-fg: #ffffff;
-  --brand-soft: var(--toon-brand-100);
-  --brand-soft-fg: var(--toon-brand-700);
-  --accent: var(--toon-accent-500);
-  --accent-soft: #fdf1d8;
-  --accent-soft-fg: var(--toon-accent-600);
-  --accent-strong: var(--toon-accent-700);
-  --success: var(--toon-herb-600);
-  --success-soft: #e9f0e0;
-  --success-soft-fg: var(--toon-herb-600);
-  --warning: var(--toon-accent-600);
-  --warning-soft: #fbeccd;
-  --warning-soft-fg: #7d5406;
-  --danger: var(--toon-danger-500);
-  --danger-hover: var(--toon-danger-600);
+  --surface-2: #e9ebe7;
+  --surface-inset: #f2f3f1;
+  --line: #dde0db;
+  --line-strong: #b9beb6;
+  --fg: #15181e;
+  --fg-body: #2c313a;
+  --fg-muted: #5a606b;
+  --fg-subtle: #646a75;
+  --fg-faint: #646a75;
+  --accent: #ffe04d;
+  --accent-soft: #fff3bf;
+  --accent-soft-fg: #5c4a00;
+  --accent-strong: #6b5600;
+  --success: #2f7d3a;
+  --success-soft: #dcf3dd;
+  --success-soft-fg: #1f5a2a;
+  --warning: #a35b00;
+  --warning-soft: #ffe9c7;
+  --warning-soft-fg: #6e3f00;
+  --danger: #c5283d;
+  --danger-hover: #a51e31;
   --danger-fg: #ffffff;
-  --danger-soft: #fbe6e3;
-  --danger-soft-fg: var(--toon-danger-600);
-  --ring: var(--toon-brand-400);
-  --overlay: rgb(33 27 22 / 45%);
-  --skeleton: var(--toon-sand-200);
-  --bg-sunken: var(--toon-sand-100);
-  --fg-body: var(--toon-sand-700);
-  --fg-faint: #7f6f5b;
+  --danger-soft: #ffe1e3;
+  --danger-soft-fg: #8f1a2c;
+  --ring: #15181e;
+  --overlay: rgb(15 17 21 / 45%);
+  --skeleton: #dfe2dd;
+  --dock: #15181e;
 
-  /* calendar (M8, ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
-  --waste-rest: #76716a;
+  /* module tones: tint behind a tone, and the text on that tint */
+  --sun-soft: #fff3bf;
+  --sun-soft-fg: #5c4a00;
+  --lime-soft: #dff3d5;
+  --lime-soft-fg: #2f4c1d;
+  --periwinkle-soft: #e2eaff;
+  --periwinkle-soft-fg: #363e6c;
+  --apricot-soft: #ffe3d1;
+  --apricot-soft-fg: #633416;
+  --aqua-soft: #d3f4f4;
+  --aqua-soft-fg: #0e4a4a;
+  --pink-soft: #fde3ef;
+  --pink-soft-fg: #6b2447;
+  --violet-soft: #f0e3fc;
+  --violet-soft-fg: #4a2a66;
+  --mint-soft: #dcf1e7;
+  --mint-soft-fg: #1c4a34;
+  --sky-soft: #deecfa;
+  --sky-soft-fg: #1e4161;
+
+  /* calendar (ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
+  --waste-rest: #5f6368;
   --waste-yellow: #a87c00;
   --waste-bio: #8a5a2b;
   --waste-paper: #2f6db5;
   --waste-tree: #3f7d3a;
-  --person-1: #c2532c;
-  --person-2: #2a7d8c;
-  --person-3: #a9720f;
-  --person-4: #557a3b;
-  --person-5: #7a5ea8;
-  --person-6: #b0466c;
+  --person-1: #13807b;
+  --person-2: #b23a77;
+  --person-3: #8a6500;
+  --person-4: #3e7a35;
+  --person-5: #6b4fb5;
+  --person-6: #b5482a;
+  --person-fg: #ffffff;
 
-  --elevation-soft: 0 1px 2px rgb(41 31 24 / 6%), 0 1px 3px rgb(41 31 24 / 5%);
-  --elevation-card: 0 1px 2px rgb(41 31 24 / 5%), 0 4px 14px -6px rgb(41 31 24 / 12%);
-  --elevation-pop: 0 10px 30px -10px rgb(41 31 24 / 28%), 0 2px 8px rgb(41 31 24 / 10%);
+  /* 0% = light, 100% = dark: the one switch the tone rules below mix with */
+  --dim: 0%;
 
-  /* Height of the mobile bottom tab bar (without the safe-area inset). */
-  --tabbar-h: 3.75rem;
-  --topbar-h: 3.5rem;
+  --elevation-soft: 0 1px 2px rgb(21 24 30 / 8%);
+  --elevation-card: 0 1px 2px rgb(21 24 30 / 4%);
+  --elevation-pop: 0 10px 30px rgb(21 24 30 / 22%);
+
+  /* What the floating dock occupies above the safe area (its height plus its lower margin); 0 where it is hidden. */
+  --tabbar-h: 5.25rem;
+
+  /* The ground of a control on the page; `.on-surface` (index.css) steps it to --surface-2. */
+  --well: var(--surface);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: var(--toon-sand-950);
-    --bg-elevated: var(--toon-sand-900);
-    --surface: #201a15;
-    --surface-2: #2a221c;
-    --surface-inset: #17120f;
-    --line: #382e26;
-    --line-strong: #4a3d33;
-    --fg: #f6ece1;
-    --fg-muted: #b8a693;
-    --fg-subtle: #9c8b79;
-    --brand: var(--toon-brand-400);
-    --brand-hover: var(--toon-brand-300);
-    --brand-fg: #24120a;
-    --brand-soft: #3b1f13;
-    --brand-soft-fg: var(--toon-brand-200);
-    --accent: var(--toon-accent-400);
-    --accent-soft: #3a2c0f;
-    --accent-soft-fg: var(--toon-accent-300);
-    --accent-strong: var(--toon-accent-400);
-    --success: var(--toon-herb-400);
-    --success-soft: #26301b;
-    --success-soft-fg: #a9c68c;
-    --warning: var(--toon-accent-400);
-    --warning-soft: #3a2c0f;
-    --warning-soft-fg: var(--toon-accent-300);
-    --danger: var(--toon-danger-400);
-    --danger-hover: #ea8079;
-    --danger-fg: #2a0f0c;
-    --danger-soft: #3d1c19;
-    --danger-soft-fg: #f0a9a2;
-    --ring: var(--toon-brand-300);
-    --overlay: rgb(8 5 3 / 66%);
-    --skeleton: #322922;
-    --bg-sunken: #130f0c;
-    --fg-body: #e8dccd;
-    --fg-faint: #8d7c67;
+    --bg: #0f1115;
+    --bg-elevated: #1a1d23;
+    --bg-sunken: #15181d;
+    --surface: #1a1d23;
+    --surface-2: #262a32;
+    --surface-inset: #0f1115;
+    --line: #2b2f37;
+    --line-strong: #4a505c;
+    --fg: #f2f3f1;
+    --fg-body: #dfe1e4;
+    --fg-muted: #a3a9b3;
+    --fg-subtle: #949ba6;
+    --fg-faint: #949ba6;
+    --accent: #ffe04d;
+    --accent-soft: #3a3413;
+    --accent-soft-fg: #ffec94;
+    --accent-strong: #ffe04d;
+    --success: #7fd48a;
+    --success-soft: #1c3322;
+    --success-soft-fg: #a8e6b0;
+    --warning: #f7b955;
+    --warning-soft: #3b2a10;
+    --warning-soft-fg: #ffd596;
+    --danger: #ff8a8f;
+    --danger-hover: #ffa5a8;
+    --danger-fg: #2a0a0e;
+    --danger-soft: #41191e;
+    --danger-soft-fg: #ffb8bb;
+    --ring: #f2f3f1;
+    --overlay: rgb(0 0 0 / 62%);
+    --skeleton: #262a32;
+    --dock: #23272f;
 
-    /* calendar (M8, ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
-    --waste-rest: #a9a39b;
-    --waste-yellow: #e3c04a;
-    --waste-bio: #c58f5c;
-    --waste-paper: #6fa3e0;
-    --waste-tree: #7fb36a;
-    --person-1: #dc7051;
-    --person-2: #5fb3c2;
-    --person-3: #eab54f;
-    --person-4: #8cb36b;
-    --person-5: #a68bd4;
-    --person-6: #e07a9c;
+    /* module tones: tint behind a tone, and the text on that tint */
+    --sun-soft: #3a3413;
+    --sun-soft-fg: #ffec94;
+    --lime-soft: #24331b;
+    --lime-soft-fg: #bfe8a6;
+    --periwinkle-soft: #272c44;
+    --periwinkle-soft-fg: #c6d0ff;
+    --apricot-soft: #402719;
+    --apricot-soft-fg: #ffc9a3;
+    --aqua-soft: #123535;
+    --aqua-soft-fg: #a3eaea;
+    --pink-soft: #3f2431;
+    --pink-soft-fg: #fbc4df;
+    --violet-soft: #35273f;
+    --violet-soft-fg: #e6ccfb;
+    --mint-soft: #1b352a;
+    --mint-soft-fg: #b6e5d0;
+    --sky-soft: #1e3142;
+    --sky-soft-fg: #c0dff7;
+
+    /* calendar (ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
+    --waste-rest: #b4b9c1;
+    --waste-yellow: #f0cb45;
+    --waste-bio: #d09a62;
+    --waste-paper: #7fb2f0;
+    --waste-tree: #8cc97a;
+    --person-1: #8fe3de;
+    --person-2: #f3a5cc;
+    --person-3: #f0cb45;
+    --person-4: #a5d98a;
+    --person-5: #c5b0f7;
+    --person-6: #ffab8a;
+    --person-fg: #15181e;
+
+    /* 0% = light, 100% = dark: the one switch the tone rules below mix with */
+    --dim: 100%;
 
     --elevation-soft: 0 1px 2px rgb(0 0 0 / 40%);
-    --elevation-card: 0 1px 2px rgb(0 0 0 / 40%), 0 6px 18px -8px rgb(0 0 0 / 55%);
-    --elevation-pop: 0 12px 34px -12px rgb(0 0 0 / 70%), 0 2px 10px rgb(0 0 0 / 45%);
+    --elevation-card: 0 1px 2px rgb(0 0 0 / 20%);
+    --elevation-pop: 0 10px 30px rgb(0 0 0 / 50%);
   }
 }
 
 /* Explicit override wins over the media query in both directions. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: var(--toon-sand-50);
-  --bg-elevated: var(--toon-sand-25);
+  --bg: #f2f3f1;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #e6e8e4;
   --surface: #ffffff;
-  --surface-2: var(--toon-sand-100);
-  --surface-inset: var(--toon-sand-100);
-  --line: var(--toon-sand-200);
-  --line-strong: var(--toon-sand-300);
-  --fg: #291f18;
-  --fg-muted: var(--toon-sand-600);
-  --fg-subtle: var(--toon-sand-500);
-  --brand: var(--toon-brand-500);
-  --brand-hover: var(--toon-brand-600);
-  --brand-fg: #ffffff;
-  --brand-soft: var(--toon-brand-100);
-  --brand-soft-fg: var(--toon-brand-700);
-  --accent: var(--toon-accent-500);
-  --accent-soft: #fdf1d8;
-  --accent-soft-fg: var(--toon-accent-600);
-  --accent-strong: var(--toon-accent-700);
-  --success: var(--toon-herb-600);
-  --success-soft: #e9f0e0;
-  --success-soft-fg: var(--toon-herb-600);
-  --warning: var(--toon-accent-600);
-  --warning-soft: #fbeccd;
-  --warning-soft-fg: #7d5406;
-  --danger: var(--toon-danger-500);
-  --danger-hover: var(--toon-danger-600);
+  --surface-2: #e9ebe7;
+  --surface-inset: #f2f3f1;
+  --line: #dde0db;
+  --line-strong: #b9beb6;
+  --fg: #15181e;
+  --fg-body: #2c313a;
+  --fg-muted: #5a606b;
+  --fg-subtle: #646a75;
+  --fg-faint: #646a75;
+  --accent: #ffe04d;
+  --accent-soft: #fff3bf;
+  --accent-soft-fg: #5c4a00;
+  --accent-strong: #6b5600;
+  --success: #2f7d3a;
+  --success-soft: #dcf3dd;
+  --success-soft-fg: #1f5a2a;
+  --warning: #a35b00;
+  --warning-soft: #ffe9c7;
+  --warning-soft-fg: #6e3f00;
+  --danger: #c5283d;
+  --danger-hover: #a51e31;
   --danger-fg: #ffffff;
-  --danger-soft: #fbe6e3;
-  --danger-soft-fg: var(--toon-danger-600);
-  --ring: var(--toon-brand-400);
-  --overlay: rgb(33 27 22 / 45%);
-  --skeleton: var(--toon-sand-200);
-  --bg-sunken: var(--toon-sand-100);
-  --fg-body: var(--toon-sand-700);
-  --fg-faint: #7f6f5b;
+  --danger-soft: #ffe1e3;
+  --danger-soft-fg: #8f1a2c;
+  --ring: #15181e;
+  --overlay: rgb(15 17 21 / 45%);
+  --skeleton: #dfe2dd;
+  --dock: #15181e;
 
-  /* calendar (M8, ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
-  --waste-rest: #76716a;
+  /* module tones: tint behind a tone, and the text on that tint */
+  --sun-soft: #fff3bf;
+  --sun-soft-fg: #5c4a00;
+  --lime-soft: #dff3d5;
+  --lime-soft-fg: #2f4c1d;
+  --periwinkle-soft: #e2eaff;
+  --periwinkle-soft-fg: #363e6c;
+  --apricot-soft: #ffe3d1;
+  --apricot-soft-fg: #633416;
+  --aqua-soft: #d3f4f4;
+  --aqua-soft-fg: #0e4a4a;
+  --pink-soft: #fde3ef;
+  --pink-soft-fg: #6b2447;
+  --violet-soft: #f0e3fc;
+  --violet-soft-fg: #4a2a66;
+  --mint-soft: #dcf1e7;
+  --mint-soft-fg: #1c4a34;
+  --sky-soft: #deecfa;
+  --sky-soft-fg: #1e4161;
+
+  /* calendar (ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
+  --waste-rest: #5f6368;
   --waste-yellow: #a87c00;
   --waste-bio: #8a5a2b;
   --waste-paper: #2f6db5;
   --waste-tree: #3f7d3a;
-  --person-1: #c2532c;
-  --person-2: #2a7d8c;
-  --person-3: #a9720f;
-  --person-4: #557a3b;
-  --person-5: #7a5ea8;
-  --person-6: #b0466c;
+  --person-1: #13807b;
+  --person-2: #b23a77;
+  --person-3: #8a6500;
+  --person-4: #3e7a35;
+  --person-5: #6b4fb5;
+  --person-6: #b5482a;
+  --person-fg: #ffffff;
 
-  --elevation-soft: 0 1px 2px rgb(41 31 24 / 6%), 0 1px 3px rgb(41 31 24 / 5%);
-  --elevation-card: 0 1px 2px rgb(41 31 24 / 5%), 0 4px 14px -6px rgb(41 31 24 / 12%);
-  --elevation-pop: 0 10px 30px -10px rgb(41 31 24 / 28%), 0 2px 8px rgb(41 31 24 / 10%);
+  /* 0% = light, 100% = dark: the one switch the tone rules below mix with */
+  --dim: 0%;
+
+  --elevation-soft: 0 1px 2px rgb(21 24 30 / 8%);
+  --elevation-card: 0 1px 2px rgb(21 24 30 / 4%);
+  --elevation-pop: 0 10px 30px rgb(21 24 30 / 22%);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: var(--toon-sand-950);
-  --bg-elevated: var(--toon-sand-900);
-  --surface: #201a15;
-  --surface-2: #2a221c;
-  --surface-inset: #17120f;
-  --line: #382e26;
-  --line-strong: #4a3d33;
-  --fg: #f6ece1;
-  --fg-muted: #b8a693;
-  --fg-subtle: #9c8b79;
-  --brand: var(--toon-brand-400);
-  --brand-hover: var(--toon-brand-300);
-  --brand-fg: #24120a;
-  --brand-soft: #3b1f13;
-  --brand-soft-fg: var(--toon-brand-200);
-  --accent: var(--toon-accent-400);
-  --accent-soft: #3a2c0f;
-  --accent-soft-fg: var(--toon-accent-300);
-  --accent-strong: var(--toon-accent-400);
-  --success: var(--toon-herb-400);
-  --success-soft: #26301b;
-  --success-soft-fg: #a9c68c;
-  --warning: var(--toon-accent-400);
-  --warning-soft: #3a2c0f;
-  --warning-soft-fg: var(--toon-accent-300);
-  --danger: var(--toon-danger-400);
-  --danger-hover: #ea8079;
-  --danger-fg: #2a0f0c;
-  --danger-soft: #3d1c19;
-  --danger-soft-fg: #f0a9a2;
-  --ring: var(--toon-brand-300);
-  --overlay: rgb(8 5 3 / 66%);
-  --skeleton: #322922;
-  --bg-sunken: #130f0c;
-  --fg-body: #e8dccd;
-  --fg-faint: #8d7c67;
+  --bg: #0f1115;
+  --bg-elevated: #1a1d23;
+  --bg-sunken: #15181d;
+  --surface: #1a1d23;
+  --surface-2: #262a32;
+  --surface-inset: #0f1115;
+  --line: #2b2f37;
+  --line-strong: #4a505c;
+  --fg: #f2f3f1;
+  --fg-body: #dfe1e4;
+  --fg-muted: #a3a9b3;
+  --fg-subtle: #949ba6;
+  --fg-faint: #949ba6;
+  --accent: #ffe04d;
+  --accent-soft: #3a3413;
+  --accent-soft-fg: #ffec94;
+  --accent-strong: #ffe04d;
+  --success: #7fd48a;
+  --success-soft: #1c3322;
+  --success-soft-fg: #a8e6b0;
+  --warning: #f7b955;
+  --warning-soft: #3b2a10;
+  --warning-soft-fg: #ffd596;
+  --danger: #ff8a8f;
+  --danger-hover: #ffa5a8;
+  --danger-fg: #2a0a0e;
+  --danger-soft: #41191e;
+  --danger-soft-fg: #ffb8bb;
+  --ring: #f2f3f1;
+  --overlay: rgb(0 0 0 / 62%);
+  --skeleton: #262a32;
+  --dock: #23272f;
 
-  /* calendar (M8, ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
-  --waste-rest: #a9a39b;
-  --waste-yellow: #e3c04a;
-  --waste-bio: #c58f5c;
-  --waste-paper: #6fa3e0;
-  --waste-tree: #7fb36a;
-  --person-1: #dc7051;
-  --person-2: #5fb3c2;
-  --person-3: #eab54f;
-  --person-4: #8cb36b;
-  --person-5: #a68bd4;
-  --person-6: #e07a9c;
+  /* module tones: tint behind a tone, and the text on that tint */
+  --sun-soft: #3a3413;
+  --sun-soft-fg: #ffec94;
+  --lime-soft: #24331b;
+  --lime-soft-fg: #bfe8a6;
+  --periwinkle-soft: #272c44;
+  --periwinkle-soft-fg: #c6d0ff;
+  --apricot-soft: #402719;
+  --apricot-soft-fg: #ffc9a3;
+  --aqua-soft: #123535;
+  --aqua-soft-fg: #a3eaea;
+  --pink-soft: #3f2431;
+  --pink-soft-fg: #fbc4df;
+  --violet-soft: #35273f;
+  --violet-soft-fg: #e6ccfb;
+  --mint-soft: #1b352a;
+  --mint-soft-fg: #b6e5d0;
+  --sky-soft: #1e3142;
+  --sky-soft-fg: #c0dff7;
+
+  /* calendar (ADR 0016): the flyer's waste colours, six person tones; each >= 3:1 on --surface */
+  --waste-rest: #b4b9c1;
+  --waste-yellow: #f0cb45;
+  --waste-bio: #d09a62;
+  --waste-paper: #7fb2f0;
+  --waste-tree: #8cc97a;
+  --person-1: #8fe3de;
+  --person-2: #f3a5cc;
+  --person-3: #f0cb45;
+  --person-4: #a5d98a;
+  --person-5: #c5b0f7;
+  --person-6: #ffab8a;
+  --person-fg: #15181e;
+
+  /* 0% = light, 100% = dark: the one switch the tone rules below mix with */
+  --dim: 100%;
 
   --elevation-soft: 0 1px 2px rgb(0 0 0 / 40%);
-  --elevation-card: 0 1px 2px rgb(0 0 0 / 40%), 0 6px 18px -8px rgb(0 0 0 / 55%);
-  --elevation-pop: 0 12px 34px -12px rgb(0 0 0 / 70%), 0 2px 10px rgb(0 0 0 / 45%);
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 20%);
+  --elevation-pop: 0 10px 30px rgb(0 0 0 / 50%);
+}
+
+/* The nine tones. The solid never flips: ink sits on it in both themes. */
+:root,
+[data-tone="sun"] {
+  --tone: #ffe04d;
+  --tone-soft: var(--sun-soft);
+  --tone-soft-fg: var(--sun-soft-fg);
+}
+[data-tone="lime"] {
+  --tone: #9fdc7c;
+  --tone-soft: var(--lime-soft);
+  --tone-soft-fg: var(--lime-soft-fg);
+}
+[data-tone="periwinkle"] {
+  --tone: #a7b7ff;
+  --tone-soft: var(--periwinkle-soft);
+  --tone-soft-fg: var(--periwinkle-soft-fg);
+}
+[data-tone="apricot"] {
+  --tone: #ffab70;
+  --tone-soft: var(--apricot-soft);
+  --tone-soft-fg: var(--apricot-soft-fg);
+}
+[data-tone="aqua"] {
+  --tone: #6fdcdc;
+  --tone-soft: var(--aqua-soft);
+  --tone-soft-fg: var(--aqua-soft-fg);
+}
+[data-tone="pink"] {
+  --tone: #f7a3cd;
+  --tone-soft: var(--pink-soft);
+  --tone-soft-fg: var(--pink-soft-fg);
+}
+[data-tone="violet"] {
+  --tone: #d7abf9;
+  --tone-soft: var(--violet-soft);
+  --tone-soft-fg: var(--violet-soft-fg);
+}
+[data-tone="mint"] {
+  --tone: #8fd6b5;
+  --tone-soft: var(--mint-soft);
+  --tone-soft-fg: var(--mint-soft-fg);
+}
+[data-tone="sky"] {
+  --tone: #9bcbf2;
+  --tone-soft: var(--sky-soft);
+  --tone-soft-fg: var(--sky-soft-fg);
+}
+
+/*
+ * What a tone means in a theme. `color-mix(in srgb, DARK var(--dim), LIGHT)` picks DARK at 100% and LIGHT at 0%.
+ * Light: ink buttons, the bright solid as header band. Dark: solid buttons, the deep tint as header band.
+ * On `[data-tone]` too, because a custom property is computed where it is declared.
+ */
+:root,
+[data-tone] {
+  --on-tone: #15181e;
+  --brand: color-mix(in srgb, var(--tone) var(--dim), #15181e);
+  --brand-hover: color-mix(in srgb, var(--brand) 86%, var(--bg));
+  --brand-fg: color-mix(in srgb, #15181e var(--dim), #ffffff);
+  --brand-text: color-mix(in srgb, var(--tone) var(--dim), var(--tone-soft-fg));
+  --brand-soft: var(--tone-soft);
+  --brand-soft-fg: var(--tone-soft-fg);
+  --band: color-mix(in srgb, var(--tone-soft) var(--dim), var(--tone));
+  --band-fg: color-mix(in srgb, var(--tone) var(--dim), #15181e);
+  --band-chip: color-mix(in srgb, var(--band-fg) 12%, transparent);
+  --band-action: color-mix(in srgb, var(--tone) var(--dim), #ffffff);
+  --tone-bar: color-mix(in srgb, var(--tone) 28%, var(--surface));
 }

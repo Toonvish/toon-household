@@ -47,7 +47,7 @@ export function ImageCaptureButton({
   };
 
   return (
-    <div className={clsx("space-y-2", className)}>
+    <div className={clsx("grid gap-2.5 sm:grid-cols-2", className)}>
       <input
         ref={cameraRef}
         id={cameraId}
@@ -74,7 +74,7 @@ export function ImageCaptureButton({
         size="lg"
         fullWidth
         disabled={disabled}
-        leftIcon={<Camera aria-hidden className="h-5 w-5" />}
+        leftIcon={<Camera aria-hidden className="size-5.5" />}
         onClick={() => cameraRef.current?.click()}
       >
         {resolvedCaptureLabel}
@@ -82,10 +82,11 @@ export function ImageCaptureButton({
 
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
+        size="lg"
         fullWidth
         disabled={disabled}
-        leftIcon={<Images aria-hidden className="h-4 w-4" />}
+        leftIcon={<Images aria-hidden className="size-5" />}
         onClick={() => galleryRef.current?.click()}
       >
         {resolvedGalleryLabel}

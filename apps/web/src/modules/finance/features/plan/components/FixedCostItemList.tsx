@@ -6,12 +6,12 @@ import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/lib/i18n";
-import { Repeat } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useCreateFixedCostItem, useDeleteFixedCostItem, useUpdateFixedCostItem } from "../lib/queries";
 
 /** `'YYYY-MM'` -> `'MM/YYYY'` — the compact form the plan screen's validity ranges use (docs/spec.md §4.6). */
@@ -54,25 +54,29 @@ export function FixedCostItemList({
   const sorted = [...items].sort((a, b) => a.position - b.position);
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col">
       <CardHeader
         title={t("finance.plan.items.title")}
         action={
-          <Button size="sm" variant="secondary" onClick={() => setDialog({ mode: "create" })}>
-            {t("finance.plan.items.add")}
-          </Button>
+          <IconButton
+            label={t("finance.plan.items.add")}
+            icon={<Plus />}
+            variant="surface"
+            onClick={() => setDialog({ mode: "create" })}
+          />
         }
+        className="mb-1 items-center"
       />
 
       {sorted.length === 0 ? (
-        <EmptyState icon={<Repeat />} title={t("finance.plan.items.empty")} />
+        <p className="py-2 text-sm text-fg-muted">{t("finance.plan.items.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {sorted.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+            <li key={item.id} className="flex min-h-16 items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-fg">{item.label}</p>
-                <p className="text-xs text-fg-muted">
+                <p className="text-item font-semibold break-words text-fg">{item.label}</p>
+                <p className="text-sm text-fg-muted">
                   {item.activeTo
                     ? t("finance.plan.items.validity", {
                         from: periodShort(item.activeFrom),
@@ -81,9 +85,11 @@ export function FixedCostItemList({
                     : t("finance.plan.items.validityOpen", { from: periodShort(item.activeFrom) })}
                 </p>
               </div>
-              <AmountText cents={item.amountCents} colorNegative={false} size="sm" className="shrink-0" />
+              <AmountText cents={item.amountCents} colorNegative={false} className="shrink-0" />
               <ActionMenu
                 label={t("finance.common.actions")}
+                triggerVariant="ghost"
+                className="-mr-3 -ml-2 text-fg-muted"
                 items={[
                   { label: t("finance.common.edit"), onSelect: () => setDialog({ mode: "edit", item }) },
                   !item.activeTo && {
@@ -233,12 +239,12 @@ function FixedCostItemDialog({
       onClose={onClose}
       title={title}
       footer={
-        <Button fullWidth loading={pending} onClick={submit}>
+        <Button size="lg" fullWidth loading={pending} onClick={submit}>
           {t("finance.common.save")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-3 pb-2">
+      <div className="flex flex-col gap-4 pb-2">
         {error ? <ErrorState inline description={error} /> : null}
         {state?.mode === "supersede" ? (
           <p className="text-sm text-fg-muted">{t("finance.plan.items.supersedeHint")}</p>

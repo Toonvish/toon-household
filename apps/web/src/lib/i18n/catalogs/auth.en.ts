@@ -131,7 +131,6 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
 
   /* -------------------------- AccountSettingsPage.tsx ------------------------ */
   "auth.settings.title": "Profile",
-  "auth.settings.description": "Account, groups, appearance and signed-in devices.",
   "auth.settings.save": "Save",
   "auth.settings.account.title": "Your account",
   "auth.settings.account.saved": "Profile saved",

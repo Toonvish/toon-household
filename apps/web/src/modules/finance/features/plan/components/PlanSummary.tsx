@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { PlanResponse } from "@toon/shared";
-import { AmountText } from "@/modules/finance/components/AmountText";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/Input";
@@ -14,10 +13,10 @@ import type { HouseholdMembers } from "../lib/queries";
 import { useUpdatePlan } from "../lib/queries";
 
 /**
- * The plan's header block (docs/spec.md §4.6): the live switch, who fronts
- * the costs and from when, and the current period's derivation — costs,
- * income, quote, the booked share (big) and the payer's complement. `current`
- * is `null` exactly when the plan is `plan_incomplete` for this period.
+ * The plan's headline (docs/spec.md §4.6): the booked share (big), the
+ * payer's complement and their derivation — costs, income, quote; then the
+ * live switch, who fronts the costs and from when. `current` is `null`
+ * exactly when the plan is `plan_incomplete` for this period.
  */
 export function PlanSummary({
   householdId,
@@ -50,7 +49,38 @@ export function PlanSummary({
       <CardHeader
         title={t("finance.plan.title")}
         description={beneficiaryName ? t("finance.plan.description", { name: beneficiaryName }) : undefined}
+        className="mb-0"
       />
+
+      {current ? (
+        <div className="flex flex-col gap-3">
+          <div className="min-w-0 rounded-card bg-tone-soft px-5 py-4 text-tone-soft-fg">
+            <p className="text-control font-semibold">{t("finance.plan.shareOther", { name: beneficiaryName })}</p>
+            <p className="mt-1 font-display text-display-3xl font-bold tabular-nums">
+              {formatCurrency(otherShare?.shareCents ?? current.bookableCents)}
+            </p>
+            <p className="mt-2 text-sm">
+              {payerIsViewer ? t("finance.plan.sharePayerYou") : t("finance.plan.sharePayer", { name: payerName })}{" "}
+              <strong className="font-bold tabular-nums">{formatCurrency(payerShare?.shareCents ?? 0)}</strong>
+            </p>
+          </div>
+
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-control">
+            <dt className="text-fg-muted">{t("finance.plan.costTotal")}</dt>
+            <dd className="text-right font-semibold tabular-nums text-fg">{formatCurrency(current.costTotalCents)}</dd>
+            <dt className="text-fg-muted">{t("finance.plan.incomeTotal")}</dt>
+            <dd className="text-right font-semibold tabular-nums text-fg">
+              {formatCurrency(current.incomeTotalCents)}
+            </dd>
+            <dt className="text-fg-muted">{t("finance.plan.quote")}</dt>
+            <dd className="text-right font-semibold tabular-nums text-fg">
+              {formatPercent(current.quoteNumerator, current.quoteDenominator)}
+            </dd>
+          </dl>
+        </div>
+      ) : plan.plan.enabled ? (
+        <ErrorState inline description={t("finance.plan.error.incomplete")} />
+      ) : null}
 
       <Switch
         checked={plan.plan.enabled}
@@ -59,7 +89,7 @@ export function PlanSummary({
       />
       {!plan.plan.enabled ? <p className="text-sm text-fg-muted">{t("finance.plan.disabledHint")}</p> : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         <Select
           label={t("finance.plan.payer")}
           value={plan.plan.payerId}
@@ -81,40 +111,6 @@ export function PlanSummary({
         />
       </div>
 
-      {current ? (
-        <div className="flex flex-col gap-3">
-          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-sm">
-            <dt className="text-fg-muted">{t("finance.plan.costTotal")}</dt>
-            <dd className="text-right font-medium tabular-nums text-fg">{formatCurrency(current.costTotalCents)}</dd>
-            <dt className="text-fg-muted">{t("finance.plan.incomeTotal")}</dt>
-            <dd className="text-right font-medium tabular-nums text-fg">{formatCurrency(current.incomeTotalCents)}</dd>
-            <dt className="text-fg-muted">{t("finance.plan.quote")}</dt>
-            <dd className="text-right font-medium tabular-nums text-fg">
-              {formatPercent(current.quoteNumerator, current.quoteDenominator)}
-            </dd>
-          </dl>
-
-          <div className="min-w-0 rounded-xl bg-brand-soft p-4">
-            <p className="text-sm font-medium text-brand-soft-fg">
-              {t("finance.plan.shareOther", { name: beneficiaryName })}
-            </p>
-            <AmountText
-              cents={otherShare?.shareCents ?? current.bookableCents}
-              colorNegative={false}
-              size="xl"
-              className="text-brand-soft-fg"
-            />
-          </div>
-
-          <p className="text-sm text-fg-muted">
-            {payerIsViewer ? t("finance.plan.sharePayerYou") : t("finance.plan.sharePayer", { name: payerName })}:{" "}
-            <AmountText cents={payerShare?.shareCents ?? 0} colorNegative={false} size="sm" className="text-fg" />
-          </p>
-        </div>
-      ) : plan.plan.enabled ? (
-        <ErrorState inline description={t("finance.plan.error.incomplete")} />
-      ) : null}
-
       {plan.pendingPeriods.length > 0 ? (
         <p className="text-sm text-fg-muted">
           {t("finance.plan.pendingNotice", { count: plan.pendingPeriods.length })}
@@ -122,7 +118,7 @@ export function PlanSummary({
       ) : null}
 
       {plan.lastRun ? (
-        <p className="text-xs text-fg-subtle">
+        <p className="text-sm text-fg-subtle">
           {t("finance.plan.lastRun", { date: formatDateTime(plan.lastRun.finishedAt) })} —{" "}
           {t("finance.plan.lastRunResult", {
             booked: plan.lastRun.periodsBooked,

@@ -9,7 +9,6 @@ export const organiseDe = {
   "recipe.count.recipes": { one: "{count} Rezept", other: "{count} Rezepte" },
 
   /* --------------------------------- TagsPage.tsx ---------------------------- */
-  "recipe.tags.title": "Tags",
   "recipe.tags.subtitle": "Tags gehören zur Gruppe und lassen sich in der Rezeptliste als Filter nutzen.",
   "recipe.tags.create": "Tag anlegen",
   "recipe.tags.emptyTitle": "Noch keine Tags",
@@ -44,7 +43,6 @@ export const organiseDe = {
    * somebody else's German content. `kindFree` is the word "Tag" in both locales, same
    * as `common.nav.plan` — not a missing translation.
    */
-  "recipe.tags.kindLegend": "Art",
   "recipe.tags.kindCourse": "Gang",
   "recipe.tags.kindFree": "Tag",
   "recipe.tags.kindToggleLabel": "Art von „{name}“ ändern",
@@ -64,7 +62,6 @@ export const organiseDe = {
 
   /* ------------------------------ CollectionsPage.tsx ------------------------ */
   "recipe.collections.title": "Sammlungen",
-  "recipe.collections.subtitle": "Bündle Rezepte thematisch, z. B. „Weihnachten“ oder „Meal Prep“.",
   "recipe.collections.create": "Sammlung anlegen",
   "recipe.collections.emptyTitle": "Noch keine Sammlungen",
   "recipe.collections.emptyDescription":
@@ -77,7 +74,6 @@ export const organiseDe = {
   /* --------------------------- CollectionDetailPage.tsx ---------------------- */
   "recipe.collectionDetail.loading": "Sammlung wird geladen …",
   "recipe.collectionDetail.backToList": "Zu den Sammlungen",
-  "recipe.collectionDetail.backLink": "← Alle Sammlungen",
   "recipe.collectionDetail.movedStatus": "Rezept an Position {position} verschoben.",
   "recipe.collectionDetail.reorderFailedToast": "Reihenfolge konnte nicht gespeichert werden",
   "recipe.collectionDetail.addRecipes": "Rezepte hinzufügen",

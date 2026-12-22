@@ -217,7 +217,7 @@ export function CardFormDialog({ open, onClose, card }: CardFormDialogProps) {
             type="button"
             variant="secondary"
             fullWidth
-            leftIcon={<ScanLine className="size-4" />}
+            leftIcon={<ScanLine className="size-5" />}
             onClick={() => {
               setFocusValue(false);
               setScanning(true);
@@ -265,9 +265,9 @@ export function CardFormDialog({ open, onClose, card }: CardFormDialogProps) {
 
           {/* The preview: proof that this card will render at a till. */}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-fg">{t("recipe.cards.form.preview")}</p>
+            <p className="text-sm font-semibold text-fg-muted">{t("recipe.cards.form.preview")}</p>
             {previewable ? (
-              <div className="flex justify-center rounded-card bg-white p-3 shadow-card">
+              <div className="flex justify-center rounded-card bg-white p-4">
                 <div className={form.format === "qr" ? "aspect-square w-40" : "h-20 w-full"}>
                   <BarcodeImage
                     format={form.format}
@@ -277,7 +277,7 @@ export function CardFormDialog({ open, onClose, card }: CardFormDialogProps) {
                 </div>
               </div>
             ) : (
-              <p className="rounded-card border border-dashed border-line px-3 py-6 text-center text-sm text-fg-muted">
+              <p className="rounded-card bg-well px-4 py-6 text-center text-sm text-fg-muted">
                 {t("recipe.cards.form.previewPending")}
               </p>
             )}

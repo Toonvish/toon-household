@@ -16,7 +16,7 @@
  * SCREENS ARE CODE-SPLIT WITH `lazyRouteComponent` (see the header of `router.tsx`): a
  * hand-rolled lazy wrapper hides `.preload` from the router and kills intent preloading.
  * It is also what keeps this file's static import graph clear of the shell (decision 15):
- * the screens import `PhoneHeaderRow` from the layout barrel, which reaches the registry
+ * the screens import `ScreenHeader` from the layout directory, which reaches the registry
  * (`@/modules`) — a static screen import here would make the manifest re-enter the
  * registry while it is still evaluating. So: never a static screen import, never an
  * import from the layout components, never the module registry in this file.
@@ -125,6 +125,8 @@ const recipeEditRoute = createRoute({
 const importRoute = createRoute({
   getParentRoute: () => recipeLayoutRoute,
   path: "import",
+  // `?from=link|photo`: which source the create sheet asked for.
+  validateSearch: (search: Record<string, unknown>) => pick(search, ["from"]),
   component: lazyRouteComponent(() => import("./features/import/ImportPage")),
 });
 

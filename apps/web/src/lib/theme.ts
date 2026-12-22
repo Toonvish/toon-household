@@ -27,6 +27,31 @@ export function applyTheme(preference: ThemePreference): void {
   if (meta) meta.content = dark ? THEME_COLORS.dark : THEME_COLORS.light;
 }
 
+/** `rgb(r, g, b)` or `color(srgb r g b)` (what a `color-mix()` computes to) as a hex every browser takes in a meta tag. */
+export function hexFromComputed(value: string): string | null {
+  const srgb = value.startsWith("color(srgb");
+  if (!srgb && !value.startsWith("rgb")) return null;
+  const numbers = value.slice(value.indexOf(srgb ? "srgb" : "(") + (srgb ? 4 : 1)).match(/[\d.]+(?:e-?\d+)?/g);
+  if (!numbers || numbers.length < 3) return null;
+  const channel = (raw: string) =>
+    Math.min(255, Math.round(Number(raw) * (srgb ? 255 : 1)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${numbers.slice(0, 3).map(channel).join("")}`;
+}
+
+/**
+ * Paints the browser's own bar (status bar of an installed app) in the background colour of `element`, a module's
+ * header band. Returns the undo, which puts the plain page colour back.
+ */
+export function paintBrowserBar(element: HTMLElement | null): (() => void) | undefined {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!element || !meta) return undefined;
+  const color = hexFromComputed(getComputedStyle(element).backgroundColor);
+  if (color) meta.content = color;
+  return () => applyTheme(readThemePreference());
+}
+
 export function useTheme(): {
   preference: ThemePreference;
   setPreference: (preference: ThemePreference) => void;

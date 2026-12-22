@@ -1,7 +1,6 @@
 // The design-system guard (SPEC D5, M4-T08). It makes the M4 exit greps permanent in `bun test`:
-// the Table D rules of docs/plans/m4-design-pass.md §2 and the pinned, documented pre-existing
-// recipe exceptions. A new violation anywhere fails here with file:line and the rule; fixing a
-// pinned exception means updating the pinned record below in the same commit.
+// the Table D rules of docs/plans/m4-design-pass.md §2, with the pins of ADR 0020 (which drew every screen
+// anew and left no recipe exception). A new violation anywhere fails here with file:line and the rule.
 //
 // Sources of the rules: toon-recipe CLAUDE.md ("THE PALETTE IS DECLARED FOUR TIMES AND THE TWO
 // [data-theme] BLOCKS ONLY OVERRIDE WHAT THEY NAME", "THE DISPLAY FAMILY SHIPS EXACTLY ONE WEIGHT",
@@ -85,8 +84,9 @@ function expectNone(rule: string, hits: Line[]) {
 }
 
 // --- (a) theme.css: the palette is declared four times --------------------------------------------
-// The override set is 50 custom properties since M8 (the design pass's 39 plus the calendar's eleven, ADR 0016);
-// styles/calendar-tokens.test.ts pins the count and the eleven, this block keeps the four blocks in step.
+// The override set is 66 custom properties since ADR 0020: neutrals, status colours, a tint and its text per module
+// tone, the calendar's eleven (styles/calendar-tokens.test.ts) and `--dim`, which the tone rules below the four blocks
+// mix with. styles/tone-tokens.test.ts measures the contrast.
 
 function cssBlocks(css: string): string[] {
   // Split into top-level blocks by brace depth (comments contain no braces).
@@ -140,6 +140,10 @@ describe("(a) theme.css declares the palette four times (R CLAUDE.md, D5)", () =
     expect(sorted(darkProps)).toEqual(sorted(mediaProps));
   });
 
+  test("the override set is 66 tokens", () => {
+    expect(mediaProps.size).toBe(66);
+  });
+
   test(":root contains the override set", () => {
     const missing = [...mediaProps].filter((p) => !rootProps.has(p));
     expect(missing).toEqual([]);
@@ -153,7 +157,11 @@ describe("(a) theme.css declares the palette four times (R CLAUDE.md, D5)", () =
       for (const m of line.matchAll(/var\((--[a-z0-9-]+)/gi)) used.add(m[1]!);
     }
     expect(used.size).toBeGreaterThan(0);
-    const missing = [...used].filter((p) => !mediaProps.has(p) && !rootProps.has(p));
+    // What a tone means (`--tone`, `--brand*`, `--band*`) is derived in the rules after the four blocks.
+    const derived = customProps(
+      blocks.filter((b) => b.includes("[data-tone]") || b.includes('[data-tone="sun"]')).join(),
+    );
+    const missing = [...used].filter((p) => !mediaProps.has(p) && !rootProps.has(p) && !derived.has(p));
     expect(missing).toEqual([]);
   });
 });
@@ -179,76 +187,22 @@ describe("(b) fonts are self-hosted", () => {
   });
 });
 
-// --- (c) pinned arbitrary text sizes (recipe exceptions) -----------------------------------------
+// --- (c) no arbitrary text sizes ------------------------------------------------------------------
 
-// The documented pre-existing exceptions: toon-recipe CLAUDE.md "THE DISPLAY FAMILY SHIPS EXACTLY
-// ONE WEIGHT" and toon-recipe docs/redesign/PR.md (R CLAUDE.md and R docs/redesign/PR.md are the
-// record; converting them changes drawn screens). 34 hits in 17 files (the plan text says 18; its own per-file list sums to 17), measured in
-// docs/plans/m4-design-pass.md §1. Finance and the core have none. A fix must update this map.
-const RECIPE_EXCEPTIONS: Record<string, number> = {
-  "components/layout/BottomTabBar.tsx": 1,
-  "components/ui/Avatar.tsx": 2,
-  "modules/recipe/features/import/components/ConfidenceBadge.tsx": 1,
-  "modules/recipe/features/import/components/ParsedRecipeEditor.tsx": 4,
-  "modules/recipe/features/import/components/SourceViewer.tsx": 5,
-  "modules/recipe/features/import/ImportPage.tsx": 2,
-  "modules/recipe/features/plan/components/WeekStrip.tsx": 1,
-  "modules/recipe/features/recipes/components/IngredientList.tsx": 1,
-  "modules/recipe/features/recipes/components/RecentlyCookedShelf.tsx": 1,
-  "modules/recipe/features/recipes/components/RecipeEditorialRow.tsx": 2,
-  "modules/recipe/features/recipes/components/StepList.tsx": 2,
-  "modules/recipe/features/recipes/RecipeDetailPage.tsx": 4,
-  "modules/recipe/features/recipes/RecipeListPage.tsx": 1,
-  "modules/recipe/features/shopping/components/BoughtSection.tsx": 1,
-  "modules/recipe/features/shopping/components/ListRecipesPanel.tsx": 1,
-  "modules/recipe/features/shopping/components/ShoppingItemCard.tsx": 2,
-  "modules/recipe/features/shopping/ShoppingListDetailPage.tsx": 3,
-};
-
-describe("(c) arbitrary text sizes equal the pinned recipe exceptions (Table D D-1)", () => {
-  const ARBITRARY = /text-\[\d[\d.]*(px|rem|em)\]/g;
-  const counts: Record<string, number> = {};
-  const lines: Record<string, Line[]> = {};
-  for (const f of SOURCE_FILES) {
-    for (const l of codeLines(f)) {
-      const n = l.text.match(ARBITRARY)?.length ?? 0;
-      if (n === 0) continue;
-      counts[rel(f)] = (counts[rel(f)] ?? 0) + n;
-      (lines[rel(f)] ??= []).push(l);
-    }
-  }
-
-  test("per-file counts equal RECIPE_EXCEPTIONS", () => {
-    const problems: string[] = [];
-    for (const file of new Set([...Object.keys(counts), ...Object.keys(RECIPE_EXCEPTIONS)])) {
-      const have = counts[file] ?? 0;
-      const want = RECIPE_EXCEPTIONS[file] ?? 0;
-      if (have === want) continue;
-      const where = (lines[file] ?? []).map((l) => `${file}:${l.n}`).join(", ");
-      problems.push(`  ${file}: ${have} arbitrary text-[…] size(s), pinned ${want}${where ? ` (${where})` : ""}`);
-    }
-    expect(
-      problems.length
-        ? `Table D D-1: type comes from the scale, never text-[…] (R CLAUDE.md "ONE WEIGHT"; update RECIPE_EXCEPTIONS only when a pinned exception is fixed):\n${problems.join("\n")}`
-        : "",
-    ).toBe("");
-  });
-
-  test("the pinned map is the measured 34 hits in 17 files", () => {
-    const total = Object.values(RECIPE_EXCEPTIONS).reduce((a, b) => a + b, 0);
-    expect(total).toBe(34);
-    expect(Object.keys(RECIPE_EXCEPTIONS).length).toBe(17);
+describe("(c) type comes from the scale (Table D D-1)", () => {
+  test("no arbitrary text-[…] size anywhere", () => {
+    expectNone(
+      "Table D D-1: type comes from the scale in styles/index.css, never text-[…]:",
+      scan(SOURCE_FILES, (l) => /text-\[\d[\d.]*(px|rem|em)\]/.test(l.text)),
+    );
   });
 });
 
 // --- (d)-(i) string-literal rules ------------------------------------------------------------------
 
 describe("Table D string-literal rules", () => {
-  test("(d) bottom-0 only on the tab bar and the recipe hero overlay (D-5)", () => {
-    const allowed = new Set([
-      "components/layout/BottomTabBar.tsx",
-      "modules/recipe/features/recipes/components/RecipeHeroMobile.tsx",
-    ]);
+  test("(d) bottom-0 only on the dock (D-5)", () => {
+    const allowed = new Set(["components/layout/Dock.tsx"]);
     const hits = scan(
       SOURCE_FILES.filter((f) => !allowed.has(rel(f))),
       (l) => hasLiteral(l, (s) => /(^|[\s"'`:])bottom-0(?![\w-])/.test(s)),
@@ -259,12 +213,15 @@ describe("Table D string-literal rules", () => {
     );
   });
 
-  test("(e) font-display never beside font-semibold/font-bold (D-1)", () => {
+  test("(e) font-display only ever in its one weight, 700 (D-1)", () => {
     const hits = scan(SOURCE_FILES, (l) =>
-      hasLiteral(l, (s) => /(^|\s)font-display(\s|$)/.test(s) && /(^|\s)font-(semibold|bold)(\s|$)/.test(s)),
+      hasLiteral(
+        l,
+        (s) => /(^|\s)font-display(\s|$)/.test(s) && /(^|\s)font-(normal|medium|semibold|extrabold)(\s|$)/.test(s),
+      ),
     );
     expectNone(
-      'Table D D-1: font-display always with font-medium (R CLAUDE.md "THE DISPLAY FAMILY SHIPS EXACTLY ONE WEIGHT"):',
+      "Table D D-1: Bricolage Grotesque ships as 700 only (styles/fonts.css), so another weight is a browser's fake:",
       hits,
     );
   });
@@ -292,36 +249,18 @@ describe("Table D string-literal rules", () => {
     );
   });
 
-  test("(g) hand-rolled uppercase + tracking only in the four recipe files (D-1)", () => {
-    const allowed = new Set([
-      "modules/recipe/features/recipes/components/IngredientList.tsx",
-      "modules/recipe/features/recipes/components/StepList.tsx",
-      "modules/recipe/features/recipes/RecipeDetailPage.tsx",
-      "modules/recipe/features/shopping/components/ItemDetailDialog.tsx",
-    ]);
-    const hits = scan(
-      SOURCE_FILES.filter((f) => !allowed.has(rel(f))),
-      (l) => hasLiteral(l, (s) => /(^|\s)uppercase(\s|$)/.test(s) && /(^|\s)tracking-/.test(s)),
-    );
+  test("(g) no hand-rolled uppercase label (D-1, ADR 0020: labels are sentence case)", () => {
     expectNone(
-      "Table D D-1: every uppercase label is `.eyebrow`, never a hand-rolled `uppercase tracking-*` (R CLAUDE.md; four documented recipe exceptions):",
-      hits,
+      "Table D D-1: a small label is `.eyebrow` (styles/index.css), never `uppercase tracking-*`:",
+      scan(SOURCE_FILES, (l) => hasLiteral(l, (s) => /(^|\s)uppercase(\s|$)/.test(s) && /(^|\s)tracking-/.test(s))),
     );
   });
 
-  test("(h) arrow/check/chevron glyphs only on the four pinned catalog lines (D-7)", () => {
-    const glyph = /[→←✓▾⋯]/;
-    const pinned = (l: Line) => /"(household\.detail\.backLink|recipe\.collectionDetail\.backLink)"/.test(l.text);
-    const hits = scan(
-      ALL_FILES.filter((f) => /\.tsx?$/.test(f)),
-      (l) => glyph.test(l.text) && !pinned(l),
-    ).filter((l) => !/\.test\.tsx?$/.test(l.file));
+  test("(h) no arrow/check/chevron glyph as text (D-7)", () => {
     expectNone(
-      "Table D D-7: no arrow/chevron/check/ellipsis glyph as text; use lucide icons with aria-hidden (only household.detail.backLink and recipe.collectionDetail.backLink, de + en, are pinned):",
-      hits,
+      "Table D D-7: no arrow/chevron/check/ellipsis glyph as text; use lucide icons with aria-hidden:",
+      scan(SOURCE_FILES, (l) => /[→←✓▾⋯]/.test(l.text)),
     );
-    const pinnedLines = scan(SOURCE_FILES, (l) => glyph.test(l.text)).filter(pinned);
-    expect(pinnedLines.length).toBe(4);
   });
 
   test("(i) no arbitrary grid template with a bare 1fr (D-4)", () => {

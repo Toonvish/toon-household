@@ -74,32 +74,23 @@ export function formatLongDate(date: string): string {
   });
 }
 
-/**
- * A day heading (design §4.2): `Heute · Mittwoch, 11. November`, `Morgen · Do 12.11.`, else `Fr 13.11.`. The
- * caller renders it as an `.eyebrow` (upper case is the utility's, never the string's).
- */
-export function formatDayHeading(date: string, today: string): string {
-  if (date === today) {
-    return translate("calendar.format.relativeDay", {
-      relative: translate("calendar.common.today"),
-      date: formatLongDate(date),
-    });
-  }
+/** A day heading in two parts: `Heute` `Di 22.12.`, `Morgen` `Mi 23.12.`, `Donnerstag` `24.12.` (`01.01.2027`). */
+export function dayHeadingParts(date: string, today: string): { day: string; detail: string } {
+  if (date === today) return { day: translate("calendar.common.today"), detail: formatShortDate(date, today) };
   if (date === addCalendarDays(today, 1)) {
-    return translate("calendar.format.relativeDay", {
-      relative: translate("calendar.common.tomorrow"),
-      date: formatShortDate(date, today),
-    });
+    return { day: translate("calendar.common.tomorrow"), detail: formatShortDate(date, today) };
   }
-  return formatShortDate(date, today);
+  if (date.slice(0, 4) === today.slice(0, 4)) return { day: weekdayLong(date), detail: formatDayMonth(date) };
+  const { year, month, day } = calendarDateParts(date);
+  return {
+    day: weekdayLong(date),
+    detail: translate("calendar.format.dayMonthYear", { day: pad2(day), month: pad2(month), year: String(year) }),
+  };
 }
 
-/** `November 2026` for `2026-11`. */
-export function formatMonthTitle(month: string): string {
-  return translate("calendar.format.monthTitle", {
-    month: monthName(Number(month.slice(5, 7))),
-    year: month.slice(0, 4),
-  });
+/** `November` for `2026-11`. */
+export function monthNameOf(month: string): string {
+  return monthName(Number(month.slice(5, 7)));
 }
 
 /** `08:00–17:00`, or `08:00` without an end. */

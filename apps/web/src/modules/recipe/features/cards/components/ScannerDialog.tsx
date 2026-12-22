@@ -112,7 +112,7 @@ export function ScannerDialog({ open, onClose, onDetected, onManualEntry }: Scan
           <Button variant="ghost" onClick={onClose}>
             {t("recipe.cards.action.cancel")}
           </Button>
-          <Button variant="secondary" leftIcon={<Keyboard className="size-4" />} onClick={onManualEntry}>
+          <Button variant="secondary" leftIcon={<Keyboard className="size-5" />} onClick={onManualEntry}>
             {t("recipe.cards.scan.manual")}
           </Button>
         </>
@@ -146,7 +146,7 @@ export function ScannerDialog({ open, onClose, onDetected, onManualEntry }: Scan
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-1/2 h-24 -translate-y-1/2 rounded-lg border-2 border-white/80"
+            className="pointer-events-none absolute inset-x-6 top-1/2 h-24 -translate-y-1/2 rounded-xl border-2 border-white/80"
           />
         </div>
 
@@ -157,7 +157,7 @@ export function ScannerDialog({ open, onClose, onDetected, onManualEntry }: Scan
             {phase.failure === "unavailable" ? null : (
               <Button
                 variant="secondary"
-                leftIcon={<Camera className="size-4" />}
+                leftIcon={<Camera className="size-5" />}
                 onClick={() => setAttempt((value) => value + 1)}
               >
                 {t("recipe.cards.scan.retry")}

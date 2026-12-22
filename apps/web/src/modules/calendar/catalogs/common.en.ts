@@ -4,7 +4,6 @@ import type { CalendarCommonCatalog } from "./common.de.ts";
 export const calendarCommonEn: LocaleCatalog<CalendarCommonCatalog> = {
   "calendar.module.name": "Calendar",
 
-  "calendar.common.new": "New",
   "calendar.common.newEntry": "New entry",
   "calendar.common.allDay": "all day",
   "calendar.common.everybody": "Everybody",
@@ -22,19 +21,16 @@ export const calendarCommonEn: LocaleCatalog<CalendarCommonCatalog> = {
   "calendar.common.discard": "Discard",
   "calendar.common.recurring": "recurring",
   "calendar.common.timeRange": "{start}–{end}",
-  "calendar.common.timeFrom": "from {start}",
   "calendar.common.dateRange": "{from} to {to}",
   "calendar.common.markDone": "Mark “{title}” as done",
   "calendar.common.markOpen": "Reopen “{title}”",
   "calendar.common.status.done": "done",
   "calendar.common.status.skipped": "skipped",
   "calendar.common.doneBy": "done by {name}",
-  "calendar.common.nextUp": "next: {name}",
   "calendar.common.kind.event": "Event",
   "calendar.common.kind.task": "Task",
   "calendar.common.kind.car": "Car",
   "calendar.common.filterLabel": "For whom",
-  "calendar.common.loadError": "The calendar could not be loaded.",
 
   "calendar.weekday.short.MO": "Mon",
   "calendar.weekday.short.TU": "Tue",
@@ -67,8 +63,6 @@ export const calendarCommonEn: LocaleCatalog<CalendarCommonCatalog> = {
   "calendar.format.shortDate": "{weekday} {day}/{month}",
   "calendar.format.shortDateYear": "{weekday} {day}/{month}/{year}",
   "calendar.format.longDate": "{weekday}, {day} {month}",
-  "calendar.format.monthTitle": "{month} {year}",
-  "calendar.format.relativeDay": "{relative} · {date}",
-  "calendar.format.time": "{time}",
   "calendar.format.dayMonth": "{day}/{month}",
+  "calendar.format.dayMonthYear": "{day}/{month}/{year}",
 };

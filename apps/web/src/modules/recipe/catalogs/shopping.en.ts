@@ -7,7 +7,6 @@ import type { ShoppingCatalog } from "./shopping.de.ts";
 export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   // ShoppingListsPage — overview
   "recipe.shopping.lists.heading": "Shopping",
-  "recipe.shopping.lists.subtitle": "Shared shopping lists for the whole group.",
   "recipe.shopping.lists.create": "Create list",
   "recipe.shopping.lists.offlineHint": "You need a connection for that",
   "recipe.shopping.lists.empty.title": "No shopping list yet",
@@ -17,11 +16,9 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.lists.rename": "Rename",
   "recipe.shopping.lists.delete": "Delete list",
   "recipe.shopping.lists.sharedSummary": "Shared with {group} · {members}",
-  "recipe.shopping.lists.sharedSummarySynced": "Shared with {group} · {members} · {synced}",
   "recipe.shopping.lists.syncedRelative": "Synced {relative}",
   "recipe.shopping.lists.shopperActive": "{name} is shopping right now",
   "recipe.shopping.lists.counts": "{open} to buy · {bought} bought today",
-  "recipe.shopping.lists.openList": "Open",
   "recipe.shopping.lists.primaryBadge": "Primary list",
   "recipe.shopping.lists.makePrimary": "Make primary list",
   "recipe.shopping.lists.unsetPrimary": "Unset primary list",
@@ -62,7 +59,6 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
 
   // ShoppingListDetailPage
   "recipe.shopping.detail.backToLists": "All lists",
-  "recipe.shopping.detail.backToListsShort": "Lists",
   "recipe.shopping.detail.allDone": "All done",
   "recipe.shopping.detail.queuedCount": {
     one: "{count} change pending",
@@ -73,12 +69,10 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.detail.empty.title": "Nothing left to buy",
   "recipe.shopping.detail.empty.descriptionWithCatalog": "Tap a suggestion below or enter something new.",
   "recipe.shopping.detail.empty.description": "Add items below — or send a whole recipe over from the recipe view.",
-  "recipe.shopping.detail.subtitle": "{open} to buy · {bought} bought today · tap to tick off",
-  "recipe.shopping.detail.subtitleShort": "{open} to buy · {bought} bought · tap to tick off",
+  "recipe.shopping.detail.openCount": "{count} to buy",
   "recipe.shopping.detail.share": "Share",
   "recipe.shopping.detail.shareCopiedToast": "Copied to clipboard",
   "recipe.shopping.detail.shareUnavailableToast": "Sharing not possible",
-  "recipe.shopping.detail.sort.label": "Sort",
   "recipe.shopping.detail.sort.position": "List order",
   "recipe.shopping.detail.sort.newest": "Newest first",
   "recipe.shopping.detail.sort.alpha": "A–Z",
@@ -89,7 +83,7 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.clear.description": "All {itemCount} will be removed. “{sectionName}” stays.",
 
   // AddItemBar
-  "recipe.shopping.addItem.placeholderExamples": "Add an item — “500 g flour, 2 lemons, milk”",
+  "recipe.shopping.addItem.placeholderExamples": "Item, e.g. 500 g flour",
   "recipe.shopping.addItem.ariaLabel": "Add item",
   "recipe.shopping.addItem.previewLabel": "Will be added:",
 
@@ -145,15 +139,14 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.frequentlyUsed.unhiddenToast": "Suggested again",
   "recipe.shopping.frequentlyUsed.addAriaLabel": "Add “{name}” to the list",
 
-  // ShoppingItemCard (desktop row) + ShoppingItemTile (phone grid)
+  // ShoppingItemRow
   "recipe.shopping.item.checkAriaLabel": "Check off {name}",
-  "recipe.shopping.item.sources": "from {sources}",
   "recipe.shopping.item.sourcesMore": "from {name} +{count}",
   "recipe.shopping.item.edit": "Edit",
   "recipe.shopping.item.remove": "Remove from list",
   "recipe.shopping.item.check": "Check off",
   "recipe.shopping.item.details": "Details for {name}",
-  "recipe.shopping.item.longPressHint": "Press and hold a card for details.",
+  "recipe.shopping.item.longPressHint": "Press and hold an item for details.",
 
   // ItemDetailDialog
   "recipe.shopping.item.detail.amount": "Amount",
@@ -162,8 +155,6 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.item.detail.empty": "No further details.",
 
   // Section headers + the bought section
-  "recipe.shopping.toBuy.heading": "To buy",
-  "recipe.shopping.toBuy.headingWithCount": "To buy · {count}",
   "recipe.shopping.bought.heading": "Bought today",
   "recipe.shopping.bought.headingWithCount": "Bought today · {count}",
   "recipe.shopping.bought.collapse": "Collapse bought items",
@@ -208,13 +199,11 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
 
   // Bought history: desktop panel + /shopping/history screen
   "recipe.shopping.history.title": "Bought history",
-  "recipe.shopping.history.titleShort": "History",
   "recipe.shopping.history.subtitle": "Everything that was ticked off, by day.",
   "recipe.shopping.history.all": "All",
   "recipe.shopping.history.today": "Today",
   "recipe.shopping.history.itemCount": { one: "{count} item", other: "{count} items" },
   "recipe.shopping.history.dayMeta": "{items} · {who}",
-  "recipe.shopping.history.dayMetaShort": "{day} · {count}",
   "recipe.shopping.history.empty": "Nothing bought yet.",
   "recipe.shopping.history.loadMore": "Load more",
 

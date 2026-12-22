@@ -8,7 +8,6 @@ import type { NamespaceCatalog } from "@toon/shared";
 export const shoppingDe = {
   // ShoppingListsPage — overview
   "recipe.shopping.lists.heading": "Einkaufen",
-  "recipe.shopping.lists.subtitle": "Gemeinsame Einkaufslisten für die ganze Gruppe.",
   "recipe.shopping.lists.create": "Liste anlegen",
   "recipe.shopping.lists.offlineHint": "Dafür brauchst du eine Verbindung",
   "recipe.shopping.lists.empty.title": "Noch keine Einkaufsliste",
@@ -22,11 +21,9 @@ export const shoppingDe = {
   // `t("household.count.members", { count })`, never inlined, because two pluralised numbers cannot
   // share one plural entry (R-B).
   "recipe.shopping.lists.sharedSummary": "Geteilt mit {group} · {members}",
-  "recipe.shopping.lists.sharedSummarySynced": "Geteilt mit {group} · {members} · {synced}",
   "recipe.shopping.lists.syncedRelative": "{relative} synchronisiert",
   "recipe.shopping.lists.shopperActive": "{name} kauft gerade ein",
   "recipe.shopping.lists.counts": "{open} offen · {bought} heute gekauft",
-  "recipe.shopping.lists.openList": "Öffnen",
   "recipe.shopping.lists.primaryBadge": "Hauptliste",
   "recipe.shopping.lists.makePrimary": "Als Hauptliste festlegen",
   "recipe.shopping.lists.unsetPrimary": "Nicht mehr Hauptliste",
@@ -68,7 +65,6 @@ export const shoppingDe = {
 
   // ShoppingListDetailPage
   "recipe.shopping.detail.backToLists": "Alle Listen",
-  "recipe.shopping.detail.backToListsShort": "Listen",
   "recipe.shopping.detail.allDone": "Alles erledigt",
   "recipe.shopping.detail.queuedCount": {
     one: "{count} Änderung wartet",
@@ -81,13 +77,11 @@ export const shoppingDe = {
   "recipe.shopping.detail.empty.descriptionWithCatalog": "Tippe unten auf einen Vorschlag oder gib etwas Neues ein.",
   "recipe.shopping.detail.empty.description":
     "Füge unten Artikel hinzu — oder schicke ein ganzes Rezept aus der Rezeptansicht hierher.",
-  "recipe.shopping.detail.subtitle": "{open} offen · {bought} heute gekauft · zum Abhaken antippen",
-  "recipe.shopping.detail.subtitleShort": "{open} offen · {bought} gekauft · zum Abhaken antippen",
+  "recipe.shopping.detail.openCount": "{count} offen",
   "recipe.shopping.detail.share": "Teilen",
   "recipe.shopping.detail.shareCopiedToast": "In die Zwischenablage kopiert",
   "recipe.shopping.detail.shareUnavailableToast": "Teilen nicht möglich",
   // Three sort options only (R32), client-side, default "position" — do not add a fourth.
-  "recipe.shopping.detail.sort.label": "Sortierung",
   "recipe.shopping.detail.sort.position": "Reihenfolge",
   "recipe.shopping.detail.sort.newest": "Neueste zuerst",
   "recipe.shopping.detail.sort.alpha": "A–Z",
@@ -99,7 +93,7 @@ export const shoppingDe = {
 
   // AddItemBar — placeholder now carries the examples; the short form was AddItemBar's only
   // call site and both placements use the longer one (i18n-keys.md §7.8).
-  "recipe.shopping.addItem.placeholderExamples": "Artikel hinzufügen — „500 g Mehl, 2 Zitronen, Milch“",
+  "recipe.shopping.addItem.placeholderExamples": "Artikel, z. B. 500 g Mehl",
   "recipe.shopping.addItem.ariaLabel": "Artikel hinzufügen",
   "recipe.shopping.addItem.previewLabel": "Wird hinzugefügt:",
 
@@ -162,15 +156,14 @@ export const shoppingDe = {
   "recipe.shopping.frequentlyUsed.unhiddenToast": "Wird wieder vorgeschlagen",
   "recipe.shopping.frequentlyUsed.addAriaLabel": "„{name}“ zur Liste hinzufügen",
 
-  // ShoppingItemCard (desktop row) + ShoppingItemTile (phone grid)
+  // ShoppingItemRow
   "recipe.shopping.item.checkAriaLabel": "{name} abhaken",
-  "recipe.shopping.item.sources": "aus {sources}",
   "recipe.shopping.item.sourcesMore": "aus {name} +{count}",
   "recipe.shopping.item.edit": "Bearbeiten",
   "recipe.shopping.item.remove": "Von der Liste entfernen",
   "recipe.shopping.item.check": "Abhaken",
   "recipe.shopping.item.details": "Details zu {name}",
-  "recipe.shopping.item.longPressHint": "Lange auf eine Karte tippen für Details.",
+  "recipe.shopping.item.longPressHint": "Lange auf einen Artikel tippen für Details.",
 
   // ItemDetailDialog
   "recipe.shopping.item.detail.amount": "Menge",
@@ -180,8 +173,6 @@ export const shoppingDe = {
 
   // Section headers + the bought section (BoughtSection renders nothing — no header, no empty
   // state — when there are no bought entries, so there is deliberately no `recipe.shopping.bought.empty`).
-  "recipe.shopping.toBuy.heading": "Zu kaufen",
-  "recipe.shopping.toBuy.headingWithCount": "Zu kaufen · {count}",
   "recipe.shopping.bought.heading": "Heute gekauft",
   "recipe.shopping.bought.headingWithCount": "Heute gekauft · {count}",
   "recipe.shopping.bought.collapse": "Gekauftes einklappen",
@@ -233,14 +224,12 @@ export const shoppingDe = {
 
   // Bought history: desktop panel + /shopping/history screen
   "recipe.shopping.history.title": "Einkaufshistorie",
-  "recipe.shopping.history.titleShort": "Historie",
   "recipe.shopping.history.subtitle": "Alles, was abgehakt wurde — nach Tag.",
   "recipe.shopping.history.all": "Alle",
   "recipe.shopping.history.today": "Heute",
   "recipe.shopping.history.itemCount": { one: "{count} Artikel", other: "{count} Artikel" },
   // {who} = one buyer's name, `recipe.shopping.bought.you`, or `recipe.shopping.bought.unknownBuyer`
   "recipe.shopping.history.dayMeta": "{items} · {who}",
-  "recipe.shopping.history.dayMetaShort": "{day} · {count}",
   "recipe.shopping.history.empty": "Noch nichts gekauft.",
   "recipe.shopping.history.loadMore": "Mehr laden",
 

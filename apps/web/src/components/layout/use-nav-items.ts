@@ -1,17 +1,40 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useSession } from "@/lib/session";
 import { WEB_MODULES } from "@/modules";
-import { primaryNavItems, secondaryNavItems, type NavItem } from "./nav-items";
+import type { WebModule } from "@/modules/types";
+import { activeModule, dockItems, isTopScreen, type DockItem, type Tone } from "./nav-items";
+
+export interface ShellNav {
+  pathname: string;
+  /** The module the location belongs to. */
+  module: WebModule | undefined;
+  /** The colour the whole page speaks: the active module's tone, else the core's. */
+  tone: Tone;
+  /** Heute, the docked modules, Alle. */
+  dock: readonly DockItem[];
+  /** A top-level screen: dock and section tabs are shown. */
+  isTop: boolean;
+}
+
+/** The current pathname without a trailing slash (`/recipe/` is `/recipe`). */
+function normalized(pathname: string): string {
+  return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
 
 /**
- * The shell's nav items for the current location, computed at RENDER time from
- * `WEB_MODULES` (no module-level constant over the registry) and the active household's
- * enabled modules (`households[].modules` of `/api/auth/me`, SPEC §2, §5). Without an
- * active household no module counts as enabled.
+ * The shell's navigation for the current location, computed at RENDER time from `WEB_MODULES` (no module-level
+ * constant over the registry) and the active household's enabled modules (`households[].modules` of `/api/auth/me`).
  */
-export function useNavItems(): { primary: readonly NavItem[]; secondary: readonly NavItem[] } {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+export function useShellNav(): ShellNav {
+  const pathname = normalized(useRouterState({ select: (state) => state.location.pathname }));
   const enabledModuleIds = useSession().activeHousehold?.modules ?? [];
-  const context = { pathname, modules: WEB_MODULES, enabledModuleIds };
-  return { primary: primaryNavItems(context), secondary: secondaryNavItems(context) };
+  const modules: readonly WebModule[] = WEB_MODULES;
+  const module = activeModule(pathname, modules);
+  return {
+    pathname,
+    module,
+    tone: module?.tone ?? "sun",
+    dock: dockItems({ pathname, modules, enabledModuleIds }),
+    isTop: isTopScreen(pathname, modules),
+  };
 }

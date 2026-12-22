@@ -8,7 +8,7 @@ export interface LogoProps {
 }
 
 /**
- * App mark: a house (lucide "House", ISC license) on the brand tile, the same artwork as
+ * App mark: a house (lucide "House", ISC license) on the yellow tile, in both themes, the same artwork as
  * public/favicon.svg and the generated PWA icons (scripts/icons.ts). Inline SVG so it needs no
  * network request and follows the current text colour when `bare` is set.
  */
@@ -21,11 +21,11 @@ export function Logo({ className, bare = false, title = "Haushalt" }: LogoProps)
       className={cn("shrink-0", className)}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {bare ? null : <rect width="48" height="48" rx="11" fill="var(--brand)" />}
+      {bare ? null : <rect width="48" height="48" rx="11" fill="#ffe04d" />}
       <g
         transform="translate(6 6) scale(1.5)"
         fill="none"
-        stroke={bare ? "currentColor" : "var(--brand-fg)"}
+        stroke={bare ? "currentColor" : "#15181e"}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

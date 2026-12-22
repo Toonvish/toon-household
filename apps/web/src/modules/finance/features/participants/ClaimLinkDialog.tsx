@@ -87,10 +87,10 @@ function ClaimBody({
         </Button>
       ) : (
         <div className="flex flex-col gap-2">
-          <code className="block overflow-x-auto rounded-lg bg-surface-2 p-2 text-xs text-fg">{url}</code>
+          <code className="block overflow-x-auto rounded-control bg-well p-3 text-sm text-fg">{url}</code>
           <p className="text-sm text-fg-muted">{t("finance.settings.household.linkAccountLinkHint")}</p>
           <div>
-            <Button variant="secondary" size="sm" leftIcon={<Copy className="size-4" />} onClick={() => void copy(url)}>
+            <Button variant="secondary" leftIcon={<Copy className="size-4" />} onClick={() => void copy(url)}>
               {t("finance.common.copy")}
             </Button>
           </div>

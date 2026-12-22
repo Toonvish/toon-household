@@ -1,6 +1,6 @@
 /**
  * The four transaction kinds — labels, hints, live "what does this mean for
- * the balance" copy, and icons. One place, so `KindPicker`, `TransactionRow`
+ * the balance" copy, icons, and the two questions the form asks for them. One place, so `KindPicker`, `TransactionRow`
  * and the filter panel never invent their own strings (CLAUDE.md gotcha #27:
  * a label resolved once at import time would freeze on whichever locale
  * loaded first — every lookup here is a KEY, resolved through `t()` at
@@ -15,7 +15,7 @@ import { formatCurrency } from "@/modules/finance/lib/format";
 /** The exact catalog `useT()` binds against — kept local so this file needs no runtime import of the catalog data, only its type. */
 type AppCatalog = typeof CATALOGS.de;
 
-/** The four kinds, in the order the `KindPicker` 2x2 grid renders them (docs/spec.md §4.5). */
+/** The four kinds, in the order the filter lists them (docs/spec.md §4.5). */
 export const TX_KINDS: readonly TxKindValue[] = ["MINE_SPLIT", "THEIRS_SPLIT", "FOR_THEM", "TRANSFER"];
 
 /** The most common kind on import (111 of 263 rows, docs/spec.md §4.5) — the form's default. */
@@ -48,6 +48,33 @@ export const TX_KIND_ICONS: Record<TxKindValue, LucideIcon> = {
   FOR_THEM: Gift,
   TRANSFER: ArrowLeftRight,
 };
+
+export type KindPayer = "me" | "other";
+export type KindPurpose = "split" | "onlyOther" | "settlement";
+
+/** "Wer hat bezahlt?": a `TRANSFER` is money the other one sent, so they paid it. */
+export function kindPayer(kind: TxKindValue): KindPayer {
+  return kind === "MINE_SPLIT" || kind === "FOR_THEM" ? "me" : "other";
+}
+
+/** "Für wen?" */
+export function kindPurpose(kind: TxKindValue): KindPurpose {
+  if (kind === "FOR_THEM") return "onlyOther";
+  return kind === "TRANSFER" ? "settlement" : "split";
+}
+
+/** Another payer keeps the purpose where a kind for the pair exists, else the booking is shared. */
+export function kindWithPayer(kind: TxKindValue, payer: KindPayer): TxKindValue {
+  if (kindPayer(kind) === payer) return kind;
+  return payer === "me" ? "MINE_SPLIT" : "THEIRS_SPLIT";
+}
+
+/** Another purpose keeps the payer for a shared booking; the other two purposes have exactly one payer. */
+export function kindWithPurpose(kind: TxKindValue, purpose: KindPurpose): TxKindValue {
+  if (purpose === "onlyOther") return "FOR_THEM";
+  if (purpose === "settlement") return "TRANSFER";
+  return kindPayer(kind) === "me" ? "MINE_SPLIT" : "THEIRS_SPLIT";
+}
 
 /**
  * Renders a kind's label/hint/effect key with whatever placeholder values it

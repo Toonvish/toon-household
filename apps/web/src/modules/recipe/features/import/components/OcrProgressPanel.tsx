@@ -62,29 +62,25 @@ export function OcrProgressPanel({ phase, subject, mode = "ocr", className }: Oc
         : copy.title;
 
   return (
-    <div
-      className={clsx("flex gap-3 rounded-xl border border-line bg-surface-2 p-4", className)}
-      role="status"
-      aria-live="polite"
-    >
+    <div className={clsx("flex w-full gap-3.5 rounded-xl bg-well p-4", className)} role="status" aria-live="polite">
       <div className="mt-0.5 shrink-0">
         {phase === "processing" ? (
-          <ScanText aria-hidden className="h-5 w-5 animate-pulse text-brand" />
+          <ScanText aria-hidden className="size-6 animate-pulse text-brand-text" />
         ) : phase === "preparing" ? (
-          <WandSparkles aria-hidden className="h-5 w-5 text-brand" />
+          <WandSparkles aria-hidden className="size-6 text-brand-text" />
         ) : (
-          <LoaderCircle aria-hidden className="h-5 w-5 animate-spin text-brand" />
+          <LoaderCircle aria-hidden className="size-6 animate-spin text-brand-text" />
         )}
       </div>
       <div className="min-w-0 space-y-1">
-        <p className="text-sm font-medium text-fg">
+        <p className="text-control font-bold">
           {heading}
           {seconds >= 3 ? <span className="ml-2 tabular-nums text-fg-muted">{seconds}s</span> : null}
         </p>
-        {subject !== undefined ? <p className="truncate text-xs text-fg-muted">{subject}</p> : null}
-        {phase === "processing" ? <p className="text-xs leading-5 text-fg-muted">{copy.body}</p> : null}
+        {subject !== undefined ? <p className="truncate text-sm text-fg-muted">{subject}</p> : null}
+        {phase === "processing" ? <p className="text-sm text-fg-muted">{copy.body}</p> : null}
         {phase === "processing" && seconds > 60 ? (
-          <p className="text-xs leading-5 text-warning">{t("recipe.import.ocrProgress.longWait")}</p>
+          <p className="text-sm text-warning">{t("recipe.import.ocrProgress.longWait")}</p>
         ) : null}
       </div>
     </div>

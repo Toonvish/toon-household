@@ -33,8 +33,8 @@ changes none of them.
 
 - **D1 — Household = recipe's group model, renamed.** A household has N members with roles
   `owner > admin > member`, a user can belong to several households, and `users.active_household_id`
-  persists the active one; each shell screen's header row has a household switcher chip on phones and
-  the sidebar head has it from `lg` (ADR 0010). Invites, member management and
+  persists the active one; the household is switched from the members' faces on Heute and in
+  the rail from `lg` (ADR 0020). Invites, member management and
   the "content belongs to the household, not the user" rule come from `toon-recipe` decision 1
   unchanged. The recipe module's one exception (saved cards belong to the user) stays.
   Besides R's e-mail invites, a claim invite (no e-mail, naming a placeholder member) turns that
@@ -69,25 +69,21 @@ changes none of them.
   Placeholder accounts without e-mail or password exist (a household member added by name, so the
   finance ledger can name them); they cannot sign in and become accounts only through a claim
   invite redeemed by registration, in place, same id (ADR 0006).
-- **D5 — Design = toon-recipe's 2026-09 design system.** Tokens (`theme.css` with its four blocks
-  and 39 semantic tokens, 50 since the calendar's eleven waste and person tokens, ADR 0016), the type scale (`--text-control`, `--text-item`, `--text-display-*`,
-  `.eyebrow`), Newsreader + Figtree self-hosted in `public/fonts/`, the `components/ui` primitives,
-  the 236px sidebar / 1204px content measurements, the bottom tab bar, the `ActionMenu` sheet
-  pattern. Finance's screens are restyled onto that system; the new Home, the module switcher and
-  the finance-participant settings are designed inside it. `docs/redesign/` of toon-recipe is the
-  design record and is copied into `docs/design/recipe-redesign/` for reference.
-- **D6 — Navigation = module-scoped tabs + a switcher.** Home (`/`) is a household screen with one
-  card per enabled module and the household switcher. A **module switcher** (the module chip of each
-  screen's header row on phones, the sidebar head from `lg`; there is no global top bar, ADR 0010)
-  changes the active module; inside a module the phone tab bar shows
-  that module's own four tabs, so each module keeps the mobile layout it was designed for:
-  recipe: Rezepte `/recipe` · Plan `/recipe/plan` · Einkauf `/recipe/shopping` · Profil `/settings`;
-  finance: Übersicht `/finance` · Buchungen `/finance/transactions` · Erfassen `/finance/new` ·
-  Profil `/settings`; calendar (ADR 0016): Übersicht `/calendar` · Monat `/calendar/month` · Aufgaben
-  `/calendar/tasks` · Profil `/settings`, with Autos `/calendar/cars` and Müllabfuhr `/calendar/waste`
-  sidebar-only and creating as the one header action of each tab screen. Profil is shared and is the fourth tab of every module. Each module's
-  reachability rule ("everything sidebar-only must be reachable from a tab screen") carries over.
-  The nav items stay catalog keys, never labels.
+- **D5 — Design = one neutral ground, one colour per module (ADR 0020).** Tokens in `theme.css` (four blocks, 66
+  tokens each, light and dark of equal standing), nine tones (`sun` for the core, eight for modules), the type scale
+  (`--text-micro`, `--text-control`, `--text-item`, `--text-display-*`), Bricolage Grotesque + Figtree self-hosted in
+  `public/fonts/`, the `components/ui` primitives, the `ActionMenu` sheet pattern. A screen uses the semantic tokens
+  (`bg-brand`, `bg-band`, `bg-surface`) and never a tone by name; the shell sets the tone. Until ADR 0020 this decision
+  was toon-recipe's 2026-09 design system, whose record is `docs/design/recipe-redesign/`.
+- **D6 — Navigation = a constant dock + section tabs (ADR 0020).** The dock (a rail from `lg`) is the same on every
+  screen: Heute `/`, at most three enabled modules, Alle `/modules`, and a + that opens one sheet with every module's
+  create actions. Inside a module its sections are scrolling tabs in the header band, any number of them:
+  recipe: Rezepte `/recipe` · Wochenplan `/recipe/plan` · Einkauf `/recipe/shopping` · Sammlungen
+  `/recipe/collections` · Tags `/recipe/tags`; finance: Übersicht `/finance` · Buchungen `/finance/transactions` ·
+  Fixkosten `/finance/plan` · Kategorien `/finance/categories`; calendar: Agenda `/calendar` · Monat `/calendar/month` ·
+  Aufgaben `/calendar/tasks` · Autos `/calendar/cars` · Müllabfuhr `/calendar/waste` · Kalender-Abo `/calendar/feed`.
+  Gruppen and Profil are behind Alle. Every module and every section is reachable on a phone. The nav items stay catalog
+  keys, never labels.
 - **D7 — One database, ledger-grade durability.** One local SQLite file through `bun:sqlite` (ADR 0019; no remote database), one Drizzle schema, one
   migration set. Connection pragmas: WAL + `synchronous = FULL` — toon-finance's choice wins
   because the ledger is in the file now (toon-recipe's `NORMAL` was justified by "a recipe box, not
@@ -245,10 +241,15 @@ export interface WebModule {
   route: AnyRoute                 // the module's OWN layout route at basePath (routes.tsx: component
                                   // moduleLayoutComponent(id), getParentRoute: () => householdScopedRoute,
                                   // children via addChildren; the first child is the module home)
-  navItems: NavItem[]             // exactly three; the shell appends Profil. NavItem = { to, labelKey, icon,
-                                  // trailing? } — `trailing` (added in M4) is a sidebar-only slot
-  secondaryNavItems: NavItem[]    // sidebar-only; each must be reachable from a tab screen
-  homeCard: ComponentType         // the card on Home
+  tone: ModuleTone                // the module's one colour, unique in the build (ADR 0020)
+  sections: NavItem[]             // any number, the first is the module home; the tabs of the header band. NavItem =
+                                  // { to, labelKey, icon, exact, includes? }; `includes(pathname)` names a sub-screen
+                                  // that still counts as the section (the open shopping list)
+  createActions: CreateAction[]   // at most four { labelKey, icon, to, search? } in the + sheet
+  quickAdd?: ComponentType        // a one-field quick entry on top of that sheet (recipe: the shopping list)
+  todayBlocks: TodayBlock[]       // { id, size: "wide" | "small" | "row", component } on Heute; null when nothing to say
+  dayItems?(range): DayItemsQuery // the module's entries of Heute's "Demnächst" (dayItemsQuery of modules/day-items.ts)
+  statusLine: ComponentType       // one line under the module's name on Alle Module
   persistQueryAllowList: QueryKeyPrefix[]
   mutationDefaults?(queryClient): void   // offline outbox registration, called before the persister restores
   persistMutationNamespaces?: string[][]   // key paths after "toon" whose paused mutations are persisted, e.g. ["finance","tx"]; pairs with mutationDefaults (D9; added in M0)
@@ -295,13 +296,10 @@ Rules:
   requirement outside `ModuleRequirements` open or does not output a service `RecipeServices` names. The registry
   lists the manifests as plain `ApiModule`s (a layer's output is contravariant), and `moduleLayers()` holds the one
   cast to `ModuleServices`. `healthFeatures` is an Effect over `AppConfig` since E3.
-- `NavItem.trailing?: ComponentType<{ isActive: boolean }>` (M4) is a SIDEBAR-ONLY slot: `SideNav`
-  renders it at the end of the item's row (`ml-auto`), the phone tab bar ignores it. It carries what
-  toon-recipe drew in its sidebar and the core cannot compute because it cannot count a module's rows
-  (ADR 0001): the recipe manifest gives Rezepte the household's recipe count, Plan the "Neu" pill and
-  Einkauf the summed open items of the shopping lists (nothing while any list's count is unknown, never
-  a flashing `0`); finance declares none. The components live in the module's `nav-trailing.tsx`, a
-  static manifest import, so they obey the shell-free graph rule below.
+- The fields a module feeds the core's screens with (`tone`, `sections`, `createActions`, `quickAdd`, `todayBlocks`,
+  `dayItems`, `statusLine`) replaced `navItems`, `secondaryNavItems`, `homeCard` and `NavItem.trailing` in ADR 0020. The
+  core merges them and never knows what a module shows: `mergeDayItems` (`apps/web/src/modules/day-items.ts`) only sorts
+  by day and by each item's `order` (`""` whole day, `HH:MM`, `"~"` last).
 - Module routes are `HttpApi`s since E7 (docs/EFFECT.md E7, E8; plan `docs/plans/e7-http-api.md` P14, deviation D7:
   a module contributes `HttpApi`s that wrap its groups, one per route file `X.api.ts` beside its handlers `X.ts`,
   plus one handler layer). A module group does NOT attach `RequireSession` or `RequireHouseholdMember`:
@@ -326,7 +324,7 @@ Rules:
   `CurrentFinanceParticipant`, so the core's request services (`apps/api/src/http/context.ts`) stay module-free.
   The only finance route a non-participant reaches is `GET …/finance/participants`.
 - A module's web manifest must keep its static import graph free of the shell and the registry:
-  `modules/<id>/index.ts`, `routes.tsx`, `HomeCard.tsx` and the catalogs import neither `@/modules`
+  `modules/<id>/index.ts`, `routes.tsx`, the Heute blocks, the status line and the catalogs import neither `@/modules`
   nor `@/components/layout`, and every screen in `routes.tsx` is a `lazyRouteComponent`. Otherwise
   the registry re-enters a manifest that is still evaluating (a TDZ `ReferenceError` the moment a
   test imports the manifest first). The shell-free roots of the route tree live in
@@ -406,24 +404,24 @@ apps/web/src/
                          RequireModule), persist.ts, pwa.ts, unsavedWork.ts, nav.tsx, permissions.ts,
                          share.ts, i18n/
   components/ui/         toon-recipe's primitives, the ONLY primitives
-  components/layout/     AppShell, BottomTabBar, SideNav, ModuleSwitcher, HouseholdSwitcher, nav-items.ts
+  components/layout/     AppShell, Dock, SideRail, ScreenHeader, CreateSheet, nav-items.ts
   core/features/{auth,home,households,settings}/
   modules/index.ts       (+ catalogs.ts, persist.ts, enabled.ts: moduleGuard, layout.tsx: moduleLayoutComponent)
-  modules/recipe/{index.ts,routes.tsx,HomeCard.tsx,features/,catalogs/,lib/}
+  modules/recipe/{index.ts,routes.tsx,TodayBlocks.tsx,StatusLine.tsx,features/,catalogs/,lib/}
                          lib/{api,queries,format}.ts are shims: `export * from "@/lib/<x>"` plus the module's own
                          fetchers, query keys/options and formatters (the core lib stays module-free)
-  modules/finance/{index.ts,routes.tsx,HomeCard.tsx,features/,components/,catalogs/,lib/}
+  modules/finance/{index.ts,routes.tsx,TodayBlock.tsx,StatusLine.tsx,features/,components/,catalogs/,lib/}
                          features/{transactions,overview,plan,categories,participants}/ (participants is new:
                          FinanceGate, NonParticipantState, ParticipantsSection, EnableFinanceDialog,
                          PlaceholderForm, ClaimLinkDialog); components/{AmountText,KindBadge,PeriodLabel,
                          PageHeader,PendingSyncNote}; lib/ shims like recipe's plus quick-add.tsx (the Erfassen
-                         sheet's provider, module-local, no FAB: D6 stands)
-  modules/calendar/{index.ts,routes.tsx,HomeCard.tsx,features/,components/,catalogs/,lib/}
+                         sheet's provider, module-local)
+  modules/calendar/{index.ts,routes.tsx,TodayBlock.tsx,StatusLine.tsx,features/,components/,catalogs/,lib/}
                          features/{agenda,month,tasks,entries,cars,waste}/; components/{CalendarPageHeader,
                          OccurrenceRow,PersonDot,WasteDot,DayHeading,MemberFilterChips,PickupList}; lib/ shims
                          like finance's plus format, group, rhythm, people (ADR 0016)
-  styles/{index.css,theme.css}   toon-recipe's, unchanged except new tokens in all four blocks
-  public/fonts/          Newsreader + Figtree woff2 + licences
+  styles/{index.css,theme.css}   the tokens, tones and utilities (ADR 0020)
+  public/fonts/          Bricolage Grotesque + Figtree woff2 + licences
 docker/                  Caddyfile, entrypoint.sh, env.example, toon-deploy.sh
 docker-compose.yml  Dockerfile  .github/workflows/{ci,release,deploy}.yml
 docs/                    SPEC.md (this), API.md, deployment.md, i18n.md, migration.md, modules/{recipe,finance,calendar}.md,
@@ -461,28 +459,22 @@ the plan's `start_period` etc. → `finance_settings`; `categories`, `tags`, `tr
 
 ## 5. Shell, Home and navigation
 
-- **Home** (`/`): the household name, the household switcher, one `homeCard` per enabled module, a
-  "Module verwalten" link for owners/admins. An empty household shows the enable-module cards. The
-  cards as built (M4): recipe is the module name, a compact read-only week strip (seven day cells with
-  today marked and up to three dots per planned day, plus the next planned titles; `HomeWeekStrip`, not
-  the planner's `WeekStrip`) and the active shopping list with its open-item count (the first list in
-  the order `/recipe/shopping` shows; a plain "Einkauf" button when there is none); finance is the
-  module name, the viewer-projected balance sentence (`viewerBalanceCents`, never a raw sign) with its
-  amount, this period's spend, and Finanzen / Erfassen links, or for a household member without a slot
-  the one line naming the two participants. Cards reuse existing catalog keys only; recipe titles and
-  list names are content, never `t()`, and never truncated. The calendar's card (M8, ADR 0016) shows
-  HEUTE and MORGEN with at most four rows, the "Heute Abend rausstellen" line when tomorrow has waste
-  pickups, and Kalender / Neu links.
-- **Module switcher**: an `ActionMenu` sheet (its `renderTrigger` is the labelled chip, the active
-  module is its `current` row with a check mark) from the module chip in the screen's `PhoneHeaderRow`
-  on phones; a segmented group at the head of the sidebar from `lg`. There is no global top bar: every
-  shell screen renders its own `PhoneHeaderRow` (household chip, module chip, at most one action), the
-  recipe detail excepted (its hero owns the top edge). The active module is the URL prefix; Home and
-  Settings are module-less.
-- **Tab bar**: `NAV_ITEMS` is computed from the active module's `navItems` + the shared Profil
-  item; outside a module (Home, Settings) it shows Home · the enabled modules (max three since
-  ADR 0016, `MAX_MODULE_TABS` in `apps/web/src/components/layout/nav-items.ts`) · Profil; with the
-  three modules that is Start · Rezepte · Finanzen · Kalender · Profil.
+- **Heute** (`/`): the weekday and date, the members' faces (the household switcher), then the `todayBlocks` of the
+  enabled modules in registry order: a `wide` block across the page, `small` ones side by side, a `row`. Recipe has
+  tonight's dinner (`wide`) and the open shopping list (`row`), finance the viewer-projected balance
+  (`viewerBalanceCents`, never a raw sign), the calendar what to put out tonight or how many entries today has. Below them
+  "Demnächst": the next seven days of every module's `dayItems` in one list. A household without a module sees the
+  enable-module cards. Recipe titles and list names are content, never `t()`.
+- **Alle Module** (`/modules`): one tile per enabled module in its tone, with its `statusLine` and its sections as
+  shortcuts, the modules that can be enabled, then Gruppen, Profil and (owners and admins) "Module verwalten".
+- **Dock and rail** (`dockItems` in `apps/web/src/components/layout/nav-items.ts`): Heute · the enabled modules (at most
+  `MAX_DOCK_MODULES`, three) · Alle, computed at render time, plus the + (`CreateSheet`). A floating dock below `lg`, a
+  rail from `lg`. The dock shows on top-level screens only (`isTopScreen`). The active module is the URL prefix; a module
+  without a place in the dock lights up Alle.
+- **`ScreenHeader`**: every shell screen starts with it (the recipe detail and the cook mode excepted, which own their
+  top edge). Inside a module it is the coloured band with the title, at most two icon actions, the section tabs on a
+  section root, and an optional panel (the balance, the week strip); elsewhere a plain title. A deeper screen gives it
+  `back`. It is a `<header data-app-shell>`, which `print.css` hides, and it paints the browser's own bar.
 - **Settings** (`/settings`): recipe's profile/language/theme/e-mail cards, the households card
   (`GroupsCard` renamed), and each enabled module's `settingsSections` — finance's is the
   participant assignment (D3).
@@ -494,9 +486,7 @@ the plan's `start_period` etc. → `finance_settings`; `categories`, `tags`, `tr
 - **Module disabled**: a module route for a household without that module redirects to Home with a
   toast; a persisted PWA with a stale bundle gets `404 module_disabled` from the API and renders the
   same state.
-- Every reachability rule of both sources holds: finance's `FixedCostCard` on `/finance`,
-  recipe's library `+` sheet, `CardsCard` on `/recipe/shopping`, the filter links to collections
-  and tags.
+- Reachability: every section is a tab and a shortcut on Alle; everything else is linked from a section.
 
 ## 6. Migration CLI
 

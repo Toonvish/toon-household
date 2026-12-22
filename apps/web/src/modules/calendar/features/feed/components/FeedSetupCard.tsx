@@ -24,15 +24,15 @@ export function FeedSetupCard({
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-tone text-on-tone"
         >
           <CalendarSync className="size-5" />
         </span>
-        <h2 id="calendar-feed-setup-card" className="font-display text-display-md font-medium text-fg">
+        <h2 id="calendar-feed-setup-card" className="font-display text-display-md font-bold text-fg">
           {t("calendar.feed.title")}
         </h2>
       </div>
-      <p className="text-sm text-fg-muted">{t("calendar.feed.intro")}</p>
+      <p className="text-fg-muted">{t("calendar.feed.intro")}</p>
       <ScopeChoice name="calendar-feed-scope-new" value={scope} onChange={setScope} disabled={creating} />
       <Button
         className="self-start"

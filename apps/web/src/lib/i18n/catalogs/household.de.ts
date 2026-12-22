@@ -35,7 +35,6 @@ export const householdDe = {
   /* ---------------------------- GroupDetailPage.tsx ------------------------- */
   "household.detail.loading": "Gruppe wird geladen …",
   "household.detail.backToList": "Zu den Gruppen",
-  "household.detail.backLink": "← Alle Gruppen",
   "household.detail.tab.members": "Mitglieder",
   "household.detail.tab.invites": "Einladungen",
   "household.detail.tab.settings": "Einstellungen",

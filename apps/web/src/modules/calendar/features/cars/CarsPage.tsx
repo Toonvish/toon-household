@@ -1,5 +1,5 @@
 /**
- * Autos (`/calendar/cars`, design §4.1; plan m8 P13): the household's cars with their bookings of the next 30
+ * Autos (`/calendar/cars`, plan m8 P13): the household's cars with their bookings of the next 30
  * days, adding a car, renaming, archiving / restoring, and deleting one nobody ever booked (a booked car answers
  * `409 calendar_resource_in_use`: archive it instead). The header action books a car.
  */
@@ -30,6 +30,7 @@ import { AppLink } from "@/lib/nav";
 import { useCanMutate } from "@/lib/session";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
 import { CalendarPageHeader, NewEntryLink } from "@/modules/calendar/components/CalendarPageHeader";
+import { PersonStack } from "@/modules/calendar/components/PersonStack";
 import { isApiError } from "@/modules/calendar/lib/api";
 import { formatShortDate, formatTimeRange } from "@/modules/calendar/lib/format";
 import { useCalendarContext } from "@/modules/calendar/lib/hooks";
@@ -58,12 +59,8 @@ export function CarsPage() {
   const members = useMemo(() => memberMap(bookings.data?.members ?? []), [bookings.data]);
 
   return (
-    <div className="flex flex-col">
-      <CalendarPageHeader
-        title={t("calendar.cars.title")}
-        description={t("calendar.cars.description")}
-        actions={<NewEntryLink date={today} kind="car" />}
-      />
+    <div className="flex flex-col gap-5">
+      <CalendarPageHeader actions={<NewEntryLink date={today} kind="car" />} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           {cars.isPending ? (
@@ -133,7 +130,7 @@ function AddCarForm({
 
   return (
     <Card as="section" aria-labelledby="calendar-add-car" className="flex h-fit min-w-0 flex-col gap-3">
-      <h2 id="calendar-add-car" className="font-display text-display-sm font-medium text-fg">
+      <h2 id="calendar-add-car" className="font-display text-display-md font-bold text-fg">
         {t("calendar.cars.add.label")}
       </h2>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
@@ -194,20 +191,20 @@ function CarCard({
 
   return (
     <Card className="flex min-w-0 flex-col gap-3">
-      <div className="flex min-w-0 items-start gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+          className="flex size-13 shrink-0 items-center justify-center rounded-control bg-tone text-on-tone"
         >
-          <Car className="size-5" />
+          <Car className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-display-sm font-medium break-words text-fg">{car.name}</h2>
+          <h2 className="font-display text-display-md font-bold break-words">{car.name}</h2>
           {car.archived ? <Badge size="sm">{t("calendar.cars.archived")}</Badge> : null}
         </div>
         {canMutate ? (
           <ActionMenu
-            label={t("calendar.cars.title")}
+            label={t("calendar.cars.menu", { name: car.name })}
             items={[
               { label: t("calendar.cars.rename"), icon: <Pencil />, onSelect: () => setRenaming(true) },
               car.archived
@@ -225,28 +222,32 @@ function CarCard({
       </div>
 
       {car.archived ? null : (
-        <div className="flex flex-col gap-1.5">
-          <p className="eyebrow text-fg-faint">{t("calendar.cars.upcoming")}</p>
+        <div className="flex flex-col gap-1">
+          <p className="eyebrow text-fg-muted">{t("calendar.cars.upcoming")}</p>
           {bookings.length === 0 ? (
             <p className="text-sm text-fg-muted">{t("calendar.cars.noBookings")}</p>
           ) : (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col divide-y divide-line">
               {bookings.slice(0, PER_CAR).map((booking) => (
-                <li key={booking.id} className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
-                  <AppLink
-                    to="/calendar/entries/$entryId"
-                    params={{ entryId: booking.entryId }}
-                    search={{ date: booking.date }}
-                    className="font-medium text-fg tabular-nums hover:underline"
-                  >
-                    {formatShortDate(booking.date, today)}
-                  </AppLink>
-                  <span className="text-fg-muted tabular-nums">
-                    {booking.allDay ? t("calendar.common.allDay") : formatTimeRange(booking.startTime, booking.endTime)}
-                  </span>
-                  <span className="min-w-0 break-words text-fg">
-                    {booking.memberIds.map((id) => memberName(members, id)).join(", ")}
-                  </span>
+                <li key={booking.id} className="relative flex min-h-12 min-w-0 items-center gap-3 py-2">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <AppLink
+                      to="/calendar/entries/$entryId"
+                      params={{ entryId: booking.entryId }}
+                      search={{ date: booking.date }}
+                      className="font-semibold tabular-nums after:absolute after:inset-0"
+                    >
+                      {formatShortDate(booking.date, today)}
+                      {" · "}
+                      {booking.allDay
+                        ? t("calendar.common.allDay")
+                        : formatTimeRange(booking.startTime, booking.endTime)}
+                    </AppLink>
+                    <span className="text-sm break-words text-fg-muted">
+                      {booking.memberIds.map((id) => memberName(members, id)).join(", ")}
+                    </span>
+                  </div>
+                  <PersonStack ids={booking.memberIds} members={members} />
                 </li>
               ))}
             </ul>

@@ -21,7 +21,7 @@ import {
   buttonClasses,
 } from "@/components/ui";
 import { useToast } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { formatDate } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
@@ -45,19 +45,31 @@ export default function HouseholdDetailPage() {
   const query = useHouseholdDetail(householdId);
   const [tab, setTab] = useState<TabValue>("members");
 
-  if (query.isPending) return <LoadingBlock label={t("household.detail.loading")} />;
+  const back = { to: "/households", label: t("household.detail.backToList") };
+
+  if (query.isPending) {
+    return (
+      <>
+        <ScreenHeader title={t("household.list.title")} back={back} />
+        <LoadingBlock label={t("household.detail.loading")} />
+      </>
+    );
+  }
 
   if (query.isError || !query.data) {
     return (
-      <ErrorState
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        action={
-          <AppLink to="/households" className={buttonClasses({ variant: "secondary" })}>
-            {t("household.detail.backToList")}
-          </AppLink>
-        }
-      />
+      <>
+        <ScreenHeader title={t("household.list.title")} back={back} />
+        <ErrorState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          action={
+            <AppLink to="/households" className={buttonClasses({ variant: "secondary" })}>
+              {t("household.detail.backToList")}
+            </AppLink>
+          }
+        />
+      </>
     );
   }
 
@@ -79,19 +91,15 @@ export default function HouseholdDetailPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PhoneHeaderRow />
-      <header className="flex flex-col gap-2">
-        <AppLink to="/households" className="text-sm text-fg-muted hover:text-fg">
-          {t("household.detail.backLink")}
-        </AppLink>
+    <div className="flex flex-col gap-4 pb-4">
+      <ScreenHeader title={household.name} back={back} />
+      <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{household.name}</h1>
           <Badge variant={isOwner ? "brand" : "neutral"}>{t(ROLE_LABEL_KEYS[household.role])}</Badge>
           {household.id === activeHouseholdId ? <Badge variant="success">{t("household.badge.active")}</Badge> : null}
         </div>
         {household.description ? <p className="text-fg-muted">{household.description}</p> : null}
-        <p className="text-sm text-fg-subtle">
+        <p className="text-sm text-fg-muted">
           {t("household.detail.meta", {
             members: t("household.count.members", { count: household.memberCount }),
             date: formatDate(household.createdAt),
@@ -102,7 +110,7 @@ export default function HouseholdDetailPage() {
             {t("household.detail.activate")}
           </Button>
         ) : null}
-      </header>
+      </section>
 
       <Tabs items={tabs} value={tab} onChange={setTab} aria-label={t("household.detail.tabsAriaLabel")} scrollable />
 
@@ -187,7 +195,7 @@ function HouseholdSettingsForm({
   return (
     <Card padding="md">
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-        <h2 className="font-display text-display-md font-medium">{t("household.settings.heading")}</h2>
+        <h2 className="font-display text-display-md font-bold">{t("household.settings.heading")}</h2>
         {!canEdit ? <p className="text-sm text-fg-muted">{t("household.settings.readonlyHint")}</p> : null}
         {errors._form ? (
           <p role="alert" className="text-sm font-medium text-danger">
@@ -255,8 +263,8 @@ function DangerZone({
   }
 
   return (
-    <Card padding="md" className="border-danger/40">
-      <h2 className="flex items-center gap-2 font-display text-display-md font-medium text-danger">
+    <Card padding="md">
+      <h2 className="flex items-center gap-2 font-display text-display-md font-bold text-danger">
         <TriangleAlert aria-hidden="true" className="size-5" />
         {t("household.danger.heading")}
       </h2>

@@ -91,7 +91,7 @@ export function totalCount(data: { pages: RecipePage[] } | undefined): number {
 }
 
 /**
- * The household's recipe count for the library subtitle (`recipe.recipes.list.groupSummary`,
+ * The household's recipe count for the library's header (`recipe.recipes.list.searchPlaceholder`,
  * `recipe.count.recipes`). ADR 0001 took `recipeCount` off `HouseholdWithRole` — the core never
  * counts a module's rows — so the module asks its own list endpoint: an UNFILTERED page of one
  * whose `total` is the count. The key sits under `recipesRoot`, so `invalidate.recipes`

@@ -42,7 +42,7 @@ export function ProgressBar({ value, max = 100, label, tone = "success", size = 
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={Math.round(clamped)}
-      className={cn("w-full overflow-hidden rounded-full bg-surface-2", sizes[size], className)}
+      className={cn("w-full overflow-hidden rounded-full bg-tone-bar", sizes[size], className)}
     >
       <div
         className={cn("h-full rounded-full transition-[width] duration-200 ease-out", tones[tone])}

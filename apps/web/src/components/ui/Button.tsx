@@ -6,7 +6,7 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "dan
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "relative inline-flex select-none items-center justify-center gap-2 rounded-control " +
+  "relative inline-flex select-none items-center justify-center gap-2 rounded-full " +
   "transition-[background-color,border-color,color,box-shadow,transform] duration-150 " +
   "active:scale-[0.985] disabled:pointer-events-none disabled:opacity-55 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -14,14 +14,14 @@ const base =
 /** The design paints every filled button at 700 weight; quiet ones stay 600. */
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand text-brand-fg font-bold hover:bg-brand-hover",
-  secondary: "bg-surface-2 text-fg font-semibold hover:bg-line",
-  outline: "border border-line-strong bg-surface text-fg font-semibold hover:bg-surface-2",
+  secondary: "bg-well text-fg font-semibold hover:bg-line",
+  outline: "border border-line-strong text-fg font-semibold hover:bg-well",
   ghost: "text-fg font-semibold hover:bg-surface-2",
   danger: "bg-danger text-danger-fg font-bold hover:bg-danger-hover",
-  accent: "bg-accent text-[#241d18] font-bold hover:brightness-105",
-  success: "border border-success/40 bg-success-soft text-success-soft-fg font-semibold hover:border-success",
+  accent: "bg-accent text-on-tone font-bold hover:brightness-105",
+  success: "bg-success-soft text-success-soft-fg font-semibold hover:brightness-105",
   dashed:
-    "border border-dashed border-line-strong bg-transparent text-fg-muted font-semibold hover:border-brand hover:text-fg",
+    "border border-dashed border-line-strong bg-transparent text-fg-muted font-semibold hover:border-fg-muted hover:text-fg",
 };
 
 /**
@@ -30,9 +30,9 @@ const variants: Record<ButtonVariant, string> = {
  * up to the 44/52px floor `md`/`lg` already sit at.
  */
 const sizes: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-3 text-control",
-  md: "min-h-11 px-4 text-control",
-  lg: "min-h-13 px-5 text-sm",
+  sm: "min-h-10 px-4 text-sm",
+  md: "min-h-12 px-5 text-control",
+  lg: "min-h-15 px-6 text-base",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

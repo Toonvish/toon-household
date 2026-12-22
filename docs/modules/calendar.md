@@ -196,30 +196,29 @@ ADR 0013); the calendar schemas never had a Zod form, so `packages/shared/test/s
 names declared under `packages/shared/src/modules/calendar/` and asserts that each excluded name has its ok and not-ok
 case in `packages/shared/test/calendar-schemas.test.ts` (P22: a stricter guard, not a relaxed one).
 
-### 1.6 Web: tabs, screens (`apps/web/src/modules/calendar/`)
+### 1.6 Web: sections, screens (`apps/web/src/modules/calendar/`)
 
 Manifest `apps/web/src/modules/calendar/index.ts` (literal-typed, `satisfies WebModule<"calendar">`, icon
 `CalendarDays`, name "Kalender"), `apps/web/src/modules/calendar/routes.tsx` (every screen a `lazyRouteComponent`
-under `householdScopedRoute`), `apps/web/src/modules/calendar/HomeCard.tsx`, catalogs under
+under `householdScopedRoute`), `apps/web/src/modules/calendar/TodayBlock.tsx`,
+`apps/web/src/modules/calendar/StatusLine.tsx`, catalogs under
 `apps/web/src/modules/calendar/catalogs/` (`calendar.*`, de and en).
 
-- **Tabs** (D6, ADR 0016): Übersicht `/calendar` (exact) · Monat `/calendar/month` · Aufgaben `/calendar/tasks` ·
-  Profil (shared). **Sidebar-only**: Autos `/calendar/cars` (reached from the car card on Übersicht and the booking
-  form), Müllabfuhr `/calendar/waste` (from the Müllabfuhr card on Aufgaben), Kalender-Abo `/calendar/feed` (M9, icon
-  `CalendarSync`; from the `FeedLink` on Übersicht: below the Today card on phones, closing the rail from `lg`). Creating is the ONE header action of
-  every tab screen (`/calendar/new` with the current day). Outside a module the phone tab bar shows up to THREE
-  modules (`MAX_MODULE_TABS = 3` in `apps/web/src/components/layout/nav-items.ts`): Start · Rezepte · Finanzen ·
-  Kalender · Profil.
-- **Screens** (`features/`, named exports equal the file names): `AgendaPage` (Übersicht: Today card, member filter
-  chips, the next 14 days by day with waste pickups merged into one row per day, "Überfällig"; from `lg` a right rail
-  with `TodayCard`, `CarStatusCard`, `NextPickupsCard`), `MonthPage` (`MonthGrid`, `grid-cols-7`, dots on phones and
-  chips from `lg`; `DayList` for the selected day), `TasksPage` (`OpenTasks`, `TaskSeries` with the rhythm in words and
+- **Sections** (D6, ADR 0020), the tabs of the header band: Agenda `/calendar` (exact) · Monat `/calendar/month` · Aufgaben
+  `/calendar/tasks` · Autos `/calendar/cars` · Müllabfuhr `/calendar/waste` · Kalender-Abo `/calendar/feed`. Tone `apricot`.
+  Creating is an icon action in the band (`/calendar/new` with the shown day) and three entries of the shell's + sheet
+  (Termin, Aufgabe, Autobuchung).
+- **Screens** (`features/`, named exports equal the file names): `AgendaPage` (the band carries the month, previous / next
+  week and `WeekStrip`, whose days outside the loaded range are disabled; below it the member chips, "Überfällig" and the
+  next 14 days by day, tonight's bins as an "Abend" row of today; then `CarStatusCard` and `NextPickupsCard`, a right
+  column from `lg`), `MonthPage` (month and arrows in the band, `MonthGrid`, `grid-cols-7`, dots on phones, icon and text
+  from `md`; `DayList` for the selected day), `TasksPage` (`OpenTasks`, `TaskSeries` with the rhythm in words and
   the rotation's next person, `WasteSummaryCard`), `NewEntryPage` / `EditEntryPage` (`EntryForm` with `RepeatFields`,
   `WhoFields` / `AssigneeFields`, `CarConflictNotice`), `OccurrenceDetailPage`, `CarsPage`, `WastePage`
   (`WasteSettingsForm`, `WasteImportDialog`, `WasteImportList`), `FeedPage` (M9, section 7: the presentational `FeedView`
   over `FeedSetupCard`, `FeedLinkCard`, `FeedSetupGuide`, `FeedManageCard`, `ScopeChoice`, `FeedPrivacyNote`).
-- **Shared components** (`apps/web/src/modules/calendar/components/`): `CalendarPageHeader` (renders `PhoneHeaderRow`),
-  `OccurrenceRow`, `PersonDot`, `WasteDot`, `DayHeading`, `MemberFilterChips`, `PickupList`.
+- **Shared components** (`apps/web/src/modules/calendar/components/`): `CalendarPageHeader` (wraps `ScreenHeader`),
+  `OccurrenceRow`, `PersonStack`, `MemberChip`, `WasteIcon`, `DayHeading`, `MemberFilterChips`, `PickupList`.
 - **Data layer**: `apps/web/src/modules/calendar/lib/api.ts` (`CalendarApi`, one member per endpoint, 22 with a
   Promise facade each (M9 added `fetchFeed`, `createFeed`, `updateFeed`, `deleteFeed`); reads `getJson` with the shared response schema, writes `sendJson` / `sendForm` / `sendVoid`;
   API sub-paths are built from segments so the LINKS grep sees navigation targets only),
@@ -228,13 +227,14 @@ under `householdScopedRoute`), `apps/web/src/modules/calendar/HomeCard.tsx`, cat
   (no `Date` but the client's today from `todayPlanDate()`). Forms validate with `@/lib/validation` over
   `CreateCalendarEntryRequestSchema` (`apps/web/src/modules/calendar/features/entries/lib/form.ts`) and guard unsaved
   input with `useNavigationGuard`.
-- **Design** (D5, ADR 0016): the `components/ui` primitives only, `.eyebrow` day headings, eleven tokens in all four
+- **Design** (D5, ADR 0016, ADR 0020): the `components/ui` primitives only, row cards without borders, eleven tokens in all four
   `theme.css` blocks (`--waste-rest`, `--waste-yellow`, `--waste-bio`, `--waste-paper`, `--waste-tree`,
   `--person-1` … `--person-6`, mapped in `apps/web/src/styles/index.css` as `bg-waste-rest`, `bg-person-1`, …; each
-  ≥ 3:1 against `--surface`, `apps/web/src/styles/calendar-tokens.test.ts`). A dot is 8 px; colour is never the only
-  signal (the name or the waste label is always written).
-- **Home card**: HEUTE and MORGEN with at most four rows together (time, title, person), "Heute Abend rausstellen: …"
-  when tomorrow has pickups, and Kalender / Neu links. Content (titles, names) never goes through `t()`.
+  ≥ 3:1 against `--surface`, `apps/web/src/styles/calendar-tokens.test.ts`). Colour is never the only
+  signal (initials, the name or the waste label is always written).
+- **On Heute** (ADR 0020): `PutOutBlock` ("Heute rausstellen: Biotonne" with a round done button the evening before a pickup,
+  otherwise how many entries today has) and the module's `dayItems` (`apps/web/src/modules/calendar/lib/day-items.ts`) in
+  "Demnächst". Content (titles, names) never goes through `t()`.
 
 ### 1.7 Offline and the service worker
 
@@ -399,7 +399,7 @@ section 10 has the full list):
   its start, so editing a series that began over a year ago was checked against past dates only. Create and PATCH take
   an optional `today` (context, never stored; the web sends it with every car booking) and the window starts at the
   later of the start and `today`; a single booking is checked over its own days.
-- **The Übersicht member filter runs on the client** with the P10 rule (`matchesMember`): one occurrence query serves the
+- **The agenda's member filter runs on the client** with the P10 rule (`matchesMember`): one occurrence query serves the
   list, the Today card and the offline copy; `CalendarApi.fetchOccurrences` still supports `memberId`.
 
 ## 4. Gotchas
@@ -450,14 +450,11 @@ section 10 has the full list):
   `calendarPath(householdId, ...segments)` so no API path literal starts with `/`, and the module's LINKS grep (section
   5.1) finds navigation targets only. `sendForm` of `apps/web/src/lib/api.ts` takes an optional fifth argument
   `fields` (extra text parts after the file): the waste upload sends `tour` there.
-- **Three module tabs fill the phone bar.** `MAX_MODULE_TABS` is 3 (ADR 0016): Start · Rezepte · Finanzen · Kalender ·
-  Profil is five items at 390 px. A fourth module needs a new decision about the tab bar. The sidebar's segmented module
-  switcher wraps to two columns from four items (`switcherColumns` in
-  `apps/web/src/components/layout/module-switcher-items.ts`, M8-T19): in one row the 236 px sidebar truncated every label.
-- **A phone header action has a short label.** The phone header row holds the household chip, the module chip and ONE
-  action; a long label ("Abfallkalender importieren") squeezed the chips at 390 px. The Müllabfuhr action reads
-  "Importieren" with the full label as its accessible name; `apps/web/src/modules/calendar/phone-header.test.ts` pins the
-  header action labels at 12 characters or fewer.
+- **A header action is an icon with a full name (ADR 0020).** The band holds the title and at most two icon actions, whose
+  accessible name says the whole thing ("Abfallkalender importieren"); `apps/web/src/modules/calendar/phone-header.test.ts`
+  pins it. It replaced the short-label rule of the old header row.
+- **The week strip shows what is loaded, nothing more.** `WeekStrip` works on the agenda's one occurrence query (today −7 to
+  +13); a day outside it is disabled instead of looking empty.
 - **A member who leaves keeps nobody on their waste days.** The hook (P14) drops the leaver's assignee rows and degrades
   the rule, but it does not re-deal the leaver's FUTURE pickup days to the others (it has no "today"): those entries stay
   unassigned until someone saves the Müllabfuhr settings again (`PUT …/waste/settings` re-deals from the client's today).
@@ -611,9 +608,8 @@ before a done one, "Zuständig: <name>". A car booking: "<car>: <title or Autobu
 <name>" when assigned. An id that is no member any more is "Ehemaliges Mitglied". The notes follow the lines after an
 empty line.
 
-**Web** (`apps/web/src/modules/calendar/features/feed/`). `FeedPage` (`/calendar/feed`, "Kalender-Abo", third sidebar
-entry `calendar.nav.feed` with `CalendarSync`; the `FeedLink` of `apps/web/src/modules/calendar/features/agenda/components/FeedLink.tsx`
-on Übersicht) renders `CalendarPageHeader` with no header action and the presentational `FeedView` in the state
+**Web** (`apps/web/src/modules/calendar/features/feed/`). `FeedPage` (`/calendar/feed`, "Kalender-Abo", the last
+section, `calendar.nav.feed` with `CalendarSync`) renders `CalendarPageHeader` with no header action and the presentational `FeedView` in the state
 `feedViewState(get, created)` (`features/feed/lib/state.ts`) picks:
 
 - no link: `FeedSetupCard` (a short explanation, `ScopeChoice` as two radio rows "Alle Termine des Haushalts" / "Nur

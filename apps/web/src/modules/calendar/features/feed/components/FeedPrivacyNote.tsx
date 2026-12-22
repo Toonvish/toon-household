@@ -9,7 +9,7 @@ export function FeedPrivacyNote() {
     <Card as="section" aria-labelledby="calendar-feed-privacy" className="flex h-fit min-w-0 flex-col gap-2">
       <div className="flex items-center gap-2.5">
         <ShieldAlert aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
-        <h2 id="calendar-feed-privacy" className="font-display text-display-sm font-medium text-fg">
+        <h2 id="calendar-feed-privacy" className="font-display text-display-md font-bold text-fg">
           {t("calendar.feed.privacy.title")}
         </h2>
       </div>

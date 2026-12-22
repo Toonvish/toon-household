@@ -119,7 +119,7 @@ function EnableFinanceDialogBody({ householdId, onClose }: { householdId: string
           )}
           <PlaceholderForm
             householdId={householdId}
-            className="flex flex-col gap-3 border-t border-border pt-4"
+            className="tile flex flex-col gap-3 rounded-card p-4"
             onCreated={(member) => setOverride((previous) => ({ ...previous, slot2: member.userId }))}
           />
         </div>

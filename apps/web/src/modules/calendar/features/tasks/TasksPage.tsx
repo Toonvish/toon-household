@@ -1,12 +1,11 @@
 /**
- * Aufgaben (`/calendar/tasks`, design §4.4): Offen (a week back to a week ahead), Wiederkehrend (every task
- * series) and the waste card. Desktop: the open tasks on the left, the series and the waste card on the right.
+ * Aufgaben (`/calendar/tasks`, ADR 0020): Offen (a week back to a week ahead), Wiederkehrend (every task
+ * series) and the waste card. From `lg` the open tasks on the left, the series and the waste card on the right.
  */
 import { useQuery } from "@tanstack/react-query";
 import { addCalendarDays } from "@toon/shared";
 import { useMemo } from "react";
 import { ErrorState, Skeleton } from "@/components/ui";
-import { useT } from "@/lib/i18n";
 import { CalendarPageHeader, NewEntryLink } from "@/modules/calendar/components/CalendarPageHeader";
 import { useCalendarContext, useCalendarMembers, useOccurrenceToggle } from "@/modules/calendar/lib/hooks";
 import { memberMap } from "@/modules/calendar/lib/people";
@@ -19,7 +18,6 @@ import { WasteSummaryCard } from "./components/WasteSummaryCard";
 const WINDOW_DAYS = 7;
 
 export function TasksPage() {
-  const t = useT();
   const { householdId, userId, today } = useCalendarContext();
   const { canToggle, onToggle } = useOccurrenceToggle(householdId, userId);
   const from = addCalendarDays(today, -WINDOW_DAYS);
@@ -32,8 +30,8 @@ export function TasksPage() {
   const seriesMembers = occurrences.data?.members ?? householdMembers;
 
   return (
-    <div className="flex flex-col">
-      <CalendarPageHeader title={t("calendar.tasks.title")} actions={<NewEntryLink date={today} kind="task" />} />
+    <div className="flex flex-col gap-5">
+      <CalendarPageHeader actions={<NewEntryLink date={today} kind="task" />} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           {occurrences.isPending ? (
@@ -52,7 +50,7 @@ export function TasksPage() {
             />
           )}
         </div>
-        {/* Design §4.4's section order (open tasks, recurring series, waste pickups) also when the columns stack on a phone. */}
+        {/* The same order when the columns stack: open tasks, recurring series, waste pickups. */}
         <div className="flex min-w-0 flex-col gap-6">
           {series.isPending ? (
             <Skeleton lines={4} />

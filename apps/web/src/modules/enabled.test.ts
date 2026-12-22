@@ -12,7 +12,6 @@ function fake(id: ModuleId): WebModule {
     id,
     basePath: `/${id}`,
     route: undefined,
-    homeCard: () => null,
   } as unknown as WebModule;
 }
 

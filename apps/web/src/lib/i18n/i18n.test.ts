@@ -51,8 +51,8 @@ describe("catalog integrity", () => {
   });
 
   test("the home namespace renders in both locales", () => {
-    expect(CATALOGS.de["home.nav.label"]).toBe("Start");
-    expect(CATALOGS.en["home.nav.label"]).toBe("Home");
+    expect(CATALOGS.de["home.nav.label"]).toBe("Heute");
+    expect(CATALOGS.en["home.nav.label"]).toBe("Today");
   });
 
   test("the household namespace renders in German", () => {

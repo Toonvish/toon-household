@@ -1,24 +1,17 @@
 /**
  * RecipeDetailPage.
  *
- * Two markup branches on `useIsWideViewport()` (A04 §5 desktop / §6 mobile) —
- * never both at once, per the viewport-switch gotcha. Everything the two branches
- * share — data, mutations, derived values — is computed once above the branch;
- * only the JSX forks.
+ * Two markup branches on `useIsWideViewport()`, never both at once: a phone switches between ingredients and method, a
+ * tablet shows them side by side. Data, mutations and derived values are computed once above the branch.
  *
- * Key interactions:
- *  - SERVINGS SCALER: rescales every quantity live with `scaleIngredients` from
- *    @toon/shared (the exact function the API's /scale endpoint uses) and renders nice
- *    fractions via `formatQuantity`.
+ *  - SERVINGS SCALER: rescales every quantity live with `scaleIngredients` from @toon/shared (the exact function the
+ *    API's /scale endpoint uses).
  *  - COOK MODE: full-screen, large-type step-by-step view with a screen wake lock.
- *  - Actions live in ONE overflow `ActionMenu` — edit, share (navigator.share +
- *    clipboard fallback), copy, print (print.css), duplicate, delete (ConfirmDialog).
- *  - "Gekocht" (R18): POSTs the cook log, then becomes "Rückgängig" for
- *    `COOK_UNDO_WINDOW_MS` — both the button AND the success toast's action slot
- *    call the same undo, so the affordance survives the toast timing out.
- *  - Both detail panels (Ingredients/Method) stay mounted on the phone branch and
- *    are toggled with the `hidden` attribute under the segmented `Tabs` control,
- *    never a conditional render — printing from a phone must still print both.
+ *  - "Gekocht" POSTs the cook log, then becomes "Rückgängig" for `COOK_UNDO_WINDOW_MS`; the success toast offers the
+ *    same undo, so it survives either of them going away.
+ *  - The hero owns the top edge instead of `ScreenHeader`.
+ *  - On a phone both panels stay mounted and are toggled with the `hidden` attribute, never a conditional render:
+ *    printing from a phone must still print both (print.css), and they stay direct children of `.recipe-print`.
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,15 +21,12 @@ import {
   Check,
   Copy,
   ExternalLink,
+  ListPlus,
   Pencil,
-  Play,
   Printer,
   RotateCcw,
   Share2,
-  ShoppingBasket,
-  Star,
   Trash2,
-  UtensilsCrossed,
 } from "lucide-react";
 import {
   addPlanDays,
@@ -50,19 +40,20 @@ import {
 import {
   ActionMenu,
   type ActionMenuItem,
-  Badge,
   Button,
   Card,
   Chip,
   ConfirmDialog,
   Dialog,
   ErrorState,
+  IconButton,
   Input,
   LoadingBlock,
   Tabs,
   buttonClasses,
   useToast,
 } from "@/components/ui";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { markRecipeCooked, mediaUrl } from "@/modules/recipe/lib/api";
 import { invalidate } from "@/modules/recipe/lib/queries";
 import {
@@ -74,7 +65,6 @@ import {
   safeHttpUrl,
 } from "@/modules/recipe/lib/format";
 import { storageKeys, writeStorage } from "@/lib/storage";
-import { DIFFICULTY_LABEL_KEYS } from "./lib/difficultyLabels";
 import { useT } from "@/lib/i18n";
 import { useActiveHousehold, useCanMutate, useCurrentUser, useEmailVerificationBlock, useSession } from "@/lib/session";
 import { useIsWideViewport } from "@/lib/viewport";
@@ -89,9 +79,8 @@ import { IngredientList } from "./components/IngredientList";
 import { StepList } from "./components/StepList";
 import { ServingsScaler } from "./components/ServingsScaler";
 import { CookMode } from "./components/CookMode";
-import { CourseEyebrow } from "./components/CourseEyebrow";
-import { RecipeStatRow } from "./components/RecipeStatRow";
-import { RecipeHeroMobile } from "./components/RecipeHeroMobile";
+import { RecipeFacts } from "./components/RecipeFacts";
+import { RecipeHero } from "./components/RecipeHero";
 import { RecipeDetailBottomBar } from "./components/RecipeDetailBottomBar";
 import { AddRecipeToListDialog } from "@/modules/recipe/features/shopping/components/AddRecipeToListDialog";
 import {
@@ -136,11 +125,9 @@ export default function RecipeDetailPage() {
   // "Zuletzt geplant", counting today: `before` is exclusive, so ask for tomorrow.
   const today = todayPlanDate();
   const lastPlannedOn = useLastPlanned(householdId ?? null, addPlanDays(today, 1)).data?.get(safeRecipeId);
-  const lastPlannedLine = lastPlannedOn ? (
-    <p className="text-xs text-fg-subtle">
-      {t("recipe.plan.lastPlanned", { date: formatPlanDateNear(lastPlannedOn, today) })}
-    </p>
-  ) : null;
+  const lastPlanned = lastPlannedOn
+    ? t("recipe.plan.lastPlanned", { date: formatPlanDateNear(lastPlannedOn, today) })
+    : undefined;
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [cookMode, setCookMode] = useState(false);
@@ -212,19 +199,31 @@ export default function RecipeDetailPage() {
 
   const cookedRecently = cookedJustNowAt != null && Date.now() - cookedJustNowAt < COOK_UNDO_WINDOW_MS;
 
-  if (query.isPending) return <LoadingBlock label={t("recipe.recipes.detail.loading")} />;
+  const backToLibrary = { to: "/recipe", label: t("recipe.recipes.action.backToList") };
+
+  if (query.isPending) {
+    return (
+      <>
+        <ScreenHeader back={backToLibrary} />
+        <LoadingBlock label={t("recipe.recipes.detail.loading")} />
+      </>
+    );
+  }
 
   if (query.isError || !loaded) {
     return (
-      <ErrorState
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        action={
-          <AppLink to="/recipe" className={buttonClasses({ variant: "secondary" })}>
-            {t("recipe.recipes.action.backToList")}
-          </AppLink>
-        }
-      />
+      <div className="flex flex-col gap-4">
+        <ScreenHeader back={backToLibrary} />
+        <ErrorState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          action={
+            <AppLink to="/recipe" className={buttonClasses({ variant: "secondary" })}>
+              {t("recipe.recipes.action.backToList")}
+            </AppLink>
+          }
+        />
+      </div>
     );
   }
 
@@ -243,8 +242,7 @@ export default function RecipeDetailPage() {
   // Never render a server-supplied link straight into an href — see safeHttpUrl.
   const sourceHref = safeHttpUrl(recipe.sourceUrl);
   const scaled = Math.abs(factor - 1) > 0.0001;
-  // The quiet tag line under the desktop h1 (A04 §5 item 1) shows the ordinary
-  // tags, not the course one CourseEyebrow already draws above the title.
+  // The course already stands above the title.
   const freeTags = recipe.tags.filter((tag) => tag.kind === "free");
 
   const plainText = () =>
@@ -291,6 +289,9 @@ export default function RecipeDetailPage() {
     }
   }
 
+  const cookedDisabled = !canMutate || markCooked.isPending || undoCooked.isPending;
+  const toggleCooked = cookedRecently ? runUndoCooked : () => markCooked.mutate();
+
   const actionMenuItems: Array<ActionMenuItem | null | false | undefined> = [
     canEdit && {
       label: t("recipe.recipes.detail.actions.edit"),
@@ -299,20 +300,20 @@ export default function RecipeDetailPage() {
         void navigate({ to: "/recipe/recipes/$recipeId/edit", params: { recipeId: recipe.id } });
       },
     },
-    // The phone has no header rail, so the plan action lives in its menu — the
-    // desktop shows the header button instead. Same `useCanMutate()` gate as that
-    // button (online-only write, see the two-gates note in CLAUDE.md).
+    // A tablet has room for these two beside "Kochmodus". Same `useCanMutate()` gate there (online-only writes).
+    !wide && {
+      label: cookedRecently ? t("recipe.recipes.detail.cookedUndo") : t("recipe.recipes.detail.markCookedAriaLabel"),
+      description: canMutate ? undefined : mutateReason,
+      icon: cookedRecently ? <RotateCcw /> : <Check />,
+      disabled: cookedDisabled,
+      onSelect: toggleCooked,
+    },
     !wide && {
       label: t("recipe.recipes.detail.planDayAction"),
       description: canMutate ? undefined : mutateReason,
       icon: <CalendarDays />,
       disabled: !canMutate,
       onSelect: () => setPlanOpen(true),
-    },
-    {
-      label: t("recipe.recipes.detail.actions.share"),
-      icon: <Share2 />,
-      onSelect: () => void share(),
     },
     {
       label: t("recipe.recipes.detail.actions.copyText"),
@@ -341,28 +342,10 @@ export default function RecipeDetailPage() {
     },
   ];
 
-  const ratingDifficultyBadges =
-    recipe.difficulty || (typeof recipe.rating === "number" && recipe.rating > 0) ? (
-      <ul className="flex flex-wrap items-center gap-1.5">
-        {recipe.difficulty ? (
-          <li>
-            <Badge variant="accent">{t(DIFFICULTY_LABEL_KEYS[recipe.difficulty])}</Badge>
-          </li>
-        ) : null}
-        {typeof recipe.rating === "number" && recipe.rating > 0 ? (
-          <li>
-            <Badge variant="warning" icon={<Star className="fill-current" />}>
-              {recipe.rating} / 5
-            </Badge>
-          </li>
-        ) : null}
-      </ul>
-    ) : null;
-
   const notesCard = recipe.notes ? (
-    <Card padding="md" className="rounded-2xl">
-      <h2 className="mb-2 font-display text-lg font-medium">{t("recipe.recipes.detail.notesHeading")}</h2>
-      <p className="leading-relaxed whitespace-pre-line text-fg-muted">{recipe.notes}</p>
+    <Card padding="md">
+      <h2 className="mb-2 font-display text-display-md font-bold">{t("recipe.recipes.detail.notesHeading")}</h2>
+      <p className="leading-relaxed whitespace-pre-line text-fg-body">{recipe.notes}</p>
     </Card>
   ) : null;
 
@@ -370,17 +353,15 @@ export default function RecipeDetailPage() {
   // breakpoint, and still only ever an href that passed safeHttpUrl().
   const sourceCard =
     sourceHref || recipe.sourceName ? (
-      <Card padding="md" className="rounded-2xl">
-        <h2 className="mb-1 text-sm font-semibold tracking-wide text-fg-muted uppercase">
-          {t("recipe.recipes.detail.sourceHeading")}
-        </h2>
+      <Card padding="md">
+        <h2 className="mb-1 font-display text-display-md font-bold">{t("recipe.recipes.detail.sourceHeading")}</h2>
         {sourceHref ? (
           <a
             href={sourceHref}
             target="_blank"
             rel="noreferrer noopener"
             data-print-url=""
-            className="inline-flex items-center gap-1.5 font-medium text-brand hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-text hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {recipe.sourceName ?? host ?? sourceHref}
             <ExternalLink aria-hidden="true" className="size-4" />
@@ -391,210 +372,143 @@ export default function RecipeDetailPage() {
       </Card>
     ) : null;
 
-  const cookedButtonProps = {
-    disabled: !canMutate || markCooked.isPending || undoCooked.isPending,
-    title: mutateReason,
-    onClick: cookedRecently ? runUndoCooked : () => markCooked.mutate(),
-  };
+  const byline = (
+    <p className="px-1 text-sm text-fg-muted">
+      {/* Tag names are CONTENT; only the "von …" frame is a key. */}
+      {freeTags.length > 0 ? `${freeTags.map((tag) => tag.name).join(", ")} · ` : ""}
+      {t("recipe.recipes.detail.byline", { author: recipe.author.name, date: formatRelative(recipe.createdAt) })}
+    </p>
+  );
+
+  const scaledNote = scaled ? (
+    <p role="status" className="text-sm text-brand-text">
+      {t("recipe.recipes.detail.scaledNote", { factor: Math.round(factor * 100) / 100 })}
+    </p>
+  ) : null;
+
+  const resetChecked =
+    checked.doneCount > 0 ? (
+      <Button
+        data-print="hide"
+        variant="ghost"
+        className="min-h-11 px-3!"
+        size="sm"
+        onClick={checked.reset}
+        leftIcon={<RotateCcw className="size-4" />}
+      >
+        {t("recipe.recipes.detail.resetChecked", { count: checked.doneCount })}
+      </Button>
+    ) : null;
 
   return (
     <article className="recipe-print flex flex-1 flex-col gap-4">
-      {wide ? (
-        <>
-          {/* HEADER RAIL — bleeds to <main>'s edges, sits flush under the shell. The
-              negative top margin has to MATCH <main>'s own top padding, which is
-              `pt-4 lg:pt-8`: this branch flips at `sm` (640px), so a flat `-mt-8`
-              would overshoot by 1rem for every viewport between 640 and 1024. */}
-          <div className="bleed-gutter-inset -mt-4 flex items-center gap-2.5 border-b border-surface-2 py-3.5 lg:-mt-8">
-            <nav
-              aria-label={t("recipe.recipes.list.title")}
-              className="flex min-w-0 items-baseline gap-2 text-[13px] text-fg-subtle"
+      <RecipeHero
+        title={recipe.title}
+        image={image}
+        imageAlt={t("recipe.recipes.detail.imageAlt", { title: recipe.title })}
+        tags={recipe.tags}
+        actions={
+          <>
+            <IconButton
+              label={t("recipe.recipes.detail.actions.share")}
+              icon={<Share2 />}
+              variant="scrim"
+              onClick={() => void share()}
+            />
+            <ActionMenu
+              label={t("recipe.recipes.detail.actionsMenuLabel")}
+              title={recipe.title}
+              items={actionMenuItems}
+              triggerVariant="scrim"
+            />
+          </>
+        }
+      >
+        <RecipeFacts recipe={recipe} lastPlanned={lastPlanned} />
+        {recipe.description ? (
+          <p className="max-w-prose text-control leading-relaxed text-pretty">{recipe.description}</p>
+        ) : null}
+        {wide ? (
+          <div data-print="hide" className="mt-2 flex flex-wrap gap-2.5">
+            {recipe.steps.length > 0 ? (
+              <Button size="lg" onClick={() => setCookMode(true)} leftIcon={<ChefHat className="size-5.5" />}>
+                {t("recipe.recipes.detail.cookModeAction")}
+              </Button>
+            ) : null}
+            <Button
+              size="lg"
+              variant="secondary"
+              className="text-band-fg!"
+              leftIcon={cookedRecently ? <RotateCcw className="size-5" /> : <Check className="size-5" />}
+              disabled={cookedDisabled}
+              title={mutateReason}
+              onClick={toggleCooked}
             >
-              <AppLink to="/recipe" className="hover:text-fg">
-                {t("recipe.recipes.list.title")}
-              </AppLink>
-              <span aria-hidden="true">/</span>
-              <span className="min-w-0 truncate text-fg-muted">{recipe.title}</span>
-            </nav>
-            <div data-print="hide" className="ml-auto flex shrink-0 gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="min-h-[38px]"
-                leftIcon={<CalendarDays className="size-4" />}
-                disabled={!canMutate}
-                title={mutateReason}
-                onClick={() => setPlanOpen(true)}
-              >
-                {t("recipe.recipes.detail.planDayAction")}
-              </Button>
-              <Button
-                variant="success"
-                size="sm"
-                leftIcon={cookedRecently ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
-                {...cookedButtonProps}
-              >
-                {cookedRecently ? t("recipe.recipes.detail.cookedUndo") : t("recipe.recipes.detail.cookedAction")}
-              </Button>
-              <ActionMenu
-                label={t("recipe.recipes.detail.actionsMenuLabel")}
-                title={recipe.title}
-                items={actionMenuItems}
-              />
-            </div>
+              {cookedRecently ? t("recipe.recipes.detail.cookedUndo") : t("recipe.recipes.detail.cookedAction")}
+            </Button>
+            <Button
+              size="lg"
+              variant="secondary"
+              className="text-band-fg!"
+              leftIcon={<CalendarDays className="size-5" />}
+              disabled={!canMutate}
+              title={mutateReason}
+              onClick={() => setPlanOpen(true)}
+            >
+              {t("recipe.recipes.detail.planDayAction")}
+            </Button>
           </div>
+        ) : null}
+      </RecipeHero>
 
-          {/* HERO ROW */}
-          <div className="grid grid-cols-[minmax(0,1fr)_420px] items-start gap-9">
-            <div className="flex min-w-0 flex-col gap-3.5">
-              <CourseEyebrow tags={recipe.tags} className="text-accent" />
-              <h1 className="font-display text-display-4xl font-medium text-balance">{recipe.title}</h1>
-              {recipe.description ? (
-                <p className="max-w-[640px] text-base leading-[1.55] text-fg-muted text-pretty">{recipe.description}</p>
+      {wide ? (
+        <div className="relative -mt-12 bleed-gutter-inset grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-7 rounded-t-sheet bg-bg pt-6 lg:mt-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10 lg:pt-0">
+          <Card className="flex flex-col gap-3 lg:sticky lg:top-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <h2 className="font-display text-display-lg font-bold">{t("recipe.recipes.ingredients.heading")}</h2>
+              {baseServings ? (
+                <div data-print="hide">
+                  <ServingsScaler
+                    value={servings}
+                    baseValue={baseServings}
+                    unit={recipe.servingsUnit}
+                    onChange={(value) => setServingsOverride(value)}
+                    size="md"
+                  />
+                </div>
               ) : null}
-              <RecipeStatRow recipe={recipe} layout="desktop" />
-              {lastPlannedLine}
-              {ratingDifficultyBadges}
-              {/*
-                A04 §5 item 1: the quiet tag line, then the byline in the fainter
-                `text-fg-faint` tier (R11). The tag NAMES are CONTENT, joined with
-                "·"; only the "by {name}, {relative}" frame is a key.
-              */}
-              <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs text-fg-subtle">
-                {freeTags.map((tag) => (
-                  <span key={tag.id}>{tag.name} ·</span>
-                ))}
-                <span className="text-fg-faint">
-                  {t("recipe.recipes.detail.byline", {
-                    author: recipe.author.name,
-                    date: formatRelative(recipe.createdAt),
-                  })}
-                </span>
-              </p>
             </div>
-            {image ? (
-              <img
-                src={image}
-                alt={t("recipe.recipes.detail.imageAlt", { title: recipe.title })}
-                className="aspect-4/3 w-full rounded-2xl bg-surface-2 object-cover"
-              />
-            ) : (
-              <div
+            {scaledNote}
+            <IngredientList ingredients={scaledIngredients} />
+            {recipe.ingredients.length > 0 ? (
+              <Button
                 data-print="hide"
-                className="flex aspect-4/3 w-full items-center justify-center rounded-2xl bg-surface-2 text-fg-subtle"
+                variant="secondary"
+                fullWidth
+                leftIcon={<ListPlus className="size-5" />}
+                disabled={unverified !== undefined}
+                title={unverified}
+                onClick={() => setShoppingOpen(true)}
               >
-                <UtensilsCrossed aria-hidden="true" className="size-12" />
-              </div>
-            )}
-          </div>
+                {t("recipe.recipes.detail.addToShoppingList")}
+              </Button>
+            ) : null}
+          </Card>
 
-          {/* BODY */}
-          <div className="grid grid-cols-[400px_minmax(0,1fr)] items-start gap-10">
-            <Card padding="none" className="flex flex-col gap-3.5 rounded-2xl p-5 lg:sticky lg:top-8">
-              <div className="flex items-center gap-3">
-                <h2 className="font-display text-2xl font-medium">{t("recipe.recipes.ingredients.heading")}</h2>
-                {recipe.ingredients.length > 0 ? (
-                  <span className="text-[13px] text-fg-subtle">
-                    {t("recipe.recipes.ingredients.count", { count: recipe.ingredients.length })}
-                  </span>
-                ) : null}
-                {baseServings ? (
-                  <div data-print="hide" className="ml-auto">
-                    <ServingsScaler
-                      value={servings}
-                      baseValue={baseServings}
-                      unit={recipe.servingsUnit}
-                      onChange={(value) => setServingsOverride(value)}
-                      size="sm"
-                    />
-                  </div>
-                ) : null}
-              </div>
-
-              {scaled ? (
-                <p role="status" className="text-sm text-brand">
-                  {t("recipe.recipes.detail.scaledNote", { factor: Math.round(factor * 100) / 100 })}
-                </p>
-              ) : null}
-
-              <IngredientList ingredients={scaledIngredients} scaled={scaled} />
-
-              {recipe.ingredients.length > 0 ? (
-                <Button
-                  data-print="hide"
-                  variant="outline"
-                  fullWidth
-                  className="min-h-[42px] bg-surface-inset"
-                  leftIcon={<ShoppingBasket className="size-4" />}
-                  disabled={unverified !== undefined}
-                  title={unverified}
-                  onClick={() => setShoppingOpen(true)}
-                >
-                  {t("recipe.recipes.detail.addToShoppingList")}
-                </Button>
-              ) : null}
-            </Card>
-
-            <div className="flex min-w-0 flex-col gap-4.5">
-              <div className="flex items-center gap-3">
-                <h2 className="font-display text-2xl font-medium">{t("recipe.recipes.steps.heading")}</h2>
-                {recipe.steps.length > 0 ? (
-                  <span className="text-[13px] text-fg-subtle">
-                    {t("recipe.recipes.detail.stepCount", { count: recipe.steps.length })}
-                  </span>
-                ) : null}
-                {checked.doneCount > 0 ? (
-                  <Button
-                    data-print="hide"
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={checked.reset}
-                    leftIcon={<RotateCcw className="size-4" />}
-                  >
-                    {t("recipe.recipes.detail.resetChecked", { count: checked.doneCount })}
-                  </Button>
-                ) : null}
-                {recipe.steps.length > 0 ? (
-                  <Button
-                    data-print="hide"
-                    type="button"
-                    onClick={() => setCookMode(true)}
-                    leftIcon={<Play className="size-4" />}
-                    className="ml-auto font-bold"
-                  >
-                    {t("recipe.recipes.detail.cookModeAction")}
-                  </Button>
-                ) : null}
-              </div>
-
-              <StepList steps={recipe.steps} checked={checked} />
-
-              {notesCard}
-              {sourceCard}
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <h2 className="font-display text-display-lg font-bold">{t("recipe.recipes.steps.heading")}</h2>
+              {resetChecked}
             </div>
+            <StepList steps={recipe.steps} checked={checked} />
+            {notesCard}
+            {sourceCard}
+            {byline}
           </div>
-        </>
+        </div>
       ) : (
         <>
-          <RecipeHeroMobile
-            title={recipe.title}
-            image={image}
-            imageAlt={t("recipe.recipes.detail.imageAlt", { title: recipe.title })}
-            tags={recipe.tags}
-            onBack={() => void navigate({ to: "/recipe" })}
-            actionMenuItems={actionMenuItems}
-            actionMenuTitle={recipe.title}
-          />
-
-          <RecipeStatRow recipe={recipe} layout="mobile" />
-          {lastPlannedLine}
-
-          {recipe.description ? (
-            <p className="text-sm leading-relaxed text-fg-muted text-pretty">{recipe.description}</p>
-          ) : null}
-
-          <div data-print="hide">
+          <div data-print="hide" className="relative -mt-12 bleed-gutter-inset rounded-t-sheet bg-bg pt-5">
             <Tabs
               variant="segmented"
               aria-label={recipe.title}
@@ -614,8 +528,8 @@ export default function RecipeDetailPage() {
           </div>
 
           <div hidden={activeTab !== "ingredients"} className="flex flex-col gap-3.5">
-            <div data-print="hide" className="flex items-center gap-2.5">
-              {baseServings ? (
+            {baseServings ? (
+              <div data-print="hide" className="flex justify-center">
                 <ServingsScaler
                   value={servings}
                   baseValue={baseServings}
@@ -623,67 +537,32 @@ export default function RecipeDetailPage() {
                   onChange={(value) => setServingsOverride(value)}
                   size="md"
                 />
-              ) : null}
-              {recipe.ingredients.length > 0 ? (
-                <button
-                  type="button"
-                  disabled={unverified !== undefined}
-                  title={unverified}
-                  onClick={() => setShoppingOpen(true)}
-                  className="ml-auto text-[13px] font-semibold text-brand-hover disabled:pointer-events-none disabled:opacity-55"
-                >
-                  {t("recipe.recipes.detail.addToShoppingList")}
-                </button>
-              ) : null}
-            </div>
-
-            <IngredientList ingredients={scaledIngredients} scaled={scaled} />
-
-            {scaled ? (
-              <p role="status" className="text-sm text-brand">
-                {t("recipe.recipes.detail.scaledNote", { factor: Math.round(factor * 100) / 100 })}
-              </p>
+              </div>
             ) : null}
-
-            {/*
-              Everything `1f` does not draw is placed, not dropped (A04 §5 item 3):
-              rating, difficulty, notes and the source attribution live at the foot
-              of this panel rather than vanishing on a phone.
-            */}
-            {ratingDifficultyBadges}
+            {scaledNote}
+            <IngredientList ingredients={scaledIngredients} />
             {notesCard}
             {sourceCard}
+            {byline}
           </div>
 
-          <div hidden={activeTab !== "steps"} className="flex flex-col gap-4">
-            <div className="flex items-center gap-2.5">
-              {checked.doneCount > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={checked.reset}
-                  leftIcon={<RotateCcw className="size-4" />}
-                >
-                  {t("recipe.recipes.detail.resetChecked", { count: checked.doneCount })}
-                </Button>
-              ) : null}
-            </div>
+          <div hidden={activeTab !== "steps"} className="flex flex-col gap-2">
+            {resetChecked}
             <StepList steps={recipe.steps} checked={checked} />
           </div>
 
           <div className="flex-1" />
 
-          <RecipeDetailBottomBar
-            onCookMode={() => setCookMode(true)}
-            cookModeDisabled={recipe.steps.length === 0}
-            cookedRecently={cookedRecently}
-            onMarkCooked={() => markCooked.mutate()}
-            onUndoCooked={runUndoCooked}
-            canMutateCooked={canMutate}
-            cookedReason={mutateReason}
-            cookedPending={markCooked.isPending || undoCooked.isPending}
-          />
+          <div data-print="hide" className="contents">
+            <RecipeDetailBottomBar
+              onCookMode={() => setCookMode(true)}
+              cookModeDisabled={recipe.steps.length === 0}
+              addToListLabel={t("recipe.recipes.detail.addToShoppingList")}
+              onAddToList={() => setShoppingOpen(true)}
+              addToListDisabled={unverified !== undefined || recipe.ingredients.length === 0}
+              addToListReason={unverified}
+            />
+          </div>
         </>
       )}
 
@@ -840,7 +719,7 @@ function PlanForDayDialog({
     >
       <div className="flex flex-col gap-4">
         <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-sm font-medium text-fg">{t("recipe.plan.strip.heading")}</legend>
+          <legend className="mb-2 text-sm font-semibold text-fg">{t("recipe.plan.strip.heading")}</legend>
           <div className="flex flex-wrap gap-1.5">
             {week.map((day) => (
               <Chip

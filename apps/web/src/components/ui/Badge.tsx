@@ -6,7 +6,7 @@ export type BadgeVariant = "neutral" | "brand" | "accent" | "success" | "warning
 export type BadgeSize = "sm" | "md";
 
 const variants: Record<BadgeVariant, string> = {
-  neutral: "bg-surface-2 text-fg-muted",
+  neutral: "bg-well text-fg-muted",
   brand: "bg-brand-soft text-brand-soft-fg",
   accent: "bg-accent-soft text-accent-soft-fg",
   success: "bg-success-soft text-success-soft-fg",
@@ -21,7 +21,7 @@ const sizes: Record<BadgeSize, string> = {
   // doesn't exist for 11.2px. `md` moves onto the shared `--text-control` step so a
   // tag chip and a button read at the same size.
   sm: "px-2 py-0.5 text-xs",
-  md: "px-2.5 py-1 text-control",
+  md: "px-3 py-1 text-sm",
 };
 
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color"> {

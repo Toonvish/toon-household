@@ -108,7 +108,7 @@ export function InvitePage() {
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3">
+        <div className="flex items-start gap-3 rounded-xl bg-well p-3">
           <span
             aria-hidden="true"
             className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg"
@@ -116,7 +116,7 @@ export function InvitePage() {
             <Users className="size-5" />
           </span>
           <div className="min-w-0 text-sm">
-            <p className="font-display text-display-xs font-medium text-fg">{invite.householdName}</p>
+            <p className="font-display text-display-xs font-bold text-fg">{invite.householdName}</p>
             {/* A claim invite may carry no address (ADR 0006): the line is left out then, and a
                 role line would say nothing for it (the claimed person is always a member). */}
             {invite.email !== null && !isClaim ? (
@@ -134,7 +134,7 @@ export function InvitePage() {
         {!usable ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm text-warning-soft-fg"
+            className="flex items-start gap-2 rounded-control bg-warning-soft p-3 text-sm text-warning-soft-fg"
           >
             <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <p>

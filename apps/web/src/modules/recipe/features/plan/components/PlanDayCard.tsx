@@ -1,43 +1,23 @@
 /**
- * PlanDayCard — one day of `/plan`'s week, in its three drawn states
- * (`planned` / `empty` / `today`, A05 §10.7). No artboard exists for `/plan`
- * itself — the tokens are the same ones the library's week strip already draws,
- * mapped hex-for-hex through SPEC.md §2's audit table.
+ * PlanDayCard: one day of the week plan. A row on a phone and a portrait tablet (the day on the left, the photo on the
+ * right), an upright card with the photo on top from `lg`; the difference is CSS only. Today is the card in the module's
+ * solid colour, an empty day an outline to tap.
  *
- * A day may carry several entries (`(household_id, planned_on, recipe_id)` is unique,
- * not `(household_id, planned_on)` — a flatshare plans lunch AND dinner). PLAN.md §4
- * R36 draws the line between the two places this card is used: "the library
- * strip renders the first entry plus a +N affordance; /plan's day column renders
- * all of them." `/plan` is the ONLY place any of entries 2..`entriesPerDay` can be
- * opened, moved, marked cooked or unplanned, so this card renders every entry it
- * is given — `maxEntries` exists only for the library strip's first-plus-+N shape
- * (T8.3), and when it folds entries away the `+N` is a real link to `/plan`, never
- * inert text.
- *
- * ONE `ActionMenu` PER ENTRY — never a row of icon buttons — and every one of its
- * items is `canMutate && {...}`, so the whole trigger disappears (ActionMenu
- * renders nothing for an empty item list) the moment writes are blocked: that is
- * what makes the "every entry's only action disappears" read-only state (R44)
- * fall out of the existing gating rather than needing a separate branch.
- * `compact` is the second reason the trigger can be absent, and the only one that
- * is about WIDTH rather than permission — see the prop.
+ * A day may carry several entries (a flatshare plans lunch AND dinner), and this is the only place any of them can be
+ * moved, marked cooked or unplanned, so every entry is rendered. ONE `ActionMenu` per entry, and each of its items is
+ * `canMutate && {...}`: an empty menu renders no trigger, which is all the read-only state needs.
  */
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { startOfPlanWeek, type MealPlanEntry, type PlanDate, type RecipeListItem } from "@toon/shared";
+import { type MealPlanEntry, type PlanDate, type RecipeListItem } from "@toon/shared";
 import { ActionMenu, Button, ConfirmDialog, Dialog, Input, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { thumbnailUrl } from "@/modules/recipe/lib/api";
 import { useSession } from "@/lib/session";
-import { useMediaQuery } from "@/lib/viewport";
-import {
-  formatDayOfMonth,
-  formatMinutes,
-  formatShortWeekdayDate,
-  formatWeekdayShort,
-} from "@/modules/recipe/lib/format";
+import { formatDayOfMonth, formatShortWeekdayDate, formatWeekdayShort } from "@/modules/recipe/lib/format";
 import { AppLink } from "@/lib/nav";
+import { optionalMinutes, optionalServings } from "@/modules/recipe/features/recipes/lib/format";
 import { useRecipe } from "@/modules/recipe/features/recipes/lib/queries";
 import { AddRecipeToListDialog } from "@/modules/recipe/features/shopping/components/AddRecipeToListDialog";
 import {
@@ -63,66 +43,32 @@ import { PlanServingsDialog } from "./PlanServingsDialog";
  */
 const CLIENT_COOK_UNDO_WINDOW_MS = 10 * 60 * 1000;
 
-/** Desktop card (>= `lg`) vs phone row — see A05 §10.7: the thumbnail is row-only. */
-const LG_QUERY = "(min-width: 64rem)";
-
 export interface PlanDayCardProps {
   householdId: string;
   date: PlanDate;
   /** The day's entries, position-sorted. Empty for a day with nothing planned. */
   entries: MealPlanEntry[];
-  /**
-   * Cap on how many entries this card renders before folding the rest into a
-   * `+N` link — for the library strip's compact shape (T8.3). Omitted (the
-   * default) renders every entry, which is what `/plan` itself needs (R36).
-   */
-  maxEntries?: number;
   isToday: boolean;
-  /**
-   * Compact PREVIEW shape — the library's week strip (T8.3), nothing else.
-   * Measured, its cards are 117px wide at 1440 and 80px on a 390px phone while
-   * this card's content needs 153px, so the 44px `ActionMenu` trigger bled 37px
-   * over the NEXT day's card on the desktop strip and 74px on a phone. Compact
-   * therefore drops BOTH oversized pieces — the per-entry menu and the phone
-   * thumbnail — and keeps the title, the meta line and the recipe link. Nothing
-   * is lost: R36 already makes `/plan` the place an entry is opened, moved,
-   * marked cooked or unplanned, and the strip's heading links straight to it.
-   * Omitted (the default) is `/plan`'s own full-width card.
-   */
-  compact?: boolean;
   canMutate: boolean;
-  /** Why not, when `canMutate` is false — the `title` on the disabled affordance. */
+  /** Why not, when `canMutate` is false: the `title` on the disabled day. */
   reason?: string;
 }
 
-const CARD_CLASSES = {
-  planned: "border-line bg-surface",
-  empty: "border-surface-2 bg-transparent",
-  today: "border-brand bg-brand-soft",
-} as const;
-
-const EYEBROW_CLASSES = {
-  planned: "text-brand-hover",
-  empty: "text-fg-subtle",
-  today: "text-brand-soft-fg",
-} as const;
-
-function dayState(hasEntries: boolean, isToday: boolean): keyof typeof CARD_CLASSES {
-  if (isToday) return "today";
-  return hasEntries ? "planned" : "empty";
-}
-
-function Thumbnail({ entry }: { entry: MealPlanEntry }) {
-  const image = thumbnailUrl(entry.recipe);
-  if (!image) return null;
+/** Weekday over number, in a column of its own; one line on top of the card from `lg`. */
+function DayStamp({ date, isToday, quiet = false }: { date: PlanDate; isToday: boolean; quiet?: boolean }) {
+  const t = useT();
   return (
-    <img
-      src={image}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className="size-14 shrink-0 rounded-lg bg-surface-2 object-cover"
-    />
+    <span
+      className={cn(
+        "flex w-14 shrink-0 flex-col items-center justify-center py-3 leading-tight sm:w-20",
+        "lg:w-full lg:flex-row lg:items-baseline lg:justify-start lg:gap-2 lg:px-4 lg:pt-3.5 lg:pb-2.5",
+        quiet && !isToday && "text-fg-subtle",
+      )}
+    >
+      <span className="text-control">{formatWeekdayShort(date)}</span>
+      <span className="font-display text-display-md font-bold tabular-nums">{formatDayOfMonth(date)}</span>
+      {isToday ? <span className="sr-only">{t("recipe.plan.day.today")}</span> : null}
+    </span>
   );
 }
 
@@ -130,13 +76,11 @@ interface PlanDayEntryProps {
   householdId: string;
   entry: MealPlanEntry;
   isToday: boolean;
-  isWide: boolean;
-  compact: boolean;
   canMutate: boolean;
 }
 
-/** One entry's body + its own `ActionMenu` and dialogs — a day can hold several. */
-function PlanDayEntry({ householdId, entry, isToday, isWide, compact, canMutate }: PlanDayEntryProps) {
+/** One entry's link, its own `ActionMenu` and its dialogs. */
+function PlanDayEntry({ householdId, entry, isToday, canMutate }: PlanDayEntryProps) {
   const t = useT();
   const toast = useToast();
   const { isOnline } = useSession();
@@ -202,85 +146,83 @@ function PlanDayEntry({ householdId, entry, isToday, isWide, compact, canMutate 
     }
   }
 
+  const image = thumbnailUrl(entry.recipe);
+  const servings = optionalServings(entry.servings ?? entry.recipe.servingsAmount, entry.recipe.servingsUnit);
+  const meta = [optionalMinutes(entry.recipe.totalMinutes), servings].filter(Boolean).join(", ");
+
   return (
-    <div className="flex min-w-0 flex-1 items-start gap-3">
-      {isWide || compact ? null : <Thumbnail entry={entry} />}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {/*
-          THE TITLE OWNS THE WHOLE CARD WIDTH AND THE MENU SITS ON THE META LINE,
-          and both halves of that are measured rather than stylistic. A recipe
-          title carries no clamp and no truncation anywhere in this app, so the
-          only way it can be honest inside a 154px `/plan` column is to have all
-          of it: beside a 44px trigger it had 80px and broke mid-word
-          ("Schokokuch en"). `min-w-0` on the title is what gives it a
-          min-content width to shrink to at all, and `break-words` is what makes
-          that width a broken word rather than an overflow — its absence on the
-          old title/menu ROW is what pushed the trigger 37px out over the next
-          day's card in the library strip. The meta line is ~40px ("55 min"), so
-          the trigger fits beside it with room to spare, and the negative margins
-          keep a 44px tap target from inflating a 86px card. No `hyphens-auto`:
-          the title is German CONTENT but `<html lang>` follows the INTERFACE
-          locale, so an English UI would hyphenate it by English rules (same
-          rule as `ShoppingItemTile`).
-        */}
-        <AppLink
-          to="/recipe/recipes/$recipeId"
-          params={{ recipeId: entry.recipeId }}
-          className="min-w-0 font-display text-display-xs font-medium text-fg text-pretty break-words focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    <div className="relative flex min-w-0 flex-1 lg:flex-none">
+      <AppLink
+        to="/recipe/recipes/$recipeId"
+        params={{ recipeId: entry.recipeId }}
+        className="flex min-h-24 min-w-0 flex-1 rounded-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:min-h-28 lg:flex-col-reverse"
+      >
+        <span
+          className={cn("flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-3 pr-3 lg:px-4", !image && "pr-14")}
         >
-          {entry.recipe.title}
-        </AppLink>
-        <div className="flex min-w-0 items-center justify-between gap-1.5">
-          <p className="min-w-0 text-xs text-fg-subtle tabular-nums">
-            {formatMinutes(entry.recipe.totalMinutes)}
-            {isToday ? ` · ${t("recipe.plan.day.today")}` : ""}
+          <span className="text-item font-bold break-words hyphens-auto">{entry.recipe.title}</span>
+          <span className={cn("text-sm", !isToday && "text-fg-muted")}>
+            {meta}
             {entry.cookedAt != null ? (
               <>
-                {" · "}
-                <Check aria-hidden="true" className="inline size-3 align-text-bottom" /> {t("recipe.plan.day.cooked")}
+                {meta ? ", " : ""}
+                <Check aria-hidden="true" className="inline size-3.5 align-text-bottom" /> {t("recipe.plan.day.cooked")}
               </>
             ) : null}
-          </p>
-          {compact ? null : (
-            <ActionMenu
-              label={t("recipe.plan.entry.menuLabel", { title: entry.recipe.title })}
-              className="-my-1.5 -mr-1.5 shrink-0"
-              items={[
-                canMutate && {
-                  label: t("recipe.plan.entry.servings"),
-                  onSelect: () => setServingsOpen(true),
-                },
-                canMutate &&
-                  entry.cookedAt == null && {
-                    label: t("recipe.plan.entry.markCooked"),
-                    onSelect: runMarkCooked,
-                  },
-                canMutate &&
-                  withinUndoWindow && {
-                    label: t("recipe.recipes.detail.cookedUndo"),
-                    onSelect: runUndoCooked,
-                  },
-                canMutate && {
-                  label: t("recipe.plan.entry.move"),
-                  onSelect: () => {
-                    setMoveDate(entry.plannedOn);
-                    setMoveOpen(true);
-                  },
-                },
-                canMutate && {
-                  label: t("recipe.plan.entry.addToList"),
-                  onSelect: () => setShoppingOpen(true),
-                },
-                canMutate && {
-                  label: t("recipe.plan.entry.remove"),
-                  variant: "danger" as const,
-                  onSelect: () => setRemoveOpen(true),
-                },
-              ]}
+          </span>
+        </span>
+        {image ? (
+          <span className="relative w-27 shrink-0 sm:w-44 lg:h-36 lg:w-full">
+            <img
+              src={image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full rounded-card bg-well object-cover"
             />
-          )}
-        </div>
-      </div>
+          </span>
+        ) : null}
+      </AppLink>
+      {/* Over the photo's corner, beside the link and not in it. */}
+      <ActionMenu
+        label={t("recipe.plan.entry.menuLabel", { title: entry.recipe.title })}
+        title={entry.recipe.title}
+        triggerVariant={image ? "scrim" : "ghost"}
+        triggerSize="sm"
+        className="absolute top-1.5 right-1.5"
+        items={[
+          canMutate && {
+            label: t("recipe.plan.entry.servings"),
+            onSelect: () => setServingsOpen(true),
+          },
+          canMutate &&
+            entry.cookedAt == null && {
+              label: t("recipe.plan.entry.markCooked"),
+              onSelect: runMarkCooked,
+            },
+          canMutate &&
+            withinUndoWindow && {
+              label: t("recipe.recipes.detail.cookedUndo"),
+              onSelect: runUndoCooked,
+            },
+          canMutate && {
+            label: t("recipe.plan.entry.move"),
+            onSelect: () => {
+              setMoveDate(entry.plannedOn);
+              setMoveOpen(true);
+            },
+          },
+          canMutate && {
+            label: t("recipe.plan.entry.addToList"),
+            onSelect: () => setShoppingOpen(true),
+          },
+          canMutate && {
+            label: t("recipe.plan.entry.remove"),
+            variant: "danger" as const,
+            onSelect: () => setRemoveOpen(true),
+          },
+        ]}
+      />
 
       <PlanServingsDialog
         open={servingsOpen}
@@ -360,31 +302,11 @@ function PlanDayEntry({ householdId, entry, isToday, isWide, compact, canMutate 
   );
 }
 
-export function PlanDayCard({
-  householdId,
-  date,
-  entries,
-  maxEntries,
-  isToday,
-  compact = false,
-  canMutate,
-  reason,
-}: PlanDayCardProps) {
+export function PlanDayCard({ householdId, date, entries, isToday, canMutate, reason }: PlanDayCardProps) {
   const t = useT();
   const toast = useToast();
-  const isWide = useMediaQuery(LG_QUERY);
-
   const [pickerOpen, setPickerOpen] = useState(false);
-
   const createEntry = usePlanEntryCreate(householdId);
-
-  const hasEntries = entries.length > 0;
-  const state = dayState(hasEntries, isToday);
-  const dayLabel = formatShortWeekdayDate(date);
-  const eyebrowText = t("recipe.plan.day.eyebrow", {
-    weekday: formatWeekdayShort(date),
-    day: formatDayOfMonth(date),
-  });
 
   function selectRecipe(recipe: RecipeListItem) {
     createEntry.mutate(
@@ -396,83 +318,78 @@ export function PlanDayCard({
     );
   }
 
-  if (!hasEntries) {
+  if (entries.length > 0) {
     return (
-      <>
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          disabled={!canMutate}
-          title={reason}
-          aria-label={t("recipe.plan.day.addAriaLabel", { day: dayLabel })}
-          className={cn(
-            // `w-full`: a <button> is shrink-to-fit even as a flex container, and
-            // the strip renders these inside an <li> rather than as a grid item —
-            // so without it an empty day measured 72px against its 117px column
-            // while a planned day filled it, and the strip's cards were visibly
-            // unequal. On /plan the grid stretches them anyway; this is a no-op there.
-            "flex min-h-[86px] w-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-center",
-            "transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-70",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            CARD_CLASSES[state],
-          )}
-        >
-          <span className={cn("eyebrow", EYEBROW_CLASSES[state])}>{eyebrowText}</span>
-          <span
-            className={cn(
-              "flex items-center gap-1 font-display font-medium",
-              state === "empty" ? "text-fg-subtle" : "text-fg",
-            )}
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            {t("recipe.plan.day.empty")}
-          </span>
-        </button>
-
-        <PlanRecipePicker
-          open={pickerOpen}
-          onClose={() => setPickerOpen(false)}
-          householdId={householdId}
-          date={date}
-          onSelect={selectRecipe}
-        />
-      </>
+      <div
+        className={cn("flex min-w-0 rounded-card lg:flex-col", isToday ? "bg-tone text-on-tone" : "bg-surface text-fg")}
+      >
+        <DayStamp date={date} isToday={isToday} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-2 lg:pb-1.5">
+          {entries.map((entry) => (
+            <PlanDayEntry
+              key={entry.id}
+              householdId={householdId}
+              entry={entry}
+              isToday={isToday}
+              canMutate={canMutate}
+            />
+          ))}
+        </div>
+      </div>
     );
   }
 
-  const visible = maxEntries !== undefined ? entries.slice(0, maxEntries) : entries;
-  const hiddenCount = entries.length - visible.length;
-
   return (
-    <div className={cn("flex min-h-[86px] min-w-0 flex-col gap-1.5 rounded-xl border p-2.5", CARD_CLASSES[state])}>
-      <span className={cn("eyebrow", EYEBROW_CLASSES[state])}>{eyebrowText}</span>
-
-      <div className="flex flex-col gap-2">
-        {visible.map((entry) => (
-          <PlanDayEntry
-            key={entry.id}
-            householdId={householdId}
-            entry={entry}
-            isToday={isToday}
-            isWide={isWide}
-            compact={compact}
-            canMutate={canMutate}
-          />
-        ))}
-      </div>
-
-      {hiddenCount > 0 ? (
-        // A real affordance, not inert text (R36): the library strip folds the
-        // rest of a busy day away, but the only place any of them can be opened
-        // is /plan, so the fold has to link there rather than just naming a count.
-        <AppLink
-          to="/recipe/plan"
-          search={{ week: startOfPlanWeek(date) }}
-          className="text-xs text-fg-subtle underline underline-offset-2 hover:text-fg"
+    <>
+      <button
+        type="button"
+        onClick={() => setPickerOpen(true)}
+        disabled={!canMutate}
+        title={reason}
+        aria-label={t("recipe.plan.day.addAriaLabel", { day: formatShortWeekdayDate(date) })}
+        className={cn(
+          "group flex min-w-0 rounded-card text-left disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-60 lg:flex-col",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          isToday ? "bg-tone text-on-tone" : "text-fg",
+        )}
+      >
+        <DayStamp date={date} isToday={isToday} quiet />
+        <span
+          className={cn(
+            "flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 text-control font-semibold transition-colors duration-150",
+            isToday
+              ? "pr-14 lg:pr-0"
+              : "my-1.5 rounded-full border border-dashed border-line-strong group-hover:border-fg-muted lg:my-0 lg:w-full lg:flex-col lg:rounded-card",
+          )}
         >
-          {t("recipe.plan.day.more", { count: hiddenCount })}
-        </AppLink>
-      ) : null}
+          <Plus aria-hidden="true" className="size-5" />
+          {t("recipe.plan.day.empty")}
+        </span>
+      </button>
+
+      <PlanRecipePicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        householdId={householdId}
+        date={date}
+        onSelect={selectRecipe}
+      />
+    </>
+  );
+}
+
+/** The week before its data is there, in the same shapes. */
+export function PlanWeekSkeleton() {
+  const t = useT();
+  return (
+    <div
+      className="flex flex-col gap-2.5 lg:grid lg:grid-cols-4 lg:gap-3"
+      aria-busy="true"
+      aria-label={t("recipe.plan.loading")}
+    >
+      {Array.from({ length: 7 }, (_, index) => (
+        <div key={index} aria-hidden="true" className="h-17 animate-skeleton rounded-card bg-skeleton lg:h-60" />
+      ))}
     </div>
   );
 }

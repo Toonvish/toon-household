@@ -17,7 +17,7 @@ import { useId, useMemo, useState } from "react";
 import { projectKind, type CategoryResponse, type TransactionResponse, type TxKindValue } from "@toon/shared";
 import { useT } from "@/lib/i18n";
 import type { FieldErrors } from "@/lib/validation";
-import { AmountInput } from "./AmountInput";
+import { CreditSwitch } from "./AmountInput";
 import { CategorySheet } from "./CategorySheet";
 import { KindPicker } from "./KindPicker";
 import { TagInput } from "./TagInput";
@@ -168,13 +168,6 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
 
   return (
     <div className="flex flex-col gap-5">
-      <AmountInput
-        valueCents={value.amountCents}
-        onChange={(cents) => onChange({ amountCents: cents })}
-        error={errors.amountCents}
-        autoFocus
-      />
-
       <KindPicker
         value={value.kind}
         onChange={(kind) => onChange({ kind })}
@@ -184,8 +177,7 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
 
       <Input
         id={descriptionId}
-        label={t("finance.transactions.form.description")}
-        placeholder={t("finance.transactions.form.descriptionPlaceholder")}
+        label={t("finance.transactions.form.descriptionPlaceholder")}
         value={value.description}
         error={errors.description}
         onChange={(event) => onChange({ description: event.currentTarget.value })}
@@ -201,29 +193,28 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
             label={t("finance.common.today")}
             selected={value.dateMode === "today"}
             onSelect={() => onChange({ dateMode: "today" })}
-            className="pl-3.5"
+            className="min-h-11"
           />
           <Chip
             label={t("finance.common.yesterday")}
             selected={value.dateMode === "yesterday"}
             onSelect={() => onChange({ dateMode: "yesterday" })}
-            className="pl-3.5"
+            className="min-h-11"
           />
           <Chip
             label={t("finance.common.pickDate")}
             selected={value.dateMode === "custom"}
             onSelect={() => onChange({ dateMode: "custom" })}
-            className="pl-3.5"
+            className="min-h-11"
           />
         </div>
         {value.dateMode === "custom" ? (
-          <input
+          <Input
             type="date"
             aria-label={t("finance.transactions.form.date")}
             value={value.customDate}
             max={todayDateInputValue()}
             onChange={(event) => onChange({ customDate: event.currentTarget.value })}
-            className="w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-fg shadow-soft focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand/40"
           />
         ) : null}
       </div>
@@ -237,7 +228,7 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
             label={t("finance.transactions.form.categoryNone")}
             selected={value.category === null}
             onSelect={() => onChange({ category: null })}
-            className="pl-3.5"
+            className="min-h-11"
           />
           {chipCategories.map((category) => (
             <Chip
@@ -245,7 +236,7 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
               label={category.label}
               selected={value.category?.id === category.id}
               onSelect={() => onChange({ category })}
-              className="pl-3.5"
+              className="min-h-11"
             />
           ))}
           {totalCategories > chipCategories.length ? (
@@ -254,7 +245,7 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
             <button
               type="button"
               onClick={() => setCategorySheetOpen(true)}
-              className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-dashed border-line-strong px-3.5 text-control font-semibold text-brand transition-colors duration-150 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-control font-semibold text-brand-text transition-colors duration-150 hover:bg-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("finance.transactions.form.categoryAll", { count: totalCategories })}
             </button>
@@ -263,6 +254,8 @@ export function TransactionFormFields({ householdId, otherName, value, onChange,
       </div>
 
       <TagInput householdId={householdId} value={value.tags} onChange={(tags) => onChange({ tags })} />
+
+      <CreditSwitch valueCents={value.amountCents} onChange={(amountCents) => onChange({ amountCents })} />
 
       <CategorySheet
         open={categorySheetOpen}

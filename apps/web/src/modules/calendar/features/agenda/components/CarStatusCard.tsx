@@ -7,7 +7,7 @@ import { formatShortDate, formatTimeRange } from "@/modules/calendar/lib/format"
 import { carBookingsFrom, coversDate } from "@/modules/calendar/lib/group";
 import { memberName, type MemberMap } from "@/modules/calendar/lib/people";
 
-/** The desktop rail's "Autos" card (design §4.2): each car with its current or next booking, then Autos verwalten. */
+/** The agenda's "Autos" card: each car with its current or next booking, then Autos verwalten. */
 export function CarStatusCard({
   today,
   cars,
@@ -22,24 +22,29 @@ export function CarStatusCard({
   const t = useT();
   return (
     <Card as="section" aria-labelledby="calendar-cars-card" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-cars-card" className="font-display text-display-sm font-medium text-fg">
+      <h2 id="calendar-cars-card" className="font-display text-display-md font-bold text-fg">
         {t("calendar.agenda.cars.title")}
       </h2>
       {cars.length === 0 ? (
         <p className="text-sm text-fg-muted">{t("calendar.agenda.cars.none")}</p>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-3">
           {cars.map((car) => {
             const bookings = carBookingsFrom(items, car.id, today);
             const current = bookings.find((booking) => coversDate(booking, today));
             const next = current ?? bookings[0];
             const who = next ? next.memberIds.map((id) => memberName(members, id)).join(", ") : "";
             return (
-              <li key={car.id} className="flex min-w-0 items-start gap-2.5 text-sm">
-                <Car aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
+              <li key={car.id} className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-control bg-tone-soft text-tone-soft-fg"
+                >
+                  <Car className="size-5" />
+                </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-medium text-fg">{car.name}</span>
-                  <span className="break-words text-fg-muted">
+                  <span className="font-semibold break-words">{car.name}</span>
+                  <span className="text-sm break-words text-fg-muted">
                     {next === undefined
                       ? t("calendar.agenda.cars.free")
                       : current !== undefined
@@ -61,7 +66,10 @@ export function CarStatusCard({
           })}
         </ul>
       )}
-      <AppLink to="/calendar/cars" className="self-start text-sm font-semibold text-brand hover:underline">
+      <AppLink
+        to="/calendar/cars"
+        className="inline-flex min-h-11 items-center self-start text-control font-semibold text-brand-text hover:underline"
+      >
         {t("calendar.agenda.cars.manage")}
       </AppLink>
     </Card>

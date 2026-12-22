@@ -8,7 +8,6 @@ import type { NamespaceCatalog } from "@toon/shared";
 export const calendarCommonDe = {
   "calendar.module.name": "Kalender",
 
-  "calendar.common.new": "Neu",
   "calendar.common.newEntry": "Neuer Eintrag",
   "calendar.common.allDay": "ganztägig",
   "calendar.common.everybody": "Alle",
@@ -26,19 +25,16 @@ export const calendarCommonDe = {
   "calendar.common.discard": "Verwerfen",
   "calendar.common.recurring": "wiederkehrend",
   "calendar.common.timeRange": "{start}–{end}",
-  "calendar.common.timeFrom": "ab {start}",
   "calendar.common.dateRange": "{from} bis {to}",
   "calendar.common.markDone": "„{title}“ als erledigt markieren",
   "calendar.common.markOpen": "„{title}“ wieder öffnen",
   "calendar.common.status.done": "erledigt",
   "calendar.common.status.skipped": "übersprungen",
   "calendar.common.doneBy": "erledigt von {name}",
-  "calendar.common.nextUp": "als Nächstes: {name}",
   "calendar.common.kind.event": "Termin",
   "calendar.common.kind.task": "Aufgabe",
   "calendar.common.kind.car": "Auto",
   "calendar.common.filterLabel": "Für wen",
-  "calendar.common.loadError": "Der Kalender konnte nicht geladen werden.",
 
   "calendar.weekday.short.MO": "Mo",
   "calendar.weekday.short.TU": "Di",
@@ -74,13 +70,10 @@ export const calendarCommonDe = {
   "calendar.format.shortDateYear": "{weekday} {day}.{month}.{year}",
   /** `Mittwoch, 11. November` */
   "calendar.format.longDate": "{weekday}, {day}. {month}",
-  /** `November 2026` */
-  "calendar.format.monthTitle": "{month} {year}",
-  /** `Heute · Mittwoch, 11. November` */
-  "calendar.format.relativeDay": "{relative} · {date}",
-  "calendar.format.time": "{time} Uhr",
   /** `13.11.` (the yearly rhythm) */
   "calendar.format.dayMonth": "{day}.{month}.",
+  /** `01.01.2027` */
+  "calendar.format.dayMonthYear": "{day}.{month}.{year}",
 } as const satisfies NamespaceCatalog<"calendar">;
 
 export type CalendarCommonCatalog = typeof calendarCommonDe;

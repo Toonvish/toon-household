@@ -1,9 +1,9 @@
 /**
- * The amount field at the top of the capture form (`/finance/new`, the quick-add sheet) and the edit screen (docs/spec.md
- * §4.5) — right-aligned, huge, `tabular-nums`, always positive on screen. A
- * separate "Erstattung / Gutschrift" toggle flips the sign, so the user never
- * types a `-`: that keeps the numeric keypad purely numeric and matches how
- * the four kind tiles already read ("Ihr teilt 12,50 €", never "-12,50 €").
+ * The amount, huge and centred in the coloured band of the capture form (`/finance/new`, the quick-add sheet) and the
+ * edit screen (docs/spec.md §4.5). It takes its colour from the band it stands in.
+ *
+ * The user never types a `-`: `CreditSwitch` ("Erstattung / Gutschrift", further down the form) flips the sign and this
+ * field only shows it. That keeps the numeric keypad purely numeric.
  *
  * Parsing goes through `parseGermanAmount` from `@toon/shared` — the same
  * function the CLI importer's tests exercise — so `"1.234,56"` / `"1234,56"`
@@ -12,7 +12,6 @@
  */
 import { useId, useState } from "react";
 import { parseGermanAmount } from "@toon/shared";
-import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { Label } from "@/components/ui/Label";
 import { Switch } from "@/components/ui/Switch";
@@ -23,6 +22,8 @@ export interface AmountInputProps {
   onChange: (cents: number | null) => void;
   error?: string | undefined;
   id?: string;
+  /** The form the field belongs to when it stands outside of it (the page's band): Enter still books. */
+  form?: string;
   autoFocus?: boolean;
 }
 
@@ -35,10 +36,11 @@ function absoluteToEditText(cents: number): string {
   return `${euros},${rest}`;
 }
 
-export function AmountInput({ valueCents, onChange, error, id: idProp, autoFocus }: AmountInputProps) {
+export function AmountInput({ valueCents, onChange, error, id: idProp, form, autoFocus }: AmountInputProps) {
   const t = useT();
   const generatedId = useId();
   const id = idProp ?? generatedId;
+  const placeholder = t("finance.transactions.form.amountPlaceholder");
   const describedBy = error ? `${id}-error` : undefined;
 
   // The text buffer holds only the UNSIGNED amount as typed — the credit
@@ -75,52 +77,77 @@ export function AmountInput({ valueCents, onChange, error, id: idProp, autoFocus
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} required>
-        {t("finance.transactions.form.amount")}
-      </Label>
-      <div className="relative">
-        <input
-          id={id}
-          inputMode="decimal"
-          autoComplete="off"
-          autoFocus={autoFocus}
-          data-autofocus={autoFocus ? "" : undefined}
-          placeholder={t("finance.transactions.form.amountPlaceholder")}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          value={text}
-          onChange={(event) => commit(event.currentTarget.value, isCredit)}
-          className={cn(
-            "w-full min-w-0 rounded-xl border border-line bg-surface py-4 pl-4 pr-12 text-right font-display text-display-4xl font-medium",
-            "text-fg tabular-nums shadow-soft transition-colors duration-150",
-            "placeholder:text-fg-subtle",
-            "focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand/40",
-            "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:outline-danger/40",
-          )}
-        />
-        {/* The glyph lives in the input's reserved right gutter (`pr-12` above), vertically centred by the
-            flex box: an `absolute inset-y-0` span with `my-auto` has no height of its own, so it stuck to
-            the top and overprinted the last digit of the right-aligned amount (M4 review). */}
-        <span
-          aria-hidden="true"
-          data-amount-currency
-          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-display-lg text-fg-subtle"
-        >
+    <div className="flex flex-col items-center gap-2">
+      <div className="sr-only">
+        <Label htmlFor={id} required>
+          {t("finance.transactions.form.amount")}
+        </Label>
+      </div>
+      {/* Sign, digits and currency are flex siblings on one baseline, never stacked over each other: the field is as
+          wide as what it holds, so the group stays centred and no digit can run under the euro sign (M4 review). */}
+      <label
+        htmlFor={id}
+        className="flex max-w-full min-h-16 cursor-text items-baseline justify-center font-display text-display-4xl font-bold tabular-nums"
+      >
+        {isCredit ? (
+          <span aria-hidden="true" data-amount-sign className="mr-1">
+            −
+          </span>
+        ) : null}
+        {/* The hidden copy of the text gives the grid cell its width, and the field fills the cell. */}
+        <span className="grid min-w-0 shrink">
+          <span
+            aria-hidden="true"
+            data-amount-sizer
+            className="invisible col-start-1 row-start-1 overflow-hidden pr-0.5"
+          >
+            {text || placeholder}
+          </span>
+          <input
+            id={id}
+            form={form}
+            inputMode="decimal"
+            autoComplete="off"
+            autoFocus={autoFocus}
+            data-autofocus={autoFocus ? "" : undefined}
+            placeholder={placeholder}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            value={text}
+            size={1}
+            onChange={(event) => commit(event.currentTarget.value, isCredit)}
+            className="col-start-1 row-start-1 w-full min-w-0 bg-transparent font-display text-display-4xl font-bold text-current tabular-nums caret-current outline-none placeholder:text-current placeholder:opacity-45"
+          />
+        </span>
+        <span aria-hidden="true" data-amount-currency className="ml-2 shrink-0 text-display-xl">
           €
         </span>
-      </div>
+      </label>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="rounded-control bg-danger-soft px-4 py-2 text-center text-sm font-medium text-danger-soft-fg"
+        >
           {error}
         </p>
       ) : null}
-      <Switch
-        checked={isCredit}
-        onChange={(checked) => commit(text, checked)}
-        label={t("finance.transactions.form.credit")}
-        description={t("finance.transactions.form.creditHint")}
-      />
     </div>
+  );
+}
+
+/** "Erstattung / Gutschrift": flips the sign of the amount, so it needs one first. */
+export function CreditSwitch({ valueCents, onChange }: Pick<AmountInputProps, "valueCents" | "onChange">) {
+  const t = useT();
+  return (
+    <Switch
+      checked={valueCents !== null && valueCents < 0}
+      disabled={!valueCents}
+      onChange={(checked) => {
+        if (valueCents !== null) onChange(checked ? -Math.abs(valueCents) : Math.abs(valueCents));
+      }}
+      label={t("finance.transactions.form.credit")}
+      description={t("finance.transactions.form.creditHint")}
+    />
   );
 }

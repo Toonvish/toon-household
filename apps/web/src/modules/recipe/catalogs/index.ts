@@ -1,6 +1,6 @@
 /**
  * The recipe module's web catalogs (SPEC D10, plan §2 Table E): one literal-typed `as const`
- * object per locale, spread from the six namespace files. NO type annotation on either object:
+ * object per locale, spread from the seven namespace files. NO type annotation on either object:
  * `modules/catalogs.ts` spreads them into `MODULE_CATALOGS_DE/EN`, and an index-signature type
  * here would widen `MessageKey` to `string` (see `modules/catalogs.ts`).
  */
@@ -16,6 +16,8 @@ import { recipesDe } from "./recipes.de.ts";
 import { recipesEn } from "./recipes.en.ts";
 import { shoppingDe } from "./shopping.de.ts";
 import { shoppingEn } from "./shopping.en.ts";
+import { todayDe } from "./today.de.ts";
+import { todayEn } from "./today.en.ts";
 
 export const recipeDe = {
   ...recipesDe,
@@ -24,6 +26,7 @@ export const recipeDe = {
   ...importDe,
   ...cardsDe,
   ...organiseDe,
+  ...todayDe,
 } as const;
 
 export const recipeEn = {
@@ -33,4 +36,5 @@ export const recipeEn = {
   ...importEn,
   ...cardsEn,
   ...organiseEn,
+  ...todayEn,
 } as const;

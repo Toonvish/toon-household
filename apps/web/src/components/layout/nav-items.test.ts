@@ -1,261 +1,195 @@
 /**
- * The computed tab set (SPEC D6, §5; plan m1-core §1 decision 8, M1-T10 work 2). Pure
- * functions fed FAKE module slices, so the rules are pinned without a real module or a DOM.
+ * The shell's navigation rules (SPEC D6, §5, ADR 0020). Pure functions fed FAKE module slices, so the rules are pinned
+ * without a real module or a DOM; the last block runs them over the build's own manifests.
  */
 import { describe, expect, test } from "bun:test";
 import { createRootRoute } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Receipt, ShoppingBasket, Tag, Wallet } from "lucide-react";
+import { BookOpen, CalendarDays, Receipt } from "lucide-react";
 import type { WebModule } from "@/modules/types";
 import {
+  ALL_NAV_ITEM,
   HOME_NAV_ITEM,
-  HOUSEHOLDS_NAV_ITEM,
-  MAX_MODULE_TABS,
-  PROFILE_NAV_ITEM,
+  MAX_DOCK_MODULES,
   activeModule,
-  primaryNavItems,
-  secondaryNavItems,
+  dockItems,
+  isTopScreen,
+  sectionRoot,
   type NavItem,
 } from "./nav-items";
 
 /** A stand-in for a module's layout route (`WebModule.route`); these rules never read it. */
 const fakeRoute = createRootRoute();
 
-function fakeModule(id: "recipe" | "finance" | "calendar", navItems: NavItem[], secondary: NavItem[] = []): WebModule {
+/** The id is cast: the rules only compare it with the enabled ids, and "more than three" needs ids no build has. */
+function fakeModule(id: string, sections: NavItem[] = []): WebModule {
   return {
     id,
     nameKey: "home.title",
-    icon: id === "recipe" ? BookOpen : Receipt,
+    icon: Receipt,
     basePath: `/${id}`,
     route: fakeRoute,
-    navItems,
-    secondaryNavItems: secondary,
-    homeCard: () => null,
+    tone: "lime",
+    sections,
+    createActions: [],
+    todayBlocks: [],
+    statusLine: () => null,
     persistQueryAllowList: [],
     catalogs: { de: {}, en: {} },
-  };
+  } as unknown as WebModule;
 }
 
-/**
- * A hypothetical module beyond `MODULE_IDS` for the "at most three tabs" rule (ADR 0016), so the id is cast —
- * `primaryNavItems` only compares `id` with the enabled ids.
- */
-function extraModule(id: string): WebModule {
-  return { ...fakeModule("finance", []), id, basePath: `/${id}` } as unknown as WebModule;
-}
-
-const recipeTabs: NavItem[] = [
-  { to: "/recipe", labelKey: "common.nav.recipes", icon: BookOpen, exact: true },
-  { to: "/recipe/plan", labelKey: "common.nav.plan", icon: CalendarDays, exact: false },
-  { to: "/recipe/shopping", labelKey: "common.nav.shopping", icon: ShoppingBasket, exact: false },
+const recipeSections: NavItem[] = [
+  { to: "/recipe", labelKey: "home.title", icon: BookOpen, exact: true },
+  { to: "/recipe/plan", labelKey: "home.title", icon: CalendarDays, exact: false },
+  {
+    to: "/recipe/shopping",
+    labelKey: "home.title",
+    icon: Receipt,
+    exact: false,
+    includes: (pathname) => pathname === "/recipe/shopping/list-1",
+  },
 ];
-const recipeSecondary: NavItem[] = [{ to: "/recipe/tags", labelKey: "common.nav.tags", icon: Tag, exact: false }];
-const financeTabs: NavItem[] = [{ to: "/finance", labelKey: "home.title", icon: Wallet, exact: true }];
-const calendarTabs: NavItem[] = [{ to: "/calendar", labelKey: "home.title", icon: CalendarDays, exact: true }];
-const modules = [fakeModule("recipe", recipeTabs, recipeSecondary), fakeModule("finance", financeTabs)];
-const threeModules = [...modules, fakeModule("calendar", calendarTabs)];
+const modules = [
+  fakeModule("recipe", recipeSections),
+  fakeModule("finance"),
+  fakeModule("calendar"),
+  fakeModule("garden"),
+  fakeModule("pantry"),
+];
+const all = modules.map((module) => module.id);
 
-const paths = (items: readonly NavItem[]) => items.map((item) => item.to);
+const dock = (pathname: string, enabledModuleIds: readonly string[]) =>
+  dockItems({ pathname, modules, enabledModuleIds });
+const active = (pathname: string, enabledModuleIds: readonly string[] = all) =>
+  dock(pathname, enabledModuleIds)
+    .filter((item) => item.isActive)
+    .map((item): string => item.to);
 
-describe("core nav items", () => {
-  test("Home is '/', labelled by home.nav.label, matched exactly", () => {
-    expect(HOME_NAV_ITEM.to).toBe("/");
-    expect(HOME_NAV_ITEM.labelKey).toBe("home.nav.label");
-    expect(HOME_NAV_ITEM.exact).toBe(true);
+describe("dockItems", () => {
+  test("Heute first, Alle last, whatever is enabled", () => {
+    expect(dock("/", []).map((item) => item.to)).toEqual(["/", "/modules"]);
+    expect(HOME_NAV_ITEM).toMatchObject({ to: "/", labelKey: "home.nav.label", exact: true });
+    expect(ALL_NAV_ITEM).toMatchObject({ to: "/modules", labelKey: "common.nav.all" });
   });
 
-  test("Profil is /settings, common.nav.profile, subtree match", () => {
-    expect(PROFILE_NAV_ITEM).toMatchObject({ to: "/settings", labelKey: "common.nav.profile", exact: false });
-  });
-
-  test("Gruppen is /households, common.nav.groups, subtree match", () => {
-    expect(HOUSEHOLDS_NAV_ITEM).toMatchObject({ to: "/households", labelKey: "common.nav.groups", exact: false });
-  });
-});
-
-describe("primaryNavItems", () => {
-  test("outside a module with no modules: Home, Profil", () => {
-    expect(primaryNavItems({ pathname: "/", modules: [], enabledModuleIds: [] })).toEqual([
-      HOME_NAV_ITEM,
-      PROFILE_NAV_ITEM,
-    ]);
-  });
-
-  test("outside a module with build modules but none enabled: Home, Profil", () => {
-    expect(paths(primaryNavItems({ pathname: "/", modules, enabledModuleIds: [] }))).toEqual(["/", "/settings"]);
-  });
-
-  test("outside a module: Home · the ENABLED modules only · Profil", () => {
-    const items = primaryNavItems({ pathname: "/", modules, enabledModuleIds: ["finance"] });
-    expect(paths(items)).toEqual(["/", "/finance", "/settings"]);
-  });
-
-  test("two enabled + one disabled build module: Home, A, B, Profil; unknown ids ignored", () => {
-    const items = primaryNavItems({
-      pathname: "/settings",
-      modules: [...modules, extraModule("garden")],
-      enabledModuleIds: ["recipe", "finance", "pantry"],
-    });
-    expect(paths(items)).toEqual(["/", "/recipe", "/finance", "/settings"]);
-  });
-
-  test("MAX_MODULE_TABS is three (ADR 0016: Home · three modules · Profil fit 390 px)", () => {
-    expect(MAX_MODULE_TABS).toBe(3);
-  });
-
-  test("three enabled modules: three module tabs, in registry order", () => {
-    const items = primaryNavItems({
-      pathname: "/",
-      modules: threeModules,
-      enabledModuleIds: ["calendar", "finance", "recipe"],
-    });
-    expect(paths(items)).toEqual(["/", "/recipe", "/finance", "/calendar", "/settings"]);
-  });
-
-  test("four enabled modules: only three module tabs, in registry order", () => {
-    const items = primaryNavItems({
-      pathname: "/",
-      modules: [...threeModules, extraModule("garden")],
-      enabledModuleIds: ["garden", "calendar", "finance", "recipe"],
-    });
-    expect(paths(items)).toEqual(["/", "/recipe", "/finance", "/calendar", "/settings"]);
-  });
-
-  test("the module tab carries the module's name key and icon", () => {
-    const [, tab] = primaryNavItems({ pathname: "/", modules, enabledModuleIds: ["recipe"] });
-    expect(tab).toMatchObject({ to: "/recipe", labelKey: "home.title", icon: BookOpen, exact: false });
-  });
-
-  test("inside a module: its three items · Profil", () => {
-    expect(primaryNavItems({ pathname: "/recipe/plan", modules, enabledModuleIds: [] })).toEqual([
-      ...recipeTabs,
-      PROFILE_NAV_ITEM,
-    ]);
-    expect(paths(primaryNavItems({ pathname: "/recipe", modules, enabledModuleIds: ["recipe"] }))).toEqual([
+  test("the enabled modules only, in registry order, unknown ids ignored", () => {
+    expect(dock("/", ["finance", "recipe", "unknown"]).map((item) => item.to)).toEqual([
+      "/",
       "/recipe",
-      "/recipe/plan",
-      "/recipe/shopping",
-      "/settings",
+      "/finance",
+      "/modules",
     ]);
   });
 
-  test("a path that merely starts with a module id is not inside it", () => {
-    expect(activeModule("/recipes", modules)).toBeUndefined();
-    expect(activeModule("/recipe/x", modules)?.id).toBe("recipe");
+  test("never more than three modules: the others are Alle's", () => {
+    expect(MAX_DOCK_MODULES).toBe(3);
+    expect(dock("/", all).map((item) => item.to)).toEqual(["/", "/recipe", "/finance", "/calendar", "/modules"]);
+  });
+
+  test("the items are the same on every screen", () => {
+    const items = (pathname: string) => dock(pathname, all).map((item) => item.to);
+    for (const pathname of ["/recipe", "/recipe/plan", "/garden", "/settings", "/households/x"]) {
+      expect(items(pathname)).toEqual(items("/"));
+    }
+  });
+
+  test("a module's item carries its name, icon and tone; the core's are sun", () => {
+    const [home, recipe] = dock("/", ["recipe"]);
+    expect(home?.tone).toBe("sun");
+    expect(recipe).toMatchObject({ labelKey: "home.title", icon: Receipt, tone: "lime" });
+  });
+
+  test("exactly one item is active, everywhere", () => {
+    expect(active("/")).toEqual(["/"]);
+    expect(active("/recipe")).toEqual(["/recipe"]);
+    expect(active("/recipe/recipes/abc/edit")).toEqual(["/recipe"]);
+    expect(active("/modules")).toEqual(["/modules"]);
+    expect(active("/settings")).toEqual(["/modules"]);
+    expect(active("/households/abc")).toEqual(["/modules"]);
+  });
+
+  test("a module without a place in the dock lights up Alle", () => {
+    expect(active("/garden")).toEqual(["/modules"]);
+    expect(active("/garden", ["garden"])).toEqual(["/garden"]);
   });
 });
 
-describe("secondaryNavItems", () => {
-  test("inside a module: its secondary items, then Gruppen", () => {
-    expect(secondaryNavItems({ pathname: "/recipe", modules, enabledModuleIds: [] })).toEqual([
-      ...recipeSecondary,
-      HOUSEHOLDS_NAV_ITEM,
-    ]);
+describe("activeModule", () => {
+  test("the URL prefix decides, at a segment boundary", () => {
+    expect(activeModule("/recipe/x", modules)?.id).toBe("recipe");
+    expect(activeModule("/recipes", modules)).toBeUndefined();
+    expect(activeModule("/", modules)).toBeUndefined();
+  });
+});
+
+describe("sectionRoot and isTopScreen", () => {
+  const recipe = modules[0]!;
+
+  test("a section's own path is its root, a path below it is not", () => {
+    expect(sectionRoot("/recipe", recipe)?.to).toBe("/recipe");
+    expect(sectionRoot("/recipe/plan", recipe)?.to).toBe("/recipe/plan");
+    expect(sectionRoot("/recipe/recipes/abc", recipe)).toBeUndefined();
   });
 
-  test("outside a module (or a module without secondaries): Gruppen alone", () => {
-    expect(secondaryNavItems({ pathname: "/", modules, enabledModuleIds: [] })).toEqual([HOUSEHOLDS_NAV_ITEM]);
-    expect(secondaryNavItems({ pathname: "/settings", modules: [], enabledModuleIds: [] })).toEqual([
-      HOUSEHOLDS_NAV_ITEM,
-    ]);
-    expect(secondaryNavItems({ pathname: "/finance", modules, enabledModuleIds: [] })).toEqual([HOUSEHOLDS_NAV_ITEM]);
+  test("a sub-screen a section includes still counts as the section", () => {
+    expect(sectionRoot("/recipe/shopping/list-1", recipe)?.to).toBe("/recipe/shopping");
+    expect(sectionRoot("/recipe/shopping/cards", recipe)).toBeUndefined();
   });
 
-  test("always ends with the households item", () => {
-    for (const pathname of ["/", "/recipe", "/recipe/tags", "/finance", "/households", "/settings"]) {
-      const items = secondaryNavItems({ pathname, modules, enabledModuleIds: [] });
-      expect(items.at(-1)).toBe(HOUSEHOLDS_NAV_ITEM);
+  test("top screens: Heute, Alle and what is behind it, the section roots", () => {
+    for (const pathname of ["/", "/modules", "/settings", "/households", "/recipe", "/recipe/plan"]) {
+      expect(isTopScreen(pathname, modules), pathname).toBe(true);
+    }
+    for (const pathname of ["/households/abc", "/recipe/recipes/new", "/recipe/shopping/cards"]) {
+      expect(isTopScreen(pathname, modules), pathname).toBe(false);
     }
   });
 });
 
-/*
- * The REAL build's tab sets (plan m4-design-pass M4-T02 work 6; SPEC D6, §5): the registry's
- * own manifests, so a manifest change that breaks the module-less or in-module tab bar fails
- * here. Labels are pinned by key and by their German value (D10 byte-identity).
- */
-describe("primaryNavItems — the build's modules (SPEC §5)", () => {
+describe("the build's modules", () => {
   const setup = async () => {
     const { WEB_MODULES } = await import("@/modules");
     const { setLocaleForTest, translate } = await import("@/lib/i18n/store");
     setLocaleForTest("de");
-    const tabs = (pathname: string, enabledModuleIds: readonly string[]) =>
-      primaryNavItems({ pathname, modules: WEB_MODULES, enabledModuleIds }).map((item) => ({
-        to: item.to,
-        labelKey: item.labelKey,
-        label: translate(item.labelKey),
-      }));
-    return { tabs, translate, WEB_MODULES };
+    return { modules: WEB_MODULES as readonly WebModule[], translate };
   };
 
-  test("outside a module, recipe + finance enabled: Start · Rezepte · Finanzen · Profil", async () => {
-    const { tabs } = await setup();
-    for (const pathname of ["/", "/settings", "/households"]) {
-      expect(tabs(pathname, ["recipe", "finance"])).toEqual([
-        { to: "/", labelKey: "home.nav.label", label: "Start" },
-        { to: "/recipe", labelKey: "common.nav.recipes", label: "Rezepte" },
-        { to: "/finance", labelKey: "finance.module.name", label: "Finanzen" },
-        { to: "/settings", labelKey: "common.nav.profile", label: "Profil" },
-      ]);
+  test("the dock with all three: Heute · Rezepte · Finanzen · Kalender · Alle", async () => {
+    const build = await setup();
+    const items = dockItems({
+      pathname: "/",
+      modules: build.modules,
+      enabledModuleIds: build.modules.map((module) => module.id),
+    });
+    expect(items.map((item) => [item.to, build.translate(item.labelKey), item.tone])).toEqual([
+      ["/", "Heute", "sun"],
+      ["/recipe", "Rezepte", "lime"],
+      ["/finance", "Finanzen", "periwinkle"],
+      ["/calendar", "Kalender", "apricot"],
+      ["/modules", "Alle", "sun"],
+    ]);
+  });
+
+  test("every module: its own tone, home first, sections and create actions below its base path", async () => {
+    const build = await setup();
+    expect(new Set(build.modules.map((module) => module.tone)).size).toBe(build.modules.length);
+    for (const module of build.modules) {
+      expect(module.sections[0]?.to, module.id).toBe(module.basePath);
+      expect(new Set(module.sections.map((section) => section.to)).size).toBe(module.sections.length);
+      expect(module.createActions.length, module.id).toBeLessThanOrEqual(4);
+      for (const { to } of [...module.sections, ...module.createActions]) {
+        expect(to === module.basePath || to.startsWith(`${module.basePath}/`), to).toBe(true);
+      }
     }
   });
 
-  test("outside a module, recipe only: Start · Rezepte · Profil", async () => {
-    const { tabs } = await setup();
-    expect(tabs("/", ["recipe"]).map((tab) => tab.label)).toEqual(["Start", "Rezepte", "Profil"]);
-    expect(tabs("/", ["recipe"]).map((tab) => tab.to)).toEqual(["/", "/recipe", "/settings"]);
-  });
-
-  test("outside a module, none enabled: Start · Profil", async () => {
-    const { tabs } = await setup();
-    expect(tabs("/", []).map((tab) => tab.to)).toEqual(["/", "/settings"]);
-    expect(tabs("/settings", []).map((tab) => tab.labelKey)).toEqual(["home.nav.label", "common.nav.profile"]);
-  });
-
-  test("inside /finance/transactions: the three finance items · Profil", async () => {
-    const { tabs, translate } = await setup();
-    expect(tabs("/finance/transactions", ["recipe", "finance"])).toEqual([
-      { to: "/finance", labelKey: "finance.nav.overview", label: translate("finance.nav.overview") },
-      {
-        to: "/finance/transactions",
-        labelKey: "finance.nav.transactions",
-        label: translate("finance.nav.transactions"),
-      },
-      { to: "/finance/new", labelKey: "finance.nav.create", label: translate("finance.nav.create") },
-      { to: "/settings", labelKey: "common.nav.profile", label: "Profil" },
-    ]);
-  });
-
-  test("inside /recipe/plan: the three recipe items · Profil", async () => {
-    const { tabs } = await setup();
-    expect(tabs("/recipe/plan", ["recipe", "finance"]).map((tab) => [tab.to, tab.labelKey])).toEqual([
-      ["/recipe", "common.nav.recipes"],
-      ["/recipe/plan", "common.nav.plan"],
-      ["/recipe/shopping", "common.nav.shopping"],
-      ["/settings", "common.nav.profile"],
-    ]);
-  });
-
-  test("a module item's `trailing` survives primaryNavItems; core items carry none", async () => {
-    const { WEB_MODULES } = await setup();
-    const inside = primaryNavItems({ pathname: "/recipe", modules: WEB_MODULES, enabledModuleIds: ["recipe"] });
-    const recipe = WEB_MODULES.find((module) => module.id === "recipe");
-    expect(inside.slice(0, 3).map((item) => item.trailing)).toEqual(
-      (recipe?.navItems ?? []).map((item: NavItem) => item.trailing),
-    );
-    expect(inside.slice(0, 3).every((item) => typeof item.trailing === "function")).toBe(true);
-    expect(inside.at(-1)?.trailing).toBeUndefined();
-    const outside = primaryNavItems({ pathname: "/", modules: WEB_MODULES, enabledModuleIds: ["recipe", "finance"] });
-    expect(outside.every((item) => item.trailing === undefined)).toBe(true);
-  });
-
-  test("a fake module's trailing component is passed through by identity", () => {
-    const Trailing = () => null;
-    const withTrailing: NavItem[] = [{ ...recipeTabs[0]!, trailing: Trailing }, ...recipeTabs.slice(1)];
-    const items = primaryNavItems({
-      pathname: "/recipe",
-      modules: [fakeModule("recipe", withTrailing)],
-      enabledModuleIds: [],
-    });
-    expect(items[0]?.trailing).toBe(Trailing);
+  test("the open shopping list is Einkauf itself; the wallet and the history are screens below it", async () => {
+    const build = await setup();
+    const top = (pathname: string) => isTopScreen(pathname, build.modules);
+    expect(top("/recipe/shopping/0b9d1f8e-1f0c-4a35-9f59-0c4f2f3f2c11")).toBe(true);
+    expect(top("/recipe/shopping/cards")).toBe(false);
+    expect(top("/recipe/shopping/history")).toBe(false);
+    expect(top("/finance/new")).toBe(false);
+    expect(top("/calendar/new")).toBe(false);
   });
 });

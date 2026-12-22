@@ -49,9 +49,7 @@ export function ModuleCards({ modules }: ModuleCardsProps) {
               <module.icon className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display text-display-sm font-medium text-fg">
-                {t(module.nameKey)}
-              </span>
+              <span className="block truncate font-display text-display-sm font-bold text-fg">{t(module.nameKey)}</span>
               {isAdmin ? null : (
                 <span className="mt-0.5 block text-xs text-fg-muted">{t("home.modules.memberHint")}</span>
               )}

@@ -2,7 +2,8 @@ import type { LocaleCatalog } from "@toon/shared";
 import type { CalendarHomeCatalog } from "./home.de.ts";
 
 export const calendarHomeEn: LocaleCatalog<CalendarHomeCatalog> = {
-  "calendar.home.empty": "Nothing on today or tomorrow.",
-  "calendar.home.open": "Calendar",
-  "calendar.home.more": { one: "and 1 more entry", other: "and {count} more entries" },
+  "calendar.home.putOut": "Put out today",
+  "calendar.home.done": "It is outside",
+  "calendar.home.nothingToday": "Nothing on today",
+  "calendar.home.today": { one: "Today: 1 entry", other: "Today: {count} entries" },
 };

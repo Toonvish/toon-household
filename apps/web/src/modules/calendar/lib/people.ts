@@ -2,10 +2,11 @@
  * People and colours of the calendar (design §1.1, §4.6; plan m8 P9a). A person's colour is their position in the
  * household's member list sorted by join time, through the shared `calendarPersonColors`; the API sends it with
  * every occurrence list (`members`), and the forms derive the same from the core members query. Colour is never
- * the only signal: the name is always written beside a dot.
+ * the only signal: the name is always written beside it.
  *
- * The Tailwind classes are LITERALS (Tailwind finds utilities by scanning the source): `bg-person-1` … and
- * `bg-waste-…`, mapped in `apps/web/src/styles/index.css`.
+ * The Tailwind classes are LITERALS (Tailwind finds utilities by scanning the source): `bg-waste-…` and
+ * `text-waste-…` here,
+ * `bg-person-…` in `@/lib/people`, mapped in `apps/web/src/styles/index.css`.
  */
 import {
   calendarPersonColors,
@@ -16,19 +17,7 @@ import {
 } from "@toon/shared";
 import { translate } from "@/lib/i18n";
 
-const PERSON_DOT_CLASSES = [
-  "bg-person-1",
-  "bg-person-2",
-  "bg-person-3",
-  "bg-person-4",
-  "bg-person-5",
-  "bg-person-6",
-] as const;
-
-/** The background utility of a person colour (1-6); anything else falls back to the first. */
-export function personColorClass(colorIndex: number): string {
-  return PERSON_DOT_CLASSES[colorIndex - 1] ?? PERSON_DOT_CLASSES[0];
-}
+export { personColorClass } from "@/lib/people";
 
 const WASTE_DOT_CLASSES = {
   waste_rest: "bg-waste-rest",
@@ -41,6 +30,19 @@ const WASTE_DOT_CLASSES = {
 /** The background utility of a waste type. */
 export function wasteColorClass(category: CalendarWasteCategory): string {
   return WASTE_DOT_CLASSES[category];
+}
+
+const WASTE_TEXT_CLASSES = {
+  waste_rest: "text-waste-rest",
+  waste_yellow: "text-waste-yellow",
+  waste_bio: "text-waste-bio",
+  waste_paper: "text-waste-paper",
+  waste_tree: "text-waste-tree",
+} as const satisfies Record<CalendarWasteCategory, string>;
+
+/** The text (icon) utility of a waste type. */
+export function wasteTextClass(category: CalendarWasteCategory): string {
+  return WASTE_TEXT_CLASSES[category];
 }
 
 /** Members by user id. */

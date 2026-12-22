@@ -1,45 +1,31 @@
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
-import { buttonClasses } from "@/components/ui";
-import { cn } from "@/lib/cn";
+import { ScreenHeader, type BackTarget } from "@/components/layout/ScreenHeader";
+import { iconButtonClasses } from "@/components/ui/IconButton";
 import { useT } from "@/lib/i18n";
 import { AppLink } from "@/lib/nav";
 
 /**
- * The calendar's screen heading (as finance's `PageHeader`, ADR 0010): on phones the shell's `PhoneHeaderRow`
- * (household and module chips, ONE action) comes first; from `lg` the title row carries the actions on the right.
- *
- * The manifest graph never imports this file (`HomeCard.tsx` neither): screens are lazy, so `PhoneHeaderRow`
- * stays outside the manifest's static imports.
+ * The top of every calendar screen (ADR 0020): the shell's `ScreenHeader`. The manifest graph never imports this file:
+ * screens are lazy, so the shell stays outside it.
  */
 export interface CalendarPageHeaderProps {
-  title: ReactNode;
+  /** Default: the module's name, on the section screens. */
+  title?: ReactNode;
+  /** A quiet addition to the title: the year. */
+  meta?: ReactNode;
   description?: ReactNode;
-  /** The one header action (the `+ Neu` link on every tab screen, design §4.1). */
+  back?: BackTarget;
   actions?: ReactNode;
-  /** A back link above the title. */
-  above?: ReactNode;
-  className?: string;
+  /** What the band says before the tabs (the week strip). */
+  children?: ReactNode;
 }
 
-export function CalendarPageHeader({ title, description, actions, above, className }: CalendarPageHeaderProps) {
-  return (
-    <div className={cn("mb-4 flex flex-col gap-3 sm:mb-6", className)}>
-      <PhoneHeaderRow action={actions} />
-      {above}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{title}</h1>
-          {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
-        </div>
-        {actions ? <div className="hidden shrink-0 flex-wrap gap-2 lg:flex">{actions}</div> : null}
-      </div>
-    </div>
-  );
+export function CalendarPageHeader(props: CalendarPageHeaderProps) {
+  return <ScreenHeader {...props} />;
 }
 
-/** `+ Neu`: opens `/calendar/new`, with the day (and kind) preselected (design §4.1). */
+/** The round + of a section screen: opens `/calendar/new` with the day (and kind) preselected. */
 export function NewEntryLink({
   date,
   kind,
@@ -52,35 +38,11 @@ export function NewEntryLink({
     <AppLink
       to="/calendar/new"
       search={{ date, kind }}
-      className={buttonClasses({ variant: "primary", size: "sm" })}
+      className={iconButtonClasses()}
       aria-label={t("calendar.common.newEntry")}
+      title={t("calendar.common.newEntry")}
     >
-      <Plus aria-hidden="true" className="size-4" />
-      {t("calendar.common.new")}
-    </AppLink>
-  );
-}
-
-/** A back link above a title. */
-export function BackLink({
-  to,
-  params,
-  search,
-  label,
-}: {
-  to: string;
-  params?: Record<string, string>;
-  search?: Record<string, string | undefined>;
-  label: string;
-}) {
-  return (
-    <AppLink
-      to={to}
-      params={params}
-      search={search}
-      className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline"
-    >
-      {label}
+      <Plus aria-hidden="true" />
     </AppLink>
   );
 }

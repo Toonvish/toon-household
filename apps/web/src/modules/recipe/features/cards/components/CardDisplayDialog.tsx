@@ -105,7 +105,7 @@ export function CardDisplayDialog({ card, onClose }: CardDisplayDialogProps) {
           The white sheet. `bg-white` and `text-black` are literal on purpose — see
           the header. A QR matrix gets a square box, a linear code a wide short one.
         */}
-        <div className="flex flex-col items-center gap-3 rounded-card bg-white p-4 shadow-card">
+        <div className="flex flex-col items-center gap-3 rounded-card bg-white p-5">
           <div className={card.format === "qr" ? "aspect-square w-full max-w-64" : "h-28 w-full"}>
             <BarcodeImage format={card.format} value={card.value} label={card.label} />
           </div>
@@ -115,12 +115,12 @@ export function CardDisplayDialog({ card, onClose }: CardDisplayDialogProps) {
         <dl className="flex items-center justify-between gap-3 text-sm">
           <div>
             <dt className="text-fg-muted">{t("recipe.cards.form.format.label")}</dt>
-            <dd className="font-medium text-fg">{t(CARD_FORMAT_LABEL_KEYS[card.format])}</dd>
+            <dd className="font-semibold text-fg">{t(CARD_FORMAT_LABEL_KEYS[card.format])}</dd>
           </div>
           {card.note !== null && card.note.length > 0 ? (
             <div className="min-w-0 text-right">
               <dt className="text-fg-muted">{t("recipe.cards.form.note.label")}</dt>
-              <dd className="truncate font-medium text-fg">{card.note}</dd>
+              <dd className="truncate font-semibold text-fg">{card.note}</dd>
             </div>
           ) : null}
         </dl>

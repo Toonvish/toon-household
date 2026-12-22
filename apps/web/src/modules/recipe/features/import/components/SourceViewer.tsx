@@ -17,7 +17,6 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from "react";
 import clsx from "clsx";
@@ -28,6 +27,7 @@ import {
   FileText,
   Globe,
   Image as ImageIcon,
+  ListOrdered,
   ListPlus,
   RotateCw,
   ScanText,
@@ -36,6 +36,8 @@ import {
 } from "lucide-react";
 import type { ImportDraft } from "@toon/shared";
 import { safeHttpUrl } from "@/modules/recipe/lib/format";
+import { IconButton, Tabs } from "@/components/ui";
+import { iconButtonClasses } from "@/components/ui/IconButton";
 import { useT } from "@/lib/i18n";
 import { fetchDraftSource } from "../lib/importApi";
 
@@ -165,63 +167,37 @@ export function SourceViewer({ draft, onLineToIngredient, onLineToStep, classNam
 
   if (availableTabs.length === 0) {
     return (
-      <div
-        className={clsx(
-          "rounded-xl border border-dashed border-line-strong p-6 text-center text-sm text-fg-muted",
-          className,
-        )}
-      >
-        <ScanText aria-hidden className="mx-auto mb-2 h-6 w-6" />
+      <div className={clsx("rounded-card bg-surface p-6 text-center text-sm text-fg-muted", className)}>
+        <ScanText aria-hidden className="mx-auto mb-2 size-7" />
         {t("recipe.import.source.empty")}
       </div>
     );
   }
 
+  const tabs = {
+    image: { label: t("recipe.import.source.tab.image"), icon: <ImageIcon aria-hidden className="size-4.5" /> },
+    text: { label: t("recipe.import.source.tab.text"), icon: <FileText aria-hidden className="size-4.5" /> },
+    link: { label: t("recipe.import.source.tab.link"), icon: <Globe aria-hidden className="size-4.5" /> },
+  };
+
   return (
-    <div className={clsx("flex min-h-0 flex-col gap-3", className)}>
+    <div className={clsx("flex min-h-0 flex-1 flex-col gap-3", className)}>
       {availableTabs.length > 1 ? (
-        <div
-          className="flex gap-1 rounded-lg bg-surface-2 p-1"
-          role="tablist"
+        <Tabs
           aria-label={t("recipe.import.source.tabsAriaLabel")}
-        >
-          {availableTabs.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={tab === value}
-              onClick={() => setTab(value)}
-              className={clsx(
-                "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition",
-                tab === value ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg",
-              )}
-            >
-              {value === "image" ? <ImageIcon aria-hidden className="h-3.5 w-3.5" /> : null}
-              {value === "text" ? <FileText aria-hidden className="h-3.5 w-3.5" /> : null}
-              {value === "link" ? <Globe aria-hidden className="h-3.5 w-3.5" /> : null}
-              {value === "image"
-                ? t("recipe.import.source.tab.image")
-                : value === "text"
-                  ? t("recipe.import.source.tab.text")
-                  : t("recipe.import.source.tab.link")}
-            </button>
-          ))}
-        </div>
+          value={tab}
+          onChange={setTab}
+          items={availableTabs.map((value) => ({ value, ...tabs[value] }))}
+        />
       ) : null}
 
       {tab === "image" ? (
         imageUrl !== undefined ? (
           <ZoomableImage src={imageUrl} />
         ) : source.failed ? (
-          <p className="rounded-xl border border-dashed border-line-strong p-4 text-sm text-fg-muted">
-            {t("recipe.import.source.imageFailed")}
-          </p>
+          <p className="rounded-card bg-surface p-4 text-sm text-fg-muted">{t("recipe.import.source.imageFailed")}</p>
         ) : (
-          <div
-            aria-busy="true"
-            className="h-[45vh] min-h-56 animate-pulse rounded-xl border border-line bg-surface-2"
-          />
+          <div aria-busy="true" className="h-[45vh] min-h-56 animate-pulse rounded-card bg-surface" />
         )
       ) : null}
 
@@ -315,7 +291,7 @@ function ZoomableImage({ src }: { src: string }) {
 
   if (failed) {
     return (
-      <div className="rounded-xl border border-dashed border-line-strong p-6 text-center text-sm text-fg-muted">
+      <div className="rounded-card bg-surface p-6 text-center text-sm text-fg-muted">
         {t("recipe.import.source.imageLoadFailed")}{" "}
         <a className="underline" href={src} target="_blank" rel="noreferrer">
           {t("recipe.import.source.openDirect")}
@@ -327,40 +303,35 @@ function ZoomableImage({ src }: { src: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex items-center gap-1">
-        <IconAction label={t("recipe.import.source.zoom.out")} onClick={() => zoomBy(1 / 1.25)}>
-          <ZoomOut aria-hidden className="h-4 w-4" />
-        </IconAction>
-        <IconAction label={t("recipe.import.source.zoom.in")} onClick={() => zoomBy(1.25)}>
-          <ZoomIn aria-hidden className="h-4 w-4" />
-        </IconAction>
-        <IconAction
+        <IconButton label={t("recipe.import.source.zoom.out")} icon={<ZoomOut />} onClick={() => zoomBy(1 / 1.25)} />
+        <IconButton label={t("recipe.import.source.zoom.in")} icon={<ZoomIn />} onClick={() => zoomBy(1.25)} />
+        <IconButton
           label={t("recipe.import.source.zoom.rotate")}
+          icon={<RotateCw />}
           onClick={() => setRotation((value) => (value + 90) % 360)}
-        >
-          <RotateCw aria-hidden className="h-4 w-4" />
-        </IconAction>
+        />
         <button
           type="button"
           onClick={reset}
-          className="rounded-md px-2 py-1 text-xs font-medium text-fg-muted hover:bg-surface-2"
+          className="min-h-11 rounded-full px-3 text-sm font-semibold text-fg-muted hover:bg-surface-2"
         >
           {t("recipe.import.source.zoom.reset")}
         </button>
-        <span className="ml-auto tabular-nums text-xs text-fg-muted">{Math.round(scale * 100)} %</span>
+        <span className="ml-auto text-sm tabular-nums text-fg-muted">{Math.round(scale * 100)} %</span>
         <a
           href={src}
           target="_blank"
           rel="noreferrer"
-          className="rounded-md p-1.5 text-fg-muted hover:bg-surface-2"
+          className={iconButtonClasses()}
           aria-label={t("recipe.import.source.zoom.openNewTab")}
           title={t("recipe.import.source.zoom.openNewTab")}
         >
-          <ExternalLink aria-hidden className="h-4 w-4" />
+          <ExternalLink aria-hidden className="size-5" />
         </a>
       </div>
 
       <div
-        className="relative h-[45vh] min-h-56 flex-1 overflow-hidden rounded-xl border border-line bg-surface-2 lg:h-auto"
+        className="relative h-[45vh] min-h-56 flex-1 overflow-hidden rounded-card bg-surface lg:h-auto"
         style={{ touchAction: scale > 1 ? "none" : "pan-y", cursor: scale > 1 ? "grab" : "default" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -383,22 +354,8 @@ function ZoomableImage({ src }: { src: string }) {
           }}
         />
       </div>
-      <p className="text-[11px] text-fg-muted">{t("recipe.import.source.zoom.hint")}</p>
+      <p className="text-sm text-fg-muted">{t("recipe.import.source.zoom.hint")}</p>
     </div>
-  );
-}
-
-function IconAction({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="rounded-md p-1.5 text-fg-muted hover:bg-surface-2"
-    >
-      {children}
-    </button>
   );
 }
 
@@ -445,29 +402,25 @@ function RawTextPane({
   };
 
   if (lines.length === 0) {
-    return (
-      <p className="rounded-xl border border-dashed border-line-strong p-4 text-sm text-fg-muted">
-        {t("recipe.import.source.text.empty")}
-      </p>
-    );
+    return <p className="rounded-card bg-surface p-4 text-sm text-fg-muted">{t("recipe.import.source.text.empty")}</p>;
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-fg-muted">
+        <span className="pl-1 text-sm text-fg-muted">
           {t("recipe.import.source.text.lineCount", { count: lines.length })}
         </span>
         <button
           type="button"
           onClick={() => void copyAll()}
-          className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-muted hover:bg-surface-2"
+          className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted hover:bg-surface-2"
         >
-          {copied ? <Check aria-hidden className="h-3.5 w-3.5" /> : <Clipboard aria-hidden className="h-3.5 w-3.5" />}
+          {copied ? <Check aria-hidden className="size-4.5" /> : <Clipboard aria-hidden className="size-4.5" />}
           {copied ? t("recipe.import.source.text.copied") : t("recipe.import.source.text.copyAll")}
         </button>
         {pdf && fileLoading ? (
-          <span className="text-xs text-fg-subtle">{t("recipe.import.source.text.pdfLoading")}</span>
+          <span className="text-sm text-fg-muted">{t("recipe.import.source.text.pdfLoading")}</span>
         ) : null}
         {pdf && fileUrl !== undefined ? (
           <>
@@ -475,18 +428,18 @@ function RawTextPane({
               href={fileUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-muted hover:bg-surface-2"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted hover:bg-surface-2"
             >
-              <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+              <ExternalLink aria-hidden className="size-4.5" />
               {t("recipe.import.source.text.pdfOpen")}
             </a>
             <button
               type="button"
               onClick={() => setShowPdf((value) => !value)}
               aria-expanded={showPdf}
-              className="hidden items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-muted hover:bg-surface-2 lg:inline-flex"
+              className="hidden min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted hover:bg-surface-2 lg:inline-flex"
             >
-              <FileText aria-hidden className="h-3.5 w-3.5" />
+              <FileText aria-hidden className="size-4.5" />
               {showPdf ? t("recipe.import.source.text.pdfPreviewOff") : t("recipe.import.source.text.pdfPreviewOn")}
             </button>
           </>
@@ -494,42 +447,32 @@ function RawTextPane({
       </div>
 
       {showPdf && fileUrl !== undefined ? (
-        <embed
-          src={fileUrl}
-          type="application/pdf"
-          className="hidden h-[60vh] w-full rounded-xl border border-line lg:block"
-        />
+        <embed src={fileUrl} type="application/pdf" className="hidden h-[60vh] w-full rounded-card lg:block" />
       ) : null}
 
-      <ol className="min-h-0 flex-1 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-surface text-sm">
+      <ol className="min-h-0 flex-1 divide-y divide-line overflow-y-auto rounded-card bg-surface">
         {lines.map((line, index) => (
-          <li key={`${index}-${line.slice(0, 12)}`} className="group flex items-start gap-2 px-3 py-2">
-            <span className="w-6 shrink-0 pt-0.5 text-right text-[11px] tabular-nums text-fg-subtle">{index + 1}</span>
-            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono text-[13px] leading-5 text-fg">
-              {line}
-            </span>
-            <span className="flex shrink-0 gap-1">
+          <li key={`${index}-${line.slice(0, 12)}`} className="flex items-center gap-2 py-0.5 pr-1.5 pl-3">
+            <span className="w-6 shrink-0 text-right text-sm tabular-nums text-fg-muted">{index + 1}</span>
+            <span className="min-w-0 flex-1 py-2 font-mono text-sm break-words whitespace-pre-wrap">{line}</span>
+            <span className="flex shrink-0">
               {onLineToIngredient !== undefined ? (
-                <button
-                  type="button"
-                  onClick={() => onLineToIngredient(line)}
+                <IconButton
+                  label={t("recipe.import.source.line.toIngredientAria", { index: index + 1 })}
                   title={t("recipe.import.source.line.toIngredientTitle")}
-                  aria-label={t("recipe.import.source.line.toIngredientAria", { index: index + 1 })}
-                  className="rounded-md p-1 text-brand-soft-fg hover:bg-brand-soft"
-                >
-                  <ListPlus aria-hidden className="h-4 w-4" />
-                </button>
+                  icon={<ListPlus />}
+                  onClick={() => onLineToIngredient(line)}
+                  className="text-brand-text"
+                />
               ) : null}
               {onLineToStep !== undefined ? (
-                <button
-                  type="button"
-                  onClick={() => onLineToStep(line)}
+                <IconButton
+                  label={t("recipe.import.source.line.toStepAria", { index: index + 1 })}
                   title={t("recipe.import.source.line.toStepTitle")}
-                  aria-label={t("recipe.import.source.line.toStepAria", { index: index + 1 })}
-                  className="rounded-md p-1 text-[11px] font-semibold text-fg-muted hover:bg-surface-2"
-                >
-                  1.
-                </button>
+                  icon={<ListOrdered />}
+                  onClick={() => onLineToStep(line)}
+                  className="text-fg-muted"
+                />
               ) : null}
             </span>
           </li>
@@ -555,26 +498,26 @@ function SourceLinkPane({ url, name }: { url: string; name?: string }) {
   // so it must never reach an href unchecked (javascript: would run on our origin).
   const href = safeHttpUrl(url);
   return (
-    <div className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <div className="on-surface space-y-3 rounded-card bg-surface p-5">
       <div className="flex items-center gap-2">
-        <Globe aria-hidden className="h-4 w-4 text-fg-muted" />
-        <span className="text-sm font-medium text-fg">{host ?? t("recipe.import.source.link.fallbackName")}</span>
+        <Globe aria-hidden className="size-5 text-fg-muted" />
+        <span className="text-item font-bold">{host ?? t("recipe.import.source.link.fallbackName")}</span>
       </div>
-      <p className="break-all text-xs text-fg-muted">{url}</p>
+      <p className="text-sm break-all text-fg-muted">{url}</p>
       {href ? (
         <a
           href={href}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-well px-5 text-control font-semibold hover:bg-line"
         >
-          <ExternalLink aria-hidden className="h-4 w-4" />
+          <ExternalLink aria-hidden className="size-5" />
           {t("recipe.import.source.link.openOriginal")}
         </a>
       ) : (
-        <p className="text-xs text-warning-soft-fg">{t("recipe.import.source.link.notHttp")}</p>
+        <p className="text-sm text-warning">{t("recipe.import.source.link.notHttp")}</p>
       )}
-      <p className="text-[11px] text-fg-muted">{t("recipe.import.source.link.compareHint")}</p>
+      <p className="text-sm text-fg-muted">{t("recipe.import.source.link.compareHint")}</p>
     </div>
   );
 }

@@ -8,7 +8,7 @@
  *
  * Every path ends in a draft and navigates to /import/<draftId> for review.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import {
   Camera,
@@ -25,7 +25,10 @@ import {
   X,
 } from "lucide-react";
 import { isHttpUrl, MAX_UPLOAD_BYTES } from "@toon/shared";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { IconButton, SectionHeader } from "@/components/ui";
 import { useT } from "@/lib/i18n";
+import { useSearchParams } from "@/lib/navigation";
 import {
   Button,
   Card,
@@ -54,7 +57,6 @@ import OcrProgressPanel, { type ImportPhase } from "./components/OcrProgressPane
 import UploadProgress from "./components/UploadProgress";
 import PendingDraftsList from "./components/PendingDraftsList";
 import ImportErrorPanel from "./components/ImportErrorPanel";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 
 type ImportSource = "url" | "photo" | "document" | "text";
 
@@ -72,6 +74,23 @@ interface PickedPhoto {
   file: File;
   url: string;
 }
+
+/** The head of one source's card: what it is, and what happens. */
+function SourceHead({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle: string }) {
+  return (
+    <div className="mb-4 flex items-center gap-3.5">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-tone-soft text-tone-soft-fg [&_svg]:size-6">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-display text-display-md font-bold">{title}</h2>
+        <p className="text-sm text-fg-muted">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+const NOTICE = "rounded-card bg-warning-soft px-4 py-3 text-sm text-warning-soft-fg";
 
 export default function ImportPage() {
   const t = useT();
@@ -372,6 +391,21 @@ export default function ImportPage() {
     setTimeout(() => setPhotoHighlight(false), 2400);
   }, []);
 
+  /* The create sheet names its source: `?from=link` starts in the address field, `?from=photo` at the photo card, which
+     only appears once the server has said it can read photos. Once per visit. */
+  const { from } = useSearchParams();
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current) return;
+    if (from === "link") {
+      arrived.current = true;
+      document.getElementById("import-url")?.focus();
+    } else if (from === "photo" && ocrAvailable) {
+      arrived.current = true;
+      jumpToPhoto();
+    }
+  }, [from, jumpToPhoto, ocrAvailable]);
+
   const jumpToText = useCallback(() => {
     setTextOpen(true);
     setTimeout(() => textSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
@@ -385,464 +419,407 @@ export default function ImportPage() {
   const totalPhotoBytes = photos.reduce((sum, photo) => sum + photo.file.size, 0);
 
   return (
-    // `mx-auto w-full max-w-3xl`, not the app-shell padding a second time: AppShell's
-    // `<main>` already applies `mx-auto max-w-content px-gutter pt-4 pb-tabbar`, so
-    // repeating `px-4 pt-4 pb-28 lg:pb-8` here (the pre-redesign class list) cost a
-    // 390px phone 32px of the width it has and doubled the bottom clearance above
-    // the tab bar. `max-w-3xl` narrows the shell's wider column for this screen's
-    // single-file forms, same rule as the recipe form.
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <PhoneHeaderRow />
-      <header className="space-y-1">
-        <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg lg:text-display-3xl lg:leading-[1.1]">
-          {t("recipe.import.page.title")}
-        </h1>
-        <p className="text-sm text-fg-muted">
-          {ocrAvailable ? t("recipe.import.page.subtitle.ocr") : t("recipe.import.page.subtitle.noOcr")}
-        </p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <ScreenHeader
+        title={t("recipe.import.page.title")}
+        description={ocrAvailable ? t("recipe.import.page.subtitle.ocr") : t("recipe.import.page.subtitle.noOcr")}
+        back={{ to: "/recipe", label: t("recipe.recipes.action.backToList") }}
+      />
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        {offline.enabled ? null : (
+          <p role="status" className={clsx("flex items-start gap-2.5", NOTICE)}>
+            <WifiOff aria-hidden className="mt-0.5 size-4.5 shrink-0" />
+            <span>{ocrAvailable ? t("recipe.import.page.offline.ocr") : t("recipe.import.page.offline.url")}</span>
+          </p>
+        )}
 
-      {offline.enabled ? null : (
-        <p
-          role="status"
-          className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-sm text-warning-soft-fg"
-        >
-          <WifiOff aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{ocrAvailable ? t("recipe.import.page.offline.ocr") : t("recipe.import.page.offline.url")}</span>
-        </p>
-      )}
-
-      {households.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3">
-          <Users aria-hidden className="h-4 w-4 text-fg-subtle" />
-          <Label htmlFor="import-group" className="text-xs font-medium text-fg-muted">
-            {t("recipe.import.common.targetGroup")}
-          </Label>
-          <Select
-            id="import-group"
-            containerClassName="min-w-40 flex-1"
-            value={effectiveHouseholdId ?? ""}
-            options={householdOptions}
-            onChange={(event) => {
-              const next = readChangeValue(event);
-              setTargetHouseholdId(next);
-              switchHousehold(next);
-            }}
-          />
-        </div>
-      ) : householdName !== undefined ? (
-        <p className="text-xs text-fg-muted">{t("recipe.import.page.savingToGroup", { groupName: householdName })}</p>
-      ) : null}
-
-      {/* ----------------------------- a) URL ------------------------------ */}
-      <Card>
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
-            <Globe aria-hidden className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-display-sm font-medium text-fg">{t("recipe.import.page.url.heading")}</h2>
-            <p className="text-xs text-fg-muted">{t("recipe.import.page.url.subtitle")}</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex gap-2">
-            <Input
-              id="import-url"
-              containerClassName="flex-1"
-              type="url"
-              inputMode="url"
-              value={urlValue}
-              placeholder={t("recipe.import.page.url.placeholder")}
-              aria-label={t("recipe.import.page.url.ariaLabel")}
-              aria-invalid={urlTouched && !urlValid}
-              autoComplete="off"
-              onChange={(event) => setUrlValue(readChangeValue(event))}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && urlValid && !busy) {
-                  event.preventDefault();
-                  void runUrlImport();
-                }
+        {households.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-surface p-3 pl-5">
+            <Users aria-hidden className="size-5 text-fg-muted" />
+            <Label htmlFor="import-group" className="text-sm font-semibold text-fg-muted">
+              {t("recipe.import.common.targetGroup")}
+            </Label>
+            <Select
+              id="import-group"
+              containerClassName="min-w-40 flex-1"
+              value={effectiveHouseholdId ?? ""}
+              options={householdOptions}
+              onChange={(event) => {
+                const next = readChangeValue(event);
+                setTargetHouseholdId(next);
+                switchHousehold(next);
               }}
             />
-            {clipboardSupported ? (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void pasteFromClipboard()}
-                aria-label={t("recipe.import.page.url.pasteLabel")}
-                title={t("recipe.import.page.url.pasteLabel")}
-                disabled={busy}
-              >
-                <ClipboardPaste aria-hidden className="h-4 w-4" />
-              </Button>
+          </div>
+        ) : householdName !== undefined ? (
+          <p className="px-1 text-sm text-fg-muted">
+            {t("recipe.import.page.savingToGroup", { groupName: householdName })}
+          </p>
+        ) : null}
+
+        {/* ----------------------------- a) URL ------------------------------ */}
+        <Card>
+          <SourceHead
+            icon={<Globe aria-hidden />}
+            title={t("recipe.import.page.url.heading")}
+            subtitle={t("recipe.import.page.url.subtitle")}
+          />
+
+          <div className="flex flex-col items-start gap-3">
+            <div className="flex w-full gap-2">
+              <Input
+                id="import-url"
+                containerClassName="flex-1"
+                type="url"
+                inputMode="url"
+                value={urlValue}
+                placeholder={t("recipe.import.page.url.placeholder")}
+                aria-label={t("recipe.import.page.url.ariaLabel")}
+                aria-invalid={urlTouched && !urlValid}
+                autoComplete="off"
+                onChange={(event) => setUrlValue(readChangeValue(event))}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && urlValid && !busy) {
+                    event.preventDefault();
+                    void runUrlImport();
+                  }
+                }}
+              />
+              {clipboardSupported ? (
+                <IconButton
+                  label={t("recipe.import.page.url.pasteLabel")}
+                  icon={<ClipboardPaste />}
+                  variant="surface"
+                  onClick={() => void pasteFromClipboard()}
+                  disabled={busy}
+                  className="size-12! shrink-0"
+                />
+              ) : null}
+            </div>
+
+            {urlTouched && !urlValid ? (
+              <p className="text-sm text-warning">{t("recipe.import.page.url.invalid")}</p>
+            ) : null}
+
+            {/* The sentence is ONE flex item: loose text runs would each become one and wrap on their own. */}
+            <p className="flex items-start gap-2 text-sm text-fg-muted">
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <span>{t("recipe.import.page.url.hint", { first: "chefkoch.de", second: "biancazapatka.com" })}</span>
+            </p>
+
+            <Button
+              type="button"
+              onClick={() => void runUrlImport()}
+              disabled={!urlValid || busy}
+              className="w-full sm:w-auto"
+              leftIcon={<LinkIcon aria-hidden className="size-5" />}
+            >
+              {t("recipe.import.page.url.submit")}
+            </Button>
+
+            {job?.source === "url" ? <OcrProgressPanel phase={job.phase} mode="url" subject={job.subject} /> : null}
+
+            {error?.source === "url" ? (
+              <ImportErrorPanel
+                error={error.error}
+                onRetry={() => void runUrlImport()}
+                actions={
+                  <>
+                    {ocrAvailable ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={jumpToPhoto}
+                        leftIcon={<Camera aria-hidden className="size-4.5" />}
+                      >
+                        {t("recipe.import.page.url.retryPhoto")}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={jumpToText}
+                      leftIcon={<PenLine aria-hidden className="size-4.5" />}
+                    >
+                      {t("recipe.import.page.url.retryText")}
+                    </Button>
+                  </>
+                }
+              />
             ) : null}
           </div>
+        </Card>
 
-          {urlTouched && !urlValid ? (
-            <p className="text-xs text-warning">{t("recipe.import.page.url.invalid")}</p>
-          ) : null}
-
-          {/* The sentence must be ONE flex item. Left directly in the flex container,
-              every text run and every <span> becomes its own flex item: each gets the
-              1.5 gap around it and wraps on its own, so the emphasised hostnames drifted
-              apart and the full stop after them started a line of its own. Porting to
-              i18n drops the emphasis on the two hostnames — the one accepted visual
-              change in this port (docs/i18n.md §3/§11): a sentence with data mid-sentence
-              becomes ONE key with placeholders, never fragments. */}
-          <p className="flex items-start gap-1.5 text-xs text-fg-muted">
-            <Info aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{t("recipe.import.page.url.hint", { first: "chefkoch.de", second: "biancazapatka.com" })}</span>
-          </p>
-
-          <Button
-            type="button"
-            onClick={() => void runUrlImport()}
-            disabled={!urlValid || busy}
-            className="w-full sm:w-auto"
+        {/* ----------------------------- b) FOTO -----------------------------
+          Only when the server can actually do OCR (see useOcrImportAvailable). A plain section, not `Card`: it is
+          scrolled to, and `Card` takes no ref. */}
+        {ocrAvailable ? (
+          <section
+            ref={photoSectionRef}
+            className={clsx(
+              "on-surface rounded-card bg-surface p-5 transition-shadow duration-300",
+              photoHighlight && "ring-3 ring-ring",
+            )}
           >
-            <LinkIcon aria-hidden className="mr-2 h-4 w-4" />
-            {t("recipe.import.page.url.submit")}
-          </Button>
-
-          {job?.source === "url" ? <OcrProgressPanel phase={job.phase} mode="url" subject={job.subject} /> : null}
-
-          {error?.source === "url" ? (
-            <ImportErrorPanel
-              error={error.error}
-              onRetry={() => void runUrlImport()}
-              actions={
-                <>
-                  {ocrAvailable ? (
-                    <button
-                      type="button"
-                      onClick={jumpToPhoto}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
-                    >
-                      <Camera aria-hidden className="h-3.5 w-3.5" />
-                      {t("recipe.import.page.url.retryPhoto")}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={jumpToText}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
-                  >
-                    <PenLine aria-hidden className="h-3.5 w-3.5" />
-                    {t("recipe.import.page.url.retryText")}
-                  </button>
-                </>
-              }
+            <SourceHead
+              icon={<Camera aria-hidden />}
+              title={t("recipe.import.page.photo.heading")}
+              subtitle={t("recipe.import.page.photo.subtitle")}
             />
-          ) : null}
-        </div>
-      </Card>
 
-      {/* ----------------------------- b) FOTO -----------------------------
-          Only when the server can actually do OCR (see useOcrImportAvailable).
-          A plain `rounded-card` div, not the `Card` primitive: `photoSectionRef`
-          needs a real DOM node for `scrollIntoView`, and `Card` (`components/ui/
-          Card.tsx`) is a plain function component with no `forwardRef`. */}
-      {ocrAvailable ? (
-        <section
-          ref={photoSectionRef}
-          className={clsx(
-            "rounded-card border bg-surface p-4 transition",
-            photoHighlight ? "border-brand ring-2 ring-brand/30" : "border-line",
-          )}
-        >
-          <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
-              <Camera aria-hidden className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-display text-display-sm font-medium text-fg">
-                {t("recipe.import.page.photo.heading")}
-              </h2>
-              <p className="text-xs text-fg-muted">{t("recipe.import.page.photo.subtitle")}</p>
-            </div>
-          </div>
+            <ImageCaptureButton onFiles={addPhotos} disabled={busy} />
 
-          <ImageCaptureButton onFiles={addPhotos} disabled={busy} />
+            <p className="mt-3 text-sm text-fg-muted">{t("recipe.import.page.photo.tip")}</p>
 
-          <p className="mt-2 text-xs text-fg-muted">{t("recipe.import.page.photo.tip")}</p>
-
-          {photos.length > 0 ? (
-            <div className="mt-3 space-y-2">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span>
-                  {t("recipe.import.page.photo.count", { count: photos.length, bytes: formatBytes(totalPhotoBytes) })}
-                </span>
-                {photos.length > 1 ? <span>{t("recipe.import.page.photo.merge")}</span> : null}
+            {photos.length > 0 ? (
+              <div className="mt-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-fg-muted">
+                  <span>
+                    {t("recipe.import.page.photo.count", { count: photos.length, bytes: formatBytes(totalPhotoBytes) })}
+                  </span>
+                  {photos.length > 1 ? <span>{t("recipe.import.page.photo.merge")}</span> : null}
+                </div>
+                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {photos.map((photo, index) => (
+                    <li key={photo.id} className="relative overflow-hidden rounded-xl bg-well">
+                      <img
+                        src={photo.url}
+                        alt={t("recipe.import.page.photo.altSelected", { index: index + 1 })}
+                        className="aspect-square w-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 text-micro font-bold text-white">
+                        {index + 1}
+                      </span>
+                      <IconButton
+                        label={t("recipe.import.page.photo.remove", { index: index + 1 })}
+                        icon={<X />}
+                        variant="scrim"
+                        onClick={() => removePhoto(photo.id)}
+                        className="absolute top-1 right-1"
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <Button type="button" onClick={() => void runPhotoImport()} disabled={busy} className="w-full">
+                  <Upload aria-hidden className="size-5" />
+                  {t("recipe.import.page.photo.submit", { count: photos.length })}
+                </Button>
               </div>
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {photos.map((photo, index) => (
-                  <li key={photo.id} className="relative overflow-hidden rounded-lg border border-line">
-                    <img
-                      src={photo.url}
-                      alt={t("recipe.import.page.photo.altSelected", { index: index + 1 })}
-                      className="h-24 w-full object-cover"
-                    />
-                    <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[11px] font-medium text-white">
-                      {index + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removePhoto(photo.id)}
-                      aria-label={t("recipe.import.page.photo.remove", { index: index + 1 })}
-                      className="absolute right-1 top-1 rounded bg-black/60 p-1 text-white hover:bg-black/80"
-                    >
-                      <X aria-hidden className="h-3 w-3" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <Button type="button" onClick={() => void runPhotoImport()} disabled={busy} className="w-full">
-                <Upload aria-hidden className="mr-2 h-4 w-4" />
-                {t("recipe.import.page.photo.submit", { count: photos.length })}
-              </Button>
-            </div>
-          ) : null}
+            ) : null}
 
-          {photoNotice !== undefined ? (
-            <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">{photoNotice}</p>
-          ) : null}
+            {photoNotice !== undefined ? (
+              <p className="mt-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-soft-fg">{photoNotice}</p>
+            ) : null}
 
-          {job?.source === "photo" ? (
-            <div className="mt-3 space-y-3">
-              {job.phase === "uploading" ? (
-                <UploadProgress fraction={job.fraction} fileName={job.subject} kind="image" />
-              ) : null}
-              <OcrProgressPanel phase={job.phase} mode="ocr" subject={job.subject} />
-            </div>
-          ) : null}
+            {job?.source === "photo" ? (
+              <div className="mt-3 space-y-3">
+                {job.phase === "uploading" ? (
+                  <UploadProgress fraction={job.fraction} fileName={job.subject} kind="image" />
+                ) : null}
+                <OcrProgressPanel phase={job.phase} mode="ocr" subject={job.subject} />
+              </div>
+            ) : null}
 
-          {error?.source === "photo" ? (
-            <ImportErrorPanel className="mt-3" error={error.error} onRetry={() => void runPhotoImport()} />
-          ) : null}
-        </section>
-      ) : null}
+            {error?.source === "photo" ? (
+              <ImportErrorPanel className="mt-3" error={error.error} onRetry={() => void runPhotoImport()} />
+            ) : null}
+          </section>
+        ) : null}
 
-      {/* --------------------------- c) DOKUMENT --------------------------- */}
-      {documentAvailable ? (
-        <Card>
-          <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
-              <FileUp aria-hidden className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-display text-display-sm font-medium text-fg">
+        {/* --------------------------- c) DOKUMENT --------------------------- */}
+        {documentAvailable ? (
+          <Card>
+            <SourceHead
+              icon={<FileUp aria-hidden />}
+              title={t(
+                pdfAvailable ? "recipe.import.page.document.heading" : "recipe.import.page.document.headingImageOnly",
+              )}
+              subtitle={t(
+                pdfAvailable ? "recipe.import.page.document.subtitle" : "recipe.import.page.document.subtitleImageOnly",
+              )}
+            />
+
+            <div
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={onDrop}
+              className={clsx(
+                "flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition",
+                dragActive ? "border-brand-text bg-tone-soft" : "border-line-strong",
+              )}
+            >
+              <p className="hidden text-sm text-fg-muted sm:block">{t("recipe.import.page.document.dragHint")}</p>
+              <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-well px-5 text-control font-semibold text-fg hover:bg-line">
+                <FileUp aria-hidden className="size-5" />
+                {t("recipe.import.page.document.pick")}
+                <input
+                  type="file"
+                  accept={pdfAvailable ? "application/pdf,image/*" : "image/*"}
+                  className="hidden"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const files = Array.from(event.target.files ?? []);
+                    event.target.value = "";
+                    pickDocument(files);
+                  }}
+                />
+              </label>
+              <p className="text-sm text-fg-muted">
                 {t(
-                  pdfAvailable ? "recipe.import.page.document.heading" : "recipe.import.page.document.headingImageOnly",
-                )}
-              </h2>
-              <p className="text-xs text-fg-muted">
-                {t(
-                  pdfAvailable
-                    ? "recipe.import.page.document.subtitle"
-                    : "recipe.import.page.document.subtitleImageOnly",
+                  pdfAvailable ? "recipe.import.page.document.formats" : "recipe.import.page.document.formatsImageOnly",
+                  {
+                    size: formatBytes(MAX_UPLOAD_BYTES),
+                  },
                 )}
               </p>
             </div>
-          </div>
 
-          <div
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragActive(true);
-            }}
-            onDragLeave={() => setDragActive(false)}
-            onDrop={onDrop}
-            className={clsx(
-              "rounded-xl border-2 border-dashed p-4 text-center transition",
-              dragActive ? "border-brand bg-brand-soft" : "border-line-strong",
-            )}
-          >
-            <p className="hidden text-xs text-fg-muted sm:block">{t("recipe.import.page.document.dragHint")}</p>
-            <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2">
-              <FileUp aria-hidden className="h-4 w-4" />
-              {t("recipe.import.page.document.pick")}
-              <input
-                type="file"
-                accept={pdfAvailable ? "application/pdf,image/*" : "image/*"}
-                className="hidden"
-                disabled={busy}
-                onChange={(event) => {
-                  const files = Array.from(event.target.files ?? []);
-                  event.target.value = "";
-                  pickDocument(files);
-                }}
+            {documentFile !== undefined ? (
+              <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-well py-1.5 pr-1.5 pl-4">
+                <FileUp aria-hidden className="size-5 shrink-0 text-fg-muted" />
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                  {documentFile.name}
+                  <span className="text-fg-muted"> · {formatBytes(documentFile.size)}</span>
+                </span>
+                <IconButton
+                  label={t("recipe.import.page.document.remove")}
+                  icon={<Trash2 />}
+                  onClick={() => setDocumentFile(undefined)}
+                />
+              </div>
+            ) : null}
+
+            {documentNotice !== undefined ? (
+              <p className="mt-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-soft-fg">{documentNotice}</p>
+            ) : null}
+
+            {documentFile !== undefined ? (
+              <Button type="button" className="mt-3 w-full" onClick={() => void runDocumentImport()} disabled={busy}>
+                <Upload aria-hidden className="size-5" />
+                {t("recipe.import.page.document.submit")}
+              </Button>
+            ) : null}
+
+            {job?.source === "document" ? (
+              <div className="mt-3 space-y-3">
+                {job.phase === "uploading" ? (
+                  <UploadProgress fraction={job.fraction} fileName={job.subject} kind={job.kind} />
+                ) : null}
+                <OcrProgressPanel phase={job.phase} mode={job.mode} subject={job.subject} />
+              </div>
+            ) : null}
+
+            {error?.source === "document" ? (
+              <ImportErrorPanel
+                className="mt-3"
+                error={error.error}
+                onRetry={() => void runDocumentImport()}
+                actions={
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={jumpToPhoto}
+                    leftIcon={<Camera aria-hidden className="size-4.5" />}
+                  >
+                    {t("recipe.import.page.document.retryPhoto")}
+                  </Button>
+                }
               />
-            </label>
-            <p className="mt-2 text-[11px] text-fg-muted">
-              {t(
-                pdfAvailable ? "recipe.import.page.document.formats" : "recipe.import.page.document.formatsImageOnly",
-                {
-                  size: formatBytes(MAX_UPLOAD_BYTES),
-                },
-              )}
-            </p>
-          </div>
-
-          {documentFile !== undefined ? (
-            <div className="mt-3 flex items-center gap-2 rounded-lg border border-line p-2">
-              <FileUp aria-hidden className="h-4 w-4 shrink-0 text-fg-subtle" />
-              <span className="min-w-0 flex-1 truncate text-sm text-fg">
-                {documentFile.name}
-                <span className="text-fg-muted"> · {formatBytes(documentFile.size)}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setDocumentFile(undefined)}
-                aria-label={t("recipe.import.page.document.remove")}
-                className="rounded-md p-1.5 text-fg-subtle hover:bg-surface-2"
-              >
-                <Trash2 aria-hidden className="h-4 w-4" />
-              </button>
-            </div>
-          ) : null}
-
-          {documentNotice !== undefined ? (
-            <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">{documentNotice}</p>
-          ) : null}
-
-          {documentFile !== undefined ? (
-            <Button type="button" className="mt-3 w-full" onClick={() => void runDocumentImport()} disabled={busy}>
-              <Upload aria-hidden className="mr-2 h-4 w-4" />
-              {t("recipe.import.page.document.submit")}
-            </Button>
-          ) : null}
-
-          {job?.source === "document" ? (
-            <div className="mt-3 space-y-3">
-              {job.phase === "uploading" ? (
-                <UploadProgress fraction={job.fraction} fileName={job.subject} kind={job.kind} />
-              ) : null}
-              <OcrProgressPanel phase={job.phase} mode={job.mode} subject={job.subject} />
-            </div>
-          ) : null}
-
-          {error?.source === "document" ? (
-            <ImportErrorPanel
-              className="mt-3"
-              error={error.error}
-              onRetry={() => void runDocumentImport()}
-              actions={
-                <button
-                  type="button"
-                  onClick={jumpToPhoto}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
-                >
-                  <Camera aria-hidden className="h-3.5 w-3.5" />
-                  {t("recipe.import.page.document.retryPhoto")}
-                </button>
-              }
-            />
-          ) : null}
-        </Card>
-      ) : null}
-
-      {/* ------------------------------ +) TEXT -----------------------------
-          A plain `rounded-card` section, not `Card`: `textSectionRef` needs a real
-          DOM node for `scrollIntoView`, and `Card` cannot take a ref (see the photo
-          section above). */}
-      <section ref={textSectionRef} className="rounded-card border border-line bg-surface p-4">
-        <button
-          type="button"
-          onClick={() => setTextOpen((open) => !open)}
-          aria-expanded={textOpen}
-          className="flex w-full items-center gap-2 text-left"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-2 text-fg-muted">
-            <PenLine aria-hidden className="h-4 w-4" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-display text-display-sm font-medium text-fg">
-              {t("recipe.import.page.text.heading")}
-            </span>
-            <span className="block text-xs text-fg-muted">{t("recipe.import.page.text.subtitle")}</span>
-          </span>
-          <span className="text-xs text-fg-muted">
-            {textOpen ? t("recipe.import.page.text.toggleClose") : t("recipe.import.page.text.toggleOpen")}
-          </span>
-        </button>
-
-        {textOpen ? (
-          <div className="mt-3 space-y-2">
-            <Input
-              value={textTitle}
-              placeholder={t("recipe.import.page.text.titlePlaceholder")}
-              aria-label={t("recipe.import.page.text.titleLabel")}
-              onChange={(event) => setTextTitle(readChangeValue(event))}
-            />
-            <Textarea
-              rows={8}
-              value={textValue}
-              aria-label={t("recipe.import.page.text.bodyLabel")}
-              placeholder={t("recipe.import.page.text.bodyPlaceholder")}
-              onChange={(event) => setTextValue(readChangeValue(event))}
-            />
-            <Button
-              type="button"
-              className="w-full"
-              onClick={() => void runTextImport()}
-              disabled={busy || textValue.trim().length === 0}
-            >
-              {t("recipe.import.page.text.submit")}
-            </Button>
-            {job?.source === "text" ? <OcrProgressPanel phase={job.phase} mode="url" subject={job.subject} /> : null}
-            {error?.source === "text" ? (
-              <ImportErrorPanel error={error.error} onRetry={() => void runTextImport()} />
             ) : null}
-          </div>
+          </Card>
         ) : null}
-      </section>
 
-      {/* --------------------------- pending drafts ------------------------ */}
-      {(draftsQuery.data?.items.length ?? 0) > 0 || draftsQuery.isLoading || draftsQuery.error != null ? (
-        <section className="space-y-2">
-          {/*
-            Same shape as `components/ui/SectionHeader` (the ".eyebrow" hairline-rule
-            heading used for "To buy"/"Organise" elsewhere) — reproduced inline rather
-            than imported, because this feature's only coupling to the shell is
-            `./lib/shell`, which does not re-export it (see the file's own docstring),
-            and this restyle does not own `lib/shell.tsx` to widen it.
-          */}
-          <div className="flex items-center gap-2.5">
-            <span className="eyebrow text-fg-faint">{t("recipe.import.page.drafts.heading")}</span>
-            <span className="h-px flex-1 bg-surface-2" />
-            {(draftsQuery.data?.total ?? 0) > 0 ? (
-              <span className="text-xs text-fg-faint">{draftsQuery.data?.total}</span>
-            ) : null}
-          </div>
-          <p className="text-xs text-fg-muted">{t("recipe.import.page.drafts.hint")}</p>
-          <PendingDraftsList
-            drafts={draftsQuery.data?.items ?? []}
-            isLoading={draftsQuery.isLoading}
-            error={draftsQuery.error ?? undefined}
-            deletingDraftId={deletingDraftId}
-            onOpen={(draftId) => navigation.toDraft(draftId)}
-            onDelete={(draftId) => {
-              const household = effectiveHouseholdId;
-              if (household === undefined) return;
-              setDeletingDraftId(draftId);
-              deleteDraft.mutate(
-                { householdId: household, draftId },
-                {
-                  onSettled: () => setDeletingDraftId(undefined),
-                  onError: () =>
-                    toast({
-                      title: t("recipe.import.page.drafts.deleteError.title"),
-                      description: t("recipe.import.page.drafts.deleteError.description"),
-                      variant: "error",
-                    }),
-                },
-              );
-            }}
-          />
+        {/* +) TEXT: a plain section like the photo card, for its ref. */}
+        <section ref={textSectionRef} className="on-surface rounded-card bg-surface p-5">
+          <button
+            type="button"
+            onClick={() => setTextOpen((open) => !open)}
+            aria-expanded={textOpen}
+            className="flex w-full items-center gap-3.5 text-left"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-tone-soft text-tone-soft-fg">
+              <PenLine aria-hidden className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-display-md font-bold">
+                {t("recipe.import.page.text.heading")}
+              </span>
+              <span className="block text-sm text-fg-muted">{t("recipe.import.page.text.subtitle")}</span>
+            </span>
+            <span className="shrink-0 text-sm font-semibold text-brand-text">
+              {textOpen ? t("recipe.import.page.text.toggleClose") : t("recipe.import.page.text.toggleOpen")}
+            </span>
+          </button>
+
+          {textOpen ? (
+            <div className="mt-4 space-y-3">
+              <Input
+                value={textTitle}
+                placeholder={t("recipe.import.page.text.titlePlaceholder")}
+                aria-label={t("recipe.import.page.text.titleLabel")}
+                onChange={(event) => setTextTitle(readChangeValue(event))}
+              />
+              <Textarea
+                rows={8}
+                value={textValue}
+                aria-label={t("recipe.import.page.text.bodyLabel")}
+                placeholder={t("recipe.import.page.text.bodyPlaceholder")}
+                onChange={(event) => setTextValue(readChangeValue(event))}
+              />
+              <Button
+                type="button"
+                className="w-full"
+                onClick={() => void runTextImport()}
+                disabled={busy || textValue.trim().length === 0}
+              >
+                {t("recipe.import.page.text.submit")}
+              </Button>
+              {job?.source === "text" ? <OcrProgressPanel phase={job.phase} mode="url" subject={job.subject} /> : null}
+              {error?.source === "text" ? (
+                <ImportErrorPanel error={error.error} onRetry={() => void runTextImport()} />
+              ) : null}
+            </div>
+          ) : null}
         </section>
-      ) : null}
+
+        {/* --------------------------- pending drafts ------------------------ */}
+        {(draftsQuery.data?.items.length ?? 0) > 0 || draftsQuery.isLoading || draftsQuery.error != null ? (
+          <section className="mt-2 flex flex-col gap-2">
+            <SectionHeader
+              title={t("recipe.import.page.drafts.heading")}
+              count={(draftsQuery.data?.total ?? 0) > 0 ? draftsQuery.data?.total : undefined}
+            />
+            <p className="px-1 text-sm text-fg-muted">{t("recipe.import.page.drafts.hint")}</p>
+            <PendingDraftsList
+              drafts={draftsQuery.data?.items ?? []}
+              isLoading={draftsQuery.isLoading}
+              error={draftsQuery.error ?? undefined}
+              deletingDraftId={deletingDraftId}
+              onOpen={(draftId) => navigation.toDraft(draftId)}
+              onDelete={(draftId) => {
+                const household = effectiveHouseholdId;
+                if (household === undefined) return;
+                setDeletingDraftId(draftId);
+                deleteDraft.mutate(
+                  { householdId: household, draftId },
+                  {
+                    onSettled: () => setDeletingDraftId(undefined),
+                    onError: () =>
+                      toast({
+                        title: t("recipe.import.page.drafts.deleteError.title"),
+                        description: t("recipe.import.page.drafts.deleteError.description"),
+                        variant: "error",
+                      }),
+                  },
+                );
+              }}
+            />
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

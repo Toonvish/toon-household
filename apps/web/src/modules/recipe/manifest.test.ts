@@ -4,8 +4,8 @@
 // zone and this file would die with a `ReferenceError` before a single test ran.
 import { recipeModule } from "./index";
 /**
- * The recipe manifest (SPEC §2, D6, D9; R/CLAUDE.md "Navigation"): its tabs, its sidebar-only
- * items and their phone routes, its route tree, its outbox registration and the strict
+ * The recipe manifest (SPEC §2, D6, D9; ADR 0020): its sections, its create actions, what it gives the core's
+ * Heute screen, its route tree, its outbox registration and the strict
  * registered route tree for raw `<Link>`s.
  */
 import { describe, expect, test } from "bun:test";
@@ -14,9 +14,8 @@ import type { AnyRoute, LinkProps } from "@tanstack/react-router";
 // Type-only: brings `router.tsx`'s `Register` augmentation into this program for the
 // strict-tree check below; erased at runtime, so the import order above still holds.
 import type { router } from "@/router";
-import { PROFILE_NAV_ITEM, primaryNavItems, secondaryNavItems } from "@/components/layout/nav-items";
+import { dockItems, isTopScreen, sectionRoot } from "@/components/layout/nav-items";
 import { SHOPPING_MUTATION_KEYS } from "./features/shopping/lib/offline";
-import { PlanNewTrailing, RecipeCountTrailing, ShoppingCountTrailing } from "./nav-trailing";
 
 /** Every full path of the module's route tree (router-core joins them the same way at init). */
 function fullPaths(route: AnyRoute, prefix = ""): string[] {
@@ -29,8 +28,6 @@ function fullPaths(route: AnyRoute, prefix = ""): string[] {
 function childrenOf(route: AnyRoute): readonly AnyRoute[] {
   return (route.children ?? []) as readonly AnyRoute[];
 }
-
-const context = { modules: [recipeModule], enabledModuleIds: ["recipe"] } as const;
 
 describe("recipeModule — identity", () => {
   test("id, base path and module name", () => {
@@ -46,55 +43,75 @@ describe("recipeModule — identity", () => {
   });
 });
 
-describe("recipeModule — navigation (R/CLAUDE.md 'Navigation')", () => {
-  test("inside the module: Rezepte · Plan · Einkauf, then the shell's Profil", () => {
-    const items = primaryNavItems({ ...context, pathname: "/recipe/plan" });
-    expect(items.map((item) => item.to)).toEqual(["/recipe", "/recipe/plan", "/recipe/shopping", "/settings"]);
-    expect(items.map((item) => item.labelKey)).toEqual([
-      "common.nav.recipes",
-      "common.nav.plan",
+describe("recipeModule — navigation (ADR 0020)", () => {
+  const to = recipeModule.sections.map((section): string => section.to);
+
+  test("the sections: Rezepte · Wochenplan · Einkauf · Sammlungen · Tags, in that order (the order is copy)", () => {
+    expect(to).toEqual(["/recipe", "/recipe/plan", "/recipe/shopping", "/recipe/collections", "/recipe/tags"]);
+    expect(recipeModule.sections.map((section) => section.labelKey)).toEqual([
+      "recipe.nav.library",
+      "recipe.nav.plan",
       "common.nav.shopping",
-      "common.nav.profile",
-    ]);
-    expect(items.at(-1)).toBe(PROFILE_NAV_ITEM);
-  });
-
-  test("only the library tab matches exactly", () => {
-    expect(recipeModule.navItems.map((item) => item.exact)).toEqual([true, false, false]);
-  });
-
-  test("sidebar-only: Sammlungen, Tags, Gruppen — in that order (the order is copy)", () => {
-    const items = secondaryNavItems({ ...context, pathname: "/recipe" });
-    expect(items.map((item) => item.labelKey)).toEqual([
       "common.nav.collections",
       "common.nav.tags",
-      "common.nav.groups",
     ]);
-    expect(items.map((item) => item.to)).toEqual(["/recipe/collections", "/recipe/tags", "/households"]);
   });
 
-  test("sidebar trailing slots (plan m4-design-pass §1 decision 6): count · Neu · count on the tabs only", () => {
-    expect(recipeModule.navItems.map((item) => item.trailing)).toEqual([
-      RecipeCountTrailing,
-      PlanNewTrailing,
-      ShoppingCountTrailing,
-    ]);
-    for (const item of recipeModule.secondaryNavItems) {
-      expect("trailing" in item).toBe(false);
+  test("only the library matches exactly", () => {
+    expect(recipeModule.sections.map((section) => section.exact)).toEqual([true, false, false, false, false]);
+  });
+
+  test("a section and an open shopping list are top screens; everything below carries a back arrow", () => {
+    for (const path of to) {
+      expect(sectionRoot(path, recipeModule)?.to as string).toBe(path);
+      expect(isTopScreen(path, [recipeModule])).toBe(true);
     }
-    // The shell passes them through untouched.
-    const items = primaryNavItems({ ...context, pathname: "/recipe" });
-    expect(items.slice(0, 3).map((item) => item.trailing)).toEqual([
-      RecipeCountTrailing,
-      PlanNewTrailing,
-      ShoppingCountTrailing,
-    ]);
+    expect(sectionRoot("/recipe/shopping/l1", recipeModule)?.to as string).toBe("/recipe/shopping");
+    for (const path of [
+      "/recipe/shopping/cards",
+      "/recipe/shopping/history",
+      "/recipe/recipes/r1",
+      "/recipe/recipes/new",
+      "/recipe/import",
+      "/recipe/import/d1",
+      "/recipe/collections/c1",
+    ]) {
+      expect(isTopScreen(path, [recipeModule])).toBe(false);
+    }
   });
 
-  test("Import is not a tab (Plan took its slot) and Search is not a destination", () => {
-    const all = [...recipeModule.navItems, ...recipeModule.secondaryNavItems].map((item) => item.to as string);
-    expect(all).not.toContain("/recipe/import");
-    expect(all).not.toContain("/recipe/search");
+  test("Import and Neues Rezept are create actions, not sections, and Search is not a destination", () => {
+    expect(
+      recipeModule.createActions.map((action) => [action.to as string, "search" in action ? action.search : null]),
+    ).toEqual([
+      ["/recipe/import", { from: "link" }],
+      ["/recipe/import", { from: "photo" }],
+      ["/recipe/recipes/new", null],
+    ]);
+    expect(to).not.toContain("/recipe/import");
+    expect([...to, ...recipeModule.createActions.map((action) => action.to as string)]).not.toContain("/recipe/search");
+  });
+
+  test("the import route keeps `?from`, which the create actions send, and drops the rest", () => {
+    const route = childrenOf(recipeModule.route).find((child) => (child.options as { path?: string }).path === "import")
+      ?.options as { validateSearch: (raw: Record<string, unknown>) => Record<string, unknown> };
+    expect(route.validateSearch({ from: "photo", x: "drop" })).toEqual({ from: "photo" });
+  });
+
+  test("what the shell and Heute take from it: tone, quick add, two blocks, day items, a status line", () => {
+    expect(recipeModule.tone).toBe("lime");
+    expect(recipeModule.todayBlocks.map((block) => [block.id, block.size])).toEqual([
+      ["dinner", "wide"],
+      ["shopping", "row"],
+    ]);
+    for (const part of [recipeModule.quickAdd, recipeModule.dayItems, recipeModule.statusLine]) {
+      expect(typeof part).toBe("function");
+    }
+  });
+
+  test("the dock lists the module between Heute and Alle", () => {
+    const items = dockItems({ pathname: "/recipe/plan", modules: [recipeModule], enabledModuleIds: ["recipe"] });
+    expect(items.map((item): string => item.to)).toEqual(["/", "/recipe", "/modules"]);
   });
 });
 
@@ -105,8 +122,8 @@ describe("recipeModule — route tree", () => {
     expect(paths[0]).toBe("/recipe");
   });
 
-  test("every sidebar-only destination and the wallet have a route (their phone routes link there)", () => {
-    for (const path of ["/recipe/collections", "/recipe/tags", "/recipe/shopping/cards"]) {
+  test("every section and the wallet have a route", () => {
+    for (const path of [...recipeModule.sections.map((section): string => section.to), "/recipe/shopping/cards"]) {
       expect(paths).toContain(path);
     }
   });

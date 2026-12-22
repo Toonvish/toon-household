@@ -66,11 +66,12 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
       </datalist>
 
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-display-md font-medium">{t("recipe.recipes.steps.heading")}</h2>
+        <h2 className="font-display text-display-md font-bold">{t("recipe.recipes.steps.heading")}</h2>
         <Button
           type="button"
           variant="secondary"
           size="sm"
+          className="min-h-11 shrink-0"
           onClick={() => setPasteOpen(true)}
           disabled={disabled}
           leftIcon={<ClipboardPaste className="size-4" />}
@@ -89,7 +90,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
           const isFirstOfSection = index === 0 || rows[index - 1]?.section !== row.section;
           const sectionAbove = joinableSectionAbove(rows, index);
           return (
-            <li key={row.key} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
+            <li key={row.key} className="tile flex flex-col gap-2 rounded-xl p-3">
               {isFirstOfSection || row.section.length > 0 ? (
                 <Input
                   label={t("recipe.recipes.ingredientsEditor.section.label")}
@@ -107,7 +108,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="self-start"
+                  className="min-h-11 self-start px-3!"
                   onClick={() => patch(index, { section: sectionAbove })}
                   disabled={disabled}
                   leftIcon={<ArrowUp className="size-4" />}
@@ -129,29 +130,26 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
               />
 
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs text-fg-subtle tabular-nums">
+                <span className="pl-1 text-xs text-fg-muted tabular-nums">
                   {t("recipe.recipes.editor.positionOf", { index: index + 1, total: rows.length })}
                 </span>
                 <div className="flex items-center gap-1">
                   <IconButton
                     label={t("recipe.recipes.stepsEditor.moveUpAction", { index: index + 1 })}
                     icon={<ArrowUp />}
-                    size="sm"
                     onClick={() => move(index, -1)}
                     disabled={disabled || index === 0}
                   />
                   <IconButton
                     label={t("recipe.recipes.stepsEditor.moveDownAction", { index: index + 1 })}
                     icon={<ArrowDown />}
-                    size="sm"
                     onClick={() => move(index, 1)}
                     disabled={disabled || index === rows.length - 1}
                   />
                   <IconButton
                     label={t("recipe.recipes.stepsEditor.removeAction", { index: index + 1 })}
                     icon={<Trash2 />}
-                    size="sm"
-                    variant="danger"
+                    className="text-danger"
                     onClick={() => remove(index)}
                     disabled={disabled}
                   />
@@ -165,7 +163,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={() => {
             onChange([...rows, emptyStepRow()]);
             setStatus(t("recipe.recipes.stepsEditor.status.added"));

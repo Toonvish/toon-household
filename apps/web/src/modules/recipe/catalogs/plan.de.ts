@@ -1,9 +1,6 @@
 /**
  * German — namespace "plan". Covers apps/web/src/features/plan/**: `PlanPage`,
- * `PlanDayCard`, `PlanWeekNav`, `PlanRecipePicker`, `PlanServingsDialog` and
- * `WeekStrip` (the library's four-day strip, whose file lives in
- * `features/plan/components/WeekStrip.tsx` — its two keys are §6.4 below, not
- * `recipes.*`, because `docs/i18n.md`'s ownership boundary is per directory).
+ * `PlanDayCard`, `PlanWeekNav`, `PlanRecipePicker`, and `PlanServingsDialog`.
  *
  * ALL NEW COPY — `/plan` did not exist before the i18n port, so every key here
  * is `scripts/i18n-check.ts`'s known false-positive class 1 ("no counterpart in
@@ -17,10 +14,6 @@ import type { NamespaceCatalog } from "@toon/shared";
 
 export const planDe = {
   /* --------------------------- PlanPage / PlanWeekNav ------------------------ */
-  "recipe.plan.title": "Wochenplan",
-  // `{start}`/`{end}` are `formatDate()` output; the dash is an EN DASH
-  // (U+2013) with spaces, not a hyphen.
-  "recipe.plan.weekRange": "{start} – {end}",
   "recipe.plan.thisWeek": "Diese Woche",
   "recipe.plan.prevWeek": "Vorherige Woche",
   "recipe.plan.nextWeek": "Nächste Woche",
@@ -34,16 +27,12 @@ export const planDe = {
   "recipe.plan.day.eyebrow": "{weekday} {day}",
   // The empty card's whole-button label. The "+" is a lucide `Plus` icon, not
   // part of the string.
-  "recipe.plan.day.empty": "Planen",
+  "recipe.plan.day.empty": "Gericht planen",
   "recipe.plan.day.addAriaLabel": "Rezept für {day} einplanen",
   // Lower-case: appended to the meta line after formatMinutes(...) + " · ",
   // e.g. "15 min · heute" / "1 Std. 15 · gekocht".
   "recipe.plan.day.today": "heute",
   "recipe.plan.day.cooked": "gekocht",
-  "recipe.plan.day.more": {
-    one: "+{count} weiteres Rezept",
-    other: "+{count} weitere Rezepte",
-  },
 
   /* ------------------------- Empty state + recipe picker --------------------- */
   "recipe.plan.empty.title": "Diese Woche ist noch nichts geplant.",
@@ -85,9 +74,8 @@ export const planDe = {
   // existing common.confirmDialog.confirm / .cancel.
   "recipe.plan.remove.confirmTitle": "„{title}“ vom Plan entfernen?",
 
-  /* ------------------------- WeekStrip (the library strip) -------------------- */
+  /* ------------------------- the week on the plan-for-a-day dialog ------------- */
   "recipe.plan.strip.heading": "Diese Woche",
-  "recipe.plan.strip.link": "Planen",
 } as const satisfies NamespaceCatalog<"recipe">;
 
 export type PlanCatalog = typeof planDe;

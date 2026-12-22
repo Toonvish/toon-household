@@ -124,26 +124,26 @@ export function AddPlanToListDialog({
       <fieldset className="min-w-0">
         <legend className="sr-only">{t("recipe.shopping.addRecipe.ingredients.heading")}</legend>
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
-          <span aria-hidden="true" className="text-sm font-medium text-fg">
+          <span aria-hidden="true" className="font-display text-display-sm font-bold text-fg">
             {t("recipe.shopping.addRecipe.ingredients.heading")}
           </span>
           <label className="ml-auto flex min-h-11 items-center gap-2 text-sm text-fg-muted">
             <input
               ref={allBoxRef}
               type="checkbox"
-              className="size-5 accent-[var(--brand)]"
+              className="size-5.5 accent-[var(--brand)]"
               checked={allSelected}
               onChange={toggleAll}
             />
             {t("recipe.shopping.addRecipe.selectAll")}
           </label>
         </div>
-        <div className="max-h-[60dvh] overflow-y-auto rounded-xl border border-line bg-surface-2/50 px-3 py-1 text-sm">
+        <div className="max-h-[60dvh] overflow-y-auto rounded-card bg-well px-4 py-1.5 text-control">
           {recipes.map((recipe) => (
             <section key={recipe.recipeId} className="py-1.5">
-              <h3 className="font-display flex min-w-0 items-baseline gap-2 pt-1 text-item font-medium text-fg">
+              <h3 className="flex min-w-0 items-baseline gap-2 pt-1 text-item font-bold text-fg">
                 <span className="min-w-0 text-pretty">{recipe.title}</span>
-                <span className="shrink-0 text-xs font-normal text-fg-faint">
+                <span className="shrink-0 text-sm font-normal text-fg-muted">
                   {formatWeekdayShort(recipe.plannedOn)}
                 </span>
               </h3>
@@ -156,12 +156,12 @@ export function AddPlanToListDialog({
                       <label className="flex min-h-11 min-w-0 items-center gap-2.5 py-0.5">
                         <input
                           type="checkbox"
-                          className="size-5 shrink-0 accent-[var(--brand)]"
+                          className="size-5.5 shrink-0 accent-[var(--brand)]"
                           checked={!off}
                           onChange={() => toggle(line.id)}
                           aria-label={line.name}
                         />
-                        <span className="min-w-16 shrink-0 text-right font-medium tabular-nums text-fg">
+                        <span className="min-w-16 shrink-0 text-right font-bold tabular-nums text-fg">
                           {amount.length === 0 ? "—" : amount}
                         </span>
                         {/* Wraps rather than truncates — the full name is what decides the tick. */}
@@ -169,7 +169,7 @@ export function AddPlanToListDialog({
                           className={
                             off
                               ? "min-w-0 flex-1 break-words text-fg-subtle line-through"
-                              : "min-w-0 flex-1 break-words text-fg-muted"
+                              : "min-w-0 flex-1 break-words text-fg-body"
                           }
                         >
                           {line.name}
@@ -183,7 +183,7 @@ export function AddPlanToListDialog({
           ))}
         </div>
         {noneSelected ? (
-          <p className="mt-1.5 text-xs text-fg-muted">{t("recipe.shopping.addRecipe.selectAtLeastOne")}</p>
+          <p className="mt-1.5 text-sm text-fg-muted">{t("recipe.shopping.addRecipe.selectAtLeastOne")}</p>
         ) : null}
       </fieldset>
     </Dialog>

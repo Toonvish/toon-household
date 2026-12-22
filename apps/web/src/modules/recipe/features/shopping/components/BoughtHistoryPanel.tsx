@@ -1,6 +1,5 @@
 /**
- * BoughtHistoryPanel — the "Bought history" rail panel on `/recipe/shopping` (artboards
- * 1c/1g), column 3. Reads the SAME cross-list feed `/recipe/shopping/history` (T8.8) pages
+ * BoughtHistoryPanel: what was bought, by day, on `/recipe/shopping`. Reads the SAME cross-list feed `/recipe/shopping/history` (T8.8) pages
  * through in full; this panel only ever shows its first three day buckets and links
  * `Alle`/`All` to that screen for the rest.
  *
@@ -32,8 +31,6 @@ const PANEL_DAY_COUNT = 3;
 
 export interface BoughtHistoryPanelProps {
   householdId: string;
-  /** `1c`'s `4 items · Eric` (`false`, default) vs. `1g`'s `Today · 4` (`true`). */
-  compact?: boolean;
 }
 
 /**
@@ -49,7 +46,7 @@ function buyerSummary(rows: readonly ShoppingBoughtItem[], t: ReturnType<typeof 
   return t("recipe.shopping.bought.buyers", { first, count: distinct.length - 1 });
 }
 
-export function BoughtHistoryPanel({ householdId, compact = false }: BoughtHistoryPanelProps) {
+export function BoughtHistoryPanel({ householdId }: BoughtHistoryPanelProps) {
   const t = useT();
   const history = useQuery(boughtHistoryQuery(householdId, { limit: PANEL_ROW_LIMIT }));
 
@@ -64,28 +61,22 @@ export function BoughtHistoryPanel({ householdId, compact = false }: BoughtHisto
     <Card className="flex flex-col gap-1">
       <CardHeader
         className="mb-1"
-        title={compact ? t("recipe.shopping.history.titleShort") : t("recipe.shopping.history.title")}
+        title={t("recipe.shopping.history.title")}
         action={
-          <AppLink to="/recipe/shopping/history" className="text-sm font-semibold text-fg">
+          <AppLink
+            to="/recipe/shopping/history"
+            className="-my-2.5 flex min-h-11 items-center px-1 text-sm font-semibold text-brand-text"
+          >
             {t("recipe.shopping.history.all")}
           </AppLink>
         }
       />
-      <ul className="flex flex-col">
+      <ul className="flex flex-col divide-y divide-line">
         {dayGroups.map((group) => {
           const dayLabel =
             group.dayKey === today ? t("recipe.shopping.history.today") : formatShortWeekdayDate(group.dayKey);
-          // `1g`'s condensed tile draws ONE combined line per day ("Today · 4");
-          // `1c`'s wider rail splits day and meta across the row (R7/artboard).
-          return compact ? (
-            <li key={group.dayKey} className="py-1 text-sm text-fg-muted">
-              {t("recipe.shopping.history.dayMetaShort", { day: dayLabel, count: group.rows.length })}
-            </li>
-          ) : (
-            <li
-              key={group.dayKey}
-              className="flex items-center justify-between gap-3 border-t border-line py-1.75 text-sm first:border-t-0"
-            >
+          return (
+            <li key={group.dayKey} className="flex items-center justify-between gap-3 py-2.5 text-control">
               <span className="text-fg">{dayLabel}</span>
               <span className="text-fg-muted">
                 {t("recipe.shopping.history.dayMeta", {

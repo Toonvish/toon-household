@@ -204,8 +204,8 @@ export function TagCombobox({
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
           className={cn(
-            "min-h-11 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-fg shadow-soft",
-            "placeholder:text-fg-subtle focus:border-brand focus:outline-2 focus:outline-brand/40",
+            "min-h-12 w-full rounded-xl bg-well border border-transparent px-4 py-2.5 text-fg",
+            "placeholder:text-fg-subtle focus:outline-2 focus:outline-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
             error && "border-danger",
           )}
@@ -215,7 +215,7 @@ export function TagCombobox({
           <ul
             id={listId}
             role="listbox"
-            className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-pop"
+            className="absolute z-20 mt-1.5 max-h-72 w-full overflow-y-auto rounded-card bg-bg-elevated p-1.5 shadow-pop"
           >
             {options.map((option, index) => {
               const key = option.kind === "existing" ? option.tag.id : `create-${option.name}`;
@@ -231,10 +231,7 @@ export function TagCombobox({
                     // keyboard nav walks; this heading is never itself an `option`.
                     <p
                       role="presentation"
-                      className={cn(
-                        "eyebrow px-2 pt-1.5 pb-0.5 text-fg-faint",
-                        index > 0 && "mt-1 border-t border-line",
-                      )}
+                      className={cn("eyebrow px-3 pt-2 pb-1 text-fg-muted", index > 0 && "mt-1 border-t border-line")}
                     >
                       {heading}
                     </p>
@@ -250,7 +247,7 @@ export function TagCombobox({
                     }}
                     onMouseEnter={() => setHighlight(index)}
                     className={cn(
-                      "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm",
+                      "flex w-full items-center min-h-11 gap-2 rounded-xl px-3 py-1.5 text-left text-control",
                       index === highlight ? "bg-brand-soft text-brand-soft-fg" : "text-fg",
                     )}
                   >
@@ -261,8 +258,10 @@ export function TagCombobox({
                       </>
                     ) : (
                       <>
-                        <Check aria-hidden="true" className="size-4 opacity-0" />
-                        <TagChip tag={option.tag} kind={option.tag.kind} showCount />
+                        <TagChip tag={option.tag} kind={option.tag.kind} />
+                        {typeof option.tag.recipeCount === "number" ? (
+                          <span className="ml-auto text-sm text-fg-muted tabular-nums">{option.tag.recipeCount}</span>
+                        ) : null}
                       </>
                     )}
                   </button>

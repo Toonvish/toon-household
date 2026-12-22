@@ -1,9 +1,10 @@
 import { currentPeriod, previousPeriod } from "@toon/shared";
 import type { TransactionSummaryResponse } from "@toon/shared";
+import { cn } from "@/lib/cn";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatCurrency } from "@/modules/finance/lib/format";
+import { formatCurrency, formatPeriodMonth } from "@/modules/finance/lib/format";
 import { useLocale, useT } from "@/lib/i18n";
 import { useTransactionCount, useTransactionSummary } from "../lib/queries";
 
@@ -20,11 +21,9 @@ function monthShortLabel(period: string, locale: "de" | "en"): string {
 }
 
 /**
- * "Was ist diesen Monat aufgelaufen" (docs/spec.md §4.3): the current
- * calendar month's total, its delta against the previous month, the number
- * of bookings, and — the "Monatsverlauf" the auswertung asks for — a small
- * CSS bar trend of the last six months' spend. Settlements never appear here
- * (`totalExpenseCents` already excludes them, `ledger-spec.md §2.3`).
+ * "Was ist diesen Monat aufgelaufen" (docs/spec.md §4.3): the current calendar month's total, how it compares with the
+ * month before, the number of bookings, and the last six months as bars with their whole euros on top. Settlements
+ * never appear here (`totalExpenseCents` already excludes them, `ledger-spec.md §2.3`).
  */
 export function MonthSummaryCard({ householdId }: { householdId: string }) {
   const t = useT();
@@ -41,21 +40,17 @@ export function MonthSummaryCard({ householdId }: { householdId: string }) {
 
   const summary = useTransactionSummary(householdId, { from, to: period });
   const count = useTransactionCount(householdId, { from: period, to: period });
+  const title = formatPeriodMonth(period);
 
-  if (summary.isPending) {
+  if (summary.isPending || summary.isError) {
     return (
       <Card>
-        <CardHeader title={t("finance.balance.month.title")} />
-        <Skeleton lines={2} />
-      </Card>
-    );
-  }
-
-  if (summary.isError) {
-    return (
-      <Card>
-        <CardHeader title={t("finance.balance.month.title")} />
-        <ErrorState inline error={summary.error} onRetry={() => void summary.refetch()} />
+        <CardHeader title={title} />
+        {summary.isError ? (
+          <ErrorState inline error={summary.error} onRetry={() => void summary.refetch()} />
+        ) : (
+          <Skeleton lines={2} />
+        )}
       </Card>
     );
   }
@@ -63,37 +58,50 @@ export function MonthSummaryCard({ householdId }: { householdId: string }) {
   const byMonth = summary.data.byMonth;
   const byPeriod = new Map<string, MonthSpend>(byMonth.map((entry) => [entry.period, entry]));
   const thisMonth = byPeriod.get(period)?.totalCents ?? 0;
-  const lastMonth = byPeriod.get(previousPeriod(period))?.totalCents ?? 0;
-  const delta = thisMonth - lastMonth;
+  const lastPeriod = previousPeriod(period);
+  const delta = thisMonth - (byPeriod.get(lastPeriod)?.totalCents ?? 0);
   const maxCents = Math.max(1, ...byMonth.map((entry) => entry.totalCents));
+  const comparison = {
+    amount: formatCurrency(Math.abs(delta)),
+    month: formatPeriodMonth(lastPeriod),
+  };
 
   return (
     <Card>
-      <CardHeader title={t("finance.balance.month.title")} />
-      <p className="font-display text-display-2xl font-medium tabular-nums text-fg">{formatCurrency(thisMonth)}</p>
-      <p className="mt-1 text-sm text-fg-muted">
-        {t("finance.balance.month.delta", { amount: `${delta >= 0 ? "+" : "−"}${formatCurrency(Math.abs(delta))}` })}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="font-display text-display-md font-bold text-fg">{title}</h2>
+        <p className="font-display text-display-md font-bold tabular-nums text-fg">{formatCurrency(thisMonth)}</p>
+      </div>
+      <p className="mt-0.5 text-sm text-fg-muted">
+        {delta === 0
+          ? t("finance.overview.monthSame", { month: comparison.month })
+          : t(delta > 0 ? "finance.overview.monthMore" : "finance.overview.monthLess", comparison)}
+        {count.data ? <> · {t("finance.balance.month.count", { count: count.data.total })}</> : null}
       </p>
-      <p className="text-sm text-fg-muted">{t("finance.balance.month.count", { count: count.data?.total ?? 0 })}</p>
 
       {byMonth.length > 1 ? (
-        <ul className="mt-4 flex h-20 items-end gap-2" aria-hidden="false">
+        <ul className="mt-4 flex gap-2">
           {byMonth.map((entry) => {
-            const heightPct = Math.max(6, Math.round((entry.totalCents / maxCents) * 100));
             const isCurrent = entry.period === period;
+            const label = monthShortLabel(entry.period, locale);
             return (
               <li
                 key={entry.period}
-                className="flex min-w-0 flex-1 flex-col items-center gap-1"
-                aria-label={`${monthShortLabel(entry.period, locale)}: ${formatCurrency(entry.totalCents)}`}
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col items-center gap-1.5 text-xs tabular-nums",
+                  isCurrent ? "font-bold text-fg" : "font-medium text-fg-muted",
+                )}
+                aria-label={`${label}: ${formatCurrency(entry.totalCents)}`}
               >
-                <div className="flex h-16 w-full items-end">
+                <div className="flex h-28 w-full flex-col items-center justify-end gap-1.5">
+                  <span aria-hidden="true">{Math.round(entry.totalCents / 100)}</span>
                   <div
-                    className={isCurrent ? "w-full rounded-t bg-brand" : "w-full rounded-t bg-surface-2"}
-                    style={{ height: `${heightPct}%` }}
+                    className={cn("w-full max-w-16 rounded-lg", isCurrent ? "bg-tone" : "bg-tone-bar")}
+                    // The bar's share of the 5.5rem left under its value.
+                    style={{ height: `${(Math.max(0.06, entry.totalCents / maxCents) * 5.5).toFixed(2)}rem` }}
                   />
                 </div>
-                <span className="text-xs text-fg-subtle">{monthShortLabel(entry.period, locale)}</span>
+                <span aria-hidden="true">{label}</span>
               </li>
             );
           })}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { LoadingBlock } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/lib/i18n";
 import { useRecalculatePlan } from "../lib/queries";
@@ -52,6 +53,7 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
         <CardHeader
           title={t("finance.plan.recalculate.title")}
           description={t("finance.plan.recalculate.description")}
+          className="mb-0"
         />
         <Button
           variant="secondary"
@@ -60,7 +62,7 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
             void loadPreview();
           }}
         >
-          {t("finance.plan.recalculate.title")}
+          {t("finance.plan.recalculate.preview")}
         </Button>
       </Card>
 
@@ -71,7 +73,7 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
         size="lg"
         footer={
           preview && preview.items.length > 0 ? (
-            <Button fullWidth loading={recalculate.isPending} onClick={confirm}>
+            <Button size="lg" fullWidth loading={recalculate.isPending} onClick={confirm}>
               {t("finance.plan.recalculate.confirm")}
             </Button>
           ) : null
@@ -79,16 +81,14 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
       >
         <div className="flex flex-col gap-3 pb-2">
           {recalculate.isPending && !preview ? (
-            <Button loading disabled fullWidth>
-              {t("finance.plan.recalculate.preview")}
-            </Button>
+            <LoadingBlock />
           ) : recalculate.isError && !preview ? (
             <ErrorState inline error={recalculate.error} onRetry={() => void loadPreview()} />
           ) : preview && preview.items.length === 0 ? (
             <p className="text-sm text-fg-muted">{t("finance.plan.recalculate.none")}</p>
           ) : preview ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[24rem] text-sm">
+              <table className="w-full min-w-88 text-sm">
                 <thead>
                   <tr className="text-left text-fg-muted">
                     <th className="py-1 font-medium">{t("finance.plan.recalculate.period")}</th>
@@ -100,26 +100,26 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
                 <tbody className="divide-y divide-line">
                   {preview.items.map((line) => (
                     <tr key={line.period}>
-                      <td className="py-1.5">
+                      <td className="py-2.5">
                         <PeriodLabel period={line.period} />
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
+                      <td className="py-2.5 text-right tabular-nums">
                         <AmountText cents={line.bookedCents} colorNegative={false} size="sm" />
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
+                      <td className="py-2.5 text-right tabular-nums">
                         <AmountText cents={line.recomputedCents} colorNegative={false} size="sm" />
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
+                      <td className="py-2.5 text-right tabular-nums">
                         <AmountText cents={line.deltaCents} showPlusSign size="sm" />
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-line-strong font-medium">
-                    <td className="py-1.5">{t("finance.plan.recalculate.total")}</td>
+                  <tr className="border-t border-line-strong font-semibold">
+                    <td className="py-2.5">{t("finance.plan.recalculate.total")}</td>
                     <td colSpan={2} />
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="py-2.5 text-right tabular-nums">
                       <AmountText cents={preview.totalDeltaCents} showPlusSign size="sm" />
                     </td>
                   </tr>

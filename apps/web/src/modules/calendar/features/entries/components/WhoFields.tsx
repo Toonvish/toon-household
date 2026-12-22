@@ -1,13 +1,14 @@
 import type { CalendarAssigneeMode, CalendarMember, CalendarResource } from "@toon/shared";
 import { ChevronUp } from "lucide-react";
-import { Chip, IconButton, Select, Tabs } from "@/components/ui";
+import { Avatar } from "@/components/ui/Avatar";
+import { IconButton, Select, Tabs } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { AppLink } from "@/lib/nav";
-import { PersonDot } from "@/modules/calendar/components/PersonDot";
+import { MemberChip } from "@/modules/calendar/components/MemberChip";
 import { errorAt, type EntryFormState } from "../lib/form";
 
 /**
- * Wer (design §4.5): a Termin names members (none selected = "Alle"); an Aufgabe has Niemand · Eine Person ·
+ * Wer: a Termin names members (none selected = "Alle"); an Aufgabe has Niemand · Eine Person ·
  * Abwechselnd (an ordered rotation); an Autobuchung picks the car and the one person who needs it.
  */
 export function WhoFields({
@@ -33,10 +34,9 @@ export function WhoFields({
           {members.map((member) => {
             const selected = state.attendeeIds.includes(member.userId);
             return (
-              <Chip
+              <MemberChip
                 key={member.userId}
-                label={member.name}
-                leadingIcon={<PersonDot colorIndex={member.colorIndex} />}
+                member={member}
                 selected={selected}
                 onSelect={() =>
                   onChange({
@@ -81,7 +81,10 @@ export function WhoFields({
           error={errorAt(errors, "resourceId")}
         />
       )}
-      <AppLink to="/calendar/cars" className="self-start text-sm font-semibold text-brand hover:underline">
+      <AppLink
+        to="/calendar/cars"
+        className="inline-flex min-h-11 items-center self-start text-control font-semibold text-brand-text hover:underline"
+      >
         {t("calendar.entries.car.manage")}
       </AppLink>
       <Select
@@ -172,10 +175,9 @@ export function AssigneeFields({
           <p className="text-sm text-fg-muted">{t("calendar.entries.who.rotationHint")}</p>
           <div className="flex flex-wrap gap-2">
             {members.map((member) => (
-              <Chip
+              <MemberChip
                 key={member.userId}
-                label={member.name}
-                leadingIcon={<PersonDot colorIndex={member.colorIndex} />}
+                member={member}
                 selected={ids.includes(member.userId)}
                 onSelect={() => toggle(member.userId)}
                 disabled={disabled}
@@ -183,20 +185,22 @@ export function AssigneeFields({
             ))}
           </div>
           {ids.length > 0 ? (
-            <ol className="flex flex-col gap-1">
+            <ol className="flex flex-col gap-1.5">
               {ids.map((id, index) => {
                 const member = byId.get(id);
                 const name = member?.name ?? t("calendar.common.formerMember");
                 return (
-                  <li key={id} className="flex min-w-0 items-center gap-2 text-sm text-fg">
-                    <span className="w-5 shrink-0 text-right text-fg-muted tabular-nums">{index + 1}.</span>
-                    <PersonDot colorIndex={member?.colorIndex ?? 1} />
-                    <span className="min-w-0 flex-1 break-words">{name}</span>
+                  <li
+                    key={id}
+                    className="flex min-h-14 min-w-0 items-center gap-3 rounded-control tile py-1.5 pr-1.5 pl-3"
+                  >
+                    <span className="w-5 shrink-0 text-fg-muted tabular-nums">{index + 1}.</span>
+                    <Avatar name={name} colorIndex={member?.colorIndex ?? 1} size="sm" />
+                    <span className="min-w-0 flex-1 font-semibold break-words">{name}</span>
                     {index > 0 ? (
                       <IconButton
                         label={t("calendar.entries.who.moveUp", { name })}
                         variant="ghost"
-                        size="sm"
                         icon={<ChevronUp />}
                         onClick={() => moveUp(index)}
                         disabled={disabled}

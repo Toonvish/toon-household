@@ -8,7 +8,7 @@ import { draftSeries, errorAt, previewFrom, type EntryFormState } from "../lib/f
 const FREQS = ["none", "daily", "weekly", "monthly", "yearly"] as const satisfies ReadonlyArray<CalendarRepeatFreq>;
 
 /**
- * The repeat fields (design §4.5): never, daily, weekly (weekday chips), monthly, yearly; every n; until a date;
+ * The repeat fields (plan m8 P7): never, daily, weekly (weekday chips), monthly, yearly; every n; until a date;
  * and the live preview of the next three dates from the shared recurrence.
  */
 export function RepeatFields({
@@ -74,6 +74,7 @@ export function RepeatFields({
                 {CALENDAR_WEEKDAYS.map((code) => (
                   <Chip
                     key={code}
+                    size="md"
                     label={weekdayShortName(code)}
                     selected={state.weekdays.includes(code)}
                     onSelect={() => toggleWeekday(code)}

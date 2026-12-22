@@ -1,23 +1,26 @@
-/** App frame + shared chrome. Feature screens mostly need `PageHeader`. */
-export { AppShell, PageHeader, type PageHeaderProps } from "./AppShell";
-export { BottomTabBar } from "./BottomTabBar";
+/** App frame + shared chrome. Feature screens mostly need `ScreenHeader`. */
+export { AppShell } from "./AppShell";
+export { CreateSheet } from "./CreateSheet";
+export { Dock } from "./Dock";
 export { ErrorBoundary } from "./ErrorBoundary";
 export { InstallPrompt } from "./InstallPrompt";
 export { Logo, type LogoProps } from "./Logo";
-export { ModuleSwitcher, type ModuleSwitcherProps } from "./ModuleSwitcher";
-export { activeSwitcherItem, moduleSwitcherItems, type ModuleSwitcherItem } from "./module-switcher-items";
 export { NotFoundPage } from "./NotFoundPage";
 export { OfflineBanner } from "./OfflineBanner";
-export { PhoneHeaderRow } from "./PhoneHeaderRow";
-export { SideNav } from "./SideNav";
+export { ScreenHeader, type BackTarget, type ScreenHeaderProps } from "./ScreenHeader";
+export { SideRail } from "./SideRail";
 export {
+  ALL_NAV_ITEM,
   HOME_NAV_ITEM,
   activeModule,
+  dockItems,
+  isTopScreen,
   linkTo,
-  primaryNavItems,
-  secondaryNavItems,
+  sectionRoot,
+  type DockItem,
   type NavContext,
   type NavItem,
   type NavPath,
+  type Tone,
 } from "./nav-items";
-export { useNavItems } from "./use-nav-items";
+export { useShellNav, type ShellNav } from "./use-nav-items";

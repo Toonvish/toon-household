@@ -27,7 +27,7 @@ export function InstallPrompt() {
   if (!install.shouldShow) return null;
 
   return (
-    <div className="mb-4 flex items-start gap-3 rounded-card border border-brand/30 bg-brand-soft p-3 text-brand-soft-fg">
+    <div className="flex items-start gap-3 rounded-block bg-brand-soft p-4 text-brand-soft-fg">
       <span aria-hidden="true" className="mt-0.5 shrink-0">
         <Smartphone className="size-5" />
       </span>

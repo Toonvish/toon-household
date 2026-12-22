@@ -3,7 +3,9 @@ import type { CategoryResponse } from "@toon/shared";
 import { Badge } from "@/components/ui/Badge";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
+import { categoryIcon } from "@/modules/finance/lib/category-icons";
 
 /**
  * One row of `/categories` (docs/spec.md §4.7): label + usage count +
@@ -33,6 +35,7 @@ export function CategoryRow({
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(category.label);
+  const Icon = categoryIcon(category.slug);
 
   function submitRename() {
     const trimmed = label.trim();
@@ -42,8 +45,14 @@ export function CategoryRow({
   }
 
   return (
-    <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-2">
+    <li className="flex flex-col justify-center gap-1 px-5 py-2">
+      <div className="flex min-h-12 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tone-soft text-tone-soft-fg"
+        >
+          <Icon className="size-5" />
+        </span>
         <div className="min-w-0 flex-1">
           {editing ? (
             <form
@@ -60,13 +69,21 @@ export function CategoryRow({
               />
             </form>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 truncate font-medium text-fg">{category.label}</span>
-              {category.isSystem ? <Badge variant="brand">{t("finance.categories.system")}</Badge> : null}
-              {category.isHidden ? <Badge variant="neutral">{t("finance.categories.hidden")}</Badge> : null}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 text-item font-semibold break-words text-fg">{category.label}</span>
+              {category.isSystem ? (
+                <Badge size="sm" variant="brand">
+                  {t("finance.categories.system")}
+                </Badge>
+              ) : null}
+              {category.isHidden ? (
+                <Badge size="sm" variant="neutral">
+                  {t("finance.categories.hidden")}
+                </Badge>
+              ) : null}
             </div>
           )}
-          <p className="mt-0.5 text-xs text-fg-muted">
+          <p className={cn("text-sm text-fg-muted", editing && "mt-1.5")}>
             {t("finance.categories.usage", { count: category.usageCount })}
           </p>
         </div>
@@ -74,6 +91,8 @@ export function CategoryRow({
         {!editing ? (
           <ActionMenu
             label={t("finance.common.actions")}
+            triggerVariant="ghost"
+            className="-mr-3 text-fg-muted"
             items={[
               !category.isSystem && { label: t("finance.common.edit"), onSelect: () => setEditing(true) },
               {
@@ -91,9 +110,9 @@ export function CategoryRow({
         ) : null}
       </div>
 
-      {category.isSystem ? <p className="text-xs text-fg-subtle">{t("finance.categories.systemHint")}</p> : null}
+      {category.isSystem ? <p className="ml-13 text-sm text-fg-muted">{t("finance.categories.systemHint")}</p> : null}
       {!category.isSystem && !category.customLabel && editing ? (
-        <p className="text-xs text-fg-subtle">{t("finance.categories.renameHint")}</p>
+        <p className="ml-13 text-sm text-fg-muted">{t("finance.categories.renameHint")}</p>
       ) : null}
     </li>
   );

@@ -48,17 +48,17 @@ export interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null);
 
 const variantStyles: Record<ToastVariant, { wrapper: string; icon: ReactNode }> = {
-  info: { wrapper: "border-line bg-surface text-fg", icon: <Info className="text-brand" /> },
+  info: { wrapper: "bg-dock text-white", icon: <Info /> },
   success: {
-    wrapper: "border-success/40 bg-success-soft text-success-soft-fg",
+    wrapper: "bg-success-soft text-success-soft-fg",
     icon: <Check className="text-success" />,
   },
   warning: {
-    wrapper: "border-warning/40 bg-warning-soft text-warning-soft-fg",
+    wrapper: "bg-warning-soft text-warning-soft-fg",
     icon: <TriangleAlert className="text-warning" />,
   },
   error: {
-    wrapper: "border-danger/40 bg-danger-soft text-danger-soft-fg",
+    wrapper: "bg-danger-soft text-danger-soft-fg",
     icon: <CircleAlert className="text-danger" />,
   },
 };
@@ -144,7 +144,7 @@ function ToastViewport({ entries, onDismiss }: { entries: readonly ToastEntry[];
             key={entry.id}
             role={entry.variant === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border p-3 shadow-pop animate-slide-down",
+              "pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-card p-4 shadow-pop animate-slide-down",
               styles.wrapper,
             )}
           >

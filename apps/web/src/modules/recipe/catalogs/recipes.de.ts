@@ -28,9 +28,6 @@ export const recipesDe = {
   "recipe.recipes.sort.lastCooked": "Zuletzt gekocht",
 
   /* -------------------------------- RecipeListPage --------------------------- */
-  "recipe.recipes.list.title": "Rezepte",
-  "recipe.recipes.list.groupSummary": { one: "{name} · {count} Rezept", other: "{name} · {count} Rezepte" },
-  "recipe.recipes.list.importAction": "Importieren",
   "recipe.recipes.list.newAction": "Neu",
   "recipe.recipes.list.empty.filtered.title": "Keine Treffer",
   "recipe.recipes.list.empty.filtered.description":
@@ -50,20 +47,13 @@ export const recipesDe = {
     one: "{count} Rezept durchsuchen",
     other: "{count} Rezepte durchsuchen",
   },
-  "recipe.recipes.list.sharedSummary": "Geteilt mit {group} · {members} · {recipes}",
   "recipe.recipes.list.filterAction": "Filter",
   "recipe.recipes.list.filterActionWithCount": "Filter · {count}",
-  "recipe.recipes.list.allRecipes": "Alle Rezepte",
+  "recipe.recipes.list.filterAll": "Alle",
+  "recipe.recipes.list.closeSearch": "Suche schließen",
   "recipe.recipes.list.recentlyCooked": "Kürzlich gekocht",
   "recipe.recipes.list.rowMeta": "{time} · {servings}",
   "recipe.recipes.list.cookedRelative": "Gekocht {relative}",
-
-  /* -------------------------------- LibraryCreateMenu (the "+" sheet) --------- */
-  // Composed mostly of existing keys (recipe.recipes.list.newAction, common.sidenav.newRecipe,
-  // common.nav.import) plus these three — see i18n-keys.md §8.2 for the slot map.
-  "recipe.recipes.create.triggerLabel": "Rezept hinzufügen",
-  "recipe.recipes.create.newRecipeHint": "Von Hand eingeben",
-  "recipe.recipes.create.importHint": "Aus URL, Foto oder PDF",
 
   /* -------------------------------- RecipeNewPage ----------------------------- */
   "recipe.recipes.new.title": "Neues Rezept",
@@ -108,10 +98,8 @@ export const recipesDe = {
   "recipe.recipes.detail.copyUnavailableToast": "Kopieren nicht möglich",
   "recipe.recipes.detail.duplicatedToast": "Kopie angelegt",
   "recipe.recipes.detail.duplicateFailedToast": "Duplizieren fehlgeschlagen",
-  "recipe.recipes.detail.meta.servings": "Portionen",
   "recipe.recipes.detail.meta.prep": "Arbeitszeit",
   "recipe.recipes.detail.meta.cook": "Backzeit",
-  "recipe.recipes.detail.meta.total": "Gesamt",
   "recipe.recipes.detail.scaledNote": "Mengen umgerechnet (Faktor {factor}). Prisen und Spritzer bleiben unverändert.",
   "recipe.recipes.detail.addToShoppingList": "Zur Einkaufsliste",
   "recipe.recipes.detail.resetChecked": "Zurücksetzen ({count})",
@@ -146,10 +134,7 @@ export const recipesDe = {
   // .meta.lastCooked (desktop) and .meta.cooked (phone 4-up grid) are two keys for
   // the same English word in different slots, split so a translator can shorten
   // the phone caption without touching the desktop one.
-  "recipe.recipes.detail.meta.lastCooked": "Zuletzt gekocht",
-  "recipe.recipes.detail.meta.cooked": "Gekocht",
   "recipe.recipes.detail.meta.never": "noch nie",
-  "recipe.recipes.detail.stepCount": { one: "{count} Schritt", other: "{count} Schritte" },
   "recipe.recipes.detail.tabs.ingredients": "Zutaten · {count}",
   "recipe.recipes.detail.tabs.steps": "Zubereitung · {count}",
   "recipe.recipes.detail.backAriaLabel": "Zurück",
@@ -161,7 +146,6 @@ export const recipesDe = {
 
   /* -------------------------------- ingredients / steps (shared) -------------- */
   "recipe.recipes.ingredients.heading": "Zutaten",
-  "recipe.recipes.ingredients.count": { one: "{count} Zutat", other: "{count} Zutaten" },
   "recipe.recipes.ingredients.empty": "Für dieses Rezept sind keine Zutaten erfasst.",
   "recipe.recipes.steps.heading": "Zubereitung",
   "recipe.recipes.steps.empty": "Für dieses Rezept sind keine Schritte erfasst.",

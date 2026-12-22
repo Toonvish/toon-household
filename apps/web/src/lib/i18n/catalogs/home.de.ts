@@ -6,14 +6,11 @@
 import type { NamespaceCatalog } from "@toon/shared";
 
 export const homeDe = {
-  /** The brand line next to the logo in the sidebar. */
-  "home.appName": "Haushalt",
   /** The Home tab / sidebar item. */
-  "home.nav.label": "Start",
-  "home.title": "Start",
+  "home.nav.label": "Heute",
+  "home.title": "Heute",
   "home.empty.title": "Noch keine Module aktiviert",
   "home.empty.body": "Sobald ein Modul für diesen Haushalt aktiviert ist, erscheint es hier.",
-  "home.eyebrow": "Haushalt",
   "home.modules.availableTitle": "Verfügbare Module",
   "home.modules.enable": "Aktivieren",
   "home.modules.memberHint": "Nur Administrator:innen und Besitzer:innen können Module aktivieren.",
@@ -26,8 +23,16 @@ export const homeDe = {
   "home.modules.disableConfirmTitle": "Modul deaktivieren?",
   "home.modules.disableConfirmDescription":
     "„{name}“ verschwindet für alle Mitglieder dieses Haushalts. Die Daten bleiben erhalten.",
-  "home.moduleSwitcher.title": "Modul wechseln",
-  "home.moduleSwitcher.label": "Module",
+  "home.modules.title": "Alle Module",
+  "home.modules.sections": "Bereiche in {name}",
+  "home.upcoming.title": "Demnächst",
+  "home.upcoming.today": "Heute",
+  "home.upcoming.empty": "In den nächsten sieben Tagen steht nichts an.",
+  "home.create.open": "Neu anlegen",
+  "home.create.title": "Was kommt dazu?",
+  "home.household.open": "{name}, Gruppe und Profil",
+  "home.profile.hint": "Sprache, Aussehen, Anmeldung",
+  "home.modules.manageHint": "An- und ausschalten",
   "home.moduleDisabled.toast": "Dieses Modul ist für diesen Haushalt nicht aktiviert.",
 } as const satisfies NamespaceCatalog<"home">;
 

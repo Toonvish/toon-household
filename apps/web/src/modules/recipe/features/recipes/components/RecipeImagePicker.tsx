@@ -79,15 +79,15 @@ export function RecipeImagePicker({
     <div className="flex flex-col gap-2">
       <Label optional>{t("recipe.recipes.imagePicker.label")}</Label>
 
-      <div className="overflow-hidden rounded-card border border-line bg-surface-2">
+      <div className="tile overflow-hidden rounded-card">
         {preview ? (
           <img
             src={preview}
             alt={t("recipe.recipes.imagePicker.previewAlt")}
-            className="aspect-4/3 w-full object-cover"
+            className="aspect-4/3 w-full object-cover sm:aspect-video"
           />
         ) : (
-          <div className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 text-fg-subtle">
+          <div className="flex aspect-16/9 w-full flex-col sm:aspect-3/1 items-center justify-center gap-2 text-fg-muted">
             <ImagePlus aria-hidden="true" className="size-10" />
             <span className="text-sm">{t("recipe.recipes.imagePicker.empty")}</span>
           </div>
@@ -118,19 +118,20 @@ export function RecipeImagePicker({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => pick(cameraRef.current)}
           disabled={disabled}
           leftIcon={<Camera className="size-4" />}
-          className="sm:hidden"
+          className="min-h-11 sm:hidden"
         >
           {t("recipe.recipes.imagePicker.takePhoto")}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
+          className="min-h-11"
           onClick={() => pick(galleryRef.current)}
           disabled={disabled}
           leftIcon={<ImagePlus className="size-4" />}
@@ -141,6 +142,7 @@ export function RecipeImagePicker({
           type="button"
           variant="ghost"
           size="sm"
+          className="min-h-11"
           onClick={() => setShowUrlField((value) => !value)}
           disabled={disabled}
           aria-expanded={showUrlField}
@@ -153,6 +155,7 @@ export function RecipeImagePicker({
             type="button"
             variant="ghost"
             size="sm"
+            className="min-h-11"
             onClick={() => {
               onFileChange(null);
               onUrlChange("");
@@ -179,7 +182,7 @@ export function RecipeImagePicker({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-sm font-semibold text-danger">
           {error}
         </p>
       ) : file ? (

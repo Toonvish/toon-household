@@ -6,7 +6,7 @@
  * recipe or the week plan is added. Without one, each screen keeps its earlier rule: the last-opened list
  * (`storageKeys.lastShoppingListId`, `<householdId>:<listId>`), then alphabetical order.
  *
- * Pure apart from reading the storage key; imported by `HomeCard.tsx` (the manifest's static graph), so it imports
+ * Pure apart from reading the storage key; imported by `TodayBlocks.tsx` (the manifest's static graph), so it imports
  * neither the module registry nor the shell.
  */
 import { foldText } from "@toon/shared";

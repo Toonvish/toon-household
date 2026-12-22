@@ -133,7 +133,6 @@ export const authDe = {
 
   /* -------------------------- AccountSettingsPage.tsx ------------------------ */
   "auth.settings.title": "Profil",
-  "auth.settings.description": "Konto, Gruppen, Aussehen und angemeldete Geräte.",
   "auth.settings.save": "Speichern",
   "auth.settings.account.title": "Dein Konto",
   "auth.settings.account.saved": "Profil gespeichert",

@@ -37,7 +37,7 @@ export function FeedManageCard({
   const [confirm, setConfirm] = useState<"rotate" | "end" | null>(null);
   return (
     <Card as="section" aria-labelledby="calendar-feed-manage" className="flex h-fit min-w-0 flex-col gap-4">
-      <h2 id="calendar-feed-manage" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-feed-manage" className="font-display text-display-md font-bold text-fg">
         {t("calendar.feed.manage.title")}
       </h2>
       <div className="flex flex-col gap-1 text-sm">
@@ -70,6 +70,7 @@ export function FeedManageCard({
         </Button>
         <Button
           variant="ghost"
+          className="text-danger!"
           leftIcon={<Trash2 className="size-4" />}
           disabled={!canMutate}
           title={reason}

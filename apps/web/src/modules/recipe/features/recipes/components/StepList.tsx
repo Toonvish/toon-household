@@ -1,13 +1,6 @@
 /**
- * Step list with a tappable "erledigt" state. The state lives in sessionStorage
- * (see useCheckedSteps) so it survives navigating away and back.
- *
- * A04 §5.3: no card, no border, no background — a plain numbered list,
- * `gap-[22px]` between steps, the numeral in `font-display` brand serif. The
- * design draws no done state; keeping it is a deliberate extrapolation (dropping
- * `useCheckedSteps` would be a functional regression), so it stays expressed the
- * same way it always was — numeral `text-success`, text struck through — just
- * without the card chrome the redesign drops.
+ * Step list with a tappable "erledigt" state. The state lives in sessionStorage (see useCheckedSteps), so it survives
+ * navigating away and back. The whole step is the button; its number turns into a check.
  */
 import { Check } from "lucide-react";
 import type { RecipeStepRecord } from "@toon/shared";
@@ -28,17 +21,14 @@ export function StepList({ steps, checked, className }: StepListProps) {
     return <p className="text-sm text-fg-muted">{t("recipe.recipes.steps.empty")}</p>;
   }
 
-  const groups = groupBySection(steps);
   let number = 0;
 
   return (
-    <div className={cn("flex flex-col gap-5", className)}>
-      {groups.map((group, groupIndex) => (
-        <section key={group.section ?? `group-${groupIndex}`} className="flex flex-col gap-3">
-          {group.section ? (
-            <h3 className="text-sm font-semibold tracking-wide text-fg-muted uppercase">{group.section}</h3>
-          ) : null}
-          <ol className="flex flex-col gap-[22px]">
+    <div className={cn("flex flex-col gap-6", className)}>
+      {groupBySection(steps).map((group, groupIndex) => (
+        <section key={group.section ?? `group-${groupIndex}`} className="flex flex-col gap-2">
+          {group.section ? <h3 className="font-bold text-brand-text">{group.section}</h3> : null}
+          <ol className="flex flex-col gap-2">
             {group.items.map((step) => {
               number += 1;
               const done = checked.isDone(step.id);
@@ -48,21 +38,21 @@ export function StepList({ steps, checked, className }: StepListProps) {
                     type="button"
                     aria-pressed={done}
                     onClick={() => checked.toggle(step.id)}
-                    className="grid w-full grid-cols-[44px_minmax(0,1fr)] gap-4 text-left"
+                    className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)] gap-3.5 rounded-card py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "pt-0.5 font-display text-[30px] leading-none font-medium",
-                        done ? "text-success" : "text-brand",
+                        "grid size-10 place-items-center rounded-full font-display text-display-sm font-bold tabular-nums",
+                        done ? "bg-tone text-on-tone" : "bg-tone-soft text-tone-soft-fg",
                       )}
                     >
-                      {done ? <Check className="size-6" /> : number}
+                      {done ? <Check className="size-5" /> : number}
                     </span>
                     <span
                       className={cn(
-                        "text-[16.5px] leading-[1.6] text-pretty",
-                        done ? "text-fg-subtle line-through decoration-1" : "text-fg-body",
+                        "pt-1.5 text-base leading-relaxed break-words",
+                        done ? "text-fg-muted line-through decoration-1" : "text-fg-body",
                       )}
                     >
                       {step.text}

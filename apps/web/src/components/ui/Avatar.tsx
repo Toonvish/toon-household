@@ -1,41 +1,50 @@
 import { cn } from "@/lib/cn";
 import { mediaUrl } from "@/lib/api";
 import { initials } from "@/lib/format";
+import { personColorClass } from "@/lib/people";
 
 export interface AvatarProps {
   name: string | null | undefined;
   src?: string | null | undefined;
   size?: "2xs" | "xs" | "sm" | "md" | "lg";
-  /** `circle` (default) for a person; `square` for a group avatar. */
+  /** Households are squares, people are circles. */
   shape?: "circle" | "square";
-  /** Ground colour for the initials fallback: `brand` (default, groups) or `accent` (the signed-in user). */
   tone?: "brand" | "accent";
+  /** A person's own colour (1-6, `lib/people.ts`); wins over `tone`. */
+  colorIndex?: number | undefined;
   className?: string;
 }
 
-/** `sm`/`md`/`lg` keep their pre-redesign values, so no existing caller changes. */
 const sizes = {
-  "2xs": "size-5.5 text-[9px]",
-  xs: "size-7 text-[11px]",
+  "2xs": "size-6 text-micro",
+  xs: "size-7 text-xs",
   sm: "size-8 text-xs",
   md: "size-10 text-sm",
   lg: "size-14 text-base",
 } as const;
 
 const tones = {
-  brand: "bg-brand-soft text-brand-soft-fg",
-  accent: "bg-accent text-brand-fg",
+  brand: "bg-tone text-on-tone",
+  accent: "bg-accent text-on-tone",
 } as const;
 
-/** Profile picture with an initials fallback (no layout shift, no broken image icon). */
-export function Avatar({ name, src, size = "md", shape = "circle", tone = "brand", className }: AvatarProps) {
+/** Picture or initials. Decorative: the name is always written beside it, or on the control around it. */
+export function Avatar({
+  name,
+  src,
+  size = "md",
+  shape = "circle",
+  tone = "brand",
+  colorIndex,
+  className,
+}: AvatarProps) {
   const resolved = mediaUrl(src);
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden font-semibold select-none",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden font-bold select-none",
         shape === "circle" ? "rounded-full" : "rounded-lg",
-        tones[tone],
+        colorIndex === undefined ? tones[tone] : cn(personColorClass(colorIndex), "text-person-fg"),
         sizes[size],
         className,
       )}

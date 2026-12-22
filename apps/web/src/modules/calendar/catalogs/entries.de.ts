@@ -42,7 +42,6 @@ export const calendarEntriesDe = {
   "calendar.entries.who.pick": "Bitte wählen",
   "calendar.entries.who.rotationHint": "Tippe die Leute in der Reihenfolge an, in der sie dran sind.",
   "calendar.entries.who.moveUp": "{name} nach vorne",
-  "calendar.entries.who.membersError": "Die Mitglieder konnten nicht geladen werden.",
 
   "calendar.entries.car.label": "Auto",
   "calendar.entries.car.manage": "Autos verwalten",

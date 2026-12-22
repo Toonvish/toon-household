@@ -270,6 +270,7 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.editor.source.placeholder": "e.g. chefkoch.de or Grandma's cookbook",
   "recipe.import.editor.tags.label": "Tags",
   "recipe.import.editor.tags.placeholder": "Add a tag (Enter)",
+  "recipe.import.editor.tags.add": "Add tag",
   "recipe.import.editor.tags.remove": "Remove tag {tag}",
 
   "recipe.import.editor.ingredients.title": "Ingredients ({count})",

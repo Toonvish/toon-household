@@ -58,7 +58,6 @@ const NEW_GERMAN = new Set<string>([
   // M0: new household copy (SPEC D10)
   "server.module.disabled",
   // M0: new household copy (SPEC D10)
-  "home.appName",
   // M0: new household copy (SPEC D10)
   "home.nav.label",
   // M0: new household copy (SPEC D10)
@@ -85,10 +84,6 @@ const NEW_GERMAN = new Set<string>([
   "home.modules.disableConfirmTitle",
   // M1: new household copy (SPEC D10)
   "home.modules.disableConfirmDescription",
-  // M1: new household copy (SPEC D10)
-  "home.moduleSwitcher.title",
-  // M1: new household copy (SPEC D10)
-  "home.moduleSwitcher.label",
   // M1: new household copy (SPEC D10)
   "home.moduleDisabled.toast",
   // ADR 0001: recipe count dropped (the core cannot count recipes)
@@ -135,6 +130,64 @@ const NEW_GERMAN = new Set<string>([
   "recipe.shopping.lists.unsetPrimary",
   "recipe.shopping.lists.primarySet",
   "recipe.shopping.lists.primaryError",
+  // ADR 0020: Heute, Alle Module, the + sheet and the module blocks on them
+  "common.nav.all",
+  "home.modules.title",
+  "home.modules.sections",
+  "home.modules.manageHint",
+  "home.upcoming.title",
+  "home.upcoming.today",
+  "home.upcoming.empty",
+  "home.create.open",
+  "home.create.title",
+  "home.household.open",
+  "home.profile.hint",
+  // ADR 0020: recipe on Heute, the + sheet and the redrawn screens
+  "recipe.nav.library",
+  "recipe.nav.plan",
+  "recipe.create.fromLink",
+  "recipe.create.fromPhoto",
+  "recipe.create.byHand",
+  "recipe.create.quickLabel",
+  "recipe.create.quickPlaceholder",
+  "recipe.create.quickAdded",
+  "recipe.today.cook",
+  "recipe.today.cooked",
+  "recipe.today.nothingPlanned",
+  "recipe.today.planMeal",
+  "recipe.today.more",
+  "recipe.today.toBuy",
+  "recipe.today.nothingToBuy",
+  "recipe.status.recipes",
+  "recipe.status.toBuy",
+  "recipe.recipes.list.filterAll",
+  "recipe.recipes.list.closeSearch",
+  "recipe.shopping.detail.openCount",
+  "recipe.shopping.item.longPressHint",
+  "recipe.import.editor.tags.add",
+  "recipe.plan.day.empty",
+  "recipe.shopping.addItem.placeholderExamples",
+  // ADR 0020: finance on Heute, its overview and the two questions of Erfassen
+  "finance.create.transaction",
+  "finance.create.settlement",
+  "finance.today.owesYou",
+  "finance.today.youOwe",
+  "finance.today.settled",
+  "finance.today.monthSoFar",
+  "finance.today.spent",
+  "finance.overview.settle",
+  "finance.overview.monthMore",
+  "finance.overview.monthLess",
+  "finance.overview.monthSame",
+  "finance.overview.whatFor",
+  "finance.capture.whoPaid",
+  "finance.capture.me",
+  "finance.capture.forWhom",
+  "finance.capture.split",
+  "finance.capture.onlyFor",
+  "finance.capture.afterOwesYou",
+  "finance.capture.afterYouOwe",
+  "finance.capture.afterSettled",
 ]);
 
 /**

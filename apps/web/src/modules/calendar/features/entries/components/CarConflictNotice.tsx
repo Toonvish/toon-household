@@ -6,7 +6,7 @@ import { formatShortDate, formatTimeRange } from "@/modules/calendar/lib/format"
 import { memberName, type MemberMap } from "@/modules/calendar/lib/people";
 
 /**
- * The answer to a `409 calendar_car_conflict` (design §4.5, plan m8 P11): who has the car when, and
+ * The answer to a `409 calendar_car_conflict` (plan m8 P11): who has the car when, and
  * "Trotzdem buchen", which sends the same booking again with `allowConflict: true`.
  */
 export function CarConflictNotice({
@@ -26,10 +26,7 @@ export function CarConflictNotice({
 }) {
   const t = useT();
   return (
-    <div
-      role="alert"
-      className="flex flex-col gap-3 rounded-card border border-warning/40 bg-warning-soft p-3 text-warning-soft-fg"
-    >
+    <div role="alert" className="flex flex-col gap-3 rounded-card bg-warning-soft p-4 text-warning-soft-fg">
       <p className="flex items-center gap-2 font-semibold">
         <CarFront aria-hidden="true" className="size-5 shrink-0" />
         {t("calendar.entries.conflict.title")}
@@ -52,7 +49,7 @@ export function CarConflictNotice({
           </li>
         ))}
       </ul>
-      <Button variant="outline" size="sm" className="self-start" loading={pending} onClick={onForce}>
+      <Button className="self-start" loading={pending} onClick={onForce}>
         {t("calendar.entries.conflict.force")}
       </Button>
     </div>

@@ -13,7 +13,7 @@ import { CategoryRow } from "./components/CategoryRow";
 import { DeleteCategoryDialog } from "./components/DeleteCategoryDialog";
 import { useCategories, useCreateCategory, useUpdateCategory } from "./lib/queries";
 
-/** `/categories` — sidebar destination, reachable on mobile via `SpendByCategoryCard`'s footer link (docs/spec.md §4.7). */
+/** `/finance/categories` — Kategorien (docs/spec.md §4.7): add one, then the household's list. */
 export function CategoriesPage() {
   const t = useT();
   const toast = useToast();
@@ -28,7 +28,7 @@ export function CategoriesPage() {
   if (categories.isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <PageHeader title={t("finance.categories.title")} description={t("finance.categories.description")} />
+        <PageHeader />
         <SkeletonList />
       </div>
     );
@@ -37,7 +37,7 @@ export function CategoriesPage() {
   if (categories.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <PageHeader title={t("finance.categories.title")} description={t("finance.categories.description")} />
+        <PageHeader />
         <ErrorState error={categories.error} onRetry={() => void categories.refetch()} />
       </div>
     );
@@ -47,10 +47,42 @@ export function CategoriesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t("finance.categories.title")} description={t("finance.categories.description")} />
+      <PageHeader />
 
-      <Card>
-        <ul className="flex flex-col divide-y divide-line">
+      <Card className="flex flex-col gap-4">
+        <p className="text-sm text-fg-muted">{t("finance.categories.description")}</p>
+        <form
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const trimmed = newLabel.trim();
+            if (trimmed.length === 0) return;
+            createCategory.mutate(
+              { label: trimmed },
+              {
+                onSuccess: () => {
+                  toast.success(t("finance.categories.toast.created"));
+                  setNewLabel("");
+                },
+                onError: (error) => toast.fromError(error),
+              },
+            );
+          }}
+        >
+          <Input
+            containerClassName="min-w-0 sm:flex-1"
+            label={t("finance.categories.label")}
+            value={newLabel}
+            onChange={(event) => setNewLabel(event.currentTarget.value)}
+          />
+          <Button type="submit" className="sm:min-h-13" loading={createCategory.isPending}>
+            {t("finance.categories.add")}
+          </Button>
+        </form>
+      </Card>
+
+      <Card padding="none" className="py-2">
+        <ul className="grid md:grid-cols-2">
           {items.map((category) => (
             <CategoryRow
               key={category.id}
@@ -75,37 +107,6 @@ export function CategoriesPage() {
             />
           ))}
         </ul>
-      </Card>
-
-      <Card>
-        <form
-          className="flex items-end gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const trimmed = newLabel.trim();
-            if (trimmed.length === 0) return;
-            createCategory.mutate(
-              { label: trimmed },
-              {
-                onSuccess: () => {
-                  toast.success(t("finance.categories.toast.created"));
-                  setNewLabel("");
-                },
-                onError: (error) => toast.fromError(error),
-              },
-            );
-          }}
-        >
-          <Input
-            containerClassName="min-w-0 flex-1"
-            label={t("finance.categories.label")}
-            value={newLabel}
-            onChange={(event) => setNewLabel(event.currentTarget.value)}
-          />
-          <Button type="submit" loading={createCategory.isPending}>
-            {t("finance.categories.add")}
-          </Button>
-        </form>
       </Card>
 
       <DeleteCategoryDialog

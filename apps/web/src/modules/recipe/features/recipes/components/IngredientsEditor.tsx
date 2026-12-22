@@ -97,11 +97,12 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
       </datalist>
 
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-display-md font-medium">{t("recipe.recipes.ingredients.heading")}</h2>
+        <h2 className="font-display text-display-md font-bold">{t("recipe.recipes.ingredients.heading")}</h2>
         <Button
           type="button"
           variant="secondary"
           size="sm"
+          className="min-h-11 shrink-0"
           onClick={() => setPasteOpen(true)}
           disabled={disabled}
           leftIcon={<ClipboardPaste className="size-4" />}
@@ -120,7 +121,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
           const isFirstOfSection = index === 0 || rows[index - 1]?.section !== row.section;
           const sectionAbove = joinableSectionAbove(rows, index);
           return (
-            <li key={row.key} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
+            <li key={row.key} className="tile flex flex-col gap-2 rounded-xl p-3">
               {isFirstOfSection || row.section.length > 0 ? (
                 <Input
                   label={t("recipe.recipes.ingredientsEditor.section.label")}
@@ -139,7 +140,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="self-start"
+                  className="min-h-11 self-start px-3!"
                   onClick={() => patch(index, { section: sectionAbove })}
                   disabled={disabled}
                   leftIcon={<ArrowUp className="size-4" />}
@@ -148,11 +149,8 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
                 </Button>
               ) : null}
 
-              {/* Arbitrary-value grid columns bypass Tailwind's own `grid-cols-N` safety
-                  (which already expands to `repeat(N, minmax(0,1fr))`), so the trailing
-                  track needs `minmax(0,1fr)` spelled out — a bare `1fr` cannot shrink
-                  below the name Input's intrinsic content width on a narrow phone. */}
-              <div className="grid grid-cols-[5.5rem_5.5rem_minmax(0,1fr)] gap-2">
+              {/* `minmax(0,1fr)`: a bare `1fr` cannot shrink below the name field's intrinsic width on a narrow phone. */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-[5.5rem_5.5rem_minmax(0,1fr)]">
                 <Input
                   label={t("recipe.recipes.ingredientsEditor.quantity.label")}
                   inputMode="decimal"
@@ -175,6 +173,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
                   required
                   value={row.name}
                   onChange={(event) => patch(index, { name: event.target.value })}
+                  containerClassName="col-span-2 sm:col-span-1"
                   placeholder={t("recipe.recipes.ingredientsEditor.name.placeholder")}
                   disabled={disabled}
                   error={errors[`${prefix}.name`]}
@@ -204,36 +203,32 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
               </div>
 
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs text-fg-subtle tabular-nums">
+                <span className="pl-1 text-xs text-fg-muted tabular-nums">
                   {t("recipe.recipes.editor.positionOf", { index: index + 1, total: rows.length })}
                 </span>
                 <div className="flex items-center gap-1">
                   <IconButton
                     label={t("recipe.recipes.ingredientsEditor.reparseAction", { index: index + 1 })}
                     icon={<WandSparkles />}
-                    size="sm"
                     onClick={() => reparse(index)}
                     disabled={disabled}
                   />
                   <IconButton
                     label={t("recipe.recipes.ingredientsEditor.moveUpAction", { index: index + 1 })}
                     icon={<ArrowUp />}
-                    size="sm"
                     onClick={() => move(index, -1)}
                     disabled={disabled || index === 0}
                   />
                   <IconButton
                     label={t("recipe.recipes.ingredientsEditor.moveDownAction", { index: index + 1 })}
                     icon={<ArrowDown />}
-                    size="sm"
                     onClick={() => move(index, 1)}
                     disabled={disabled || index === rows.length - 1}
                   />
                   <IconButton
                     label={t("recipe.recipes.ingredientsEditor.removeAction", { index: index + 1 })}
                     icon={<Trash2 />}
-                    size="sm"
-                    variant="danger"
+                    className="text-danger"
                     onClick={() => remove(index)}
                     disabled={disabled}
                   />
@@ -247,7 +242,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={() => add()}
           disabled={disabled}
           leftIcon={<Plus className="size-4" />}

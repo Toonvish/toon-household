@@ -2,13 +2,13 @@
  * The one recipe form, used by RecipeNewPage and RecipeEditPage.
  *
  * - real `<form>` semantics, every control has a label
- * - client-side validation with the SAME zod schema the API uses
+ * - client-side validation with the SAME schema the API uses
  *   (`CreateRecipeRequestSchema` via `validate` from @/lib/validation)
  * - server field errors are merged in, so a 422 lands on the right input
  * - submit is disabled while pending; navigating away while dirty asks for confirmation
  */
 import { useEffect, useMemo, useState } from "react";
-import { Save, WifiOff, X } from "lucide-react";
+import { Save, WifiOff } from "lucide-react";
 import { CreateRecipeRequestSchema, type CreateRecipeRequest, type Difficulty, type Tag } from "@toon/shared";
 import type { Collection } from "@toon/shared";
 import { Button, Card, ConfirmDialog, ErrorState, Input, Select, Textarea } from "@/components/ui";
@@ -156,7 +156,7 @@ export function RecipeForm({
   })();
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4">
       {allErrors._form ? <ErrorState inline error={error} description={allErrors._form} /> : null}
 
       <Card padding="md" className="flex flex-col gap-4">
@@ -194,7 +194,7 @@ export function RecipeForm({
       </Card>
 
       <Card padding="md" className="flex flex-col gap-4">
-        <h2 className="font-display text-display-md font-medium">{t("recipe.recipes.form.detailsHeading")}</h2>
+        <h2 className="font-display text-display-md font-bold">{t("recipe.recipes.form.detailsHeading")}</h2>
 
         <div className="grid grid-cols-2 gap-3">
           <Input
@@ -286,13 +286,15 @@ export function RecipeForm({
 
         {collectionOptions.length > 0 ? (
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium text-fg">{t("recipe.recipes.form.collectionsLegend")}</legend>
+            <legend className="mb-1 text-sm font-semibold text-fg-muted">
+              {t("recipe.recipes.form.collectionsLegend")}
+            </legend>
             <ul className="flex flex-col gap-1">
               {availableCollections.map((collection) => {
                 const checked = values.collectionIds.includes(collection.id);
                 return (
                   <li key={collection.id}>
-                    <label className="flex min-h-11 items-center gap-2 text-sm text-fg">
+                    <label className="flex min-h-11 items-center gap-3 text-control">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -305,7 +307,7 @@ export function RecipeForm({
                               : values.collectionIds.filter((id) => id !== collection.id),
                           )
                         }
-                        className="size-5 accent-[var(--brand)]"
+                        className="size-5.5 accent-[var(--brand)]"
                       />
                       {collection.name}
                     </label>
@@ -371,35 +373,21 @@ export function RecipeForm({
         </div>
       </Card>
 
-      {/*
-        Sticky action bar so "Speichern" is always reachable with the thumb.
-        `bottom-tabbar`, not `bottom-0`: the phone tab bar is fixed at `bottom-0` with a
-        HIGHER z-index, so `bottom-0` parked this bar underneath it for the whole scroll
-        and only let it emerge at the very end of the form. The `flex-1` spacer above it
-        is what stops it floating mid-screen on a short form (a `sticky` bar can only be
-        pushed UP, never down); `-mb-4` swallows the breathing room `pb-tabbar` already
-        adds on `<main>`, or a strip of page background would show beneath the bar.
-      */}
+      {/* Always within the thumb's reach. `bottom-tabbar`, never `bottom-0`; the spacer above keeps it at the bottom of a
+          short form, since a `sticky` bar is only ever pushed UP. */}
       <div className="flex-1" />
-      <div className="sticky bottom-tabbar -mb-4 z-10 -mx-4 flex flex-col gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur-sm lg:mx-0 lg:rounded-card lg:border">
+      <div className="sticky bottom-tabbar z-20 flex flex-col gap-2 rounded-block bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
         {/* Offline support is read-only (no mutation outbox, no conflict story for
             two members editing one recipe), so say so instead of letting the save
             fail after the user typed a whole recipe. */}
         {canMutate ? null : (
-          <p role="status" className="flex items-center gap-2 text-sm text-warning-soft-fg">
+          <p role="status" className="flex items-center gap-2 px-4 pt-2 text-sm text-warning">
             <WifiOff aria-hidden className="size-4 shrink-0" />
             {offlineReason}
           </p>
         )}
         <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={pending}
-            fullWidth
-            leftIcon={<X className="size-4" />}
-          >
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
             {t("recipe.recipes.form.cancel")}
           </Button>
           <Button
@@ -408,7 +396,8 @@ export function RecipeForm({
             disabled={!canMutate}
             title={offlineReason}
             fullWidth
-            leftIcon={<Save className="size-4" />}
+            className="max-sm:px-3 max-sm:whitespace-nowrap"
+            leftIcon={<Save className="size-5 max-sm:hidden" />}
           >
             {submitLabel}
           </Button>

@@ -1,12 +1,12 @@
 /**
- * Neu (`/calendar/new?kind=&date=`, design §4.5): a fresh draft of the preselected kind and day; after the save the
+ * Neu (`/calendar/new?kind=&date=`): a fresh draft of the preselected kind and day; after the save the
  * occurrence's detail opens.
  */
 import { useT } from "@/lib/i18n";
 import { useSearchParams } from "@/lib/navigation";
 import { useCanMutate } from "@/lib/session";
 import { ConfirmDialog } from "@/components/ui";
-import { BackLink, CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
+import { CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
 import { useCalendarContext, useCalendarMembers, useCars } from "@/modules/calendar/lib/hooks";
 import { memberMap } from "@/modules/calendar/lib/people";
 import { useCreateEntry } from "@/modules/calendar/lib/queries";
@@ -42,10 +42,10 @@ export function NewEntryPage() {
   const carName = activeCars.find((car) => car.id === state.resourceId)?.name ?? "";
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col gap-5">
       <CalendarPageHeader
         title={t("calendar.entries.new.title")}
-        above={<BackLink to="/calendar" label={t("calendar.common.back")} />}
+        back={{ to: "/calendar", label: t("calendar.common.back") }}
       />
       <EntryForm
         state={state}

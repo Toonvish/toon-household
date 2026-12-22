@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 export type SectionHeaderTone = "faint" | "success" | "accent";
 
 const tones: Record<SectionHeaderTone, string> = {
-  faint: "text-fg-faint",
+  faint: "text-fg-muted",
   success: "text-success-soft-fg",
   accent: "text-accent-strong",
 };
@@ -31,12 +31,12 @@ export interface SectionHeaderProps {
  */
 export function SectionHeader({ title, tone = "faint", count, action, id, className }: SectionHeaderProps) {
   return (
-    <div className={cn("flex items-center gap-2.5 pt-3.5 pb-1.5", className)}>
+    <div className={cn("flex items-center gap-2.5 px-1 pt-3.5 pb-1.5", className)}>
       <span id={id} className={cn("eyebrow", tones[tone])}>
         {title}
       </span>
-      <span className="h-px flex-1 bg-surface-2" />
-      {count != null ? <span className="text-xs text-fg-faint">{count}</span> : null}
+      <span className="flex-1" />
+      {count != null ? <span className="text-sm text-fg-muted">{count}</span> : null}
       {action}
     </div>
   );

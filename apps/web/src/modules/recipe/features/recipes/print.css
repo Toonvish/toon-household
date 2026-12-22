@@ -36,6 +36,18 @@
     word-break: break-all;
   }
 
+  /* Every colour on this screen comes from the theme, so a dark one would print pale grey on white. Paper is ink only. */
+  .recipe-print,
+  .recipe-print * {
+    background: none !important;
+    color: #000 !important;
+    border-color: #bbb !important;
+  }
+
+  .recipe-hero h1 {
+    margin-top: 0;
+  }
+
   .recipe-print img {
     max-height: 7cm;
     object-fit: cover;

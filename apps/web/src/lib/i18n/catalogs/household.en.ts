@@ -36,7 +36,6 @@ export const householdEn: LocaleCatalog<HouseholdCatalog> = {
   /* ---------------------------- GroupDetailPage.tsx ------------------------- */
   "household.detail.loading": "Loading group …",
   "household.detail.backToList": "Back to groups",
-  "household.detail.backLink": "← All groups",
   "household.detail.tab.members": "Members",
   "household.detail.tab.invites": "Invites",
   "household.detail.tab.settings": "Settings",

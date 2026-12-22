@@ -40,16 +40,16 @@ function htmlDocument(options: {
 }): string {
   const t = translatorFor(options.locale);
   const paragraphs = options.paragraphs
-    .map((text) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b3733">${escapeHtml(text)}</p>`)
+    .map((text) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#2c313a">${escapeHtml(text)}</p>`)
     .join("");
   const url = escapeHtml(options.action.url);
   return [
-    `<div style="margin:0 auto;max-width:520px;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#faf5ee">`,
-    `<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#1f1c19">${escapeHtml(options.heading)}</h1>`,
+    `<div style="margin:0 auto;max-width:520px;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f2f3f1">`,
+    `<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#15181e">${escapeHtml(options.heading)}</h1>`,
     paragraphs,
-    `<p style="margin:24px 0"><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#c2532c;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none">${escapeHtml(options.action.label)}</a></p>`,
-    `<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#6b635b">${escapeHtml(t("server.mail.buttonFallback"))}<br><span style="word-break:break-all">${url}</span></p>`,
-    `<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#8a8078">${escapeHtml(options.footer)}</p>`,
+    `<p style="margin:24px 0"><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#15181e;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none">${escapeHtml(options.action.label)}</a></p>`,
+    `<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#5a606b">${escapeHtml(t("server.mail.buttonFallback"))}<br><span style="word-break:break-all">${url}</span></p>`,
+    `<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#646a75">${escapeHtml(options.footer)}</p>`,
     `</div>`,
   ].join("");
 }

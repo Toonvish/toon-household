@@ -5,14 +5,14 @@ import { AppLink } from "@/lib/nav";
 import { PickupList } from "@/modules/calendar/components/PickupList";
 import { wasteQuery } from "@/modules/calendar/lib/queries";
 
-/** The desktop rail's next pickups (design §4.2): the next date per waste type, or the way to set it up. */
+/** The agenda's next pickups: the next date per waste type, or the way to set it up. */
 export function NextPickupsCard({ householdId, today }: { householdId: string; today: string }) {
   const t = useT();
   const query = useQuery(wasteQuery(householdId, today));
   const configured = query.data?.settings !== null && query.data?.settings !== undefined;
   return (
     <Card as="section" aria-labelledby="calendar-pickups-card" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-pickups-card" className="font-display text-display-sm font-medium text-fg">
+      <h2 id="calendar-pickups-card" className="font-display text-display-md font-bold text-fg">
         {t("calendar.agenda.pickups.title")}
       </h2>
       {query.isPending ? (
@@ -24,7 +24,10 @@ export function NextPickupsCard({ householdId, today }: { householdId: string; t
       ) : (
         <PickupList pickups={query.data.next} today={today} />
       )}
-      <AppLink to="/calendar/waste" className="self-start text-sm font-semibold text-brand hover:underline">
+      <AppLink
+        to="/calendar/waste"
+        className="inline-flex min-h-11 items-center self-start text-control font-semibold text-brand-text hover:underline"
+      >
         {configured ? t("calendar.waste.next.change") : t("calendar.waste.next.setup")}
       </AppLink>
     </Card>

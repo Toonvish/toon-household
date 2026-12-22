@@ -1,40 +1,39 @@
 /**
- * ShoppingListsPage — `/recipe/shopping`, the household's shopping overview (redesign screen E,
- * artboards 1c/1g, `docs/redesign/briefs/T8.5.md`).
+ * ShoppingListsPage: `/recipe/shopping`, the household's shopping overview.
  *
- * Several named lists per household, because one household shops in more than one place
- * ("Rewe", "Drogerie", "Getränkemarkt") — locked decision 7. The artboard draws
- * exactly ONE list-preview cell because its mock household has one list; R46 is what
- * makes that survive a real household with several: column 1 becomes a vertical STACK of
- * `ShoppingListPreviewCard`s, the primary list first, then the last-opened one, then alphabetically (`lib/target.ts`), while columns 2
- * (`WeekPlanPanel`) and 3 (`CardsCard` + `BoughtHistoryPanel`) stay fixed. The phone
- * layout stacks everything full-width, except the trailing Cards/History row, which
- * is the ONE 2-up grid on this screen (unchanged from the artboard either way).
+ * Several named lists per household, because one household shops in more than one place ("Rewe", "Drogerie",
+ * "Getränkemarkt"): the primary list first, then the last-opened one, then alphabetically (`lib/target.ts`). Under them
+ * what is still missing from the week's plan; beside or below that the loyalty cards and what was bought.
  *
- * Creating, renaming and deleting a list needs a connection (see the note in
- * lib/offline.ts), so this screen — unlike the list detail — really is read-only
- * offline, and says so. An unconfirmed e-mail address blocks the same three
- * actions for a different reason (the server answers 403), so both conditions
- * fold into one `canManage`, with the address taking precedence in the copy: a
- * signal will come back on its own, a confirmation click will not.
+ * Creating, renaming and deleting a list needs a connection (see the note in lib/offline.ts), so this screen, unlike the
+ * list detail, really is read-only offline, and says so. An unconfirmed e-mail address blocks the same three actions for
+ * a different reason (the server answers 403), so both conditions fold into one `canManage`, with the address taking
+ * precedence in the copy: a signal will come back on its own, a confirmation click will not.
  *
- * This is the ONE screen where `useCanMutate()` must NOT gate the list/plan
- * actions (CLAUDE.md) — `canManage` above is the reason why — while `CardsCard`,
- * mounted right here, uses exactly that hook for its own writes. Same screen,
- * opposite rule, because a card write has no offline outbox and a list/plan write
- * does.
+ * This is the ONE screen where `useCanMutate()` must NOT gate the list and plan actions, while `CardsCard`, mounted
+ * right here, uses exactly that hook for its own writes: a card write has no offline outbox, a list write does.
  */
 import { useState } from "react";
 import { ListPlus, ShoppingBasket } from "lucide-react";
 import { CreateShoppingListRequestSchema, type ShoppingList } from "@toon/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Input, SkeletonList, useToast } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  Input,
+  Skeleton,
+  useToast,
+} from "@/components/ui";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { errorMessage } from "@/modules/recipe/lib/api";
 import { formatRelativeShort } from "@/modules/recipe/lib/format";
 import { useT } from "@/lib/i18n";
 import { boughtHistoryQuery } from "@/modules/recipe/lib/queries";
-import { useActiveHousehold, useEmailVerificationBlock, useRequiredHouseholdId, useSession } from "@/lib/session";
+import { useEmailVerificationBlock, useRequiredHouseholdId, useSession } from "@/lib/session";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
 import { CardsCard } from "@/modules/recipe/features/cards/components/CardsCard";
 import {
@@ -54,7 +53,6 @@ const SHOPPER_ACTIVE_WINDOW_MS = 15 * 60 * 1000;
 
 export default function ShoppingListsPage() {
   const t = useT();
-  const { household } = useActiveHousehold();
   const householdId = useRequiredHouseholdId();
   const { isOnline, user } = useSession();
   const unverified = useEmailVerificationBlock();
@@ -64,8 +62,7 @@ export default function ShoppingListsPage() {
 
   // Just enough of the bought feed to draw "{name} kauft gerade ein" (R33) — a
   // separate, tiny query from `BoughtHistoryPanel`'s own (which needs several day
-  // buckets, not just the newest row), same rule as `WeekStrip` vs. `PlanDayCard`
-  // each fetching only what they draw.
+  // buckets, not just the newest row): each fetches only what it draws.
   const latestBought = useQuery(boughtHistoryQuery(householdId, { limit: 1 }));
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -98,117 +95,49 @@ export default function ShoppingListsPage() {
       ? activeShopperRow.boughtByName
       : null;
 
-  const createAction = (
-    <Button
-      size="sm"
-      variant="ghost"
-      leftIcon={<ListPlus className="size-4" />}
-      disabled={!canManage}
-      title={manageHint}
-      onClick={() => setCreateOpen(true)}
-    >
-      {t("recipe.shopping.lists.create")}
-    </Button>
-  );
-
   return (
-    <div className="flex flex-col gap-4 lg:gap-6">
-      <PhoneHeaderRow action={createAction} />
-
-      <header className="flex items-end gap-4">
-        <div className="min-w-0">
-          <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg lg:text-display-3xl lg:leading-[1.1]">
-            {t("recipe.shopping.lists.heading")}
-          </h1>
-          {household && syncedAt ? (
-            <p className="mt-1.5 truncate text-sm text-fg-subtle">
-              <span className="hidden lg:inline">
-                {t("recipe.shopping.lists.sharedSummarySynced", {
-                  group: household.name,
-                  members: t("household.count.members", { count: household.memberCount }),
-                  synced: syncedAt,
-                })}
-              </span>
-              <span className="lg:hidden">
-                {t("recipe.shopping.lists.syncedRelative", { relative: syncedAt })}
-                {activeShopperName ? (
-                  <> · {t("recipe.shopping.lists.shopperActive", { name: activeShopperName })}</>
-                ) : null}
-              </span>
-            </p>
-          ) : (
-            <p className="mt-1.5 text-sm text-fg-subtle">{t("recipe.shopping.lists.subtitle")}</p>
-          )}
-        </div>
-        <div className="ml-auto hidden shrink-0 lg:block">
-          <Button
-            leftIcon={<ListPlus className="size-4" />}
+    <div className="flex flex-col gap-4">
+      <ScreenHeader
+        actions={
+          <IconButton
+            label={t("recipe.shopping.lists.create")}
+            title={manageHint ?? t("recipe.shopping.lists.create")}
+            icon={<ListPlus />}
             disabled={!canManage}
-            title={manageHint}
             onClick={() => setCreateOpen(true)}
-          >
-            {t("recipe.shopping.lists.create")}
-          </Button>
-        </div>
-      </header>
-
-      {lists.isPending ? (
-        <SkeletonList variant="tiles" count={2} />
-      ) : lists.isError ? (
-        <ErrorState error={lists.error} onRetry={() => void lists.refetch()} />
-      ) : items.length === 0 ? (
-        <>
-          <EmptyState
-            icon={<ShoppingBasket />}
-            title={t("recipe.shopping.lists.empty.title")}
-            description={t("recipe.shopping.lists.empty.description")}
-            action={
-              <Button onClick={() => setCreateOpen(true)} fullWidth disabled={!canManage}>
-                {t("recipe.shopping.lists.empty.action")}
-              </Button>
-            }
           />
-          {/* Neither panel is about the list index itself (R44): the plan panel
-              still explains it has no target, and the history/cards panels render
-              themselves regardless of whether a list exists yet. */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <WeekPlanPanel householdId={householdId} lists={items} listsLoading={false} />
-            <div className="flex flex-col gap-4">
-              <CardsCard />
-              <BoughtHistoryPanel householdId={householdId} />
-            </div>
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Desktop: the literal `1c` three-column grid (R46). */}
-          <div className="hidden items-start gap-4 lg:grid lg:grid-cols-[1.25fr_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-4">
-              {ordered.map((list) => (
-                <ShoppingListPreviewCard
-                  key={list.id}
-                  list={list}
-                  householdId={householdId}
-                  canManage={canManage}
-                  manageHint={manageHint}
-                  onRename={setRenaming}
-                  onDelete={setDeleting}
-                  onSetPrimary={handleSetPrimary}
-                />
-              ))}
-            </div>
-            <WeekPlanPanel householdId={householdId} lists={items} listsLoading={lists.isPending} />
-            <div className="flex flex-col gap-4">
-              <CardsCard />
-              <BoughtHistoryPanel householdId={householdId} />
-            </div>
-          </div>
+        }
+      />
 
-          {/* Phone: everything stacks full-width, except the Cards/History row,
-              which is `1g`'s own 2-up grid and stays one regardless of list count
-              (R46 — it already handles N lists because it isn't about lists). */}
-          <div className="flex flex-col gap-4 lg:hidden">
-            {ordered.map((list) => (
+      {syncedAt ? (
+        <p className="px-1 text-sm text-fg-muted">
+          {t("recipe.shopping.lists.syncedRelative", { relative: syncedAt })}
+          {activeShopperName ? <> · {t("recipe.shopping.lists.shopperActive", { name: activeShopperName })}</> : null}
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          {lists.isPending ? (
+            <>
+              <Skeleton className="h-28 rounded-card!" />
+              <Skeleton className="h-28 rounded-card!" />
+            </>
+          ) : lists.isError ? (
+            <ErrorState error={lists.error} onRetry={() => void lists.refetch()} />
+          ) : items.length === 0 ? (
+            <EmptyState
+              icon={<ShoppingBasket />}
+              title={t("recipe.shopping.lists.empty.title")}
+              description={t("recipe.shopping.lists.empty.description")}
+              action={
+                <Button onClick={() => setCreateOpen(true)} fullWidth disabled={!canManage}>
+                  {t("recipe.shopping.lists.empty.action")}
+                </Button>
+              }
+            />
+          ) : (
+            ordered.map((list) => (
               <ShoppingListPreviewCard
                 key={list.id}
                 list={list}
@@ -219,15 +148,18 @@ export default function ShoppingListsPage() {
                 onDelete={setDeleting}
                 onSetPrimary={handleSetPrimary}
               />
-            ))}
+            ))
+          )}
+          {/* None of these three is about the lists themselves (R44): they render, or not, whatever the lists do. */}
+          {lists.isError ? null : (
             <WeekPlanPanel householdId={householdId} lists={items} listsLoading={lists.isPending} />
-            <div className="grid grid-cols-2 gap-3">
-              <CardsCard compact />
-              <BoughtHistoryPanel householdId={householdId} compact />
-            </div>
-          </div>
-        </>
-      )}
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <CardsCard />
+          <BoughtHistoryPanel householdId={householdId} />
+        </div>
+      </div>
 
       <CreateListDialog open={createOpen} onClose={() => setCreateOpen(false)} householdId={householdId} />
       <RenameListDialog list={renaming} onClose={() => setRenaming(null)} householdId={householdId} />

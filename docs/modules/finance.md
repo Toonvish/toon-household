@@ -184,12 +184,12 @@ the test harness is the door `apps/api/test/support/bridges/finance-clock.ts` (E
 
 | Surface | Route | Screen | Notes |
 | --- | --- | --- | --- |
-| Tab | `/finance` | Übersicht (`OverviewPage`) | `BalanceHero` (the one big number, "Jetzt ausgleichen" opens `SettleDialog`), `FixedCostCard` (links to `/finance/plan`), `MonthSummaryCard`, `SpendByCategoryCard` (footer links to `/finance/categories`), `RecentTransactionsCard`. |
-| Tab | `/finance/transactions` | Buchungen (`TransactionsPage`) | Filters live in the URL (`TX_FILTER_PARAMS` and its `validateSearch` in `routes.tsx`), day-grouped list, "Mehr laden". Detail `/finance/transactions/$transactionId`, edit `.../edit`. |
-| Tab | `/finance/new` | Erfassen (`NewTransactionPage`) | Stays a tab, not a FAB (D6, section 4a); the sticky "Buchen" bar is `.bottom-tabbar`. |
-| Tab (shell) | `/settings` | Profil | Core screen; renders the finance `ParticipantsSection` through `settingsSections`. |
-| Sidebar only | `/finance/plan` | Fixkosten (`PlanPage`) | Reachable on a phone from the `FixedCostCard`. |
-| Sidebar only | `/finance/categories` | Kategorien (`CategoriesPage`) | Reachable on a phone from the `SpendByCategoryCard` footer and the `CategorySheet`. |
+| Section | `/finance` | Übersicht (`OverviewPage`) | `BalanceBand` in the header band (the one big number, "Ausgleichen" opens `SettleDialog`, an info button the breakdown), `MonthSummaryCard`, `SpendByCategoryCard`, `FixedCostCard`, `RecentTransactionsCard`. `?settle=1` opens the dialog (the shell's + sheet links to it). |
+| Section | `/finance/transactions` | Buchungen (`TransactionsPage`) | Filters live in the URL (`TX_FILTER_PARAMS` and its `validateSearch` in `routes.tsx`), day-grouped list, "Mehr laden". Detail `/finance/transactions/$transactionId`, edit `.../edit`. |
+| Section | `/finance/plan` | Fixkosten (`PlanPage`) | |
+| Section | `/finance/categories` | Kategorien (`CategoriesPage`) | |
+| Screen | `/finance/new` | Erfassen (`NewTransactionPage`) | From the + sheet and the header action; the amount in the band, the sticky "Buchen" bar is `.bottom-tabbar`. The kind is asked as "Wer hat bezahlt?" and "Für wen?", which map to the four kinds (`kinds.ts`). |
+| Shell | `/settings` | Profil | Core screen; renders the finance `ParticipantsSection` through `settingsSections`. |
 | Shell | `/households` | Gruppen | Core. F's `/household` screen is the core's Gruppen plus the participants section on `/settings`. |
 
 - **The participant gate**: a pathless route `id: "participant-gate"` under `/finance` renders
@@ -200,8 +200,9 @@ the test harness is the door `apps/api/test/support/bridges/finance-clock.ts` (E
 - **`PendingSyncNote`** (`apps/web/src/modules/finance/components/PendingSyncNote.tsx`, counting through
   `apps/web/src/modules/finance/lib/pending-sync.ts`): "1 Änderung wartet auf Übertragung." above the outlet while paused
   `["toon","finance","tx",...]` mutations exist.
-- **Home card** (`HomeCard.tsx`): the balance sentence and this period's spend for a participant, one line naming the two
-  for a non-participant (who never fires the ledger queries).
+- **On Heute** (ADR 0020): `BalanceBlock` (`apps/web/src/modules/finance/TodayBlock.tsx`) and
+  `apps/web/src/modules/finance/StatusLine.tsx`: who owes whom and this month's spend for a participant; a non-participant
+  never fires the ledger queries. Tone `periwinkle`.
 - **Enable flow** (D3): the manifest's `enableDialog` (`EnableFinanceDialog`) replaces the core's one-POST "Aktivieren":
   the viewer is preselected as slot 1, slot 2 is chosen from the household's members or added as a placeholder;
   a one-member household gets the placeholder form instead of a dead end.
@@ -213,7 +214,7 @@ the test harness is the door `apps/api/test/support/bridges/finance-clock.ts` (E
 - **Data layer**: shims over the core lib: `apps/web/src/modules/finance/lib/{api,queries,format}.ts` re-export
   `@/lib/<x>` plus the ledger fetchers, keys and formatters; `lib/participants.ts` holds `useFinanceHousehold` and
   `useOtherParticipant`. Query keys are `["toon","household",<id>,"finance",<segment>,...]`.
-- **Components**: `AmountText`, `KindBadge`, `PeriodLabel`, `PageHeader` (renders `PhoneHeaderRow` first on a phone),
+- **Components**: `AmountText`, `KindBadge`, `PeriodLabel`, `PageHeader` (wraps `ScreenHeader`),
   `PendingSyncNote`; screens under `apps/web/src/modules/finance/features/{transactions,overview,plan,categories,participants}/`
   (`participants` is new in H).
 
@@ -402,9 +403,9 @@ carries it), `adapted` (binding with a named H change), `superseded` (replaced; 
 | FD8 | Stack: Bun workspaces, Bun.serve + Hono, libSQL via `@libsql/client` + drizzle, React 19 + Vite + TanStack Router (code-based) + TanStack Query + Tailwind v4, TypeScript strict, no `baseUrl`, no `any` in exported signatures | core | SPEC D14: the same three workspaces with module directories. |
 | FD9 | Money is integer cents everywhere (no `real`, no float, no `parseFloat` on user input, no decimal strings on the wire; formatting at the edge) | module | Section 1.9; also a household-wide convention in `CLAUDE.md`. |
 | FD10 | Not built: OCR, receipt photo, PDF/URL import, import drafts, uploads, OAuth, e-mail confirmation, Resend, N-person groups with roles, bank connection, CSV import, full-text search with folded columns, the `i18n:check` script; the xlsx takeover is a one-off CLI, not a UI feature | adapted | The module still builds none of the first group (OAuth, e-mail confirmation, mail and uploads are the core's, D4); `finance:import-xlsx` is the one-off CLI (plan m3 decision 17); `i18n:check` is the repo's gate (FD5). |
-| FD11 | Navigation: four tabs (Übersicht, Buchungen, Fixkosten, Profil), sidebar-only Kategorien and Haushalt, Erfassen a global "+" sheet over every screen (`QuickAddFab`), `/new` kept as a linkable route sharing one form hook | adapted | SPEC D6 and plan m3b decision 9: Übersicht, Buchungen, Erfassen (+ the shell's Profil) are the tabs; Fixkosten and Kategorien are sidebar-only (+ the shell's Gruppen); Erfassen stays tab 3 at `/finance/new`; the sheet is module-local and there is no FAB (section 4a). |
-| FD12 | Every sidebar-only target is reachable from a tab screen (a phone has no sidebar): Kategorien from the `SpendByCategoryCard` footer and the `CategorySheet`, Haushalt from the `HouseholdCard` on `/settings` | adapted | Kategorien and Fixkosten as in section 1.6; F's Haushalt is the core's Gruppen and the participants section on `/settings`. |
-| FD13 | Three colour surfaces with three meanings (Petrol = brand, only the `BalanceHero`; gold = the plan; green/red = ledger semantics), `Card tone` and `Button` variants swap a fill instead of layering it | superseded | SPEC D5: finance wears H's design tokens (`apps/web/src/styles/theme.css`, the 39 semantic tokens in four blocks); there is no Petrol or `tone` variant, negative amounts use `text-danger` in `AmountText`. The "swap, never layer" rule is F gotcha 57. |
+| FD11 | Navigation: four tabs (Übersicht, Buchungen, Fixkosten, Profil), sidebar-only Kategorien and Haushalt, Erfassen a global "+" sheet over every screen (`QuickAddFab`), `/new` kept as a linkable route sharing one form hook | adapted | SPEC D6 and plan m3b decision 9: Übersicht, Buchungen, Erfassen (+ the shell's Profil) are the tabs; Fixkosten and Kategorien are sidebar-only (+ the shell's Gruppen); Erfassen stays tab 3 at `/finance/new`; the sheet is module-local and there is no FAB (section 4a). Since ADR 0020 Übersicht, Buchungen, Fixkosten and Kategorien are the sections and Erfassen is reached from the shell's +. |
+| FD12 | Every sidebar-only target is reachable from a tab screen (a phone has no sidebar; since ADR 0020 every section is a tab): Kategorien from the `SpendByCategoryCard` footer and the `CategorySheet`, Haushalt from the `HouseholdCard` on `/settings` | adapted | Kategorien and Fixkosten as in section 1.6; F's Haushalt is the core's Gruppen and the participants section on `/settings`. |
+| FD13 | Three colour surfaces with three meanings (Petrol = brand, only the `BalanceHero`; gold = the plan; green/red = ledger semantics), `Card tone` and `Button` variants swap a fill instead of layering it | superseded | SPEC D5: finance wears H's design tokens (`apps/web/src/styles/theme.css`) and its one tone, periwinkle (ADR 0020); there is no Petrol or `tone` variant, negative amounts use `text-danger` in `AmountText`. The "swap, never layer" rule is F gotcha 57. |
 | FD14 | Typography, radii and chrome shared with toon-recipe (self-hosted Figtree and Newsreader, `text-control`, `rounded-control`, `.eyebrow`, flat cards, 236px sidebar and 1204px content), colours not | core | SPEC D5: one design system for the whole app; `apps/web/src/styles/design-system.test.ts` is its gate. |
 | FD15 | Display name "Finanzen" (`common.appName`, `<title>`, manifest); `toon-finance` stays the repo and storage prefix | adapted | The module's name is "Finanzen" (`finance.module.name`); the app and manifest name is "Haushalt"; storage and query-key roots are `toon`. |
 
@@ -446,7 +447,7 @@ are to `docs/plans/m3-finance-module.md` ("m3"), `docs/plans/m3b-finance-sync.md
 | HD11 | The legacy migration alone may write ledger states the runtime refuses (a one-participant household, a lone slot-2 participant re-seated in slot 1, a plan payer or an income person who is not a participant, each a warning) | ADR 0005 (`docs/adr/0005-legacy-migration-ledger-states.md`) | `apps/api/scripts/legacy/finance.ts`; documented in `docs/migration.md`. |
 | HD12 | Placeholders and claim invites: a placeholder may hold slot 2 only, a participant may rename the other seat when it is a placeholder, a claim invite is created by an admin or owner | ADR 0006 (`docs/adr/0006-placeholder-members-and-claim-invites.md`); m3b decisions 1 to 7 | `server.finance.placeholderSlotOne`, `PATCH .../finance/participants/:userId`, `PlaceholderForm`, `ClaimLinkDialog`. |
 | HD13 | toon-finance `1715207` adapted in three places (leaving follows ADR 0004 and not F gotcha 69, the CSP carries the recipe module's needs, the origin guard trusts `WEB_ORIGIN` first) and the Erfassen sheet is module-local without a FAB | ADR 0007 (`docs/adr/0007-finance-sync-security-and-leave-adaptations.md`); m3b decisions 9, 10, 15, 16 | `apps/api/src/middleware/originGuard.ts`, `apps/api/src/middleware/securityHeaders.ts`; the sheet in section 4a. |
-| HD14 | The design pass: finance wears H's tokens, every screen renders `PhoneHeaderRow` (guard `apps/web/src/modules/finance/phone-header.test.ts`), a module-local `PendingSyncNote` shows paused bookings, `AmountInput` reserves `pr-12` for the euro glyph | SPEC D5; m4 decisions 4, 7 and 10 and its section 10 | Sections 1.6 and 4a. |
+| HD14 | The design pass: finance wears H's tokens, every screen starts with `ScreenHeader` (ADR 0020; guard `apps/web/src/modules/finance/phone-header.test.ts`), a module-local `PendingSyncNote` shows paused bookings, `AmountInput` reserves `pr-12` for the euro glyph | SPEC D5; m4 decisions 4, 7 and 10 and its section 10 | Sections 1.6 and 4a. |
 | HD15 | Core copy stays module-neutral: F's finance-flavoured placeholder strings live only in `finance.settings.household.*`; five core strings are new German | m3b decision 8 | `scripts/i18n-check.ts` `NEW_GERMAN`. |
 | HD16 | The xlsx import is a one-off CLI on the module's tables, not a feature | m3 decision 17; F FD10 | `finance:import-xlsx` (section 1.8). |
 | HD17 | The N-person ledger is out of scope | SPEC D3, section 9 | Nothing in the module generalises past two. |
@@ -578,14 +579,14 @@ pointer to this section for the leaving rule and the greps.
   import/plan collision rule (46, `isPeriodBooked`). The numbers are F's numbering at `1715207`, see the gotcha "F gotcha
   numbers" below. Money is integer cents; the ledger-spec numbers are the spec. Table 4b maps every one of F's 74 gotchas to
   its status and its place in H.
-- **The Erfassen sheet is module-local and has no FAB (plan m3b decisions 9 and 10, F gotchas 62, 63, 65).** D6 stands:
-  Erfassen stays tab 3 at `/finance/new`. `FinanceGate` mounts the sheet for participants only (static imports, so a cold
+- **The Erfassen sheet is module-local and has no FAB (plan m3b decisions 9 and 10, F gotchas 62, 63, 65).** Erfassen is the
+  screen `/finance/new` (ADR 0020: from the shell's + sheet and the header action). `FinanceGate` mounts the sheet for participants only (static imports, so a cold
   offline start has it); openers are the `n` key on every finance screen and the list's own button. `/finance/new` claims the
   host (`useQuickAddHostedHere` in `apps/web/src/modules/finance/lib/quick-add.tsx`), so the sheet never opens over it. Both
   frames share ONE form hook (`apps/web/src/modules/finance/features/transactions/lib/useCreateForm.ts`) and H's one create
   mutation with its client-minted `mutationId` and the `["toon","finance","tx"]` outbox namespace; each frame holds its own
-  state. "Is the sheet open" is not "has the sheet unsaved work" (`useUnsavedWork(form.isDirty)`). The shell has no "+" button
-  and no FAB: a second one above the tab bar would duplicate the Erfassen tab.
+  state. "Is the sheet open" is not "has the sheet unsaved work" (`useUnsavedWork(form.isDirty)`). The shell's own + (ADR 0020)
+  links to `/finance/new`; the module adds no second one.
 - **F gotcha numbers are F's numbering at `1715207`.** Between `cbdec67` and `1715207` toon-finance inserted a gotcha 19 (the
   docker network alias): F's 1-18 kept their numbers, its old 19-55 are now 20-56 and 57-74 are new. Every citation in H's
   code and docs names the new number; the pair-by-title map is in the m3b plan (`docs/plans/m3b-finance-sync.md`, section
@@ -614,7 +615,7 @@ the row only says where it lives in H.
 | F12 | `skipWaiting` stays off; `lib/pwa.ts` owns the swap with one guarded reload and no fallback timer | core | `apps/web/src/lib/pwa.ts`, `apps/web/sw/sw.ts`. |
 | F13 | The persisted cache is namespaced per user id, read at every call, purged on account switch; logout cleans in `onSettled` | core | `apps/web/src/lib/persist.ts`, `apps/web/src/lib/session.tsx`, `apps/web/src/lib/session-purge.test.ts`. |
 | F14 | `.px-safe` never next to `px-4`; use `.px-gutter` and the breakpoint gutter as a variable (`lg:[--gutter:2rem]`) | core | `apps/web/src/styles/index.css`; `CLAUDE.md` "Hand-written utilities beat breakpoint variants". |
-| F15 | Sticky bars use `.bottom-tabbar`, never `bottom-0`, with an unbroken flex chain; a page root repeats nothing of `<main>`'s padding | module | The "Buchen" bar of `/finance/new`; `FinanceGate` renders its siblings as a Fragment (section 4a); `apps/web/src/styles/design-system.test.ts` allows `bottom-0` only on the tab bar and the recipe hero overlay. |
+| F15 | Sticky bars use `.bottom-tabbar`, never `bottom-0`, with an unbroken flex chain; a page root repeats nothing of `<main>`'s padding | module | The "Buchen" bar of `/finance/new`; `FinanceGate` renders its siblings as a Fragment (section 4a); `apps/web/src/styles/design-system.test.ts` allows `bottom-0` only on the dock. |
 | F16 | An idle TanStack mutation reports `error: null`, so `apiFieldErrors` returns an empty object for nullish | core | `apps/web/src/lib/validation.ts` and `apps/web/src/lib/validation.test.ts`. |
 | F17 | `controlClasses` carries `min-w-0`; grid templates use `minmax(0,1fr)`, a `<fieldset>` needs `min-w-0`, `block` beats `line-clamp-N`, a header gets one overflow trigger | core | `apps/web/src/components/ui/`; `design-system.test.ts` rejects a bare `1fr` track. |
 | F18 | `clientIp()` believes `X-Forwarded-For` only behind a trusted proxy and keeps `header_up X-Forwarded-For {remote_host}` in the Caddyfile | core | `apps/api/src/core/services/auth/rateLimit.ts` (`TRUST_PROXY=1`, last entry), `docker/Caddyfile`; `CLAUDE.md` "Core hardening from `1715207`". |

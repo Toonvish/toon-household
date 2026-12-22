@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import { CircleAlert, RefreshCw } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { Button } from "../lib/shell";
 import { useImportError } from "../lib/importErrorText";
 
 export interface ImportErrorPanelProps {
@@ -27,23 +28,23 @@ export function ImportErrorPanel({ error, onRetry, retryLabel, actions, classNam
   if (error === undefined || error === null) return null;
   const resolvedRetryLabel = retryLabel ?? t("recipe.import.errorPanel.retry");
   return (
-    <div className={clsx("rounded-xl border border-danger/40 bg-danger-soft p-3", className)} role="alert">
-      <div className="flex gap-2">
-        <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+    <div className={clsx("w-full rounded-xl bg-danger-soft p-4", className)} role="alert">
+      <div className="flex gap-3">
+        <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />
         <div className="min-w-0 space-y-1">
-          <p className="text-sm font-medium text-danger-soft-fg">{described.title}</p>
-          <p className="text-xs leading-5 text-danger-soft-fg">{described.hint}</p>
+          <p className="text-control font-bold text-danger-soft-fg">{described.title}</p>
+          <p className="text-sm text-danger-soft-fg">{described.hint}</p>
           {(onRetry !== undefined && described.retryable) || actions !== undefined ? (
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-2">
               {onRetry !== undefined && described.retryable ? (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={onRetry}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
+                  leftIcon={<RefreshCw aria-hidden className="size-4.5" />}
                 >
-                  <RefreshCw aria-hidden className="h-3.5 w-3.5" />
                   {resolvedRetryLabel}
-                </button>
+                </Button>
               ) : null}
               {actions}
             </div>

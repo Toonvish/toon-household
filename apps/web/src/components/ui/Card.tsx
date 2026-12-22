@@ -16,7 +16,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   as?: "div" | "section" | "article" | "li";
 }
 
-const paddings = { none: "", sm: "p-3", md: "p-4", lg: "p-5 sm:p-6" } as const;
+const paddings = { none: "", sm: "p-3", md: "p-5", lg: "p-5 sm:p-6" } as const;
 const shadows = { none: "", card: "shadow-card", pop: "shadow-pop" } as const;
 
 export function Card({
@@ -32,11 +32,10 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "rounded-card border border-line bg-surface text-fg",
+        "on-surface rounded-card bg-surface text-fg",
         shadows[shadow],
         paddings[padding],
-        interactive &&
-          "transition-[transform,box-shadow,border-color] duration-150 hover:border-line-strong active:scale-[0.995]",
+        interactive && "transition-transform duration-150 active:scale-[0.99]",
         className,
       )}
       {...rest}
@@ -60,7 +59,7 @@ export function CardHeader({
   return (
     <div className={cn("mb-3 flex items-start justify-between gap-3", className)}>
       <div className="min-w-0">
-        <h2 className="font-display text-display-md font-medium text-fg">{title}</h2>
+        <h2 className="font-display text-display-md font-bold text-fg">{title}</h2>
         {description ? <p className="mt-0.5 text-xs text-fg-muted">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

@@ -1,12 +1,13 @@
 /**
- * TagsPage — manage the tags of the active household: create, rename, recolour, delete.
+ * TagsPage: manage the tags of the active household: create, rename, recolour, delete.
  * Deleting is admin-only (docs/API.md); the button is hidden otherwise and a 403 that
  * slips through is shown as a toast.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Pencil, Plus, Tags, Trash2, X } from "lucide-react";
 import { CreateTagRequestSchema, type Tag, type TagKind } from "@toon/shared";
 import {
+  ActionMenu,
   Button,
   Card,
   ConfirmDialog,
@@ -15,10 +16,9 @@ import {
   ErrorState,
   IconButton,
   Input,
-  SectionHeader,
   Skeleton,
 } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
@@ -27,11 +27,11 @@ import { useActiveHousehold } from "@/lib/session";
 import { isApiError } from "@/modules/recipe/lib/api";
 import { hasAtLeast } from "@/lib/permissions";
 import { AppLink } from "@/lib/nav";
-import { TagChip } from "./components/TagChip";
+import { TagChip, TagDot } from "./components/TagChip";
 import { useCreateTag, useDeleteTag, useTags, useUpdateTag } from "./lib/queries";
 
-/** A small, food-appropriate default palette; users can type any hex value. */
-const PRESET_COLORS = ["#c2532c", "#d99a24", "#5b8040", "#2f6f7d", "#6b4f9e", "#c0392b", "#8d7c67", "#3f6212"] as const;
+/** The app's own tones as a default palette; users can type any hex value. */
+const PRESET_COLORS = ["#9fdc7c", "#ffe04d", "#ffab70", "#f7a3cd", "#d7abf9", "#a7b7ff", "#6fdcdc", "#8fd6b5"] as const;
 
 export default function TagsPage() {
   const t = useT();
@@ -58,93 +58,84 @@ export default function TagsPage() {
 
   function renderTagRow(tag: Tag) {
     return (
-      <li key={tag.id} className="flex flex-wrap items-center gap-3 p-3">
-        <TagChip tag={tag} kind={tag.kind} />
-        <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">
-          {t("recipe.count.recipes", { count: tag.recipeCount ?? 0 })}
-        </span>
-        <span className="hidden shrink-0 text-xs text-fg-subtle sm:inline">{t("recipe.tags.kindLegend")}</span>
+      <li key={tag.id} className="flex items-center gap-2 py-2 pr-1.5 pl-4">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 font-semibold break-words hyphens-auto">
+            <TagDot color={tag.kind === "course" ? null : tag.color} />
+            <span className="min-w-0">{tag.name}</span>
+          </p>
+          <p className="text-sm text-fg-muted">{t("recipe.count.recipes", { count: tag.recipeCount ?? 0 })}</p>
+        </div>
         <KindToggle tag={tag} onChange={(kind) => void changeKind(tag, kind)} />
-        <IconButton
+        <ActionMenu
           label={t("recipe.tags.editLabel", { name: tag.name })}
-          icon={<Pencil />}
-          size="sm"
-          onClick={() => setEditing(tag)}
+          title={tag.name}
+          triggerVariant="ghost"
+          items={[
+            {
+              label: t("recipe.tags.editLabel", { name: tag.name }),
+              icon: <Pencil />,
+              onSelect: () => setEditing(tag),
+            },
+            canDelete && {
+              label: t("recipe.tags.deleteLabel", { name: tag.name }),
+              icon: <Trash2 />,
+              variant: "danger" as const,
+              onSelect: () => setPendingDelete(tag),
+            },
+          ]}
         />
-        {canDelete ? (
-          <IconButton
-            label={t("recipe.tags.deleteLabel", { name: tag.name })}
-            icon={<Trash2 />}
-            size="sm"
-            variant="danger"
-            onClick={() => setPendingDelete(tag)}
-          />
-        ) : null}
       </li>
     );
   }
 
   const allTags = tags.data ?? [];
-  // R41: `kind` has no name-matching backfill, so an existing library starts with
-  // every tag `'free'`. Only render the course/free split once somebody has actually
-  // used the toggle below — an empty "Gänge" section over a full "Tags" section would
-  // look broken on every pre-redesign install, not just a new one.
+  // The split only shows once somebody has made a tag a course: an empty "Gänge" over a full "Tags" looks broken.
   const courseTags = allTags.filter((tag) => tag.kind === "course");
   const freeTags = allTags.filter((tag) => tag.kind !== "course");
   const showSplit = courseTags.length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PhoneHeaderRow />
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg">{t("recipe.tags.title")}</h1>
-          <p className="text-sm text-fg-muted">{t("recipe.tags.subtitle")}</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="size-4" />}>
-          {t("recipe.tags.create")}
-        </Button>
-      </header>
+    <div className="flex flex-col gap-4">
+      <ScreenHeader
+        actions={<IconButton label={t("recipe.tags.create")} icon={<Plus />} onClick={() => setCreateOpen(true)} />}
+      />
 
-      {tags.isPending ? (
-        <Card padding="md">
-          <Skeleton lines={4} />
-        </Card>
-      ) : tags.isError ? (
-        <ErrorState error={tags.error} onRetry={() => void tags.refetch()} />
-      ) : allTags.length === 0 ? (
-        <EmptyState
-          icon={<Tags />}
-          title={t("recipe.tags.emptyTitle")}
-          description={t("recipe.tags.emptyDescription")}
-          action={
-            <Button onClick={() => setCreateOpen(true)} fullWidth leftIcon={<Plus className="size-4" />}>
-              {t("recipe.tags.create")}
-            </Button>
-          }
-          secondaryAction={<AppLink to="/recipe">{t("recipe.tags.toRecipeList")}</AppLink>}
-        />
-      ) : (
-        <>
-          <p className="text-sm text-fg-muted">{t("recipe.tags.kindHint")}</p>
-          {showSplit ? (
-            <>
-              <SectionHeader title={t("recipe.tags.sectionCourses")} />
-              <Card padding="none">
-                <ul className="flex flex-col divide-y divide-line">{courseTags.map(renderTagRow)}</ul>
-              </Card>
-              <SectionHeader title={t("recipe.tags.sectionFree")} />
-              <Card padding="none">
-                <ul className="flex flex-col divide-y divide-line">{freeTags.map(renderTagRow)}</ul>
-              </Card>
-            </>
-          ) : (
-            <Card padding="none">
-              <ul className="flex flex-col divide-y divide-line">{freeTags.map(renderTagRow)}</ul>
-            </Card>
-          )}
-        </>
-      )}
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        {tags.isPending ? (
+          <Card padding="md">
+            <Skeleton lines={4} />
+          </Card>
+        ) : tags.isError ? (
+          <ErrorState error={tags.error} onRetry={() => void tags.refetch()} />
+        ) : allTags.length === 0 ? (
+          <EmptyState
+            icon={<Tags />}
+            title={t("recipe.tags.emptyTitle")}
+            description={t("recipe.tags.emptyDescription")}
+            action={
+              <Button onClick={() => setCreateOpen(true)} fullWidth leftIcon={<Plus className="size-4" />}>
+                {t("recipe.tags.create")}
+              </Button>
+            }
+            secondaryAction={<AppLink to="/recipe">{t("recipe.tags.toRecipeList")}</AppLink>}
+          />
+        ) : (
+          <>
+            {showSplit ? (
+              <TagSection title={t("recipe.tags.sectionCourses")}>{courseTags.map(renderTagRow)}</TagSection>
+            ) : null}
+            {freeTags.length > 0 ? (
+              <TagSection title={showSplit ? t("recipe.tags.sectionFree") : undefined}>
+                {freeTags.map(renderTagRow)}
+              </TagSection>
+            ) : null}
+            <p className="px-1 text-sm text-fg-muted">
+              {t("recipe.tags.subtitle")} {t("recipe.tags.kindHint")}
+            </p>
+          </>
+        )}
+      </div>
 
       <TagDialog open={createOpen} onClose={() => setCreateOpen(false)} tag={null} />
       <TagDialog open={editing !== null} onClose={() => setEditing(null)} tag={editing} />
@@ -178,42 +169,45 @@ export default function TagsPage() {
   );
 }
 
+function TagSection({ title, children }: { title: string | undefined; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      {title ? <h2 className="px-1 font-display text-display-md font-bold">{title}</h2> : null}
+      <Card padding="none">
+        <ul className="flex flex-col divide-y divide-line">{children}</ul>
+      </Card>
+    </section>
+  );
+}
+
 /**
- * The course↔free toggle (R41/D5): how an EXISTING library adopts the eyebrow, since
- * the migration's `DEFAULT 'free'` is deliberately the whole backfill (no name-matching
- * guess at somebody else's German content). Two `aria-pressed` pills, same pattern as
- * the colour swatches in `TagDialog` below — never a native `<select>`, which cannot
- * show both states at a glance in a dense settings row.
+ * The course or free toggle: how a library adopts courses, since no migration ever guessed at somebody else's tag names.
+ * Two `aria-pressed` halves of one pill, so both states show at a glance.
  */
 function KindToggle({ tag, onChange }: { tag: Tag; onChange: (kind: TagKind) => void }) {
   const t = useT();
-  const pillClass = (active: boolean) =>
-    cn(
-      "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-      active ? "bg-brand-soft text-brand-soft-fg" : "text-fg-muted hover:text-fg",
-    );
+  const half = (kind: TagKind, label: string) => (
+    <button
+      type="button"
+      aria-pressed={tag.kind === kind}
+      onClick={() => onChange(kind)}
+      className={cn(
+        "min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors duration-150",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        tag.kind === kind ? "bg-brand-soft text-brand-soft-fg" : "text-fg-muted hover:text-fg",
+      )}
+    >
+      {label}
+    </button>
+  );
   return (
     <div
       role="group"
       aria-label={t("recipe.tags.kindToggleLabel", { name: tag.name })}
-      className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface-2 p-0.5"
+      className="flex shrink-0 items-center rounded-full bg-well"
     >
-      <button
-        type="button"
-        aria-pressed={tag.kind === "course"}
-        onClick={() => onChange("course")}
-        className={pillClass(tag.kind === "course")}
-      >
-        {t("recipe.tags.kindCourse")}
-      </button>
-      <button
-        type="button"
-        aria-pressed={tag.kind === "free"}
-        onClick={() => onChange("free")}
-        className={pillClass(tag.kind === "free")}
-      >
-        {t("recipe.tags.kindFree")}
-      </button>
+      {half("course", t("recipe.tags.kindCourse"))}
+      {half("free", t("recipe.tags.kindFree"))}
     </div>
   );
 }
@@ -300,7 +294,7 @@ function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () => void;
               onClick={() => setColor("")}
               aria-pressed={color === ""}
               aria-label={t("recipe.tags.noColorAriaLabel")}
-              className="tap flex items-center justify-center rounded-full border border-line bg-surface-2 px-3 text-sm text-fg-muted"
+              className="tap flex items-center justify-center rounded-full bg-well px-3 text-sm text-fg-muted"
             >
               {color === "" ? <Check aria-hidden="true" className="size-4" /> : null}
               {t("recipe.tags.noColor")}
@@ -313,7 +307,7 @@ function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () => void;
                 aria-pressed={color.toLowerCase() === preset}
                 aria-label={t("recipe.tags.colorAriaLabel", { hex: preset })}
                 style={{ backgroundColor: preset }}
-                className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex size-11 items-center justify-center rounded-full text-on-tone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {color.toLowerCase() === preset ? <Check aria-hidden="true" className="size-5" /> : null}
               </button>
@@ -324,7 +318,7 @@ function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () => void;
             optional
             value={color}
             onChange={(event) => setColor(event.target.value)}
-            placeholder="#e11d48"
+            placeholder="#ffab70"
             error={errors.color}
             disabled={pending}
             autoComplete="off"

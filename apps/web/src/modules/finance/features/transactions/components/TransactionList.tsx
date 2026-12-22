@@ -4,11 +4,8 @@
  * date in must not move under their finger), and the two distinct empty
  * states (`finance.transactions.empty.*` vs `finance.transactions.emptyFiltered.*`).
  *
- * A day is ONE card with a tinted heading strip (weekday, date and the day's
- * sum) and hairline-separated flat rows, not a stack of individually bordered
- * cards. Both the borders and the per-row date were saying the same thing
- * twice; folding them into the day heading is what buys the density, and the
- * heading earns its line back by carrying the day's TOTAL — the number people
+ * A day is ONE card: a quiet heading (weekday, date and the day's sum) over
+ * flat rows, so no row repeats the date. The heading earns its line by carrying the day's TOTAL — the number people
  * actually scan a ledger for (toon-finance 00ea694).
  *
  * The total is the plain sum of `amountCents`, settlements included (see
@@ -107,16 +104,16 @@ export function TransactionList({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {groups.map((group) => {
         const heading = formatDayHeading(group.items[0]?.bookedAt);
         return (
-          <Card key={group.key} as="section" padding="none" aria-label={heading} className="overflow-hidden">
-            <h2 className="eyebrow flex items-center justify-between gap-3 bg-surface-2 px-4 py-2 text-fg-faint">
+          <Card key={group.key} as="section" padding="none" aria-label={heading} className="pt-3 pb-1.5">
+            <h2 className="eyebrow flex items-baseline justify-between gap-3 px-5 text-fg-muted">
               <span className="min-w-0 truncate">{heading}</span>
-              <AmountText cents={group.totalCents} size="sm" className="shrink-0 tracking-normal normal-case" />
+              <AmountText cents={group.totalCents} size="sm" className="shrink-0" />
             </h2>
-            <div className="divide-y divide-line">
+            <div>
               {group.items.map((transaction) => (
                 <TransactionRow
                   key={transaction.id}

@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { formatQuantity, parseDuration, parseNumberToken, type Difficulty, type ParsedRecipe } from "@toon/shared";
 import { formatMinutes } from "@/modules/recipe/lib/format";
+import { IconButton } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { Button, Input, Label, Select, Textarea, readChangeValue } from "../lib/shell";
 import { ConfidenceBadge, ConfidenceReasons } from "./ConfidenceBadge";
@@ -82,7 +84,7 @@ export function ParsedRecipeEditor({ value, onChange, tagSuggestions = [], class
   const stepConfidence = value.confidence.steps;
 
   return (
-    <div className={clsx("space-y-6", className)}>
+    <div className={clsx("space-y-4", className)}>
       <BasicsSection value={value} onChange={onChange} tagSuggestions={tagSuggestions} />
       <IngredientsSection value={value} onChange={onChange} listConfidence={ingredientConfidence} />
       <StepsSection value={value} onChange={onChange} listConfidence={stepConfidence} />
@@ -95,15 +97,7 @@ export function ParsedRecipeEditor({ value, onChange, tagSuggestions = [], class
 /* small field helpers                                                         */
 /* -------------------------------------------------------------------------- */
 
-/**
- * `Card` (padding="md" -> `rounded-card border border-line bg-surface p-4`) shaped
- * by hand rather than composed from `components/ui/CardHeader`: that primitive
- * takes one title and one action, and every section here needs a title PLUS a
- * confidence badge PLUS a row of ghost-button actions all sharing the header line.
- * The heading itself still takes `CardHeader`'s own step — `font-display
- * text-display-sm font-medium` — so the four panes read as one family with every
- * other card heading in the app.
- */
+/** Not `Card` with `CardHeader`: a section has a title PLUS a confidence badge PLUS a row of actions. */
 function SectionCard({
   title,
   hint,
@@ -118,19 +112,19 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-line bg-surface p-4">
+    <section className="on-surface rounded-card bg-surface p-4 sm:p-5">
       <header className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 className="font-display text-display-sm font-medium text-fg">{title}</h3>
+        <h2 className="font-display text-display-md font-bold">{title}</h2>
         {badge}
-        {actions !== undefined ? <div className="ml-auto flex flex-wrap gap-1">{actions}</div> : null}
+        {actions !== undefined ? <div className="-mx-1 flex w-full flex-wrap gap-1">{actions}</div> : null}
       </header>
-      {hint !== undefined ? <p className="mb-3 text-xs text-fg-muted">{hint}</p> : null}
+      {hint !== undefined ? <p className="mb-3 text-sm text-fg-muted">{hint}</p> : null}
       {children}
     </section>
   );
 }
 
-/** Tiny ghost button used for the many row actions. */
+/** One of a row's many actions; they wrap on a narrow phone, so each keeps the full target. */
 function RowAction({
   label,
   onClick,
@@ -145,19 +139,13 @@ function RowAction({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
+    <IconButton
+      label={label}
+      icon={children}
       onClick={onClick}
       disabled={disabled}
-      title={label}
-      aria-label={label}
-      className={clsx(
-        "rounded-md p-1.5 transition disabled:cursor-not-allowed disabled:opacity-30",
-        danger ? "text-danger hover:bg-danger-soft" : "text-fg-muted hover:bg-surface-2 hover:text-fg",
-      )}
-    >
-      {children}
-    </button>
+      className={cn("max-sm:w-full!", danger ? "text-danger" : "text-fg-muted")}
+    />
   );
 }
 
@@ -229,7 +217,7 @@ function MinutesField({
 
   return (
     <div className="space-y-1">
-      <Label htmlFor={id} className="text-xs font-medium text-fg-muted">
+      <Label htmlFor={id} className="text-sm font-semibold text-fg-muted">
         {label}
       </Label>
       <Input
@@ -244,9 +232,7 @@ function MinutesField({
           onCommit(trimmed.length === 0 ? undefined : parseDuration(trimmed));
         }}
       />
-      {typeof value === "number" && value > 0 ? (
-        <p className="text-[11px] text-fg-muted">{formatMinutes(value)}</p>
-      ) : null}
+      {typeof value === "number" && value > 0 ? <p className="text-sm text-fg-muted">{formatMinutes(value)}</p> : null}
     </div>
   );
 }
@@ -281,7 +267,7 @@ function BasicsSection({
       <div className="space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Label htmlFor="import-title" className="text-xs font-medium text-fg-muted">
+            <Label htmlFor="import-title" className="text-sm font-semibold text-fg-muted">
               {t("recipe.import.editor.title.label")}
             </Label>
             {titleNeedsCheck ? <ConfidenceBadge value={value.confidence.title} /> : null}
@@ -296,7 +282,7 @@ function BasicsSection({
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor="import-description" className="text-xs font-medium text-fg-muted">
+          <Label htmlFor="import-description" className="text-sm font-semibold text-fg-muted">
             {t("recipe.import.editor.description.label")}
           </Label>
           <Textarea
@@ -308,10 +294,10 @@ function BasicsSection({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[26rem]:grid-cols-2">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Label htmlFor="import-servings" className="text-xs font-medium text-fg-muted">
+              <Label htmlFor="import-servings" className="text-sm font-semibold text-fg-muted">
                 {t("recipe.import.editor.servings.label")}
               </Label>
               {servingsNeedsCheck ? <ConfidenceBadge value={value.confidence.servings} /> : null}
@@ -334,7 +320,7 @@ function BasicsSection({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="import-servings-unit" className="text-xs font-medium text-fg-muted">
+            <Label htmlFor="import-servings-unit" className="text-sm font-semibold text-fg-muted">
               {t("recipe.import.editor.servingsUnit.label")}
             </Label>
             <Input
@@ -359,7 +345,7 @@ function BasicsSection({
 
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <span className="text-xs font-medium text-fg-muted">{t("recipe.import.editor.times.label")}</span>
+            <span className="text-sm font-semibold text-fg-muted">{t("recipe.import.editor.times.label")}</span>
             {timesNeedCheck ? <ConfidenceBadge value={value.confidence.times} /> : null}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -386,7 +372,7 @@ function BasicsSection({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="import-difficulty" className="text-xs font-medium text-fg-muted">
+            <Label htmlFor="import-difficulty" className="text-sm font-semibold text-fg-muted">
               {t("recipe.import.editor.difficulty.label")}
             </Label>
             <Select
@@ -400,7 +386,7 @@ function BasicsSection({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="import-source" className="text-xs font-medium text-fg-muted">
+            <Label htmlFor="import-source" className="text-sm font-semibold text-fg-muted">
               {t("recipe.import.editor.source.label")}
             </Label>
             <Input
@@ -413,22 +399,22 @@ function BasicsSection({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="import-tags" className="text-xs font-medium text-fg-muted">
+          <Label htmlFor="import-tags" className="text-sm font-semibold text-fg-muted">
             {t("recipe.import.editor.tags.label")}
           </Label>
           {value.tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-2">
               {value.tags.map((tag) => (
                 <li key={tag}>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 py-1 pl-2.5 pr-1 text-xs text-fg">
+                  <span className="inline-flex min-h-11 items-center rounded-full bg-tone-soft pl-4 text-control font-semibold text-tone-soft-fg">
                     {tag}
                     <button
                       type="button"
                       onClick={() => onChange(removeTag(value, tag))}
                       aria-label={t("recipe.import.editor.tags.remove", { tag })}
-                      className="rounded-full p-0.5 hover:bg-surface-2"
+                      className="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      <X aria-hidden className="h-3 w-3" />
+                      <X aria-hidden className="size-4.5" />
                     </button>
                   </span>
                 </li>
@@ -450,9 +436,14 @@ function BasicsSection({
                 }
               }}
             />
-            <Button type="button" variant="secondary" onClick={commitTag} disabled={tagDraft.trim().length === 0}>
-              <Plus aria-hidden className="h-4 w-4" />
-            </Button>
+            <IconButton
+              label={t("recipe.import.editor.tags.add")}
+              icon={<Plus />}
+              variant="surface"
+              onClick={commitTag}
+              disabled={tagDraft.trim().length === 0}
+              className="size-12! shrink-0"
+            />
           </div>
           <datalist id="import-tag-suggestions">
             {tagSuggestions.map((tag) => (
@@ -507,23 +498,41 @@ function IngredientsSection({
       }
       actions={
         <>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange(reparseAllIngredients(value))}>
-            <RefreshCw aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => onChange(reparseAllIngredients(value))}
+            leftIcon={<RefreshCw aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.ingredients.reparseAll")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setPasteOpen((open) => !open)}>
-            <ClipboardPaste aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => setPasteOpen((open) => !open)}
+            leftIcon={<ClipboardPaste aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.pasteText")}
           </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={() => onChange(addIngredient(value))}>
-            <Plus aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => onChange(addIngredient(value))}
+            leftIcon={<Plus aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.ingredients.addRow")}
           </Button>
         </>
       }
     >
       {pasteOpen ? (
-        <div className="mb-4 space-y-2 rounded-lg bg-surface-2 p-3">
+        <div className="mb-4 space-y-3 rounded-xl bg-well p-3 [--well:var(--line)]">
           <Textarea
             rows={5}
             value={pasteText}
@@ -550,7 +559,7 @@ function IngredientsSection({
       ) : null}
 
       {value.ingredients.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-muted">
+        <p className="rounded-xl bg-well p-5 text-center text-sm text-fg-muted">
           {t("recipe.import.editor.ingredients.empty")}
         </p>
       ) : (
@@ -572,14 +581,14 @@ function IngredientsSection({
                 ) : null}
                 <div
                   className={clsx(
-                    "rounded-lg border p-2",
-                    check.needsCheck ? "border-warning/40 bg-warning-soft/60" : "border-line",
+                    "rounded-xl p-2.5",
+                    check.needsCheck ? "bg-warning-soft [--well:var(--surface)]" : "tile",
                   )}
                 >
                   {/* minmax(0,1fr), not 1fr: a plain `1fr` track keeps its automatic
                       minimum, so the name field's intrinsic width would widen the row
                       past the viewport on a phone. */}
-                  <div className="grid grid-cols-[4rem_4.5rem_minmax(0,1fr)] gap-2">
+                  <div className="grid grid-cols-[4rem_5rem_minmax(0,1fr)] gap-1.5 [&_input]:px-3!">
                     <QuantityField
                       ariaLabel={t("recipe.import.editor.ingredients.quantity.ariaLabel", { index: index + 1 })}
                       placeholder={t("recipe.import.editor.ingredients.quantity.placeholder")}
@@ -628,7 +637,7 @@ function IngredientsSection({
                         }
                       />
                       <div className="space-y-1">
-                        <Label className="text-[11px] font-medium text-fg-muted">
+                        <Label className="text-sm font-semibold text-fg-muted">
                           {t("recipe.import.editor.ingredients.raw.label")}
                         </Label>
                         <div className="flex gap-2">
@@ -636,7 +645,7 @@ function IngredientsSection({
                             value={ingredient.raw ?? ""}
                             containerClassName="flex-1"
                             aria-label={t("recipe.import.editor.ingredients.raw.ariaLabel", { index: index + 1 })}
-                            className="font-mono text-[13px]"
+                            className="font-mono"
                             onChange={(event) =>
                               onChange(updateIngredient(value, index, { raw: readChangeValue(event) }))
                             }
@@ -644,63 +653,65 @@ function IngredientsSection({
                           <Button
                             type="button"
                             variant="secondary"
-                            size="sm"
+                            className="shrink-0"
                             onClick={() => onChange(reparseIngredient(value, index))}
                             title={t("recipe.import.editor.ingredients.raw.reparse")}
                           >
-                            <RefreshCw aria-hidden className="h-4 w-4" />
+                            <RefreshCw aria-hidden className="size-5" />
                           </Button>
                         </div>
                       </div>
                     </div>
                   ) : null}
 
-                  <div className="mt-1.5 flex items-center gap-0.5">
+                  <div className="-mx-1.5 mt-1 grid grid-cols-7 items-center sm:flex">
                     <RowAction
                       label={t("recipe.import.editor.row.up")}
                       onClick={() => onChange(moveIngredient(value, index, index - 1))}
                       disabled={index === 0}
                     >
-                      <ChevronUp aria-hidden className="h-4 w-4" />
+                      <ChevronUp aria-hidden />
                     </RowAction>
                     <RowAction
                       label={t("recipe.import.editor.row.down")}
                       onClick={() => onChange(moveIngredient(value, index, index + 1))}
                       disabled={index === value.ingredients.length - 1}
                     >
-                      <ChevronDown aria-hidden className="h-4 w-4" />
+                      <ChevronDown aria-hidden />
                     </RowAction>
                     <RowAction
                       label={t("recipe.import.editor.ingredients.row.reparse")}
                       onClick={() => onChange(reparseIngredient(value, index))}
                     >
-                      <RefreshCw aria-hidden className="h-4 w-4" />
+                      <RefreshCw aria-hidden />
                     </RowAction>
                     <RowAction
                       label={t("recipe.import.editor.ingredients.row.split")}
                       onClick={() => onChange(splitIngredient(value, index))}
                       disabled={!canSplitIngredient(ingredient)}
                     >
-                      <Split aria-hidden className="h-4 w-4" />
+                      <Split aria-hidden />
                     </RowAction>
                     <RowAction
                       label={t("recipe.import.editor.ingredients.row.toStep")}
                       onClick={() => onChange(ingredientToStep(value, index))}
                     >
-                      <ArrowRightLeft aria-hidden className="h-4 w-4" />
+                      <ArrowRightLeft aria-hidden />
                     </RowAction>
                     <RowAction label={t("recipe.import.editor.row.editDetails")} onClick={() => toggleExpanded(index)}>
-                      <Pencil aria-hidden className="h-4 w-4" />
+                      <Pencil aria-hidden />
                     </RowAction>
                     <RowAction
                       label={t("recipe.import.editor.row.delete")}
                       danger
                       onClick={() => onChange(removeIngredient(value, index))}
                     >
-                      <Trash2 aria-hidden className="h-4 w-4" />
+                      <Trash2 aria-hidden />
                     </RowAction>
                     {!isExpanded && (ingredient.note ?? "").length > 0 ? (
-                      <span className="ml-1 truncate text-[11px] text-fg-muted">{ingredient.note}</span>
+                      <span className="col-span-full ml-1.5 min-w-0 truncate text-sm text-fg-muted">
+                        {ingredient.note}
+                      </span>
                     ) : null}
                   </div>
 
@@ -754,23 +765,41 @@ function StepsSection({
       }
       actions={
         <>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange(reparseAllSteps(value))}>
-            <RefreshCw aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => onChange(reparseAllSteps(value))}
+            leftIcon={<RefreshCw aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.steps.resplit")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setPasteOpen((open) => !open)}>
-            <ClipboardPaste aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => setPasteOpen((open) => !open)}
+            leftIcon={<ClipboardPaste aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.pasteText")}
           </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={() => onChange(addStep(value))}>
-            <Plus aria-hidden className="mr-1 h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="min-h-11 px-3.5!"
+            onClick={() => onChange(addStep(value))}
+            leftIcon={<Plus aria-hidden className="size-4.5" />}
+          >
             {t("recipe.import.editor.steps.addStep")}
           </Button>
         </>
       }
     >
       {pasteOpen ? (
-        <div className="mb-4 space-y-2 rounded-lg bg-surface-2 p-3">
+        <div className="mb-4 space-y-3 rounded-xl bg-well p-3 [--well:var(--line)]">
           <Textarea
             rows={6}
             value={pasteText}
@@ -797,7 +826,7 @@ function StepsSection({
       ) : null}
 
       {value.steps.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-muted">
+        <p className="rounded-xl bg-well p-5 text-center text-sm text-fg-muted">
           {t("recipe.import.editor.steps.empty")}
         </p>
       ) : (
@@ -819,12 +848,12 @@ function StepsSection({
                 ) : null}
                 <div
                   className={clsx(
-                    "rounded-lg border p-2",
-                    check.needsCheck ? "border-warning/40 bg-warning-soft/60" : "border-line",
+                    "rounded-xl p-2.5",
+                    check.needsCheck ? "bg-warning-soft [--well:var(--surface)]" : "tile",
                   )}
                 >
                   <div className="flex gap-2">
-                    <span className="mt-2 w-5 shrink-0 text-right text-xs font-semibold tabular-nums text-fg-subtle">
+                    <span className="mt-3 w-5 shrink-0 text-right text-sm font-bold tabular-nums text-fg-muted">
                       {index + 1}.
                     </span>
                     <div className="min-w-0 flex-1">
@@ -844,33 +873,33 @@ function StepsSection({
                           onChange={(event) => onChange(updateStep(value, index, { section: readChangeValue(event) }))}
                         />
                       ) : null}
-                      <div className="mt-1.5 flex items-center gap-0.5">
+                      <div className="mt-1 -ml-1.5 grid grid-cols-6 items-center sm:flex">
                         <RowAction
                           label={t("recipe.import.editor.row.up")}
                           onClick={() => onChange(moveStep(value, index, index - 1))}
                           disabled={index === 0}
                         >
-                          <ChevronUp aria-hidden className="h-4 w-4" />
+                          <ChevronUp aria-hidden />
                         </RowAction>
                         <RowAction
                           label={t("recipe.import.editor.row.down")}
                           onClick={() => onChange(moveStep(value, index, index + 1))}
                           disabled={index === value.steps.length - 1}
                         >
-                          <ChevronDown aria-hidden className="h-4 w-4" />
+                          <ChevronDown aria-hidden />
                         </RowAction>
                         <RowAction
                           label={t("recipe.import.editor.steps.row.split")}
                           onClick={() => onChange(splitStep(value, index))}
                           disabled={!canSplitStep(step)}
                         >
-                          <Split aria-hidden className="h-4 w-4" />
+                          <Split aria-hidden />
                         </RowAction>
                         <RowAction
                           label={t("recipe.import.editor.steps.row.toIngredient")}
                           onClick={() => onChange(stepToIngredient(value, index))}
                         >
-                          <ListPlus aria-hidden className="h-4 w-4" />
+                          <ListPlus aria-hidden />
                         </RowAction>
                         <RowAction
                           label={t("recipe.import.editor.steps.row.editSection")}
@@ -883,14 +912,14 @@ function StepsSection({
                             })
                           }
                         >
-                          <Pencil aria-hidden className="h-4 w-4" />
+                          <Pencil aria-hidden />
                         </RowAction>
                         <RowAction
                           label={t("recipe.import.editor.steps.row.delete")}
                           danger
                           onClick={() => onChange(removeStep(value, index))}
                         >
-                          <Trash2 aria-hidden className="h-4 w-4" />
+                          <Trash2 aria-hidden />
                         </RowAction>
                       </div>
                       {check.needsCheck ? <ConfidenceReasons reasons={check.reasons} className="mt-1" /> : null}

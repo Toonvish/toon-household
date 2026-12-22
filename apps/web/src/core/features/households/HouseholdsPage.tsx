@@ -6,9 +6,21 @@
 import { useState } from "react";
 import { Check, Plus, Users } from "lucide-react";
 import { CreateHouseholdRequestSchema } from "@toon/shared";
-import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Input, Skeleton, Textarea } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  Input,
+  Skeleton,
+  Textarea,
+  buttonClasses,
+} from "@/components/ui";
 import { useToast } from "@/components/ui";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { useT } from "@/lib/i18n";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
 import { useActiveHousehold } from "@/lib/session";
@@ -23,19 +35,20 @@ export default function HouseholdsPage() {
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PhoneHeaderRow />
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
-            {t("household.list.title")}
-          </h1>
-          <p className="text-sm text-fg-muted">{t("household.list.subtitle")}</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="size-4" />}>
-          {t("household.list.create")}
-        </Button>
-      </header>
+    <div className="flex flex-col gap-4 pb-4">
+      <ScreenHeader
+        title={t("household.list.title")}
+        description={t("household.list.subtitle")}
+        back={{ to: "/modules", label: t("home.modules.title") }}
+        actions={
+          <IconButton
+            label={t("household.list.create")}
+            icon={<Plus />}
+            variant="surface"
+            onClick={() => setCreateOpen(true)}
+          />
+        }
+      />
 
       {households.isPending ? (
         <ul className="flex flex-col gap-3">
@@ -62,19 +75,19 @@ export default function HouseholdsPage() {
           }
         />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2">
           {(households.data ?? []).map((household) => {
             const isActive = household.id === householdId;
             return (
               <li key={household.id}>
-                <Card padding="md" className="flex flex-col gap-3">
+                <Card padding="md" className="flex h-full flex-col justify-between gap-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <AppLink
                           to="/households/$householdId"
                           params={{ householdId: household.id }}
-                          className="truncate font-display text-display-sm font-medium text-fg hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          className="truncate font-display text-display-md font-bold text-fg hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                           {household.name}
                         </AppLink>
@@ -102,10 +115,12 @@ export default function HouseholdsPage() {
                         {t("household.list.activate")}
                       </Button>
                     ) : null}
-                    <AppLink to="/households/$householdId" params={{ householdId: household.id }}>
-                      <Button variant="ghost" size="sm">
-                        {t("household.list.manage")}
-                      </Button>
+                    <AppLink
+                      to="/households/$householdId"
+                      params={{ householdId: household.id }}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      {t("household.list.manage")}
                     </AppLink>
                   </div>
                 </Card>

@@ -2,8 +2,6 @@ import type { LocaleCatalog } from "@toon/shared";
 import type { CalendarCarsCatalog } from "./cars.de.ts";
 
 export const calendarCarsEn: LocaleCatalog<CalendarCarsCatalog> = {
-  "calendar.cars.title": "Cars",
-  "calendar.cars.description": "Who needs the car when?",
   "calendar.cars.add.label": "New car",
   "calendar.cars.add.placeholder": "e.g. family car",
   "calendar.cars.add.submit": "Add",
@@ -12,7 +10,8 @@ export const calendarCarsEn: LocaleCatalog<CalendarCarsCatalog> = {
   "calendar.cars.toast.deleted": "Car deleted.",
   "calendar.cars.empty.title": "No car yet",
   "calendar.cars.empty.description": "Add your car, then you can book it.",
-  "calendar.cars.book": "Book the car",
+  "calendar.cars.book": "Book",
+  "calendar.cars.menu": "Actions for {name}",
   "calendar.cars.rename": "Rename",
   "calendar.cars.renameTitle": "Rename car",
   "calendar.cars.archive": "Archive",

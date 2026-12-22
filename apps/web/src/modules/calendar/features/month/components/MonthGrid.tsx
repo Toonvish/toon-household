@@ -1,18 +1,25 @@
 import { CALENDAR_WEEKDAYS, type CalendarOccurrence } from "@toon/shared";
+import { Car, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { entryTitle, formatLongDate, wasteListLabel, weekdayShortName } from "@/modules/calendar/lib/format";
 import { agendaRows, isWeekend, occurrencesOn, type AgendaRow } from "@/modules/calendar/lib/group";
-import { occurrencePeople, personColorClass, wasteColorClass, type MemberMap } from "@/modules/calendar/lib/people";
+import {
+  occurrencePeople,
+  personColorClass,
+  wasteColorClass,
+  wasteTextClass,
+  type MemberMap,
+} from "@/modules/calendar/lib/people";
 
-/** At most this many dots (phone) or chips (desktop) per day; the rest is "+N weitere". */
+/** At most this many dots (phone) or lines (from `md`) per day; the rest is "+N weitere". */
 const PER_DAY = 3;
 
 /**
- * The month grid (design §4.3): seven columns, Monday first, whole ISO weeks. Every cell is ONE button that selects
- * its day: the day number, up to three dots on phones (person colour, waste colour, a car in `--fg-muted`), up to
- * three chips with a colour bar from `lg` and "+N weitere". Today is ringed in `--brand`, the selected day filled
- * `--brand-soft`, weekends sit on `--bg-sunken`, days of the neighbouring months are faint.
+ * The month grid (ADR 0020): seven columns, Monday first, whole ISO weeks. Every tile is ONE button that selects its
+ * day: the day number, then up to three dots on phones, or up to three short lines and "+N weitere" from `md`. Today
+ * is filled in the module's colour, the selected day has a ring, days of the neighbouring months have no tile.
  */
 export function MonthGrid({
   month,
@@ -34,17 +41,18 @@ export function MonthGrid({
   const t = useT();
   return (
     <div className="min-w-0">
-      <div aria-hidden="true" className="grid grid-cols-7 gap-1 pb-1">
+      <div aria-hidden="true" className="grid grid-cols-7 gap-1 pb-1.5 md:gap-1.5">
         {CALENDAR_WEEKDAYS.map((code) => (
-          <span key={code} className="eyebrow text-center text-fg-faint">
+          <span key={code} className="eyebrow text-center text-fg-muted">
             {weekdayShortName(code)}
           </span>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1 md:gap-1.5">
         {days.map((date) => {
           const rows = agendaRows(occurrencesOn(items, date));
           const inMonth = date.startsWith(month);
+          const isToday = date === today;
           const isSelected = date === selected;
           return (
             <button
@@ -53,34 +61,39 @@ export function MonthGrid({
               onClick={() => onSelect(date)}
               aria-pressed={isSelected}
               aria-label={t("calendar.monthView.dayLabel", { date: formatLongDate(date), count: rows.length })}
+              aria-current={isToday ? "date" : undefined}
               className={cn(
-                "flex min-h-14 min-w-0 flex-col items-stretch gap-1 overflow-hidden rounded-control p-1 text-left lg:min-h-28 lg:p-1.5",
+                "flex min-h-15 min-w-0 flex-col items-stretch gap-1 overflow-hidden rounded-control p-2 text-left transition-colors duration-150 md:min-h-27",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                isSelected ? "bg-brand-soft" : isWeekend(date) ? "bg-bg-sunken" : "bg-surface",
-                date === today && "ring-2 ring-brand",
+                isToday ? "bg-tone text-on-tone" : inMonth ? "bg-surface hover:bg-surface-2" : "hover:bg-surface",
+                isSelected && "ring-2 ring-brand ring-offset-2 ring-offset-bg",
               )}
             >
               <span
                 className={cn(
-                  "text-sm tabular-nums",
-                  date === today ? "font-bold text-brand" : inMonth ? "font-medium text-fg" : "text-fg-faint",
+                  "text-base leading-none font-bold tabular-nums",
+                  isToday ? undefined : !inMonth ? "text-fg-faint" : isWeekend(date) ? "text-fg-muted" : "text-fg",
                 )}
               >
                 {Number(date.slice(8, 10))}
               </span>
-              <span className="flex flex-wrap gap-1 lg:hidden">
+              <span className="flex flex-wrap gap-1 md:hidden">
                 {dotClasses(rows, members)
                   .slice(0, PER_DAY)
                   .map((dot, index) => (
-                    <span key={`${dot}-${index}`} aria-hidden="true" className={cn("size-2 rounded-full", dot)} />
+                    <span
+                      key={`${dot}-${index}`}
+                      aria-hidden="true"
+                      className={cn("size-2 rounded-full", isToday ? "bg-current" : dot)}
+                    />
                   ))}
               </span>
-              <span className="hidden min-w-0 flex-col gap-0.5 lg:flex">
+              <span className="hidden min-w-0 flex-col gap-0.5 md:flex">
                 {rows.slice(0, PER_DAY).map((row) => (
-                  <DayChip key={row.key} row={row} members={members} />
+                  <DayLine key={row.key} row={row} members={members} plain={isToday} />
                 ))}
                 {rows.length > PER_DAY ? (
-                  <span className="truncate text-xs text-fg-muted">
+                  <span className="truncate text-xs opacity-80">
                     {t("calendar.monthView.more", { count: rows.length - PER_DAY })}
                   </span>
                 ) : null}
@@ -93,7 +106,7 @@ export function MonthGrid({
   );
 }
 
-/** The colour of one row's marker: the first person, the waste type, or a car's muted grey. */
+/** The colour of one row's marker: the first person, the waste type, a car's muted grey, or the module's for all. */
 function rowColor(row: AgendaRow, members: MemberMap): string {
   if (row.type === "waste") {
     const category = row.occurrences[0]?.category;
@@ -101,7 +114,7 @@ function rowColor(row: AgendaRow, members: MemberMap): string {
   }
   if (row.occurrence.kind === "car") return "bg-fg-muted";
   const first = occurrencePeople(row.occurrence)[0];
-  return first === undefined ? "bg-brand" : personColorClass(members.get(first)?.colorIndex ?? 1);
+  return first === undefined ? "bg-tone" : personColorClass(members.get(first)?.colorIndex ?? 1);
 }
 
 /** One dot per row, a merged waste row giving one dot per type. */
@@ -113,21 +126,39 @@ function dotClasses(rows: ReadonlyArray<AgendaRow>, members: MemberMap): string[
   );
 }
 
-function DayChip({ row, members }: { row: AgendaRow; members: MemberMap }) {
-  const label =
-    row.type === "waste"
-      ? wasteListLabel(
-          row.occurrences.flatMap((o) => (o.category ? [{ category: o.category, detail: o.categoryDetail }] : [])),
-        )
-      : entryTitle(row.occurrence);
-  const time = row.type === "occurrence" && !row.occurrence.allDay ? row.occurrence.startTime : null;
+/** One entry in a tile: its marker and its title. `plain` on today's filled tile, where the colours would drown. */
+function DayLine({ row, members, plain }: { row: AgendaRow; members: MemberMap; plain: boolean }) {
+  if (row.type === "waste") {
+    const pickups = row.occurrences.flatMap((o) =>
+      o.category ? [{ id: o.id, category: o.category, detail: o.categoryDetail }] : [],
+    );
+    return (
+      <Line label={wasteListLabel(pickups)}>
+        {pickups.map(({ id, category }) => (
+          <Trash2 key={id} aria-hidden="true" className={cn("size-3.5 shrink-0", !plain && wasteTextClass(category))} />
+        ))}
+      </Line>
+    );
+  }
   return (
-    <span className="flex min-w-0 items-stretch gap-1 rounded-sm bg-surface-2 text-xs text-fg">
-      <span aria-hidden="true" className={cn("w-0.75 shrink-0 rounded-l-sm", rowColor(row, members))} />
-      <span className="min-w-0 truncate py-0.5 pr-1">
-        {time !== null ? <span className="tabular-nums text-fg-muted">{time} </span> : null}
-        {label}
-      </span>
+    <Line label={entryTitle(row.occurrence)}>
+      {row.occurrence.kind === "car" ? (
+        <Car aria-hidden="true" className="size-3.5 shrink-0" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn("mx-0.75 size-2 shrink-0 rounded-full", plain ? "bg-current" : rowColor(row, members))}
+        />
+      )}
+    </Line>
+  );
+}
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1 text-xs font-medium">
+      {children}
+      <span className="min-w-0 truncate">{label}</span>
     </span>
   );
 }

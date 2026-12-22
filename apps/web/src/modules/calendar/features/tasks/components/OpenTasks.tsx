@@ -9,7 +9,7 @@ import type { MemberMap } from "@/modules/calendar/lib/people";
 import type { OccurrenceStatusChange } from "@/modules/calendar/lib/queries";
 
 /**
- * Aufgaben "Offen" (design §4.4): the open task occurrences from a week back to a week ahead, by day, each with its
+ * Aufgaben "Offen": the open task occurrences from a week back to a week ahead, by day, each with its
  * checkbox and its person for that day (the rotation's pick). Today's done ones stay, so a tick can be taken back.
  */
 export function OpenTasks({
@@ -39,17 +39,17 @@ export function OpenTasks({
   );
   const days = groupByDay(open, from, to);
   return (
-    <section aria-labelledby="calendar-tasks-open" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-tasks-open" className="font-display text-display-md font-medium text-fg">
+    <section aria-labelledby="calendar-tasks-open" className="flex min-w-0 flex-col gap-4">
+      <h2 id="calendar-tasks-open" className="sr-only">
         {t("calendar.tasks.open")}
       </h2>
       {days.length === 0 ? (
         <EmptyState icon={<CheckCircle2 />} title={t("calendar.tasks.openEmpty")} />
       ) : (
         days.map((day) => (
-          <div key={day.date} className="flex flex-col gap-1">
+          <div key={day.date} className="flex flex-col gap-2.5">
             <DayHeading date={day.date} today={today} className={day.date < today ? "text-danger" : undefined} />
-            <ul className="flex flex-col divide-y divide-line">
+            <ul className="flex flex-col gap-1.5">
               {day.rows.map((row) => (
                 <OccurrenceRow
                   key={row.key}

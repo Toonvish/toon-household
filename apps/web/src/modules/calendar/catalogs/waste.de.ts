@@ -11,10 +11,6 @@ export const calendarWasteDe = {
   "calendar.waste.type.waste_paper": "Papiertonne",
   "calendar.waste.type.waste_tree": "Tannenbaum",
   "calendar.waste.withCleaning": "{label} + Reinigung",
-  "calendar.waste.tonight": "Heute Abend rausstellen",
-
-  "calendar.waste.title": "Müllabfuhr",
-  "calendar.waste.description": "Die Abholtermine der Stadt Hattingen für euren Bezirk, direkt im Kalender.",
 
   "calendar.waste.settings.title": "Einstellungen",
   "calendar.waste.settings.provider": "Anbieter",
@@ -36,7 +32,6 @@ export const calendarWasteDe = {
     "Importiere den Abfallkalender der Stadt Hattingen: Bezirk wählen, fertig. Die Abholtermine stehen dann im Kalender.",
 
   "calendar.waste.import.open": "Abfallkalender importieren",
-  "calendar.waste.import.action": "Importieren",
   "calendar.waste.import.title": "Abfallkalender importieren",
   "calendar.waste.import.source": "Quelle",
   "calendar.waste.import.sourceUrl": "Website der Stadt",

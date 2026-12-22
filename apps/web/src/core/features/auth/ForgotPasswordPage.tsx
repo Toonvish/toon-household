@@ -50,7 +50,7 @@ export function ForgotPasswordPage() {
         title={t("auth.forgotPassword.sent.title")}
         description={t("auth.forgotPassword.sent.description")}
         footer={
-          <Link to="/login" className="font-semibold text-brand underline-offset-2 hover:underline">
+          <Link to="/login" className="font-semibold text-brand-text underline-offset-2 hover:underline">
             {t("auth.common.backToLoginLink")}
           </Link>
         }
@@ -81,7 +81,7 @@ export function ForgotPasswordPage() {
       footer={
         <>
           {t("auth.forgotPassword.rememberedPrompt")}{" "}
-          <Link to="/login" className="font-semibold text-brand underline-offset-2 hover:underline">
+          <Link to="/login" className="font-semibold text-brand-text underline-offset-2 hover:underline">
             {t("auth.common.loginLink")}
           </Link>
         </>

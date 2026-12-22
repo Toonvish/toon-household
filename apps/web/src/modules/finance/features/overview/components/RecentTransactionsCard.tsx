@@ -1,14 +1,12 @@
 import { AppLink } from "@/lib/nav";
-import type { TransactionResponse } from "@toon/shared";
+import type { CategoryResponse, TransactionResponse } from "@toon/shared";
 import { AmountText } from "@/modules/finance/components/AmountText";
 import { OriginBadge } from "@/modules/finance/components/KindBadge";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { formatDate } from "@/modules/finance/lib/format";
+import { formatDayMonth } from "@/modules/finance/lib/format";
 import { useT } from "@/lib/i18n";
-import { List } from "lucide-react";
 
 /**
  * The last 5 bookings, compact. Deliberately its OWN row markup, not
@@ -18,31 +16,30 @@ import { List } from "lucide-react";
  */
 export function RecentTransactionsCard({
   items,
+  categories,
   isLoading,
   isError,
   onRetry,
 }: {
   items: readonly TransactionResponse[];
+  categories: readonly CategoryResponse[];
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
 }) {
   const t = useT();
+  const categoryLabels = new Map(categories.map((category) => [category.id, category.label]));
 
   return (
-    <Card className="flex flex-col gap-3">
-      <CardHeader title={t("finance.balance.recent.title")} />
+    <Card className="flex flex-col">
+      <CardHeader title={t("finance.balance.recent.title")} className="mb-1" />
 
       {isLoading ? (
         <SkeletonList count={5} />
       ) : isError ? (
         <ErrorState inline onRetry={onRetry} />
       ) : items.length === 0 ? (
-        <EmptyState
-          icon={<List />}
-          title={t("finance.transactions.empty.title")}
-          description={t("finance.transactions.empty.description")}
-        />
+        <p className="py-2 text-sm text-fg-muted">{t("finance.transactions.empty.description")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {items.map((transaction) => (
@@ -50,26 +47,36 @@ export function RecentTransactionsCard({
               <AppLink
                 to="/finance/transactions/$transactionId"
                 params={{ transactionId: transaction.id }}
-                className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                className="flex min-h-15 items-center gap-3 py-2"
               >
-                <div className="min-w-0 flex-1">
-                  <p className="block truncate text-sm font-medium text-fg">{transaction.description}</p>
-                  <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-fg-muted">
-                    <span>
-                      {transaction.dateSource === "estimated" ? "~" : ""}
-                      {formatDate(transaction.bookedAt)}
-                    </span>
-                    {transaction.origin !== "manual" ? <OriginBadge origin={transaction.origin} /> : null}
-                  </p>
-                </div>
-                <AmountText cents={transaction.amountCents} size="sm" className="shrink-0" />
+                <span className="w-14 shrink-0 text-sm whitespace-nowrap text-fg-muted">
+                  {transaction.dateSource === "estimated" ? "~" : ""}
+                  {formatDayMonth(transaction.bookedAt)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-item font-semibold text-fg">{transaction.description}</span>
+                  <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-fg-muted">
+                    {transaction.origin !== "manual" ? (
+                      <OriginBadge origin={transaction.origin} />
+                    ) : (
+                      <span className="truncate">
+                        {(transaction.categoryId && categoryLabels.get(transaction.categoryId)) ||
+                          t("finance.balance.byCategory.none")}
+                      </span>
+                    )}
+                  </span>
+                </span>
+                <AmountText cents={transaction.amountCents} className="shrink-0" />
               </AppLink>
             </li>
           ))}
         </ul>
       )}
 
-      <AppLink to="/finance/transactions" className="text-sm font-medium text-brand hover:underline">
+      <AppLink
+        to="/finance/transactions"
+        className="-mb-2 inline-flex min-h-11 items-center self-start text-control font-semibold text-brand-text hover:underline"
+      >
         {t("finance.balance.recent.all")}
       </AppLink>
     </Card>

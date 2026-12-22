@@ -8,28 +8,26 @@
  * registered router tree stays strict (decision 10), and so the catalog objects keep their
  * literal keys (H gotcha "`MessageKey` must stay a literal union").
  *
- * STATIC IMPORT GRAPH (decision 15): this file, `routes.tsx`, `HomeCard.tsx`, `nav-trailing.tsx`,
+ * STATIC IMPORT GRAPH (decision 15): this file, `routes.tsx`, `TodayBlocks.tsx`, `StatusLine.tsx`, `ShoppingQuickAdd.tsx`,
  * the catalogs and `features/shopping/lib/offline.ts` never import the module registry or the shell (the
  * layout components: the app shell, the tab bar, `use-nav-items`…). The registry evaluates
  * `WEB_MODULES = [recipeModule]`; a path back into it from here would read `recipeModule`
  * in its temporal dead zone the moment anything imports this manifest first — which
  * `manifest.test.ts` and `persist.test.ts` do on purpose. Screens are lazy (`routes.tsx`).
  *
- * Navigation (R/CLAUDE.md "Navigation"): tabs Rezepte · Plan · Einkauf (the shell appends
- * Profil); sidebar-only Sammlungen · Tags in that order (the shell appends Gruppen). Each
- * sidebar-only item has a phone route from a tab screen: the "Sammlungen verwalten" /
- * "Tags verwalten" links in the library's filter surfaces; the wallet
- * (`/recipe/shopping/cards`) is reached from the `CardsCard` panel on `/recipe/shopping`;
- * import and new recipe from the library's `+` sheet. Search is not a destination:
- * `/recipe/search` redirects to `/recipe`.
+ * Navigation (ADR 0020): five sections as tabs in the header band. Below them, reached from their section: the wallet
+ * (`/recipe/shopping/cards`, from the `CardsCard` on `/recipe/shopping`), the shopping history, import and new recipe
+ * (the create sheet). Search is not a destination: `/recipe/search` redirects to `/recipe`.
  */
-import { BookOpen, CalendarDays, Folder, ShoppingBasket, Tag } from "lucide-react";
+import { BookOpen, CalendarDays, Camera, Folder, Link, Pencil, ShoppingBasket, Tag } from "lucide-react";
 import type { WebModule } from "@/modules/types";
 import { recipeDe, recipeEn } from "./catalogs/index.ts";
 import { registerShoppingMutationDefaults } from "./features/shopping/lib/offline";
-import { RecipeHomeCard } from "./HomeCard";
-import { PlanNewTrailing, RecipeCountTrailing, ShoppingCountTrailing } from "./nav-trailing";
+import { recipeDayItems } from "./lib/day-items";
 import { recipeRouteTree } from "./routes";
+import { ShoppingQuickAdd } from "./ShoppingQuickAdd";
+import { RecipeStatusLine } from "./StatusLine";
+import { DinnerBlock, ShoppingBlock } from "./TodayBlocks";
 
 export const recipeModule = {
   id: "recipe",
@@ -37,24 +35,33 @@ export const recipeModule = {
   icon: BookOpen,
   basePath: "/recipe",
   route: recipeRouteTree,
-  navItems: [
-    // `trailing` = the sidebar's count / "Neu" pill (R `SideNav.tsx`; plan m4-design-pass §1
-    // decision 6); the tab bar ignores it.
-    { to: "/recipe", labelKey: "common.nav.recipes", icon: BookOpen, exact: true, trailing: RecipeCountTrailing },
-    { to: "/recipe/plan", labelKey: "common.nav.plan", icon: CalendarDays, exact: false, trailing: PlanNewTrailing },
+  tone: "lime",
+  sections: [
+    { to: "/recipe", labelKey: "recipe.nav.library", icon: BookOpen, exact: true },
+    { to: "/recipe/plan", labelKey: "recipe.nav.plan", icon: CalendarDays, exact: false },
     {
       to: "/recipe/shopping",
       labelKey: "common.nav.shopping",
       icon: ShoppingBasket,
       exact: false,
-      trailing: ShoppingCountTrailing,
+      // The open list is the section itself; the wallet and the history are screens below it.
+      includes: (pathname) => /^\/recipe\/shopping\/(?!(?:cards|history)$)[^/]+$/.test(pathname),
     },
-  ],
-  secondaryNavItems: [
     { to: "/recipe/collections", labelKey: "common.nav.collections", icon: Folder, exact: false },
     { to: "/recipe/tags", labelKey: "common.nav.tags", icon: Tag, exact: false },
   ],
-  homeCard: RecipeHomeCard,
+  createActions: [
+    { labelKey: "recipe.create.fromLink", icon: Link, to: "/recipe/import", search: { from: "link" } },
+    { labelKey: "recipe.create.fromPhoto", icon: Camera, to: "/recipe/import", search: { from: "photo" } },
+    { labelKey: "recipe.create.byHand", icon: Pencil, to: "/recipe/recipes/new" },
+  ],
+  quickAdd: ShoppingQuickAdd,
+  todayBlocks: [
+    { id: "dinner", size: "wide", component: DinnerBlock },
+    { id: "shopping", size: "row", component: ShoppingBlock },
+  ],
+  dayItems: recipeDayItems,
+  statusLine: RecipeStatusLine,
   /**
    * What is persisted for offline reading (SPEC D9; R `lib/persist.ts`
    * `PERSISTED_GROUP_SEGMENTS` minus the core `detail`, plus R's `isCardsKey`). Keys are

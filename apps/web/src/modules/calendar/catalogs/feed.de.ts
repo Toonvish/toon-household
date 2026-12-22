@@ -6,11 +6,7 @@ import type { NamespaceCatalog } from "@toon/shared";
  */
 export const calendarFeedDe = {
   "calendar.feed.title": "Kalender-Abo",
-  "calendar.feed.description": "Die Termine des Haushalts im Kalender deines Handys.",
   "calendar.feed.offline": "Für das Kalender-Abo brauchst du eine Verbindung.",
-
-  "calendar.feed.agendaLink": "Kalender-Abo",
-  "calendar.feed.agendaHint": "Termine im Kalender deines Handys",
 
   "calendar.feed.intro":
     "Mit einem Abo-Link zeigt der Kalender auf deinem Handy die Termine, Aufgaben, Autobuchungen und Abholtage des Haushalts. Er hält sich von selbst aktuell. Ändern kannst du dort nichts, nur hier in der App.",

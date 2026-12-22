@@ -227,7 +227,7 @@ export function AddRecipeToListDialog({
         ) : lists.length === 0 ? (
           /* No dead end here: a household's first list can be created from this dialog,
              otherwise "zur Einkaufsliste" is a button that can never do anything. */
-          <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2/50 p-3">
+          <div className="flex flex-col gap-2 rounded-card bg-well p-4 [--well:var(--line)]">
             <p className="text-sm text-fg-muted">{t("recipe.shopping.addRecipe.noLists")}</p>
             {canCreateList && onCreateList !== undefined ? (
               <>
@@ -297,21 +297,21 @@ export function AddRecipeToListDialog({
                 heading below is a plain span and this one carries the accessible name. */}
             <legend className="sr-only">{t("recipe.shopping.addRecipe.ingredients.heading")}</legend>
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span aria-hidden="true" className="text-sm font-medium text-fg">
+              <span aria-hidden="true" className="font-display text-display-sm font-bold text-fg">
                 {t("recipe.shopping.addRecipe.ingredients.heading")}
               </span>
               <label className="ml-auto flex min-h-11 items-center gap-2 text-sm text-fg-muted">
                 <input
                   ref={allBoxRef}
                   type="checkbox"
-                  className="size-5 accent-[var(--brand)]"
+                  className="size-5.5 accent-[var(--brand)]"
                   checked={allSelected}
                   onChange={toggleAll}
                 />
                 {t("recipe.shopping.addRecipe.selectAll")}
               </label>
             </div>
-            <ul className="max-h-56 overflow-y-auto rounded-xl border border-line bg-surface-2/50 px-3 py-1 text-sm">
+            <ul className="max-h-56 overflow-y-auto rounded-card bg-well px-4 py-1.5 text-control">
               {shoppable.map((ingredient, index) => {
                 const line = scaled[index] ?? ingredient;
                 const amount = formatShoppingAmount(
@@ -323,12 +323,12 @@ export function AddRecipeToListDialog({
                     <label className="flex min-h-11 min-w-0 items-center gap-2.5 py-0.5">
                       <input
                         type="checkbox"
-                        className="size-5 shrink-0 accent-[var(--brand)]"
+                        className="size-5.5 shrink-0 accent-[var(--brand)]"
                         checked={!excluded.has(ingredient.id)}
                         onChange={() => toggle(ingredient.id)}
                         aria-label={ingredient.name}
                       />
-                      <span className="min-w-16 shrink-0 text-right font-medium tabular-nums text-fg">
+                      <span className="min-w-16 shrink-0 text-right font-bold tabular-nums text-fg">
                         {amount.length === 0 ? "—" : amount}
                       </span>
                       {/* Wraps rather than truncates: "Tomaten, geschält, aus der Dose"
@@ -337,7 +337,7 @@ export function AddRecipeToListDialog({
                         className={
                           excluded.has(ingredient.id)
                             ? "min-w-0 flex-1 break-words text-fg-subtle line-through"
-                            : "min-w-0 flex-1 break-words text-fg-muted"
+                            : "min-w-0 flex-1 break-words text-fg-body"
                         }
                       >
                         {ingredient.name}
@@ -347,7 +347,7 @@ export function AddRecipeToListDialog({
                 );
               })}
             </ul>
-            <p className="mt-1.5 text-xs text-fg-muted">
+            <p className="mt-1.5 text-sm text-fg-muted">
               {noneSelected
                 ? t("recipe.shopping.addRecipe.selectAtLeastOne")
                 : merged

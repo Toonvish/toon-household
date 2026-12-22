@@ -57,7 +57,7 @@ export function ServingsScaler({ value, baseValue, unit, onChange, size = "sm", 
         <button
           type="button"
           onClick={() => onChange(baseValue)}
-          className="tap inline-flex items-center gap-1 rounded-full px-2 text-sm text-brand hover:text-brand-hover"
+          className="tap inline-flex items-center gap-1 rounded-full px-2 text-sm text-brand-text hover:text-brand-hover"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
           {t("recipe.recipes.scaler.resetAction")}

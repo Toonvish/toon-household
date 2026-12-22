@@ -105,6 +105,22 @@ export function formatPeriod(period: string, locale: Locale = getLocale()): stri
   return formatters(locale).month.format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
+/** `'2026-12'` -> `"Dezember"`, for a place where the year is this one. */
+export function formatPeriodMonth(period: string, locale: Locale = getLocale()): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(period);
+  if (!match) return period;
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1)),
+  );
+}
+
+/** `"21. Dez."` (de) / `"21 Dec"` (en): the date column of a short list. */
+export function formatDayMonth(iso: string, locale: Locale = getLocale()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "–";
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short" }).format(date);
+}
+
 /** `quoteNumerator/quoteDenominator` -> `"23,75 %"` — never an intermediate float. */
 export function formatPercent(numerator: number, denominator: number, locale: Locale = getLocale()): string {
   return formatQuote(numerator, denominator, INTL_LOCALE[locale] as "de-DE" | "en-GB");

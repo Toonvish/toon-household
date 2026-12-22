@@ -161,39 +161,32 @@ The three `*_PARAMS` arrays live in `routes.tsx` (toon-recipe kept them in its `
 `PLAN_SEARCH_PARAMS` is `week`; `SHOPPING_HISTORY_PARAMS` is `listId`, `offset`. `pick()` drops anything
 unlisted, so a new filter needs a line in its array.
 
-Navigation (`docs/SPEC.md` D6): the phone tab bar shows Rezepte `/recipe` (exact), Plan `/recipe/plan` and
-Einkauf `/recipe/shopping`, and the shell appends Profil `/settings`. Sidebar-only are Sammlungen
-`/recipe/collections` and Tags `/recipe/tags`, in that order, and the shell appends Gruppen. Labels are
-catalog keys (`common.nav.*`), never strings. The reachability rule of toon-recipe's "Navigation" section
-carries over, and these links are the enforcement, not a description:
+Navigation (`docs/SPEC.md` D6, ADR 0020): the sections are Bibliothek `/recipe` (exact), Wochenplan `/recipe/plan`, Einkauf
+`/recipe/shopping`, Sammlungen `/recipe/collections` and Tags `/recipe/tags`, the tabs of the header band; tone `lime`. Labels
+are catalog keys, never strings. How the rest is reached:
 
-- Sammlungen and Tags are reached through the "Sammlungen verwalten" / "Tags verwalten" links in
-  `RecipeFilterRail` (from `lg`) and `RecipeFilterSheet` (below it), both in
-  `apps/web/src/modules/recipe/features/recipes/components/`. There is no other phone route to either.
-- Karten (`/recipe/shopping/cards`) is reached from the `CardsCard` panel on `/recipe/shopping`
-  (`apps/web/src/modules/recipe/features/cards/components/CardsCard.tsx`); it is not a tab and not a
-  secondary item.
-- Importieren and Neues Rezept are reached from the `+` of the library header, which opens
-  `LibraryCreateMenu` (`ActionMenu`), the only phone route to either. It is hidden, not disabled, while
-  `useEmailVerificationBlock()` is set. The PWA manifest shortcuts (`apps/web/pwa-manifest.ts`) point at
-  `/recipe/import` and `/recipe/recipes/new`.
-- Gruppen is core (`/households`, reached from the households card on `/settings`).
-- Search is not a destination: add a field to `RecipeFilterFields` (rendered by both filter surfaces)
-  instead of a search screen.
+- An open shopping list (`/recipe/shopping/$listId`) IS the section Einkauf (`includes` in the manifest): it keeps the tabs
+  and the dock. Its name is a switcher to the other lists (`ListSwitcher`); sorting and "Liste leeren" are in its menu.
+- Karten (`/recipe/shopping/cards`) is reached from the `CardsCard` panel
+  (`apps/web/src/modules/recipe/features/cards/components/CardsCard.tsx`), the history from `/recipe/shopping`.
+- Importieren (`?from=link` focuses the address field, `?from=photo` marks the photo card) and Neues Rezept are the
+  manifest's `createActions` in the shell's + sheet, above them `ShoppingQuickAdd`, one field onto the household's list. The PWA
+  manifest shortcuts (`apps/web/pwa-manifest.ts`) point at `/recipe/import` and `/recipe/recipes/new`.
+- Search is not a destination: the library has a search field, chips (`LibraryFilterChips`) and one filter sheet
+  (`RecipeFilterSheet`) at every width; add a field to `RecipeFilterFields` instead of a search screen.
 
-Other web pieces: `HomeCard.tsx` (the Home card: a seven-day strip from
-`features/plan/components/HomeWeekStrip.tsx` and the pure `features/plan/lib/home-week.ts`, plus the
-active shopping list's open count), `nav-trailing.tsx` (`NavItem.trailing`: the sidebar's recipe count, the
-Plan "Neu" pill and the shopping count), `lib/{api,queries,format}.ts` (shims: `export * from "@/lib/<x>"`
-plus the module's own fetchers, keys and formatters) and `features/{recipes,collections,tags,import,
-shopping,cards,plan}/` mirroring toon-recipe's `features/`. Nothing lives under `apps/web/src/features/`.
+Other web pieces: `TodayBlocks.tsx` (`DinnerBlock`: tonight's planned recipe, `ShoppingBlock`: the active list's open count),
+`StatusLine.tsx`, `lib/day-items.ts` (the planned meals of "Demnächst"), the pure `lib/today.ts`, `lib/{api,queries,format}.ts`
+(shims: `export * from "@/lib/<x>"` plus the module's own fetchers, keys and formatters) and
+`features/{recipes,collections,tags,import,shopping,cards,plan}/` mirroring toon-recipe's `features/`. Nothing lives under
+`apps/web/src/features/`.
 
-Catalog namespaces: six files in `apps/web/src/modules/recipe/catalogs/` (`recipes`, `organise`, `plan`,
-`shopping`, `import`, `cards`, each `.de.ts` and `.en.ts`) merged by `catalogs/index.ts` into the
+Catalog namespaces: seven files in `apps/web/src/modules/recipe/catalogs/` (`recipes`, `organise`, `plan`,
+`shopping`, `import`, `cards`, `today` (ADR 0020), each `.de.ts` and `.en.ts`) merged by `catalogs/index.ts` into the
 literal-typed `recipeDe` / `recipeEn`. Key prefixes: `recipe.recipes.*`, `recipe.shopping.*`,
 `recipe.plan.*`, `recipe.import.*`, `recipe.cards.*`, and from toon-recipe's `groups.*` the recipe-owned
 `recipe.collections.*`, `recipe.collectionDetail.*`, `recipe.tags.*`, `recipe.tagCombobox.*` and
-`recipe.count.recipes`. Values are byte-identical to toon-recipe's; toon-recipe's `ui.*` is core
+`recipe.count.recipes`. Values are byte-identical to toon-recipe's except what `NEW_GERMAN` in `scripts/i18n-check.ts` lists; toon-recipe's `ui.*` is core
 `common.*`.
 
 Query keys: household data `["toon","household",<id>,"recipe",<segment>,…]` with toon-recipe's segment names
@@ -229,7 +222,7 @@ in order of appearance (the source prints 9 before 7, and 11 before 8). Status v
 | ID | Decision (source wording shortened) | Status | In the household app |
 | --- | --- | --- | --- |
 | RD1 | Groups own the content; roles `owner > admin > member`; any member may plan, cook and check off; cards are the ONLY exception | adapted | SPEC D1: group is household, `group_id` is `household_id`, `users.active_household_id`. Planning, cooking and checking off need no owner check; tag delete needs `requireHouseholdRole("admin")` (`apps/api/src/modules/recipe/routes/recipes.ts`); the web's `canModifyOwn` stays in `apps/web/src/modules/recipe/features/recipes/lib/permissions.ts` |
-| RD2 | One React PWA, mobile-first; tab bar on phones, sidebar from `lg`; sidebar 236px and content 1204px change together | core | SPEC D5, D6; `apps/web/src/styles/index.css` (`--spacing-sidebar`, `--container-content`), `apps/web/src/components/layout/` |
+| RD2 | One React PWA, mobile-first; tab bar on phones, sidebar from `lg`; sidebar 236px and content 1204px change together | core | SPEC D5, D6 (since ADR 0020 a floating dock and, from `lg`, a rail); `apps/web/src/styles/index.css`, `apps/web/src/components/layout/` |
 | RD3 | DB is libSQL; the driver is never hardcoded | superseded by ADR 0019 (`bun:sqlite`) | SPEC D7: one file, WAL plus `synchronous = FULL`, `apps/api/src/db/client.ts` |
 | RD4 | E-mail plus password and OAuth, opaque sessions, explicit linking, the unconfirmed-address gate | core | SPEC D4; `apps/api/src/core/services/auth/`; the recipe groups only add `RequireVerifiedEmail` |
 | RD5 | Every import produces an editable `import_draft`; nothing reaches the recipes before commit; URL, image, PDF | module | `recipe_import_drafts`, `apps/api/src/modules/recipe/services/import/` (`commit.ts`, `drafts.ts`), routes `/imports` |
@@ -276,19 +269,21 @@ named.
   lookup filters by it and answers `404 not_found` for another household's id (cards: another user's
   card). `apps/api/test/recipe-cross-household.test.ts` addresses every by-id route and compares its probes
   with the APIs' declared `:param` routes, so a new by-id route fails the test until it is added.
-- **H9. The manifest's static import graph stays shell-free.** `index.ts`, `routes.tsx`, `HomeCard.tsx`,
-  `nav-trailing.tsx`, the catalogs and `features/shopping/lib/offline.ts` import neither `@/modules` nor
+- **H9. The manifest's static import graph stays shell-free.** `index.ts`, `routes.tsx`, `TodayBlocks.tsx`,
+  `StatusLine.tsx`, `ShoppingQuickAdd.tsx`, `lib/day-items.ts`, the catalogs and `features/shopping/lib/offline.ts` import neither `@/modules` nor
   `@/components/layout`; screens are lazy. `manifest.test.ts` and `persist.test.ts` import the manifest
   first, which proves it (SPEC section 2).
-- **H10. Design pass (M4).** Every recipe screen renders `PhoneHeaderRow` itself except the recipe detail,
-  whose hero owns the top edge (`apps/web/src/modules/recipe/phone-header.test.ts` reads `routes.tsx` for
-  the screen list). `apps/web/src/styles/design-system.test.ts` is the Table D gate and pins toon-recipe's
-  34 inherited arbitrary `text-[…]` sizes, its four uppercase labels and its two `←` back links as
-  recorded exceptions; converting them is an owner decision, not a cleanup.
+- **H10. Header and design (ADR 0020).** Every recipe screen starts with `ScreenHeader` except the recipe detail, whose
+  hero owns the top edge, and the cook mode (`apps/web/src/modules/recipe/phone-header.test.ts` reads `routes.tsx` for the
+  screen list). `apps/web/src/styles/design-system.test.ts` is the Table D gate; toon-recipe's recorded exceptions (arbitrary
+  text sizes, `←` back links) went with the redrawn screens.
 - **H11. The phone detail's print action row (M7).** The servings scaler and "Zur Einkaufsliste" of the
   phone ingredients panel carry `data-print="hide"` like the desktop branch
   (`apps/web/src/modules/recipe/features/recipes/RecipeDetailPage.tsx`, guarded by `print-css.test.ts`);
   `print.css` is unchanged.
+- **H12. The whole shopping row checks off.** `ShoppingItemRow` is one button from edge to edge, because it is tapped
+  one-handed in a shop; the circle is only the sign. Details open with a press-and-hold (`useLongPress`), a right click, or a
+  button that is visible from `sm` and for screen readers only on a phone. Never shrink the target to the circle.
 
 ## 4. Gotchas
 
@@ -442,7 +437,7 @@ touching the area; the row says where its subject lives and whether it still hol
 | R47 | `shoppingItemKey`'s separator is U+001F, not a space | module | `shoppingItemKey` in `packages/shared/src/modules/recipe/shopping.ts` (separator U+001F), test `packages/shared/test/shopping.test.ts` |
 | R48 | The persisted offline cache is namespaced per user id and purged on … | adapted | SPEC D9: `apps/web/src/lib/persist.ts` assembles the allow-list from the manifests; per-user namespacing and purge unchanged; `PERSIST_BUSTER` is `household-v1`, not `v2`; tests `apps/web/src/lib/persist.test.ts`, `apps/web/src/modules/recipe/persist.test.ts` |
 | R49 | `controlClasses` carries `min-w-0`, and removing it breaks phone layouts. | core | `controlClasses` in `apps/web/src/components/ui/Input.tsx` |
-| R50 | THE PALETTE IS DECLARED FOUR TIMES AND THE TWO `[data-theme]` BLOCKS … | core | `apps/web/src/styles/theme.css` (four blocks, 39 tokens), enforced by `apps/web/src/styles/design-system.test.ts`; SPEC D5 |
+| R50 | THE PALETTE IS DECLARED FOUR TIMES AND THE TWO `[data-theme]` BLOCKS … | core | `apps/web/src/styles/theme.css` (four blocks, 66 tokens), enforced by `apps/web/src/styles/design-system.test.ts`; SPEC D5 |
 | R51 | THE DISPLAY FAMILY SHIPS EXACTLY ONE WEIGHT, so `font-display font-semibold` … | core | Type scale in `apps/web/src/styles/index.css`; `apps/web/src/styles/design-system.test.ts` pins the inherited exceptions (34 `text-[…]` hits, the four `←` lines) |
 | R52 | NEVER write `px-4 px-safe` (or `px-2 px-safe`) on one element. | core | `.px-gutter` and the other hand-written utilities in `apps/web/src/styles/index.css`; `CLAUDE.md` "Hand-written utilities beat breakpoint variants" |
 | R53 | A page component must NOT re-apply `mx-auto max-w-content px-gutter pt-4 pb-tabbar` … | core | `<main>` in `apps/web/src/components/layout/AppShell.tsx` owns the four properties; Table D rule D-2 in `docs/plans/m4-design-pass.md` |
@@ -454,9 +449,9 @@ touching the area; the row says where its subject lives and whether it still hol
 | R59 | `block` beats `line-clamp-N`. | module | `apps/web/src/modules/recipe/features/recipes/components/RecipeEditorialRow.tsx` and the detail `<h1>`s carry no clamp; Table D rule D-11 |
 | R60 | A LIST never renders `imageUrl`; it renders the generated `thumbnailUrl`. | adapted | Thumbnails are a core service (`Thumbnails`): `apps/api/src/core/services/media/thumbnails.ts` built on demand by `/uploads/:filename` and warmed by `HeroImages` as a detached fiber after a hero download; `thumbnailUrl()` in `apps/web/src/lib/api.ts`, `listImageUrlFor()` in `apps/web/src/modules/recipe/lib/api.ts`; test `apps/api/test/thumbnails.test.ts` |
 | R61 | The recipe list switches MARKUP at `sm`, in JS, and `sm:hidden` on … | module | `useIsWideViewport` / `useMediaQuery` in `apps/web/src/lib/viewport.ts`, branch in `apps/web/src/modules/recipe/features/recipes/RecipeListPage.tsx` |
-| R62 | A header gets ONE overflow trigger, not a row of icon buttons. | core | `apps/web/src/components/ui/ActionMenu.tsx`, now with `renderTrigger` and `item.current` (`CLAUDE.md`); used by `LibraryCreateMenu` and the recipe detail |
+| R62 | A header gets ONE overflow trigger, not a row of icon buttons. | core | `apps/web/src/components/ui/ActionMenu.tsx`, now with `renderTrigger` and `item.current` (`CLAUDE.md`); used by the shopping list and the recipe detail |
 | R63 | Text next to an icon in a `flex` `<p>` must be ONE child. | core | Rule for every icon-and-text row (Table D rule D-9 in `docs/plans/m4-design-pass.md`) |
-| R64 | A bottom action bar needs `bottom-tabbar`, never `bottom-0`. | core | `.bottom-tabbar` in `apps/web/src/styles/index.css` (adds 1px for the tab bar's border); Table D rule D-5 |
+| R64 | A bottom action bar needs `bottom-tabbar`, never `bottom-0`. | core | `.bottom-tabbar` in `apps/web/src/styles/index.css` (keeps clear of the floating dock); Table D rule D-5 |
 | R65 | `apple-mobile-web-app-status-bar-style: black-translucent` is banned … | core | `apps/web/index.html` keeps it out; `apps/web/src/lib/theme-colors.ts` is the one theme-colour source |
 | R66 | An idle TanStack mutation reports `error: null`, not `undefined`. | core | `apiFieldErrors` in `apps/web/src/lib/validation.ts`, test `apps/web/src/lib/validation.test.ts` |
 | R67 | `build.sourcemap` is off | core | `apps/web/build.ts` (`sourcemap: "none"`) |
@@ -502,8 +497,8 @@ A headless pass that clicks the links is the second check (`CLAUDE.md` "Headless
 and `legacy-recipe.test.ts` for the migration. Shared (`packages/shared/test/`): `barcode`, `qr`, `cards`,
 `duration`, `ingredients`, `numbers`, `units`, `shopping`, `tags` and `recipe-schemas` (`.test.ts`). Web
 (co-located, under `apps/web/tsconfig.test.json`): `manifest.test.ts`, `persist.test.ts`,
-`nav-trailing.test.ts` and `phone-header.test.ts` in `apps/web/src/modules/recipe/`, and
-`features/recipes/print-css.test.ts`, `features/plan/lib/home-week.test.ts`,
+`phone-header.test.ts` and `lib/today.test.ts` in `apps/web/src/modules/recipe/`, and
+`features/recipes/print-css.test.ts`, 
 `features/shopping/lib/offline.test.ts`, `features/cards/lib/roundtrip.test.ts`,
 `features/cards/lib/formats.test.ts`, `features/import/lib/{confidence,draftEdit,importErrors}.test.ts`.
 Never skip silently: a ported test that needs unported code is removed with a placeholder naming the
@@ -533,7 +528,7 @@ loop and that the form receives the right format as well as the right value. The
 exercise the camera; toon-recipe's run did (gotcha R56).
 
 **Phone layout.** Verify in a real headless browser (mobile context at 390x844, `scrollWidth <=
-clientWidth`, the gap between a bottom bar and the tab bar), never by reading Tailwind classes; the
+clientWidth`, the gap between a bottom bar and the dock), never by reading Tailwind classes; the
 procedure and its traps are in `CLAUDE.md` "Headless runs". Offline behaviour is checked on the built app
 (`bun run build`, then `WEB_DIST_DIR=./apps/web/dist bun run start`); the dev server has no service
 worker.

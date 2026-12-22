@@ -93,28 +93,28 @@ const MAIL_OUTCOMES: Record<
   { box: string; fg: string; hintFg: string; titleKey: MessageKey; hintKey: MessageKey | null }
 > = {
   sent: {
-    box: "border-success/40 bg-success-soft",
+    box: "bg-success-soft",
     fg: "text-success-soft-fg",
     hintFg: "text-success-soft-fg/90",
     titleKey: "household.invite.outcome.sent.title",
     hintKey: null,
   },
   not_configured: {
-    box: "border-warning/40 bg-warning-soft",
+    box: "bg-warning-soft",
     fg: "text-warning-soft-fg",
     hintFg: "text-warning-soft-fg/90",
     titleKey: "household.invite.outcome.notConfigured.title",
     hintKey: "household.invite.outcome.notConfigured.hint",
   },
   failed: {
-    box: "border-danger/40 bg-danger-soft",
+    box: "bg-danger-soft",
     fg: "text-danger-soft-fg",
     hintFg: "text-danger-soft-fg/90",
     titleKey: "household.invite.outcome.failed.title",
     hintKey: "household.invite.outcome.failed.hint",
   },
   unknown: {
-    box: "border-warning/40 bg-warning-soft",
+    box: "bg-warning-soft",
     fg: "text-warning-soft-fg",
     hintFg: "text-warning-soft-fg/90",
     titleKey: "household.invite.outcome.unknown.title",
@@ -217,7 +217,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
     <div className="flex flex-col gap-4">
       <Card padding="md">
         <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-          <h3 className="font-medium text-fg">{t("household.invite.formHeading")}</h3>
+          <h3 className="font-display text-display-sm font-bold">{t("household.invite.formHeading")}</h3>
           {errors._form ? (
             <p role="alert" className="text-sm font-medium text-danger">
               {errors._form}
@@ -257,7 +257,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
         </form>
 
         {lastUrl ? (
-          <div className={`mt-3 flex flex-col gap-2 rounded-xl border p-3 ${MAIL_OUTCOMES[lastOutcome].box}`}>
+          <div className={`mt-3 flex flex-col gap-2 rounded-control p-4 ${MAIL_OUTCOMES[lastOutcome].box}`}>
             <p className={`text-sm font-medium ${MAIL_OUTCOMES[lastOutcome].fg}`}>
               {t(MAIL_OUTCOMES[lastOutcome].titleKey)}
             </p>
@@ -299,7 +299,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
       </Card>
 
       <div className="flex flex-col gap-2">
-        <h3 className="font-medium text-fg">{t("household.invite.pendingHeading")}</h3>
+        <h3 className="font-display text-display-sm font-bold">{t("household.invite.pendingHeading")}</h3>
         {invites.isPending ? (
           <Skeleton lines={3} />
         ) : invites.isError ? (
@@ -356,7 +356,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
       </div>
 
       {past.length > 0 ? (
-        <details className="rounded-card border border-line bg-surface p-3">
+        <details className="rounded-card tile p-3">
           <summary className="cursor-pointer text-sm font-medium text-fg">
             {t("household.invite.pastHeading", { count: past.length })}
           </summary>

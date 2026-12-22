@@ -9,7 +9,6 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   "recipe.count.recipes": { one: "{count} recipe", other: "{count} recipes" },
 
   /* --------------------------------- TagsPage.tsx ---------------------------- */
-  "recipe.tags.title": "Tags",
   "recipe.tags.subtitle": "Tags belong to the group and can be used as filters in the recipe list.",
   "recipe.tags.create": "Create tag",
   "recipe.tags.emptyTitle": "No tags yet",
@@ -38,7 +37,6 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   "recipe.tags.customHexLabel": "Custom hex value",
   "recipe.tags.previewLabel": "Preview:",
   "recipe.tags.previewName": "Example",
-  "recipe.tags.kindLegend": "Kind",
   "recipe.tags.kindCourse": "Course",
   "recipe.tags.kindFree": "Tag",
   "recipe.tags.kindToggleLabel": "Change the kind of “{name}”",
@@ -58,7 +56,6 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
 
   /* ------------------------------ CollectionsPage.tsx ------------------------ */
   "recipe.collections.title": "Collections",
-  "recipe.collections.subtitle": "Group recipes by theme, e.g. “Christmas” or “Meal prep”.",
   "recipe.collections.create": "Create collection",
   "recipe.collections.emptyTitle": "No collections yet",
   "recipe.collections.emptyDescription":
@@ -71,7 +68,6 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   /* --------------------------- CollectionDetailPage.tsx ---------------------- */
   "recipe.collectionDetail.loading": "Loading collection …",
   "recipe.collectionDetail.backToList": "Back to collections",
-  "recipe.collectionDetail.backLink": "← All collections",
   "recipe.collectionDetail.movedStatus": "Recipe moved to position {position}.",
   "recipe.collectionDetail.reorderFailedToast": "Could not save the new order",
   "recipe.collectionDetail.addRecipes": "Add recipes",

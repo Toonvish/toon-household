@@ -10,6 +10,8 @@
  *  - Query keys are `["toon","household",<id>,"<module>",…]` for household data and
  *    `["toon","<module>",…]` for user data.
  *  - Nav items carry catalog KEYS, never labels.
+ *  - Home blocks, status lines, quick-add fields and settings sections are in the manifest's STATIC import graph: they
+ *    never import `@/modules`, `@/components/layout` (types excepted) or a screen.
  *  - Cross-household guard (D8): a module screen takes the household from the active
  *    household / URL only; the API answers `404 not_found` for an id of another
  *    household, so a screen never "resolves" a foreign id itself.
@@ -19,9 +21,30 @@ import type { AnyRoute } from "@tanstack/react-router";
 import type { ModuleId, NamespaceCatalog } from "@toon/shared";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import type { NavItem } from "@/components/layout/nav-items";
+import type { NavItem, NavPath } from "@/components/layout/nav-items";
 import type { MessageKey } from "@/lib/i18n";
 import type { QueryKeyPrefix } from "@/lib/persist";
+import type { DayItemsQuery, DayRange } from "./day-items";
+
+/** The tones a module may own (`styles/theme.css`); the core's own is `sun`. */
+export type ModuleTone = "lime" | "periwinkle" | "apricot" | "aqua" | "pink" | "violet" | "mint" | "sky";
+
+export interface CreateAction {
+  labelKey: MessageKey;
+  icon: LucideIcon;
+  to: NavPath;
+  search?: Record<string, string>;
+}
+
+/**
+ * `wide`: across the page (a picture and a headline). `small`: half the width, full when it is alone. `row`: one line
+ * across the page on a phone, a taller panel from `lg`.
+ */
+export interface TodayBlock {
+  id: string;
+  size: "wide" | "small" | "row";
+  component: ComponentType;
+}
 
 export interface WebModule<Id extends ModuleId = ModuleId> {
   id: Id;
@@ -40,12 +63,23 @@ export interface WebModule<Id extends ModuleId = ModuleId> {
    * and the shell they import — out of the manifest's static import graph (decision 15).
    */
   route: AnyRoute;
-  /** Exactly three; the shell appends the shared Profil tab (M1, SPEC D6). */
-  navItems: NavItem[];
-  /** Sidebar-only; each one must also be reachable from a tab screen (D6). */
-  secondaryNavItems: NavItem[];
-  /** The module's card on Home (SPEC §5). */
-  homeCard: ComponentType;
+  /** The module's one colour (ADR 0020): header band, dock, Home blocks. No two modules share a tone. */
+  tone: ModuleTone;
+  /**
+   * The module's sections, any number, in tab order; the first is its home (`to === basePath`). The header band shows
+   * them as scrolling tabs on every section root, Alle Module as shortcuts.
+   */
+  sections: NavItem[];
+  /** What the "Was kommt dazu?" sheet offers, at most four; each opens a screen of the module. */
+  createActions: CreateAction[];
+  /** A one-field quick entry at the top of that sheet (recipe: "Schnell auf die Einkaufsliste"). */
+  quickAdd?: ComponentType;
+  /** The module's blocks on Heute. A block that has nothing to say renders `null`. */
+  todayBlocks: TodayBlock[];
+  /** The module's entries in Heute's "Demnächst" list (`dayItemsQuery` of `./day-items`). */
+  dayItems?: (range: DayRange) => DayItemsQuery;
+  /** One line under the module's name on Alle Module, e.g. "71 Rezepte, 6 Sachen einzukaufen". */
+  statusLine: ComponentType;
   /** Query-key prefixes whose data is persisted for offline reading (SPEC D9). */
   persistQueryAllowList: QueryKeyPrefix[];
   /**
@@ -81,7 +115,7 @@ export interface WebModule<Id extends ModuleId = ModuleId> {
   /**
    * The module's own "Aktivieren" dialog, for a module that cannot be enabled without
    * settings (finance: the two participants, SPEC D3). When present, the core's enable
-   * actions (Home `ModuleCards`, `ManageModulesDialog`) open it instead of POSTing at once;
+   * actions (`AvailableModules`, `ManageModulesDialog`) open it instead of POSTing at once;
    * the dialog calls `enableModule(householdId, id, settings)` itself and calls `onClose`
    * when done or dismissed. Disabling stays the core's. A §2 contract extension
    * (docs/plans/m3-finance-module.md §1 decision 7). Part of the manifest's STATIC import

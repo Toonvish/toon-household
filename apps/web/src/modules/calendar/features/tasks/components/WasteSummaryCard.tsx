@@ -8,9 +8,8 @@ import { PickupList } from "@/modules/calendar/components/PickupList";
 import { wasteQuery } from "@/modules/calendar/lib/queries";
 
 /**
- * The waste card of the tasks screen (design §4.4): the next pickup per waste type with its dot and date, the
- * tour, and a change link; before the first setup a short explainer and a set-up link. The phone's way to the
- * waste screen (design §4.1).
+ * The waste card of the tasks screen: the next pickup per waste type with its date, the tour, and a change
+ * link; before the first setup a short explainer and a set-up link.
  */
 export function WasteSummaryCard({ householdId, today }: { householdId: string; today: string }) {
   const t = useT();
@@ -21,12 +20,12 @@ export function WasteSummaryCard({ householdId, today }: { householdId: string; 
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-tone text-on-tone"
         >
-          <Trash2 className="size-4" />
+          <Trash2 className="size-5" />
         </span>
         <div className="min-w-0">
-          <h2 id="calendar-tasks-waste" className="font-display text-display-md font-medium text-fg">
+          <h2 id="calendar-tasks-waste" className="font-display text-display-md font-bold text-fg">
             {t("calendar.tasks.waste")}
           </h2>
           {settings !== null ? (
@@ -49,7 +48,6 @@ export function WasteSummaryCard({ householdId, today }: { householdId: string; 
         to="/calendar/waste"
         className={buttonClasses({
           variant: settings === null ? "primary" : "secondary",
-          size: "sm",
           className: "self-start",
         })}
       >

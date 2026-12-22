@@ -7,7 +7,7 @@
  * gets a toast telling them to try the photo again.
  */
 import { useMemo } from "react";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { Button, ErrorState } from "@/components/ui";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
@@ -56,8 +56,11 @@ export default function RecipeNewPage() {
 
   if (householdId === null) {
     return (
-      <>
-        <PhoneHeaderRow />
+      <div className="flex flex-col gap-4">
+        <ScreenHeader
+          title={t("recipe.recipes.new.title")}
+          back={{ to: "/recipe", label: t("recipe.recipes.action.backToList") }}
+        />
         <ErrorState
           title={t("recipe.recipes.new.noGroup.title")}
           description={t("recipe.recipes.new.noGroup.description")}
@@ -67,16 +70,16 @@ export default function RecipeNewPage() {
             </AppLink>
           }
         />
-      </>
+      </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PhoneHeaderRow />
-      <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
-        {t("recipe.recipes.new.title")}
-      </h1>
+    <div className="flex flex-1 flex-col gap-4">
+      <ScreenHeader
+        title={t("recipe.recipes.new.title")}
+        back={{ to: "/recipe", label: t("recipe.recipes.action.backToList") }}
+      />
       <RecipeForm
         initialValues={initialValues}
         initialCourse={null}

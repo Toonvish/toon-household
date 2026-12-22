@@ -1,17 +1,11 @@
 /**
- * Everything a phone tile leaves out, one long press away — and, since the
- * redesign, the same sheet for a "Heute gekauft" ROW too (`item` and `boughtItem`
- * are mutually exclusive; exactly one is non-null while the sheet is open).
+ * Everything about one line, a tap away: an open line (`item`) or a "Heute gekauft" chip (`boughtItem`); they are
+ * mutually exclusive, exactly one is non-null while the sheet is open.
  *
- * `ShoppingItemTile`/`ShoppingItemCard` show a name and one muted line and nothing
- * else — no source, no actions. This sheet is where the rest lives: the amount,
- * the note, the recipes a to-buy line was merged from, and the three things you
- * can do to it. A bought row instead shows who bought it and when
- * (`recipe.shopping.bought.rowMeta`) and offers exactly one action, "Zurück auf die
- * Liste" — the undo copy is deliberately not "Undo", because putting the line
- * back MAY MERGE with whatever is on the list now, and `undoMergeHint` says so
- * here, before the tap, rather than as a toast the decision has already been made
- * by the time it appears.
+ * An open line has its amount, its note, the recipes it was merged from and the three things you can do to it. A bought
+ * one shows who bought it and when and offers exactly one action, "Zurück auf die Liste": deliberately not "Undo",
+ * because putting the line back MAY MERGE with whatever is on the list now, and `undoMergeHint` says so here, before the
+ * tap.
  *
  * Like `ActionMenu`, it CLOSES BEFORE IT ACTS and defers the callback by a frame:
  * every action either opens another dialog (`EditItemDialog`) or removes the row
@@ -121,7 +115,7 @@ export function ItemDetailDialog({
               </Button>
             ) : null}
             {canMutate && !pending ? (
-              <Button variant="outline" leftIcon={<Pencil />} onClick={() => act(() => onEdit(item))}>
+              <Button variant="secondary" leftIcon={<Pencil />} onClick={() => act(() => onEdit(item))}>
                 {t("recipe.shopping.item.edit")}
               </Button>
             ) : null}
@@ -138,7 +132,7 @@ export function ItemDetailDialog({
         <dl className="flex flex-col gap-3 py-1">
           {rows.map((row) => (
             <div key={row.label} className="min-w-0">
-              <dt className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{row.label}</dt>
+              <dt className="text-sm font-semibold text-fg-muted">{row.label}</dt>
               <dd className="mt-0.5 break-words text-fg">{row.value}</dd>
             </div>
           ))}

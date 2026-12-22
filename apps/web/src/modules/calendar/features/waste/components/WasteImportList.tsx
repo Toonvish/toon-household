@@ -1,7 +1,7 @@
 import type { CalendarWasteImport } from "@toon/shared";
 import { FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Card, ConfirmDialog, IconButton, useToast } from "@/components/ui";
+import { Button, Card, ConfirmDialog, IconButton, useToast } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { useDeleteWasteImport } from "@/modules/calendar/lib/queries";
@@ -11,10 +11,13 @@ export function WasteImportList({
   householdId,
   imports,
   canMutate,
+  onImport,
 }: {
   householdId: string;
   imports: ReadonlyArray<CalendarWasteImport>;
   canMutate: boolean;
+  /** Opens the import dialog, offered here while there is no import. */
+  onImport: () => void;
 }) {
   const t = useT();
   const toast = useToast();
@@ -23,18 +26,23 @@ export function WasteImportList({
 
   return (
     <Card as="section" aria-labelledby="calendar-waste-imports" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-waste-imports" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-waste-imports" className="font-display text-display-md font-bold text-fg">
         {t("calendar.waste.imports.title")}
       </h2>
       {imports.length === 0 ? (
-        <p className="text-sm text-fg-muted">{t("calendar.waste.imports.empty")}</p>
+        <>
+          <p className="text-fg-muted">{t("calendar.waste.imports.empty")}</p>
+          <Button className="self-start" disabled={!canMutate} onClick={onImport}>
+            {t("calendar.waste.import.open")}
+          </Button>
+        </>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {imports.map((item) => (
             <li key={item.id} className="flex min-w-0 items-center gap-3 py-2">
-              <FileText aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+              <FileText aria-hidden="true" className="size-6 shrink-0 text-fg-muted" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium text-fg">
+                <span className="font-semibold">
                   {t("calendar.waste.imports.row", { year: item.year, tour: item.tour })}
                 </span>
                 <span className="text-sm break-words text-fg-muted">

@@ -1,41 +1,22 @@
 /**
- * PlanPage — `/plan`, the meal planner. EXTRAPOLATED (no artboard): A05 draws only
- * the library's four-day week strip, so every token here is that strip's own
- * `planned`/`empty`/`today` palette (A05 §10.7), reused for a full seven-day week.
+ * PlanPage: `/recipe/plan`, the week as seven days, one under the other (a wall of day cards from `lg`).
  *
- * The week is REAL URL STATE (`?week=`), normalised to its Monday by
- * `router.tsx`'s `validateSearch` before this component ever sees it — the second
- * `startOfPlanWeek()`/`todayPlanDate()` fallback below is defence in depth for a
- * hand-edited or half-migrated URL, not the primary guard.
+ * The week is REAL URL STATE (`?week=`), normalised to its Monday by the route's `validateSearch` before this component
+ * sees it; the fallback below is defence in depth for a hand-edited URL.
  *
- * Entries arrive as a FLAT, `(plannedOn, position)`-sorted list (never grouped by
- * day server-side, see `MealPlanRangeResponseSchema`), so grouping into the
- * week's seven slots is this component's job, not the API's. `/plan` hands each
- * `PlanDayCard` its day's WHOLE entry list (no `maxEntries` cap) — PLAN.md §4
- * R36 reserves the first-plus-`+N` fold for the library's week strip only.
+ * Entries arrive as a FLAT list sorted by day and position, so grouping them into the seven days is this screen's job.
  */
-import { useEffect } from "react";
-import { CalendarDays, MailWarning } from "lucide-react";
+import { MailWarning } from "lucide-react";
 import { isPlanDate, planWeek, startOfPlanWeek, todayPlanDate, type MealPlanEntry, type PlanDate } from "@toon/shared";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { ErrorState } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useSearchParams } from "@/lib/navigation";
-import { writeStorage } from "@/lib/storage";
 import { useCanMutate, useEmailVerificationBlock, useRequiredHouseholdId, useSession } from "@/lib/session";
 import { useAppNavigate } from "@/lib/nav";
 import { usePlanWeek } from "./lib/queries";
-import { PlanDayCard } from "./components/PlanDayCard";
+import { PlanDayCard, PlanWeekSkeleton } from "./components/PlanDayCard";
 import { PlanWeekNav } from "./components/PlanWeekNav";
-
-/**
- * `storageKeys` (`lib/storage.ts`) has no `planVisited` entry yet — adding one is
- * the sidebar task's edit (`docs/redesign/specs/05-frontend-shell.md` §3.4, "New"
- * pill retirement), a file this task does not own. This literal is the exact
- * value that key resolves to (`${PREFIX}planVisited`, `PREFIX` = `"toon."`), so
- * the pill retires the moment that task lands, with nothing to reconcile.
- */
-const PLAN_VISITED_KEY = "toon.planVisited";
 
 function groupByDay(items: readonly MealPlanEntry[]): Map<PlanDate, MealPlanEntry[]> {
   const byDay = new Map<PlanDate, MealPlanEntry[]>();
@@ -54,10 +35,6 @@ export default function PlanPage() {
   const unverified = useEmailVerificationBlock();
   const navigate = useAppNavigate();
   const search = useSearchParams();
-
-  useEffect(() => {
-    writeStorage(PLAN_VISITED_KEY, "1");
-  }, []);
 
   const week = startOfPlanWeek(search.week !== undefined && isPlanDate(search.week) ? search.week : todayPlanDate());
   const days = planWeek(week);
@@ -82,21 +59,15 @@ export default function PlanPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PhoneHeaderRow />
+      <ScreenHeader />
       <PlanWeekNav weekStart={week} onNavigate={goToWeek} />
 
-      {/*
-        The shell's `UnverifiedEmailBanner` already explains the account-wide
-        state at the top of every screen, but it is generic — it does not say
-        that THIS screen's entire interaction just went away (R44). A screen
-        where every affordance is gone needs to say so itself, once, rather
-        than leaving seven cards that are simply inert with no explanation a
-        touch screen can ever reveal (a disabled button has no hover).
-      */}
+      {/* The shell's banner explains the account; this says that THIS screen's every action is off (a disabled button
+          has no tooltip on a touch screen). */}
       {unverified !== undefined ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm text-warning-soft-fg"
+          className="flex items-start gap-2 rounded-card bg-warning-soft p-4 text-sm text-warning-soft-fg"
         >
           <MailWarning aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           <p>{unverified}</p>
@@ -104,25 +75,18 @@ export default function PlanPage() {
       ) : null}
 
       {query.isPending ? (
-        <SkeletonList variant="planweek" />
+        <PlanWeekSkeleton />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          {/*
-            Seven `Planen` cards with no explanation is the day-one experience of
-            every install — this renders ABOVE the grid, never instead of it: the
-            grid's own empty day cards are what you plan FROM.
-          */}
           {items.length === 0 ? (
-            <EmptyState
-              icon={<CalendarDays />}
-              title={t("recipe.plan.empty.title")}
-              description={t("recipe.plan.empty.description")}
-            />
+            <p className="px-1 text-control text-fg-muted">
+              {t("recipe.plan.empty.title")} {t("recipe.plan.empty.description")}
+            </p>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[repeat(7,minmax(0,1fr))] lg:gap-2">
+          <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-4 lg:gap-3">
             {days.map((day) => {
               const dayEntries = byDay.get(day) ?? [];
               return (

@@ -37,8 +37,7 @@ import { useSearchParams } from "@/lib/navigation";
 import { useActiveHousehold, useCurrentUser, useEmailVerificationBlock, useLogout, useSession } from "@/lib/session";
 import { useTheme, type ThemePreference } from "@/lib/theme";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
-import { PageHeader } from "@/components/layout/AppShell";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { AppLink } from "@/lib/nav";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -83,63 +82,65 @@ export function SettingsPage() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <PhoneHeaderRow />
-      <PageHeader title={t("auth.settings.title")} description={t("auth.settings.description")} />
+    <div className="flex flex-col gap-4 pb-4">
+      <ScreenHeader title={t("auth.settings.title")} back={{ to: "/modules", label: t("home.modules.title") }} />
 
-      <Card padding="lg">
-        <CardHeader title={t("auth.settings.account.title")} description={user.email} />
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            saveProfile.mutate(name.trim());
-          }}
-        >
-          <Input
-            label={t("auth.field.name.label")}
-            value={name}
-            autoComplete="name"
-            error={profileErrors.name ?? profileErrors._form}
-            onChange={(event) => setName(event.currentTarget.value)}
-          />
-          <div className="flex justify-end">
-            <Button type="submit" loading={saveProfile.isPending} disabled={name.trim() === user.name}>
-              {t("auth.settings.save")}
-            </Button>
-          </div>
-        </form>
-      </Card>
+      {/* Two columns from `lg`: the cards are short forms, not reading text. */}
+      <div className="gap-4 *:mb-4 *:break-inside-avoid lg:columns-2">
+        <Card padding="lg">
+          <CardHeader title={t("auth.settings.account.title")} description={user.email} />
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              saveProfile.mutate(name.trim());
+            }}
+          >
+            <Input
+              label={t("auth.field.name.label")}
+              value={name}
+              autoComplete="name"
+              error={profileErrors.name ?? profileErrors._form}
+              onChange={(event) => setName(event.currentTarget.value)}
+            />
+            <div className="flex justify-end">
+              <Button type="submit" loading={saveProfile.isPending} disabled={name.trim() === user.name}>
+                {t("auth.settings.save")}
+              </Button>
+            </div>
+          </form>
+        </Card>
 
-      <HouseholdsCard count={households.length} activeHouseholdName={activeHousehold?.name ?? null} />
+        <HouseholdsCard count={households.length} activeHouseholdName={activeHousehold?.name ?? null} />
 
-      {enabledWebModules(WEB_MODULES, activeHousehold?.modules ?? []).flatMap((module) =>
-        (module.settingsSections ?? []).map((Section, index) => <Section key={`${module.id}-${index}`} />),
-      )}
+        {enabledWebModules(WEB_MODULES, activeHousehold?.modules ?? []).flatMap((module) =>
+          (module.settingsSections ?? []).map((Section, index) => <Section key={`${module.id}-${index}`} />),
+        )}
 
-      <EmailVerificationCard email={user.email} verifiedAt={user.emailVerifiedAt ?? null} />
+        <EmailVerificationCard email={user.email} verifiedAt={user.emailVerifiedAt ?? null} />
 
-      <AppearanceCard preference={theme.preference} onChange={theme.setPreference} />
+        <AppearanceCard preference={theme.preference} onChange={theme.setPreference} />
 
-      <LanguageCard />
+        <LanguageCard />
 
-      <PasswordCard hasPassword={user.hasPassword} />
+        <PasswordCard hasPassword={user.hasPassword} />
 
-      <ConnectedAccountsCard hasPassword={user.hasPassword} />
+        <ConnectedAccountsCard hasPassword={user.hasPassword} />
 
-      <SessionsCard />
+        <SessionsCard />
 
-      <Card padding="lg">
-        <CardHeader title={t("auth.common.signOut")} description={t("auth.settings.logout.description")} />
-        <Button
-          variant="secondary"
-          leftIcon={<LogOut className="size-4" />}
-          loading={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          {t("auth.common.signOut")}
-        </Button>
-      </Card>
+        <Card padding="lg">
+          <CardHeader title={t("auth.common.signOut")} description={t("auth.settings.logout.description")} />
+          <Button
+            variant="secondary"
+            leftIcon={<LogOut className="size-4" />}
+            loading={logout.isPending}
+            onClick={() => logout.mutate()}
+          >
+            {t("auth.common.signOut")}
+          </Button>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -155,12 +156,12 @@ export function SettingsPage() {
 /**
  * Entry point to household management. Deliberately a LINK, not an inlined household editor: the
  * `/households` screen already owns members, invites and roles, and duplicating it here would
- * be a second implementation of the same rules. On a phone this card is the ONLY way to reach
- * households: the sidebar that also lists them does not exist below `lg`.
+ * be a second implementation of the same rules. On a phone this card is one way to reach
+ * households, besides Alle Module and the household button on Heute.
  *
  * The active household is named because that is what a member actually wonders on this screen
- * ("which household am I adding recipes to?") — switching it is still the `HouseholdSwitcher` in
- * the top bar, which is where it belongs.
+ * ("which household am I adding recipes to?") — switching it is still the `HouseholdSwitcher` on
+ * Heute and at the foot of the rail, which is where it belongs.
  */
 function HouseholdsCard({ count, activeHouseholdName }: { count: number; activeHouseholdName: string | null }) {
   const t = useT();
@@ -175,7 +176,7 @@ function HouseholdsCard({ count, activeHouseholdName }: { count: number; activeH
       <CardHeader title={t("auth.settings.households.title")} description={description} />
       <AppLink
         to="/households"
-        className="flex min-h-11 items-center gap-3 rounded-xl border border-line px-3 text-fg transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex min-h-11 items-center gap-3 rounded-control bg-well px-4 py-2.5 text-fg transition-colors duration-150 hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Users aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -320,8 +321,8 @@ function AppearanceCard({
               onClick={() => onChange(option.value)}
               className={
                 active
-                  ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-brand bg-brand-soft text-sm font-medium text-brand-soft-fg"
-                  : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface text-sm text-fg-muted hover:bg-surface-2"
+                  ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-control bg-brand text-sm font-bold text-brand-fg"
+                  : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-control bg-well text-sm font-medium text-fg hover:bg-line"
               }
             >
               <option.icon className="size-5" aria-hidden="true" />
@@ -375,8 +376,8 @@ function LanguageCard() {
                 onClick={() => setPreference(option.value)}
                 className={
                   active
-                    ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-brand bg-brand-soft text-sm font-medium text-brand-soft-fg"
-                    : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface text-sm text-fg-muted hover:bg-surface-2"
+                    ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-control bg-brand text-sm font-bold text-brand-fg"
+                    : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-control bg-well text-sm font-medium text-fg hover:bg-line"
                 }
               >
                 <option.icon className="size-5" aria-hidden="true" />

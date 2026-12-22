@@ -12,11 +12,11 @@ import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
 import { usePutWasteSettings } from "@/modules/calendar/lib/queries";
 import { AssigneeFields } from "@/modules/calendar/features/entries/components/WhoFields";
 
-/** The tours a flyer prints (design §5.1). */
+/** The tours a flyer prints (plan m8 P15). */
 export const TOURS = WASTE_PROVIDERS.hattingen.tours;
 
 /**
- * The waste settings (design §5, plan m8 P15): the provider (Stadt Hattingen), the tour ("Bezirk") of the street,
+ * The waste settings (plan m8 P15): the provider (Stadt Hattingen), the tour ("Bezirk") of the street,
  * and who puts the bins out: nobody, one person, or taking turns per pickup day. Saving re-assigns every pickup
  * from the client's today on.
  */
@@ -69,7 +69,7 @@ export function WasteSettingsForm({
 
   return (
     <Card as="section" aria-labelledby="calendar-waste-settings" className="flex min-w-0 flex-col gap-4">
-      <h2 id="calendar-waste-settings" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-waste-settings" className="font-display text-display-md font-bold text-fg">
         {t("calendar.waste.settings.title")}
       </h2>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -77,7 +77,7 @@ export function WasteSettingsForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <p className="text-sm font-semibold text-fg">{t("calendar.waste.settings.provider")}</p>
-            <p className="flex min-h-11 items-center text-fg">{WASTE_PROVIDERS.hattingen.name}</p>
+            <p className="flex min-h-12 items-center">{WASTE_PROVIDERS.hattingen.name}</p>
           </div>
           <Select
             label={t("calendar.waste.settings.tour")}

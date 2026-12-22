@@ -7,13 +7,10 @@
  * concrete route tree type (the registered router tree stays strict) and the catalogs keep their literal keys.
  *
  * STATIC IMPORT GRAPH (CLAUDE.md "A module owns its layout route and its static import graph stays shell-free"):
- * this file, `routes.tsx`, `HomeCard.tsx` and the catalogs never import the module registry, the shell (the layout
+ * this file, `routes.tsx`, `TodayBlock.tsx`, `StatusLine.tsx` and the catalogs never import the module registry, the shell (the layout
  * components, `use-nav-items`) or a screen. `persist.test.ts` imports this manifest FIRST on purpose.
  *
- * Navigation (design §4.1, D6): tabs Übersicht · Monat · Aufgaben (the shell appends Profil); sidebar-only Autos,
- * Müllabfuhr and Kalender-Abo (the shell appends Gruppen). Their phone routes: the car card on Übersicht links to
- * Autos, the Müllabfuhr card on Aufgaben to Müllabfuhr, a link on Übersicht to Kalender-Abo (plan m9 P16).
- * Creating is the one header action of every tab screen, not a tab.
+ * Navigation (ADR 0020): six sections as tabs in the header band; the create sheet opens `/calendar/new?kind=…`.
  *
  * Offline (P24): the reads persist; writes are online only, so there is no outbox (`persistMutationNamespaces`,
  * `mutationDefaults`) and no `enableDialog` (the module needs no settings) or `settingsSections`.
@@ -21,8 +18,10 @@
 import { CalendarDays, CalendarSync, Car, CheckSquare, LayoutList, Trash2 } from "lucide-react";
 import type { WebModule } from "@/modules/types";
 import { calendarDe, calendarEn } from "./catalogs/index.ts";
-import { CalendarHomeCard } from "./HomeCard";
+import { calendarDayItems } from "./lib/day-items";
 import { calendarRouteTree } from "./routes";
+import { CalendarStatusLine } from "./StatusLine";
+import { PutOutBlock } from "./TodayBlock";
 
 export const calendarModule = {
   id: "calendar",
@@ -30,17 +29,23 @@ export const calendarModule = {
   icon: CalendarDays,
   basePath: "/calendar",
   route: calendarRouteTree,
-  navItems: [
+  tone: "apricot",
+  sections: [
     { to: "/calendar", labelKey: "calendar.nav.overview", icon: LayoutList, exact: true },
     { to: "/calendar/month", labelKey: "calendar.nav.month", icon: CalendarDays, exact: false },
     { to: "/calendar/tasks", labelKey: "calendar.nav.tasks", icon: CheckSquare, exact: false },
-  ],
-  secondaryNavItems: [
     { to: "/calendar/cars", labelKey: "calendar.nav.cars", icon: Car, exact: false },
     { to: "/calendar/waste", labelKey: "calendar.nav.waste", icon: Trash2, exact: false },
     { to: "/calendar/feed", labelKey: "calendar.nav.feed", icon: CalendarSync, exact: false },
   ],
-  homeCard: CalendarHomeCard,
+  createActions: [
+    { labelKey: "calendar.common.kind.event", icon: CalendarDays, to: "/calendar/new", search: { kind: "event" } },
+    { labelKey: "calendar.common.kind.task", icon: CheckSquare, to: "/calendar/new", search: { kind: "task" } },
+    { labelKey: "calendar.common.kind.car", icon: Car, to: "/calendar/new", search: { kind: "car" } },
+  ],
+  todayBlocks: [{ id: "waste", size: "small", component: PutOutBlock }],
+  dayItems: calendarDayItems,
+  statusLine: CalendarStatusLine,
   /**
    * What is persisted for offline reading (SPEC D9, P24). Keys are `["toon","household",<id>,"calendar",<segment>,…]`
    * (`lib/queries.ts` `calendarKeys`): the occurrence lists (with their `members`, so names and colours render

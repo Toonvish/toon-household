@@ -17,6 +17,7 @@ import type { HouseholdMember, HouseholdRole } from "@toon/shared";
 import { ActionMenu, Avatar, Badge, ConfirmDialog } from "@/components/ui";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
+import { withPersonColors } from "@/lib/people";
 import { hasAtLeast } from "@/lib/permissions";
 import { ROLE_LABEL_KEYS } from "../lib/roleLabels";
 import { useChangeMemberRole, useRemoveMember } from "../lib/queries";
@@ -47,6 +48,8 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
 
   const isAdmin = hasAtLeast(myRole, "admin");
   const isOwner = myRole === "owner";
+  // Their colour is their place in the household (`lib/people.ts`), the same as on Heute and in the calendar.
+  const colors = new Map(withPersonColors(members).map((member) => [member.userId, member.colorIndex]));
   const ownerCount = members.filter((member) => member.role === "owner").length;
 
   const roleOptions: ReadonlyArray<{ value: HouseholdRole; label: string }> = [
@@ -82,7 +85,7 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
 
           return (
             <li key={member.id} className="flex flex-wrap items-center gap-3 py-3">
-              <Avatar name={member.user.name} src={member.user.avatarUrl} />
+              <Avatar name={member.user.name} src={member.user.avatarUrl} colorIndex={colors.get(member.userId)} />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-medium text-fg">
                   <span className="truncate">{member.user.name}</span>

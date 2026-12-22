@@ -64,6 +64,7 @@ export interface CreateTransactionForm {
   isDirty: boolean;
   /** `null` while loading, and `null` for a one-person household: the caller shows the invite prompt. */
   otherName: string | null;
+  otherId: string | null;
   hasOther: boolean;
   isLoadingOther: boolean;
 }
@@ -151,6 +152,7 @@ export function useCreateTransactionForm(): CreateTransactionForm {
     isPending: createMutation.isPending,
     isDirty: isCreateFormDirty(state),
     otherName: other?.displayName ?? null,
+    otherId: other?.userId ?? null,
     hasOther: other !== null,
     isLoadingOther,
   };

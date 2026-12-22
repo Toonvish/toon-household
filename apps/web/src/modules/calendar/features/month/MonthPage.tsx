@@ -1,6 +1,6 @@
 /**
- * Monat (`/calendar/month?month=YYYY-MM&day=YYYY-MM-DD`, design §4.3): the month title with previous / next and
- * "Heute", the grid, and the selected day's list (below the grid on phones, a side panel from `lg`). The month and
+ * Monat (`/calendar/month?month=YYYY-MM&day=YYYY-MM-DD`, ADR 0020): the band has the month with previous / next, below
+ * it the grid, "Heute" while another day is selected, and the selected day's list (beside the grid from `lg`). The month and
  * the day are URL state; a missing or malformed value falls back to today's month and today (or the 1st).
  */
 import { useQuery } from "@tanstack/react-query";
@@ -11,8 +11,8 @@ import { Button, ErrorState, IconButton, Skeleton } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useAppNavigate } from "@/lib/nav";
 import { useSearchParams } from "@/lib/navigation";
-import { CalendarPageHeader, NewEntryLink } from "@/modules/calendar/components/CalendarPageHeader";
-import { formatMonthTitle } from "@/modules/calendar/lib/format";
+import { CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
+import { monthNameOf } from "@/modules/calendar/lib/format";
 import { addMonths, isCalendarMonth, monthGridDays, monthOf } from "@/modules/calendar/lib/group";
 import { useCalendarContext, useCars, useOccurrenceToggle } from "@/modules/calendar/lib/hooks";
 import { memberMap } from "@/modules/calendar/lib/people";
@@ -26,7 +26,7 @@ export function MonthPage() {
   const search = useSearchParams();
   const { householdId, userId, today } = useCalendarContext();
   const { canToggle, onToggle } = useOccurrenceToggle(householdId, userId);
-  const { carNames } = useCars(householdId);
+  const { activeCars, carNames } = useCars(householdId);
 
   const month = isCalendarMonth(search.month) ? search.month : monthOf(today);
   const selected =
@@ -46,33 +46,33 @@ export function MonthPage() {
   }
 
   return (
-    <div className="flex flex-col">
-      <CalendarPageHeader title={formatMonthTitle(month)} actions={<NewEntryLink date={selected} />} />
-      <div className="mb-4 flex items-center gap-2">
-        <IconButton
-          label={t("calendar.monthView.previous")}
-          variant="surface"
-          icon={<ChevronLeft />}
-          onClick={() => go({ month: addMonths(month, -1) })}
-        />
-        <IconButton
-          label={t("calendar.monthView.next")}
-          variant="surface"
-          icon={<ChevronRight />}
-          onClick={() => go({ month: addMonths(month, 1) })}
-        />
-        <Button variant="outline" size="sm" onClick={() => go({ month: monthOf(today), day: today })}>
-          {t("calendar.monthView.today")}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-5">
+      <CalendarPageHeader
+        title={monthNameOf(month)}
+        meta={month.slice(0, 4)}
+        actions={
+          <>
+            <IconButton
+              label={t("calendar.monthView.previous")}
+              icon={<ChevronLeft />}
+              onClick={() => go({ month: addMonths(month, -1) })}
+            />
+            <IconButton
+              label={t("calendar.monthView.next")}
+              icon={<ChevronRight />}
+              onClick={() => go({ month: addMonths(month, 1) })}
+            />
+          </>
+        }
+      />
 
       {query.isPending ? (
         <Skeleton lines={8} />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
-          <div className="min-w-0 lg:col-span-2">
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
             <MonthGrid
               month={month}
               days={days}
@@ -82,6 +82,15 @@ export function MonthPage() {
               selected={selected}
               onSelect={(date) => go({ month: monthOf(date), day: date })}
             />
+            {selected === today ? null : (
+              <Button
+                variant="secondary"
+                className="self-center"
+                onClick={() => go({ month: monthOf(today), day: today })}
+              >
+                {t("calendar.monthView.today")}
+              </Button>
+            )}
           </div>
           <div className="min-w-0">
             <DayList
@@ -89,6 +98,7 @@ export function MonthPage() {
               today={today}
               items={query.data.items}
               members={members}
+              cars={activeCars}
               carNames={carNames}
               canToggle={canToggle}
               onToggle={onToggle}

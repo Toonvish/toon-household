@@ -7,7 +7,7 @@
  */
 import { useMemo } from "react";
 import type { RecipeDetail } from "@toon/shared";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ErrorState, LoadingBlock, buttonClasses } from "@/components/ui";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
@@ -39,17 +39,31 @@ export default function RecipeEditPage() {
 
   if (query.isPending) {
     return (
-      <>
-        <PhoneHeaderRow />
+      <div className="flex flex-col gap-4">
+        <ScreenHeader
+          title={t("recipe.recipes.edit.title")}
+          back={{
+            to: "/recipe/recipes/$recipeId",
+            params: { recipeId: recipeId ?? "" },
+            label: t("recipe.recipes.action.backToRecipe"),
+          }}
+        />
         <LoadingBlock label={t("recipe.recipes.detail.loading")} />
-      </>
+      </div>
     );
   }
 
   if (query.isError || !loaded || !initialValues) {
     return (
-      <>
-        <PhoneHeaderRow />
+      <div className="flex flex-col gap-4">
+        <ScreenHeader
+          title={t("recipe.recipes.edit.title")}
+          back={{
+            to: "/recipe/recipes/$recipeId",
+            params: { recipeId: recipeId ?? "" },
+            label: t("recipe.recipes.action.backToRecipe"),
+          }}
+        />
         <ErrorState
           error={query.error}
           onRetry={() => void query.refetch()}
@@ -59,7 +73,7 @@ export default function RecipeEditPage() {
             </AppLink>
           }
         />
-      </>
+      </div>
     );
   }
 
@@ -69,8 +83,15 @@ export default function RecipeEditPage() {
   // The API rejects this too (403) — showing it early avoids a pointless form.
   if (!canModifyOwn(role, user.id, recipe.createdBy)) {
     return (
-      <>
-        <PhoneHeaderRow />
+      <div className="flex flex-col gap-4">
+        <ScreenHeader
+          title={t("recipe.recipes.edit.title")}
+          back={{
+            to: "/recipe/recipes/$recipeId",
+            params: { recipeId: recipeId ?? "" },
+            label: t("recipe.recipes.action.backToRecipe"),
+          }}
+        />
         <ErrorState
           title={t("recipe.recipes.edit.forbidden.title")}
           description={t("recipe.recipes.edit.forbidden.description")}
@@ -84,7 +105,7 @@ export default function RecipeEditPage() {
             </AppLink>
           }
         />
-      </>
+      </div>
     );
   }
 
@@ -113,14 +134,16 @@ export default function RecipeEditPage() {
   const initialCourse = recipe.tags.find((tag) => tag.kind === "course")?.name ?? null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PhoneHeaderRow />
-      <div>
-        <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
-          {t("recipe.recipes.edit.title")}
-        </h1>
-        <p className="truncate text-sm text-fg-muted">{recipe.title}</p>
-      </div>
+    <div className="flex flex-1 flex-col gap-4">
+      <ScreenHeader
+        title={t("recipe.recipes.edit.title")}
+        description={recipe.title}
+        back={{
+          to: "/recipe/recipes/$recipeId",
+          params: { recipeId: recipeId ?? "" },
+          label: t("recipe.recipes.action.backToRecipe"),
+        }}
+      />
       <RecipeForm
         initialValues={initialValues}
         initialCourse={initialCourse}

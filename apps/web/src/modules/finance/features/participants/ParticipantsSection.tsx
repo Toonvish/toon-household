@@ -84,7 +84,7 @@ export function ParticipantsSection() {
 function ReadOnlySlots({ items }: { items: readonly FinanceParticipantResponse[] }) {
   const t = useT();
   return (
-    <dl className="flex flex-col gap-2 text-sm">
+    <dl className="flex flex-col gap-2 text-control">
       {items.map((item) => (
         <div key={item.userId} className="flex items-center justify-between gap-3">
           <dt className="text-fg-muted">
@@ -157,7 +157,7 @@ function AssignmentForm({ householdId, items }: { householdId: string; items: re
       </form>
       <PlaceholderForm
         householdId={householdId}
-        className="flex flex-col gap-3 border-t border-border pt-4"
+        className="tile flex flex-col gap-3 rounded-card p-4"
         onCreated={(member) => setOverride((previous) => ({ ...previous, slot2: member.userId }))}
       />
     </>
@@ -189,7 +189,7 @@ function PlaceholderSeats({
 
   return (
     <>
-      <ul className="flex flex-col gap-3 border-t border-border pt-4">
+      <ul className="flex flex-col gap-4">
         {placeholders.map((item) => {
           const isRenaming = renaming?.userId === item.userId;
           const value = renaming?.value.trim() ?? "";
@@ -228,13 +228,13 @@ function PlaceholderSeats({
               ) : (
                 <>
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 truncate text-sm font-medium text-fg">
+                    <p className="flex items-center gap-2 text-item font-semibold text-fg">
                       {item.displayName}
                       <Badge size="sm" variant="warning">
                         {t("finance.settings.household.placeholderBadge")}
                       </Badge>
                     </p>
-                    <p className="truncate text-xs text-fg-muted">{t("finance.settings.household.placeholderHint")}</p>
+                    <p className="text-sm text-fg-muted">{t("finance.settings.household.placeholderHint")}</p>
                   </div>
                   {canRename || canLink ? (
                     <div className="flex flex-wrap gap-2">
@@ -242,6 +242,7 @@ function PlaceholderSeats({
                         <Button
                           type="button"
                           size="sm"
+                          className="min-h-11"
                           variant="secondary"
                           disabled={!canMutate}
                           title={reason}
@@ -254,6 +255,7 @@ function PlaceholderSeats({
                         <Button
                           type="button"
                           size="sm"
+                          className="min-h-11"
                           variant="secondary"
                           disabled={!canMutate}
                           title={reason}

@@ -19,8 +19,8 @@ export interface AmountTextProps extends Omit<HTMLAttributes<HTMLSpanElement>, "
 const sizes = {
   sm: "text-sm font-semibold",
   md: "text-base font-semibold",
-  lg: "font-display text-display-lg font-medium",
-  xl: "font-display text-display-4xl font-medium",
+  lg: "font-display text-display-lg font-bold",
+  xl: "font-display text-display-4xl font-bold",
 } as const;
 
 /**

@@ -12,7 +12,7 @@ export function FeedLinkCard({ url, onCopy }: { url: string; onCopy: (url: strin
   const t = useT();
   return (
     <Card as="section" aria-labelledby="calendar-feed-link" className="flex min-w-0 flex-col gap-3">
-      <h2 id="calendar-feed-link" className="font-display text-display-md font-medium text-fg">
+      <h2 id="calendar-feed-link" className="font-display text-display-md font-bold text-fg">
         {t("calendar.feed.link.title")}
       </h2>
       <p className="text-sm text-fg-muted">{t("calendar.feed.link.once")}</p>

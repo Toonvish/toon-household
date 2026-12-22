@@ -1,38 +1,30 @@
 import type { ReactNode } from "react";
-import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
-import { cn } from "@/lib/cn";
+import { ScreenHeader, type BackTarget } from "@/components/layout/ScreenHeader";
+import { PendingSyncNote } from "./PendingSyncNote";
 
 /**
- * The finance module's screen heading (F `components/layout/AppShell.tsx` `PageHeader`, restyled
- * onto the design system per M3 Table R). On phones the shell's `PhoneHeaderRow` (household and
- * module chips, one action) comes first; from `lg` the title row carries the actions on the right.
+ * The top of every finance screen (ADR 0020): the shell's `ScreenHeader` and, right under its band, the note about
+ * bookings that still wait for the network, so nothing ever sits above the band.
  *
- * Header comment for the M3 import rule: the manifest, `HomeCard` and the settings section must
- * never import this file. Screens are lazy, so `PhoneHeaderRow` stays outside the manifest graph.
+ * The manifest graph (`index.ts`, `TodayBlock`, `StatusLine`, the settings section) must never import this file:
+ * screens are lazy, so the shell stays outside it.
  */
 export interface PageHeaderProps {
-  title: ReactNode;
+  /** Default: the module's name, on the four section screens. */
+  title?: ReactNode;
   description?: ReactNode;
-  /** Buttons on the right (desktop) / in the phone row (mobile). AT MOST one `ActionMenu`, never a row of icon buttons (docs/spec.md §4.10). */
+  back?: BackTarget;
+  /** Icon buttons. AT MOST one `ActionMenu` beside them, never a row of text buttons (docs/spec.md §4.10). */
   actions?: ReactNode;
-  /** Back link / breadcrumb slot above the title. */
-  above?: ReactNode;
-  className?: string;
+  /** What the band says before the tabs (the balance). */
+  children?: ReactNode;
 }
 
-/** Consistent screen heading: `<PageHeader title={t("finance.plan.title")} actions={<ActionMenu … />} />`. */
-export function PageHeader({ title, description, actions, above, className }: PageHeaderProps) {
+export function PageHeader(props: PageHeaderProps) {
   return (
-    <div className={cn("mb-4 flex flex-col gap-3 sm:mb-6", className)}>
-      <PhoneHeaderRow action={actions} />
-      {above}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{title}</h1>
-          {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
-        </div>
-        {actions ? <div className="hidden shrink-0 flex-wrap gap-2 lg:flex">{actions}</div> : null}
-      </div>
-    </div>
+    <>
+      <ScreenHeader {...props} />
+      <PendingSyncNote />
+    </>
   );
 }

@@ -23,6 +23,9 @@ interface Formatters {
   weekdayShort: Intl.DateTimeFormat;
   /** The day-card eyebrow's day number — see `formatDayOfMonth`. */
   dayOfMonth: Intl.DateTimeFormat;
+  /** Heute's headline and the line under it. */
+  weekdayLong: Intl.DateTimeFormat;
+  dayMonthLong: Intl.DateTimeFormat;
   /** The history panel's day header — see `formatShortWeekdayDate`. */
   shortWeekdayDate: Intl.DateTimeFormat;
 }
@@ -43,6 +46,8 @@ function build(intlLocale: string): Formatters {
     // "short", never "narrow" — narrow German renders minutes as "vor 10 m", unreadable.
     relativeShort: new Intl.RelativeTimeFormat(intlLocale, { numeric: "auto", style: "short" }),
     weekdayShort: new Intl.DateTimeFormat(intlLocale, { weekday: "short" }),
+    weekdayLong: new Intl.DateTimeFormat(intlLocale, { weekday: "long" }),
+    dayMonthLong: new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long" }),
     dayOfMonth: new Intl.DateTimeFormat(intlLocale, { day: "numeric" }),
     shortWeekdayDate: new Intl.DateTimeFormat(intlLocale, {
       weekday: "short",
@@ -146,6 +151,20 @@ export function formatWeekdayShort(iso: string): string {
   const date = toDate(iso);
   if (Number.isNaN(date.getTime())) return translate("common.common.dash");
   return formatters().weekdayShort.format(date);
+}
+
+/** "Dienstag" ("de") / "Tuesday" ("en"), Heute's headline. */
+export function formatWeekdayLong(iso: string): string {
+  const date = toDate(iso);
+  if (Number.isNaN(date.getTime())) return translate("common.common.dash");
+  return formatters().weekdayLong.format(date);
+}
+
+/** "22. Dezember" ("de") / "22 December" ("en"). */
+export function formatDayMonthLong(iso: string): string {
+  const date = toDate(iso);
+  if (Number.isNaN(date.getTime())) return translate("common.common.dash");
+  return formatters().dayMonthLong.format(date);
 }
 
 /** "30" — the day-card eyebrow's day number, no separator. */

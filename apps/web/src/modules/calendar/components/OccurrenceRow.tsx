@@ -1,5 +1,6 @@
 import type { CalendarOccurrence } from "@toon/shared";
 import { Car, Check, Repeat } from "lucide-react";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
@@ -8,64 +9,36 @@ import { entryTitle, formatShortDate, wasteListLabel } from "@/modules/calendar/
 import type { AgendaRow } from "@/modules/calendar/lib/group";
 import { memberName, occurrencePeople, type MemberMap } from "@/modules/calendar/lib/people";
 import type { OccurrenceStatusChange } from "@/modules/calendar/lib/queries";
-import { PersonDot } from "./PersonDot";
-import { WasteDot } from "./WasteDot";
+import { PersonStack } from "./PersonStack";
+import { WasteIcon } from "./WasteIcon";
 
 /**
- * One line of the agenda, the Today card, the month's day list and the open tasks (design §4.2): the time column,
- * a task's checkbox, the colour dots, the title (a link to the occurrence's detail) and below it who, which car,
- * where. A day's waste pickups arrive as ONE merged row (two waste type labels joined by a middle dot, design §5.6) whose checkbox
- * ticks all of them. Colour is never the only signal: names and labels are always written.
+ * One entry as a row card, in the agenda, the month's day list and the open tasks (ADR 0020): the time, the title (a
+ * link that covers the whole card) with who, which car and where below it, then the people's avatars or, for a task and
+ * a pickup, the round check. A day's waste pickups arrive as ONE merged row whose check ticks all of them. Colour is
+ * never the only signal: names and labels are always written.
  */
 export interface OccurrenceRowProps {
   row: AgendaRow;
   members: MemberMap;
   /** Car names by resource id. */
-  cars?: ReadonlyMap<string, string>;
+  cars?: ReadonlyMap<string, string> | undefined;
   today: string;
   /** Show the date in the time column (the overdue list, where rows of several days meet). */
   showDate?: boolean;
-  /** Writes allowed now (online, confirmed address); a disabled checkbox keeps the state visible. */
+  /** Pickups of the next day shown as tonight's errand: "Abend", "Biotonne rausstellen". */
+  evening?: boolean;
+  /** Writes allowed now (online, confirmed address); a disabled check keeps the state visible. */
   canToggle: boolean;
   onToggle: (change: OccurrenceStatusChange) => void;
 }
 
-export function OccurrenceRow({
-  row,
-  members,
-  cars,
-  today,
-  showDate = false,
-  canToggle,
-  onToggle,
-}: OccurrenceRowProps) {
-  if (row.type === "waste") {
-    return (
-      <WasteRow
-        occurrences={row.occurrences}
-        members={members}
-        today={today}
-        showDate={showDate}
-        canToggle={canToggle}
-        onToggle={onToggle}
-      />
-    );
-  }
-  return (
-    <SingleRow
-      occurrence={row.occurrence}
-      members={members}
-      cars={cars}
-      today={today}
-      showDate={showDate}
-      canToggle={canToggle}
-      onToggle={onToggle}
-    />
+export function OccurrenceRow({ row, ...props }: OccurrenceRowProps) {
+  return row.type === "waste" ? (
+    <WasteRow occurrences={row.occurrences} {...props} />
+  ) : (
+    <SingleRow occurrence={row.occurrence} {...props} />
   );
-}
-
-function detailSearch(occurrence: CalendarOccurrence) {
-  return { date: occurrence.date };
 }
 
 function SingleRow({
@@ -73,18 +46,10 @@ function SingleRow({
   members,
   cars,
   today,
-  showDate,
+  showDate = false,
   canToggle,
   onToggle,
-}: {
-  occurrence: CalendarOccurrence;
-  members: MemberMap;
-  cars: ReadonlyMap<string, string> | undefined;
-  today: string;
-  showDate: boolean;
-  canToggle: boolean;
-  onToggle: (change: OccurrenceStatusChange) => void;
-}) {
+}: { occurrence: CalendarOccurrence } & Omit<OccurrenceRowProps, "row">) {
   const t = useT();
   const title = entryTitle(occurrence);
   const people = occurrencePeople(occurrence);
@@ -101,45 +66,17 @@ function SingleRow({
   }
 
   return (
-    <li className="flex min-w-0 items-start gap-3 py-2">
-      <TimeColumn occurrence={occurrence} today={today} showDate={showDate} />
-      {occurrence.kind === "task" ? (
-        <TaskCheckbox
-          checked={done}
-          disabled={!canToggle || skipped}
-          label={done ? t("calendar.common.markOpen", { title }) : t("calendar.common.markDone", { title })}
-          onChange={() =>
-            onToggle({ entryId: occurrence.entryId, date: occurrence.date, status: done ? null : "done" })
-          }
-        />
-      ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1">
-        <div className={TITLE_LINE}>
-          {occurrence.kind === "car" ? (
-            <span className={FIRST_LINE}>
-              <Car aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
-            </span>
-          ) : people.length > 0 ? (
-            <span className={FIRST_LINE}>
-              {people.slice(0, 3).map((id) => (
-                <PersonDot key={id} colorIndex={members.get(id)?.colorIndex ?? 1} />
-              ))}
-            </span>
-          ) : null}
-          <AppLink
-            to="/calendar/entries/$entryId"
-            params={{ entryId: occurrence.entryId }}
-            search={detailSearch(occurrence)}
-            className={cn(
-              "min-w-0 font-medium break-words hover:underline",
-              done || skipped ? "text-fg-muted line-through" : "text-fg",
-            )}
-          >
-            {title}
-          </AppLink>
+    <RowCard
+      time={<OccurrenceTime occurrence={occurrence} today={today} showDate={showDate} />}
+      icon={occurrence.kind === "car" ? <Car aria-hidden="true" className="size-5 shrink-0" /> : null}
+      occurrence={occurrence}
+      title={title}
+      struck={done || skipped}
+      marks={
+        <>
           {occurrence.recurring ? (
             <span className={FIRST_LINE}>
-              <Repeat aria-label={t("calendar.common.recurring")} className="size-3.5 shrink-0 text-fg-faint" />
+              <Repeat aria-label={t("calendar.common.recurring")} className="size-3.5 shrink-0 text-fg-muted" />
             </span>
           ) : null}
           {skipped ? (
@@ -149,10 +86,23 @@ function SingleRow({
               </Badge>
             </span>
           ) : null}
-        </div>
-        {meta.length > 0 ? <p className="text-sm break-words text-fg-muted">{meta.join(" · ")}</p> : null}
-      </div>
-    </li>
+        </>
+      }
+      detail={meta.join(" · ")}
+    >
+      {occurrence.kind === "task" ? (
+        <TaskCheckbox
+          checked={done}
+          disabled={!canToggle || skipped}
+          label={done ? t("calendar.common.markOpen", { title }) : t("calendar.common.markDone", { title })}
+          onChange={() =>
+            onToggle({ entryId: occurrence.entryId, date: occurrence.date, status: done ? null : "done" })
+          }
+        />
+      ) : (
+        <PersonStack ids={people} members={members} />
+      )}
+    </RowCard>
   );
 }
 
@@ -160,17 +110,11 @@ function WasteRow({
   occurrences,
   members,
   today,
-  showDate,
+  showDate = false,
+  evening = false,
   canToggle,
   onToggle,
-}: {
-  occurrences: ReadonlyArray<CalendarOccurrence>;
-  members: MemberMap;
-  today: string;
-  showDate: boolean;
-  canToggle: boolean;
-  onToggle: (change: OccurrenceStatusChange) => void;
-}) {
+}: { occurrences: ReadonlyArray<CalendarOccurrence> } & Omit<OccurrenceRowProps, "row">) {
   const t = useT();
   const first = occurrences[0];
   if (first === undefined) return null;
@@ -184,6 +128,7 @@ function WasteRow({
   const assignees = [
     ...new Set(occurrences.flatMap((occurrence) => (occurrence.assigneeId === null ? [] : [occurrence.assigneeId]))),
   ];
+  const title = evening ? t("calendar.agenda.putOut", { waste: label }) : label;
 
   function toggle() {
     for (const occurrence of active) {
@@ -195,55 +140,83 @@ function WasteRow({
   }
 
   return (
-    <li className="flex min-w-0 items-start gap-3 py-2">
-      <TimeColumn occurrence={first} today={today} showDate={showDate} />
+    <RowCard
+      time={
+        evening ? t("calendar.agenda.evening") : <OccurrenceTime occurrence={first} today={today} showDate={showDate} />
+      }
+      icon={occurrences.map((occurrence) =>
+        occurrence.category === null ? null : <WasteIcon key={occurrence.id} category={occurrence.category} />,
+      )}
+      occurrence={first}
+      title={title}
+      struck={done}
+      detail={[
+        evening ? t("calendar.agenda.pickupTomorrow") : t("calendar.agenda.pickup"),
+        assignees.map((id) => memberName(members, id)).join(", "),
+      ]
+        .filter((part) => part.length > 0)
+        .join(" · ")}
+    >
       <TaskCheckbox
         checked={done}
         disabled={!canToggle || active.length === 0}
-        label={done ? t("calendar.common.markOpen", { title: label }) : t("calendar.common.markDone", { title: label })}
+        label={done ? t("calendar.common.markOpen", { title }) : t("calendar.common.markDone", { title })}
         onChange={toggle}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1">
-        <div className={TITLE_LINE}>
-          <span className={FIRST_LINE}>
-            {occurrences.map((occurrence) =>
-              occurrence.category === null ? null : <WasteDot key={occurrence.id} category={occurrence.category} />,
-            )}
-          </span>
+    </RowCard>
+  );
+}
+
+/** The marks before and after the title sit on its FIRST line (`h-lh`), so a title that wraps still reads as one item. */
+const FIRST_LINE = "flex h-lh shrink-0 items-center gap-1";
+
+/** The card itself: time | icon, title and detail | trailing control. */
+function RowCard({
+  time,
+  icon,
+  occurrence,
+  title,
+  struck,
+  marks,
+  detail,
+  children,
+}: {
+  time: ReactNode;
+  icon: ReactNode;
+  occurrence: CalendarOccurrence;
+  title: string;
+  struck: boolean;
+  marks?: ReactNode;
+  detail: string;
+  children: ReactNode;
+}) {
+  return (
+    <li className="relative flex min-h-17 min-w-0 items-center gap-3 rounded-card tile py-2.5 pr-3 pl-4">
+      <span className="w-17 shrink-0 text-sm leading-snug font-semibold tabular-nums">{time}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 items-start gap-2">
+          {icon ? <span className={FIRST_LINE}>{icon}</span> : null}
           <AppLink
             to="/calendar/entries/$entryId"
-            params={{ entryId: first.entryId }}
-            search={detailSearch(first)}
+            params={{ entryId: occurrence.entryId }}
+            search={{ date: occurrence.date }}
             className={cn(
-              "min-w-0 font-medium break-words hover:underline",
-              done ? "text-fg-muted line-through" : "text-fg",
+              "min-w-0 font-semibold break-words hyphens-auto after:absolute after:inset-0 after:rounded-card",
+              struck && "text-fg-muted line-through",
             )}
           >
-            {label}
+            {title}
           </AppLink>
+          {marks}
         </div>
-        {assignees.length > 0 ? (
-          <p className="flex items-center gap-1.5 text-sm text-fg-muted">
-            {assignees.map((id) => (
-              <PersonDot key={id} colorIndex={members.get(id)?.colorIndex ?? 1} />
-            ))}
-            {assignees.map((id) => memberName(members, id)).join(", ")}
-          </p>
-        ) : null}
+        {detail.length > 0 ? <p className="text-sm break-words text-fg-muted">{detail}</p> : null}
       </div>
+      {children}
     </li>
   );
 }
 
-/**
- * The title line: the marks before and after the title sit on its FIRST line, so a title that wraps (three waste
- * types merged into one row, a long title at 390) reads as a list item instead of dots centred beside a block
- * (M8 UI check). Each group of marks is one line box high (`h-lh`) and centres its marks in it.
- */
-const TITLE_LINE = "flex min-w-0 items-start gap-2";
-const FIRST_LINE = "flex h-lh shrink-0 items-center gap-2";
-
-function TimeColumn({
+function OccurrenceTime({
   occurrence,
   today,
   showDate,
@@ -254,21 +227,21 @@ function TimeColumn({
 }) {
   const t = useT();
   return (
-    <span className="w-18 shrink-0 pt-1.5 text-sm leading-snug text-fg-muted tabular-nums">
+    <>
       {showDate ? <span className="block">{formatShortDate(occurrence.date, today)}</span> : null}
       {occurrence.allDay || occurrence.startTime === null ? (
-        <span className="block">{t("calendar.common.allDay")}</span>
+        <span className="block font-normal text-fg-muted">{t("calendar.common.allDay")}</span>
       ) : (
         <>
-          <span className="block text-fg">{occurrence.startTime}</span>
-          {occurrence.endTime !== null ? <span className="block text-fg-faint">{occurrence.endTime}</span> : null}
+          <span className="block">{occurrence.startTime}</span>
+          {occurrence.endTime !== null ? <span className="block">{occurrence.endTime}</span> : null}
         </>
       )}
-    </span>
+    </>
   );
 }
 
-/** A task's checkbox: a 44 px target around a 22 px box, `role="checkbox"` for assistive tech. */
+/** The round check of a task or pickup: `role="checkbox"`, a 44 px target above the card's link. */
 export function TaskCheckbox({
   checked,
   disabled,
@@ -288,16 +261,13 @@ export function TaskCheckbox({
       aria-label={label}
       disabled={disabled}
       onClick={onChange}
-      className="-my-1 flex size-11 shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-55"
+      className={cn(
+        "relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-55",
+        checked ? "border-brand bg-brand text-brand-fg" : "border-brand-text text-transparent",
+      )}
     >
-      <span
-        className={cn(
-          "flex size-5.5 items-center justify-center rounded-md border-2 transition-colors duration-150",
-          checked ? "border-success bg-success text-brand-fg" : "border-line-strong bg-surface",
-        )}
-      >
-        {checked ? <Check aria-hidden="true" className="size-4" strokeWidth={3} /> : null}
-      </span>
+      <Check aria-hidden="true" className="size-5.5" strokeWidth={2.8} />
     </button>
   );
 }

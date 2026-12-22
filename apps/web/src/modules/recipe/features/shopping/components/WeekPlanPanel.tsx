@@ -1,7 +1,5 @@
 /**
- * WeekPlanPanel — "From this week's plan" (artboards 1c/1g), column 2 of the
- * `/recipe/shopping` overview grid (R46). The same diff `WeekStrip` implies on the
- * library, read from the shopping side: which of this week's planned recipes
+ * WeekPlanPanel: "Aus dem Wochenplan" on the `/recipe/shopping` overview: which of this week's planned recipes
  * still have ingredients missing from a list, and a one-tap bulk add.
  *
  * RENDERS NOTHING AT ALL WHEN OFFLINE. R24 keeps this diff off the persist
@@ -19,9 +17,10 @@
  * the choice also becomes every other screen's next default.
  */
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { planWeekRange, type PlanShoppingPreviewRecipe, type ShoppingList } from "@toon/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Select, useToast } from "@/components/ui";
+import { Button, Card, IconButton, Select, useToast } from "@/components/ui";
 import { thumbnailUrl } from "@/modules/recipe/lib/api";
 import { formatWeekdayShort } from "@/modules/recipe/lib/format";
 import { useT } from "@/lib/i18n";
@@ -114,7 +113,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
   if (lists.length === 0 || target === null) {
     return (
       <Card className="flex flex-col gap-3">
-        <h2 className="font-display text-display-md font-medium text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
+        <h2 className="font-display text-display-md font-bold text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
         <p className="text-sm text-fg-muted">{t("recipe.shopping.fromPlan.noList")}</p>
       </Card>
     );
@@ -129,7 +128,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
   return (
     <Card className="flex flex-col gap-3.5">
       <div>
-        <h2 className="font-display text-display-md font-medium text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
+        <h2 className="font-display text-display-md font-bold text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
         {recipes.length > 0 ? (
           <p className="text-sm text-fg-muted">
             {t("recipe.shopping.fromPlan.subtitle", {
@@ -154,11 +153,11 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="size-9 shrink-0 rounded-lg bg-surface-2 object-cover"
+                  className="size-12 shrink-0 rounded-xl bg-well object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="font-display block truncate text-item font-medium">{recipe.title}</span>
-                  <span className="text-xs text-fg-faint">
+                  <span className="block text-item font-semibold break-words">{recipe.title}</span>
+                  <span className="text-sm text-fg-muted">
                     {t("recipe.shopping.fromPlan.rowMeta", {
                       weekday: formatWeekdayShort(recipe.plannedOn),
                       ingredients: t("recipe.shopping.fromPlan.ingredientCount", {
@@ -167,22 +166,20 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
                     })}
                   </span>
                 </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
+                <IconButton
+                  label={`${t("recipe.shopping.action.add")}: ${recipe.title}`}
+                  icon={<Plus />}
+                  variant="surface"
                   disabled={addDisabled}
                   title={unverified}
                   onClick={() => setPicking([recipe])}
-                  className="shrink-0"
-                >
-                  {t("recipe.shopping.action.add")}
-                </Button>
+                />
               </li>
             ))}
           </ul>
 
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={addDisabled}
             title={unverified}
             onClick={() => setPicking(recipes)}
