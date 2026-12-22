@@ -22,7 +22,15 @@ import { db } from "../src/db/client.ts";
 import { migrateDatabase } from "../src/db/migrate.ts";
 import { calendarWasteImports, users } from "../src/db/schema.ts";
 import { makeTestWasteFlyerFetch, setWasteFlyerFetchForTests } from "../src/modules/calendar/services/waste/fetch.ts";
-import { type TestUser, addMember, body, calendarPath, call, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  type TestUser,
+  addMember,
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 import { FLYER_PDF } from "./fixtures/calendar/record-items.ts";
 
@@ -35,7 +43,12 @@ interface ErrorBody {
 }
 
 /** A multipart POST through the in-memory app (the browser's FormData shape). */
-async function postForm(path: string, cookie: string, fields: Record<string, string | Blob>, fileName = "Abfall 2027.pdf") {
+async function postForm(
+  path: string,
+  cookie: string,
+  fields: Record<string, string | Blob>,
+  fileName = "Abfall 2027.pdf",
+) {
   const { app } = await import("../src/index.ts");
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) {
@@ -49,7 +62,11 @@ const pdfBlob = (bytes: Uint8Array = FLYER) => new Blob([bytes], { type: "applic
 
 /** A tiny valid PDF with no flyer in it (one empty page). */
 function emptyPdf(): Uint8Array {
-  const objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>"];
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>",
+  ];
   let text = "%PDF-1.4\n";
   const offsets: number[] = [];
   objects.forEach((object, index) => {
@@ -81,13 +98,17 @@ beforeAll(async () => {
 afterEach(() => setWasteFlyerFetchForTests(null));
 afterAll(() => setVerifiedEmailRequired(null));
 
-const importsOf = (id: string) => db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, id));
+const importsOf = (id: string) =>
+  db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, id));
 
 describe("POST …/waste/preview", () => {
   test(
     "an upload previews tour 4 and writes nothing",
     async () => {
-      const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, { tour: "4", file: pdfBlob() });
+      const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, {
+        tour: "4",
+        file: pdfBlob(),
+      });
       expect(response.status).toBe(200);
       const preview = await body<Record<string, unknown>>(response);
       expect(decodes(CalendarWastePreviewSchema, preview)).toEqual(preview);
@@ -98,7 +119,9 @@ describe("POST …/waste/preview", () => {
         counts: { waste_rest: 26, waste_yellow: 26, waste_bio: 27, waste_paper: 14, waste_tree: 1 },
       });
       expect((preview.dates as unknown[]).length).toBe(94);
-      expect((preview.warnings as Array<{ code: string }>).every((warning) => warning.code === "hiddenCopyDiffers")).toBe(true);
+      expect(
+        (preview.warnings as Array<{ code: string }>).every((warning) => warning.code === "hiddenCopyDiffers"),
+      ).toBe(true);
       expect(await importsOf(householdId)).toEqual([]);
     },
     SLOW,
@@ -121,7 +144,11 @@ describe("POST …/waste/preview", () => {
 
   test("an http or foreign link is 400 calendar_waste_source_refused", async () => {
     for (const url of [URL_OK.replace("https:", "http:"), "https://example.com/flyer.pdf"]) {
-      const response = await call(calendarPath(householdId, "/waste/preview"), { method: "POST", cookie: owner.cookie, body: { tour: 4, url } });
+      const response = await call(calendarPath(householdId, "/waste/preview"), {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { tour: 4, url },
+      });
       expect(response.status).toBe(400);
       expect((await body<ErrorBody>(response)).error.code).toBe("calendar_waste_source_refused");
     }
@@ -129,22 +156,41 @@ describe("POST …/waste/preview", () => {
 
   test("a link the city does not answer is 502 calendar_waste_fetch_failed with its reason", async () => {
     setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(new Map()));
-    const response = await call(calendarPath(householdId, "/waste/preview"), { method: "POST", cookie: owner.cookie, body: { tour: 4, url: URL_OK } });
+    const response = await call(calendarPath(householdId, "/waste/preview"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { tour: 4, url: URL_OK },
+    });
     expect(response.status).toBe(502);
-    expect((await body<ErrorBody>(response)).error).toMatchObject({ code: "calendar_waste_fetch_failed", details: [{ reason: "status" }] });
+    expect((await body<ErrorBody>(response)).error).toMatchObject({
+      code: "calendar_waste_fetch_failed",
+      details: [{ reason: "status" }],
+    });
   });
 
   test("fetched bytes that are no PDF are 422 calendar_waste_unparseable (notPdf)", async () => {
-    setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(new Map([[URL_OK, new TextEncoder().encode("<html>moved</html>")]])));
-    const response = await call(calendarPath(householdId, "/waste/preview"), { method: "POST", cookie: owner.cookie, body: { tour: 4, url: URL_OK } });
+    setWasteFlyerFetchForTests(
+      makeTestWasteFlyerFetch(new Map([[URL_OK, new TextEncoder().encode("<html>moved</html>")]])),
+    );
+    const response = await call(calendarPath(householdId, "/waste/preview"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { tour: 4, url: URL_OK },
+    });
     expect(response.status).toBe(422);
-    expect((await body<ErrorBody>(response)).error).toMatchObject({ code: "calendar_waste_unparseable", details: [{ check: "notPdf" }] });
+    expect((await body<ErrorBody>(response)).error).toMatchObject({
+      code: "calendar_waste_unparseable",
+      details: [{ check: "notPdf" }],
+    });
   });
 
   test("an upload over 10 MiB is 413 payload_too_large", async () => {
     const big = new Uint8Array(10 * 1024 * 1024 + 1);
     big.set(new TextEncoder().encode("%PDF-1.7\n"));
-    const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, { tour: "4", file: pdfBlob(big) });
+    const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, {
+      tour: "4",
+      file: pdfBlob(big),
+    });
     expect(response.status).toBe(413);
     const error = (await body<ErrorBody>(response)).error;
     expect(error.code).toBe("payload_too_large");
@@ -165,7 +211,11 @@ describe("POST …/waste/preview", () => {
 
   test("neither a file nor a link is 422 validation_failed at path file (multipart, JSON and any other body)", async () => {
     const multipart = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, { tour: "4" });
-    const json = await call(calendarPath(householdId, "/waste/preview"), { method: "POST", cookie: owner.cookie, body: { tour: 4 } });
+    const json = await call(calendarPath(householdId, "/waste/preview"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { tour: 4 },
+    });
     const { app } = await import("../src/index.ts");
     const text = await app.request(calendarPath(householdId, "/waste/preview"), {
       method: "POST",
@@ -181,8 +231,15 @@ describe("POST …/waste/preview", () => {
   });
 
   test("a tour outside 1-9 is 422 validation_failed at path tour (multipart and JSON)", async () => {
-    const multipart = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, { tour: "12", file: pdfBlob() });
-    const json = await call(calendarPath(householdId, "/waste/preview"), { method: "POST", cookie: owner.cookie, body: { tour: 0, url: URL_OK } });
+    const multipart = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, {
+      tour: "12",
+      file: pdfBlob(),
+    });
+    const json = await call(calendarPath(householdId, "/waste/preview"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { tour: 0, url: URL_OK },
+    });
     for (const response of [multipart, json]) {
       expect(response.status).toBe(422);
       const error = (await body<ErrorBody>(response)).error;
@@ -192,7 +249,10 @@ describe("POST …/waste/preview", () => {
   });
 
   test("a PDF that is no Hattingen flyer is 422 calendar_waste_unparseable naming the check", async () => {
-    const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, { tour: "4", file: pdfBlob(emptyPdf()) });
+    const response = await postForm(calendarPath(householdId, "/waste/preview"), owner.cookie, {
+      tour: "4",
+      file: pdfBlob(emptyPdf()),
+    });
     expect(response.status).toBe(422);
     const error = (await body<ErrorBody>(response)).error;
     expect(error).toMatchObject({
@@ -206,7 +266,10 @@ describe("POST …/waste/import, GET …/waste, PUT …/waste/settings, DELETE �
   test(
     "an upload imports (201), the overview lists it with the next pickups, a delete removes it",
     async () => {
-      const response = await postForm(calendarPath(householdId, "/waste/import"), owner.cookie, { tour: "4", file: pdfBlob() });
+      const response = await postForm(calendarPath(householdId, "/waste/import"), owner.cookie, {
+        tour: "4",
+        file: pdfBlob(),
+      });
       expect(response.status).toBe(201);
       const result = await body<{ import: { id: string; sourceName: string }; entryCount: number }>(response);
       expect(decodes(CalendarWasteImportResponseSchema, result)).toEqual(result);
@@ -215,14 +278,24 @@ describe("POST …/waste/import, GET …/waste, PUT …/waste/settings, DELETE �
 
       const overview = await call(calendarPath(householdId, "/waste?from=2027-01-05"), { cookie: robin.cookie });
       expect(overview.status).toBe(200);
-      const payload = await body<{ imports: Array<{ id: string }>; next: Array<{ category: string; date: string; detail: string | null }>; settings: unknown }>(overview);
+      const payload = await body<{
+        imports: Array<{ id: string }>;
+        next: Array<{ category: string; date: string; detail: string | null }>;
+        settings: unknown;
+      }>(overview);
       expect(decodes(CalendarWasteOverviewResponseSchema, payload)).toEqual(payload);
       expect(payload.imports.map((row) => row.id)).toEqual([result.import.id]);
       expect(payload.next[0]).toEqual({ category: "waste_rest", date: "2027-01-08", detail: null });
 
-      const removed = await call(calendarPath(householdId, `/waste/imports/${result.import.id}`), { method: "DELETE", cookie: robin.cookie });
+      const removed = await call(calendarPath(householdId, `/waste/imports/${result.import.id}`), {
+        method: "DELETE",
+        cookie: robin.cookie,
+      });
       expect(removed.status).toBe(204);
-      const again = await call(calendarPath(householdId, `/waste/imports/${result.import.id}`), { method: "DELETE", cookie: robin.cookie });
+      const again = await call(calendarPath(householdId, `/waste/imports/${result.import.id}`), {
+        method: "DELETE",
+        cookie: robin.cookie,
+      });
       expect(again.status).toBe(404);
       expect((await body<ErrorBody>(again)).error.code).toBe("not_found");
     },
@@ -233,7 +306,11 @@ describe("POST …/waste/import, GET …/waste, PUT …/waste/settings, DELETE �
     "a link imports and keeps the link in the settings",
     async () => {
       setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(new Map([[URL_OK, FLYER]])));
-      const response = await call(calendarPath(householdId, "/waste/import"), { method: "POST", cookie: owner.cookie, body: { tour: 4, url: URL_OK } });
+      const response = await call(calendarPath(householdId, "/waste/import"), {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { tour: 4, url: URL_OK },
+      });
       expect(response.status).toBe(201);
       const overview = await body<{ settings: { sourceUrl: string | null; tour: number } }>(
         await call(calendarPath(householdId, "/waste?from=2027-01-01"), { cookie: owner.cookie }),
@@ -252,12 +329,23 @@ describe("POST …/waste/import, GET …/waste, PUT …/waste/settings, DELETE �
     const ok = await call(calendarPath(householdId, "/waste/settings"), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { provider: "hattingen", tour: 5, assigneeMode: "rotate", assigneeIds: [robin.id, owner.id], today: "2027-03-01" },
+      body: {
+        provider: "hattingen",
+        tour: 5,
+        assigneeMode: "rotate",
+        assigneeIds: [robin.id, owner.id],
+        today: "2027-03-01",
+      },
     });
     expect(ok.status).toBe(200);
     const settings = await body<Record<string, unknown>>(ok);
     expect(decodes(CalendarWasteSettingsSchema, settings)).toEqual(settings);
-    expect(settings).toMatchObject({ provider: "hattingen", tour: 5, assigneeMode: "rotate", assigneeIds: [robin.id, owner.id] });
+    expect(settings).toMatchObject({
+      provider: "hattingen",
+      tour: 5,
+      assigneeMode: "rotate",
+      assigneeIds: [robin.id, owner.id],
+    });
 
     const stranger = await createUser("waste-route-stranger");
     const foreign = await call(calendarPath(householdId, "/waste/settings"), {
@@ -305,6 +393,8 @@ describe("POST …/waste/import, GET …/waste, PUT …/waste/settings, DELETE �
   test("the module chain is in front: no cookie 401, a non-member 403", async () => {
     expect((await call(calendarPath(householdId, "/waste?from=2027-01-01"))).status).toBe(401);
     const outsider = await createUser("waste-route-outsider");
-    expect((await call(calendarPath(householdId, "/waste?from=2027-01-01"), { cookie: outsider.cookie })).status).toBe(403);
+    expect((await call(calendarPath(householdId, "/waste?from=2027-01-01"), { cookie: outsider.cookie })).status).toBe(
+      403,
+    );
   });
 });

@@ -83,9 +83,7 @@ async function post(path: string, body: unknown, cookie?: string): Promise<Respo
 }
 
 function sessionCookie(response: Response): string {
-  const header = response.headers
-    .getSetCookie()
-    .find((value) => value.startsWith(`${SESSION_COOKIE}=`));
+  const header = response.headers.getSetCookie().find((value) => value.startsWith(`${SESSION_COOKIE}=`));
   if (!header) throw new Error(`no ${SESSION_COOKIE} cookie in response`);
   return header.split(";")[0] ?? "";
 }
@@ -138,10 +136,7 @@ describe("POST /api/auth/password/forgot", () => {
     expect(recorder.sent[0]?.to).toBe(account.email);
     expect(recorder.sent[0]?.text).toContain("/reset-password/");
 
-    const rows = await db
-      .select()
-      .from(passwordResetTokens)
-      .where(eq(passwordResetTokens.userId, account.userId));
+    const rows = await db.select().from(passwordResetTokens).where(eq(passwordResetTokens.userId, account.userId));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.usedAt).toBeNull();
     // The token itself is NEVER stored — only its digest.
@@ -199,9 +194,7 @@ describe("POST /api/auth/password/forgot", () => {
       password: NEW_PASSWORD,
     });
     expect(stale.status).toBe(400);
-    expect(((await stale.json()) as { error: { code: string } }).error.code).toBe(
-      "reset_token_invalid",
-    );
+    expect(((await stale.json()) as { error: { code: string } }).error.code).toBe("reset_token_invalid");
 
     const fresh = await post("/api/auth/password/reset", {
       token: secondToken,
@@ -256,9 +249,7 @@ describe("POST /api/auth/password/reset", () => {
     const account = await register();
 
     // The cookie from registration is live before the reset …
-    expect((await app.request("/api/auth/me", { headers: { Cookie: account.cookie } })).status).toBe(
-      200,
-    );
+    expect((await app.request("/api/auth/me", { headers: { Cookie: account.cookie } })).status).toBe(200);
 
     await post("/api/auth/password/forgot", { email: account.email });
     await post("/api/auth/password/reset", {
@@ -267,9 +258,7 @@ describe("POST /api/auth/password/reset", () => {
     });
 
     // … and dead after it.
-    expect((await app.request("/api/auth/me", { headers: { Cookie: account.cookie } })).status).toBe(
-      401,
-    );
+    expect((await app.request("/api/auth/me", { headers: { Cookie: account.cookie } })).status).toBe(401);
     const rows = await db.select().from(sessions).where(eq(sessions.userId, account.userId));
     expect(rows).toHaveLength(0);
   });
@@ -280,15 +269,11 @@ describe("POST /api/auth/password/reset", () => {
     await post("/api/auth/password/forgot", { email: account.email });
     const token = tokenFromLastMail("reset-password");
 
-    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(
-      204,
-    );
+    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(204);
 
     const replay = await post("/api/auth/password/reset", { token, password: "noch-ein-passwort-9" });
     expect(replay.status).toBe(400);
-    expect(((await replay.json()) as { error: { code: string } }).error.code).toBe(
-      "reset_token_invalid",
-    );
+    expect(((await replay.json()) as { error: { code: string } }).error.code).toBe("reset_token_invalid");
     // The replay must not have changed anything.
     expect((await login(account.email, NEW_PASSWORD)).status).toBe(200);
   });
@@ -303,9 +288,7 @@ describe("POST /api/auth/password/reset", () => {
 
     const response = await post("/api/auth/password/reset", { token, password: NEW_PASSWORD });
     expect(response.status).toBe(400);
-    expect(((await response.json()) as { error: { code: string } }).error.code).toBe(
-      "reset_token_invalid",
-    );
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe("reset_token_invalid");
     expect((await login(account.email, PASSWORD)).status).toBe(200);
   });
 
@@ -334,9 +317,7 @@ describe("POST /api/auth/password/reset", () => {
     const response = await post("/api/auth/password/reset", { token, password: "kurz" });
     expect(response.status).toBe(422);
     // Still spendable afterwards — a rejected body must not burn the token.
-    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(
-      204,
-    );
+    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(204);
   });
 
   test("TTL is one hour, not the invites' fourteen days", async () => {
@@ -354,9 +335,7 @@ describe("POST /api/auth/password/reset", () => {
     expect((await login(account.email, PASSWORD)).status).toBe(401);
 
     const { token } = await mintPasswordReset(account.userId);
-    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(
-      204,
-    );
+    expect((await post("/api/auth/password/reset", { token, password: NEW_PASSWORD })).status).toBe(204);
     expect((await login(account.email, NEW_PASSWORD)).status).toBe(200);
   });
 });
@@ -536,9 +515,7 @@ describe("e-mail verification", () => {
     const replay = await post("/api/auth/email/verify/confirm", { token });
     const unknown = await post("/api/auth/email/verify/confirm", { token: "B".repeat(43) });
     expect(replay.status).toBe(400);
-    expect(((await replay.json()) as { error: { code: string } }).error.code).toBe(
-      "verification_token_invalid",
-    );
+    expect(((await replay.json()) as { error: { code: string } }).error.code).toBe("verification_token_invalid");
     expect(unknown.status).toBe(400);
   });
 
@@ -549,7 +526,10 @@ describe("e-mail verification", () => {
     const { token } = await mintEmailVerification(row);
 
     // The address changes after the token was issued.
-    await db.update(users).set({ email: uniqueEmail("moved") }).where(eq(users.id, account.userId));
+    await db
+      .update(users)
+      .set({ email: uniqueEmail("moved") })
+      .where(eq(users.id, account.userId));
 
     const response = await post("/api/auth/email/verify/confirm", { token });
     expect(response.status).toBe(400);

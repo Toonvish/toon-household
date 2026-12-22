@@ -19,5 +19,12 @@ export function toIsoOrNull(value: number | null | undefined): string | null {
 /** Splits a "a,b,c" query param into a trimmed, de-duplicated list. */
 export function parseCsvParam(value: string | undefined): string[] {
   if (!value) return [];
-  return [...new Set(value.split(",").map((part) => part.trim()).filter((part) => part.length > 0))];
+  return [
+    ...new Set(
+      value
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0),
+    ),
+  ];
 }

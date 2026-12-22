@@ -28,9 +28,11 @@ export function moduleSwitcherItems(
   if (enabled.length === 0) return [];
   return [
     { to: "/", labelKey: "home.nav.label", icon: House },
-    ...enabled.map(
-      (module): ModuleSwitcherItem => ({ to: module.basePath, labelKey: module.nameKey, icon: module.icon }),
-    ),
+    ...enabled.map((module): ModuleSwitcherItem => ({
+      to: module.basePath,
+      labelKey: module.nameKey,
+      icon: module.icon,
+    })),
   ];
 }
 

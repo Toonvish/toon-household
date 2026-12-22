@@ -70,7 +70,8 @@ const ROOT_FILES = [
 /** Spans (after the `:line` / `#anchor` strip, before brace expansion) that are absent on purpose. */
 const ALLOW_MISSING: Record<string, string> = {
   "apps/api/tests/": "named as the place tests never go (they live in apps/api/test/); never create it",
-  "apps/web/src/features/": "named as empty on purpose: web features live under core/features/ or modules/<id>/features/ (SPEC §3)",
+  "apps/web/src/features/":
+    "named as empty on purpose: web features live under core/features/ or modules/<id>/features/ (SPEC §3)",
   "apps/web/dist": "the output of `bun run build`, ignored by git",
   "apps/web/dist/": "the output of `bun run build`, ignored by git",
   "apps/web/dist/assets": "the output of `bun run build`, ignored by git",

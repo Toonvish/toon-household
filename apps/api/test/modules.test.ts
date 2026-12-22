@@ -92,9 +92,7 @@ async function register(name: string): Promise<Account> {
 }
 
 async function addMember(householdId: string, account: Account, role: "admin" | "member"): Promise<void> {
-  await db
-    .insert(householdMembers)
-    .values({ id: crypto.randomUUID(), householdId, userId: account.userId, role });
+  await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: account.userId, role });
 }
 
 /** What `call` sends through: the Hono `app` or an in-memory `testHttpApp` (both have `app.request`'s shape). */
@@ -338,7 +336,10 @@ describe("POST /api/households/:householdId/modules/:moduleId", () => {
       }
       expect(await moduleRow(owner.householdId, "finance")).toBeUndefined();
 
-      await db.update(users).set({ emailVerified: true, emailVerifiedAt: Date.now() }).where(eq(users.id, admin.userId));
+      await db
+        .update(users)
+        .set({ emailVerified: true, emailVerifiedAt: Date.now() })
+        .where(eq(users.id, admin.userId));
       const confirmed = await call(app, path, {
         method: "POST",
         cookie: admin.cookie,
@@ -423,9 +424,12 @@ describe("moduleRoutesLayer (plan e7 P14)", () => {
       .prefix("/api/households/:householdId/finance")
       .pipe(chain(ApiErrorBoundary, RequireSession, RequireHouseholdMember));
     const brokenHandlers = HttpApiBuilder.group(BrokenApi, "test.broken", (handlers) =>
-      handlers.handle("getPing", Effect.fn("test.broken.getPing")(function* () {
-        return json({ ok: true });
-      })),
+      handlers.handle(
+        "getPing",
+        Effect.fn("test.broken.getPing")(function* () {
+          return json({ ok: true });
+        }),
+      ),
     );
     const broken: ApiModule = {
       id: "finance",
@@ -506,13 +510,17 @@ describe("moduleRoutesLayer (plan e7 P14)", () => {
     await enableFinance(owner, partner);
 
     // recipe, household API (enabled by default)
-    const recipes = await call(realApp, `/api/households/${owner.householdId}/recipe/recipes`, { cookie: owner.cookie });
+    const recipes = await call(realApp, `/api/households/${owner.householdId}/recipe/recipes`, {
+      cookie: owner.cookie,
+    });
     expect(recipes.status).toBe(200);
     // recipe, user API
     const cards = await call(realApp, "/api/recipe/cards", { cookie: owner.cookie });
     expect(cards.status).toBe(200);
     // finance, household API (the owner holds slot 1)
-    const balance = await call(realApp, `/api/households/${owner.householdId}/finance/balance`, { cookie: owner.cookie });
+    const balance = await call(realApp, `/api/households/${owner.householdId}/finance/balance`, {
+      cookie: owner.cookie,
+    });
     expect(balance.status).toBe(200);
 
     // The catch-alls are there too: an unknown path below each household module.
@@ -559,9 +567,7 @@ describe("module hooks", () => {
     };
 
     const enable = (settings: Record<string, unknown> | undefined) =>
-      HouseholdModules.use((modules) =>
-        modules.enableModule(owner.householdId, "finance", settings, [refusing]),
-      );
+      HouseholdModules.use((modules) => modules.enableModule(owner.householdId, "finance", settings, [refusing]));
     expect(await runTest(Effect.flip(enable(undefined)))).toBe(refusal);
     expect(calls).toEqual([{ householdId: owner.householdId, settings: null }]);
     expect(await moduleRow(owner.householdId, "finance")).toBeUndefined();
@@ -584,9 +590,7 @@ describe("module hooks", () => {
         }),
     };
     await runTest(
-      HouseholdModules.use((modules) =>
-        modules.enableModule(owner.householdId, "finance", undefined, [accepting]),
-      ),
+      HouseholdModules.use((modules) => modules.enableModule(owner.householdId, "finance", undefined, [accepting])),
     );
     expect(runs).toBe(1);
     expect(await moduleRow(owner.householdId, "finance")).toBeDefined();
@@ -604,9 +608,7 @@ describe("module hooks", () => {
           seen.push(householdId);
         }),
     };
-    await runTest(
-      HouseholdModules.use((modules) => modules.initializeHousehold(owner.householdId, [recording])),
-    );
+    await runTest(HouseholdModules.use((modules) => modules.initializeHousehold(owner.householdId, [recording])));
     expect(seen).toEqual([owner.householdId]);
     expect(await moduleRow(owner.householdId, "recipe")).toBeDefined();
   });

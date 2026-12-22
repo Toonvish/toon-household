@@ -15,8 +15,24 @@ const DEPLOY_SRC = read(".github/workflows/deploy.yml");
 const CI_SRC = read(".github/workflows/ci.yml");
 
 type Step = { name?: string; uses?: string; run?: string; with?: Record<string, unknown>; if?: string };
-type Job = { needs?: string | string[]; if?: string; uses?: string; steps?: Step[]; outputs?: Record<string, string>; concurrency?: unknown; environment?: unknown; permissions?: unknown; with?: Record<string, unknown>; secrets?: unknown };
-type Workflow = { name: string; on: Record<string, unknown>; concurrency?: { group: string; "cancel-in-progress": boolean } | string; jobs: Record<string, Job> };
+type Job = {
+  needs?: string | string[];
+  if?: string;
+  uses?: string;
+  steps?: Step[];
+  outputs?: Record<string, string>;
+  concurrency?: unknown;
+  environment?: unknown;
+  permissions?: unknown;
+  with?: Record<string, unknown>;
+  secrets?: unknown;
+};
+type Workflow = {
+  name: string;
+  on: Record<string, unknown>;
+  concurrency?: { group: string; "cancel-in-progress": boolean } | string;
+  jobs: Record<string, Job>;
+};
 
 const release = Bun.YAML.parse(RELEASE_SRC) as Workflow;
 const deploy = Bun.YAML.parse(DEPLOY_SRC) as Workflow;
@@ -144,7 +160,12 @@ describe("release.yml", () => {
     expect(w.platforms).toBe("linux/arm64,linux/amd64");
     expect(w.push).toBe(true);
     expect(w.provenance).toBe(false);
-    expect(String(w["build-args"]).split("\n").map((l) => l.trim()).filter(Boolean)).toEqual(["WITH_OCR=1", "WITH_PDF=0"]);
+    expect(
+      String(w["build-args"])
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean),
+    ).toEqual(["WITH_OCR=1", "WITH_PDF=0"]);
   });
 
   test("the latest tag is gated on the default branch", () => {
@@ -165,7 +186,9 @@ describe("release.yml", () => {
   });
 
   test("the summary names the toon-household path", () => {
-    expect(RELEASE_SRC).toContain("cd /opt/toon-household && docker compose pull && docker compose up -d --remove-orphans");
+    expect(RELEASE_SRC).toContain(
+      "cd /opt/toon-household && docker compose pull && docker compose up -d --remove-orphans",
+    );
   });
 });
 
@@ -185,7 +208,10 @@ describe("deploy.yml", () => {
   });
 
   test("the production environment carries the TOON_HOSTNAME link", () => {
-    expect(jobOf(deploy, "deploy").environment).toEqual({ name: "production", url: "https://${{ vars.TOON_HOSTNAME }}" });
+    expect(jobOf(deploy, "deploy").environment).toEqual({
+      name: "production",
+      url: "https://${{ vars.TOON_HOSTNAME }}",
+    });
   });
 
   test("the forced command is toon-household-deploy and the ssh remote request is deploy <ref>", () => {
@@ -200,12 +226,14 @@ describe("deploy.yml", () => {
 
   test("an empty known_hosts secret fails with the translated ssh-keyscan hint", () => {
     expect(DEPLOY_SRC).toContain(
-      "echo \"::error::DEPLOY_SSH_KNOWN_HOSTS is empty. On the server run: ssh-keyscan -p <port> <host>\"",
+      'echo "::error::DEPLOY_SSH_KNOWN_HOSTS is empty. On the server run: ssh-keyscan -p <port> <host>"',
     );
   });
 
   test("the workflow_dispatch description is the translated English text", () => {
-    expect(inputOf(deploy, "workflow_dispatch", "image_digest").description).toBe("Image digest (sha256:…) or empty for :latest");
+    expect(inputOf(deploy, "workflow_dispatch", "image_digest").description).toBe(
+      "Image digest (sha256:…) or empty for :latest",
+    );
   });
 });
 
@@ -221,7 +249,12 @@ describe("ci.yml docker-build job", () => {
 
   test("it passes the same build args as the release", () => {
     const build = (jobOf(ci, "docker-build").steps ?? []).find((s) => s.name === "Build (amd64, no push)");
-    expect(String(build?.with?.["build-args"]).split("\n").map((l) => l.trim()).filter(Boolean)).toEqual(["WITH_OCR=1", "WITH_PDF=0"]);
+    expect(
+      String(build?.with?.["build-args"])
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean),
+    ).toEqual(["WITH_OCR=1", "WITH_PDF=0"]);
   });
 
   test("the verify job is still there and still runs the poppler step before the tests", () => {

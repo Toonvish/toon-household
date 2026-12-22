@@ -44,7 +44,8 @@ describe("RateLimiter.check on the Clock", () => {
     const outcome = await runTest(
       Effect.gen(function* () {
         const first: boolean[] = [];
-        for (let attempt = 0; attempt < LOGIN_RULE.limit; attempt += 1) first.push((yield* check(key, LOGIN_RULE)).allowed);
+        for (let attempt = 0; attempt < LOGIN_RULE.limit; attempt += 1)
+          first.push((yield* check(key, LOGIN_RULE)).allowed);
         const refused = yield* check(key, LOGIN_RULE);
         yield* TestClock.adjust("61 seconds");
         const later = yield* check(key, LOGIN_RULE);

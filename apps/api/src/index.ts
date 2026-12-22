@@ -48,7 +48,9 @@ if (!env.isTest) {
       const fiber = serverFiber;
       try {
         await runtime.runPromise(
-          Fiber.interrupt(fiber).pipe(Effect.timeoutOrElse({ duration: SERVER_STOP_TIMEOUT, orElse: () => Effect.void })),
+          Fiber.interrupt(fiber).pipe(
+            Effect.timeoutOrElse({ duration: SERVER_STOP_TIMEOUT, orElse: () => Effect.void }),
+          ),
         );
       } catch (error: unknown) {
         console.error("[api] server stop failed:", error);

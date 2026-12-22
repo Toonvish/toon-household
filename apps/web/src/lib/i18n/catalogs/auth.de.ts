@@ -29,13 +29,11 @@ export const authDe = {
   "auth.login.noAccount": "Noch kein Konto?",
   "auth.login.registerLink": "Jetzt registrieren",
   "auth.login.error.title": "Anmeldung fehlgeschlagen",
-  "auth.login.resetSuccess":
-    "Dein Passwort wurde geändert. Melde dich einmal mit dem neuen Passwort an.",
+  "auth.login.resetSuccess": "Dein Passwort wurde geändert. Melde dich einmal mit dem neuen Passwort an.",
   "auth.login.forgotPasswordLink": "Passwort vergessen?",
   "auth.login.submit": "Anmelden",
   "auth.login.error.notConfigured": "Dieser Anbieter ist auf dem Server nicht konfiguriert.",
-  "auth.login.error.cancelled":
-    "Der Anbieter hat die Anmeldung abgebrochen. Bitte versuche es erneut.",
+  "auth.login.error.cancelled": "Der Anbieter hat die Anmeldung abgebrochen. Bitte versuche es erneut.",
   "auth.login.error.sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich neu an.",
   "auth.login.error.generic": "Bitte versuche es erneut.",
 
@@ -54,8 +52,7 @@ export const authDe = {
     "Der Link gilt eine Stunde und kann nur einmal verwendet werden. Schau notfalls auch im Spam-Ordner nach.",
   "auth.forgotPassword.sent.useOther": "Andere Adresse verwenden",
   "auth.forgotPassword.title": "Passwort vergessen",
-  "auth.forgotPassword.description":
-    "Wir schicken dir einen Link, mit dem du ein neues Passwort setzen kannst.",
+  "auth.forgotPassword.description": "Wir schicken dir einen Link, mit dem du ein neues Passwort setzen kannst.",
   "auth.forgotPassword.rememberedPrompt": "Passwort wieder eingefallen?",
   "auth.forgotPassword.submit": "Link anfordern",
   "auth.forgotPassword.oauthHint":
@@ -85,14 +82,11 @@ export const authDe = {
 
   /* --------------------------- OAuthCallbackPage.tsx ------------------------- */
   "auth.oauthCallback.cancelledTitle": "Anmeldung abgebrochen",
-  "auth.oauthCallback.notConfigured":
-    "Dieser Anmelde-Anbieter ist auf dem Server nicht konfiguriert.",
-  "auth.oauthCallback.incomplete":
-    "Der Anbieter hat die Anmeldung nicht abgeschlossen. Bitte versuche es noch einmal.",
+  "auth.oauthCallback.notConfigured": "Dieser Anmelde-Anbieter ist auf dem Server nicht konfiguriert.",
+  "auth.oauthCallback.incomplete": "Der Anbieter hat die Anmeldung nicht abgeschlossen. Bitte versuche es noch einmal.",
   "auth.oauthCallback.slowTitle": "Anmeldung dauert länger",
   "auth.oauthCallback.noSession.title": "Keine Sitzung gefunden",
-  "auth.oauthCallback.noSession.description":
-    "Möglicherweise wurden Cookies blockiert. Bitte melde dich erneut an.",
+  "auth.oauthCallback.noSession.description": "Möglicherweise wurden Cookies blockiert. Bitte melde dich erneut an.",
   "auth.oauthCallback.inProgress.title": "Anmeldung läuft",
   "auth.oauthCallback.inProgress.description": "Einen Moment, wir richten alles ein …",
   "auth.oauthCallback.checkingSession": "Sitzung wird geprüft …",
@@ -100,13 +94,11 @@ export const authDe = {
   /* ------------------------------ RegisterPage.tsx --------------------------- */
   "auth.register.title": "Konto anlegen",
   "auth.register.descriptionInvite": "Registriere dich, um der Gruppe beizutreten.",
-  "auth.register.description":
-    "Sammle eure Rezepte an einem Ort – gemeinsam mit Familie und Freunden.",
+  "auth.register.description": "Sammle eure Rezepte an einem Ort – gemeinsam mit Familie und Freunden.",
   "auth.register.haveAccount": "Schon ein Konto?",
   "auth.register.invitedBy": "{name} hat dich zur Gruppe {groupName} eingeladen.",
   "auth.register.inviteInvalid.title": "Einladung ungültig",
-  "auth.register.inviteInvalid.description":
-    "Du kannst dich trotzdem registrieren und später beitreten.",
+  "auth.register.inviteInvalid.description": "Du kannst dich trotzdem registrieren und später beitreten.",
   "auth.register.name.placeholder": "Wie sollen dich andere sehen?",
   "auth.register.householdName.label": "Name deiner ersten Gruppe",
   "auth.register.householdName.placeholder": "Familie",
@@ -136,8 +128,7 @@ export const authDe = {
   "auth.verifyEmail.toSettings": "Zu den Einstellungen",
   "auth.verifyEmail.success.title": "E-Mail bestätigt",
   "auth.verifyEmail.success.description": "Danke — die Adresse gehört jetzt dir.",
-  "auth.verifyEmail.success.hint":
-    "Du kannst dein Passwort jetzt jederzeit über „Passwort vergessen“ zurücksetzen.",
+  "auth.verifyEmail.success.hint": "Du kannst dein Passwort jetzt jederzeit über „Passwort vergessen“ zurücksetzen.",
   "auth.verifyEmail.toRecipes": "Zu den Rezepten",
 
   /* -------------------------- AccountSettingsPage.tsx ------------------------ */
@@ -164,8 +155,7 @@ export const authDe = {
   "auth.settings.email.confirmedAt": "Bestätigt am {date}.",
   "auth.settings.email.confirmTitle": "E-Mail-Adresse bestätigen",
   "auth.settings.email.notConfirmed": "Noch nicht bestätigt.",
-  "auth.settings.email.confirmHint":
-    "Bestätige {email}, damit du dein Passwort per E-Mail zurücksetzen kannst.",
+  "auth.settings.email.confirmHint": "Bestätige {email}, damit du dein Passwort per E-Mail zurücksetzen kannst.",
   "auth.settings.email.resend": "Erneut senden",
   "auth.settings.email.sendLink": "Bestätigungslink senden",
   "auth.settings.email.sentToast.description": "Wir haben einen Bestätigungslink an {email} geschickt.",
@@ -199,22 +189,19 @@ export const authDe = {
 
   "auth.settings.password.changeTitle": "Passwort ändern",
   "auth.settings.password.setTitle": "Passwort festlegen",
-  "auth.settings.password.oauthOnlyHint":
-    "Dein Konto nutzt bisher nur die Anmeldung über Google/GitHub.",
+  "auth.settings.password.oauthOnlyHint": "Dein Konto nutzt bisher nur die Anmeldung über Google/GitHub.",
   "auth.settings.password.checkInputs": "Eingaben prüfen",
   "auth.settings.password.updated": "Passwort aktualisiert",
   "auth.settings.password.current.label": "Aktuelles Passwort",
 
   "auth.settings.oauth.linkedToast": "{provider} verknüpft",
-  "auth.settings.oauth.error.alreadyLinked":
-    "Dieses Anbieter-Konto ist bereits mit einem anderen Nutzer verknüpft.",
+  "auth.settings.oauth.error.alreadyLinked": "Dieses Anbieter-Konto ist bereits mit einem anderen Nutzer verknüpft.",
   "auth.settings.oauth.error.notConfigured": "Dieser Anbieter ist auf dem Server nicht konfiguriert.",
   "auth.settings.oauth.error.generic": "Die Verknüpfung ist fehlgeschlagen. Bitte erneut versuchen.",
   "auth.settings.oauth.unlinked": "Verknüpfung getrennt",
   "auth.settings.oauth.unlinkFailed": "Trennen fehlgeschlagen",
   "auth.settings.oauth.title": "Verknüpfte Konten",
-  "auth.settings.oauth.noneConfigured":
-    "Auf diesem Server ist keine Anmeldung über Google oder GitHub konfiguriert.",
+  "auth.settings.oauth.noneConfigured": "Auf diesem Server ist keine Anmeldung über Google oder GitHub konfiguriert.",
   "auth.settings.oauth.description": "Verknüpfe einen Anbieter, um dich künftig auch damit anzumelden.",
   "auth.settings.oauth.linkedFallback": "verknüpft",
   "auth.settings.oauth.notLinked": "nicht verknüpft",
@@ -222,8 +209,7 @@ export const authDe = {
   "auth.settings.oauth.unlink": "Trennen",
   "auth.settings.oauth.link": "Verknüpfen",
   "auth.settings.oauth.unlinkConfirm.title": "Verknüpfung trennen?",
-  "auth.settings.oauth.unlinkConfirm.description":
-    "Du kannst dich danach nicht mehr über diesen Anbieter anmelden.",
+  "auth.settings.oauth.unlinkConfirm.description": "Du kannst dich danach nicht mehr über diesen Anbieter anmelden.",
 
   "auth.settings.sessions.title": "Angemeldete Geräte",
   "auth.settings.sessions.description": "Sitzungen laufen nach 30 Tagen Inaktivität automatisch ab.",

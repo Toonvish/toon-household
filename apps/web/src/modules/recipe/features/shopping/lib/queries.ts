@@ -95,8 +95,7 @@ export function useCreateShoppingList(householdId: string | null) {
 export function useRenameShoppingList(householdId: string | null) {
   const client = useQueryClient();
   return useMutation<ShoppingList, Error, { listId: string; name: string }>({
-    mutationFn: async ({ listId, name }) =>
-      (await updateShoppingList(householdId ?? "", listId, { name })).list,
+    mutationFn: async ({ listId, name }) => (await updateShoppingList(householdId ?? "", listId, { name })).list,
     onSuccess: async (list) => {
       if (!householdId) return;
       await Promise.all([
@@ -111,8 +110,7 @@ export function useRenameShoppingList(householdId: string | null) {
 export function useSetPrimaryShoppingList(householdId: string | null) {
   const client = useQueryClient();
   return useMutation<ShoppingList, Error, { listId: string; primary: boolean }>({
-    mutationFn: async ({ listId, primary }) =>
-      (await setPrimaryShoppingList(householdId ?? "", listId, primary)).list,
+    mutationFn: async ({ listId, primary }) => (await setPrimaryShoppingList(householdId ?? "", listId, primary)).list,
     onSuccess: async (list) => {
       if (!householdId) return;
       await Promise.all([
@@ -148,8 +146,7 @@ export function useAddShoppingItems(householdId: string, listId: string) {
   });
   return {
     ...mutation,
-    add: (items: ShoppingItemInput[]) =>
-      mutation.mutate({ householdId, listId, items, mutationId: newMutationId() }),
+    add: (items: ShoppingItemInput[]) => mutation.mutate({ householdId, listId, items, mutationId: newMutationId() }),
   };
 }
 
@@ -210,8 +207,7 @@ export function useUndoBoughtItem(householdId: string, listId: string) {
   });
   return {
     ...mutation,
-    undo: (boughtId: string) =>
-      mutation.mutate({ householdId, listId, boughtId, mutationId: newMutationId() }),
+    undo: (boughtId: string) => mutation.mutate({ householdId, listId, boughtId, mutationId: newMutationId() }),
   };
 }
 
@@ -222,15 +218,14 @@ export function useRemoveShoppingItem(householdId: string, listId: string) {
   });
   return {
     ...mutation,
-    remove: (itemId: string) =>
-      mutation.mutate({ householdId, listId, itemId, mutationId: newMutationId() }),
+    remove: (itemId: string) => mutation.mutate({ householdId, listId, itemId, mutationId: newMutationId() }),
   };
 }
 
 export function useClearShoppingList(householdId: string, listId: string) {
-  const mutation = useMutation<Detail, Error, { householdId: string; listId: string; mutationId: string }>(
-    { mutationKey: SHOPPING_MUTATION_KEYS.clear },
-  );
+  const mutation = useMutation<Detail, Error, { householdId: string; listId: string; mutationId: string }>({
+    mutationKey: SHOPPING_MUTATION_KEYS.clear,
+  });
   return {
     ...mutation,
     clear: () => mutation.mutate({ householdId, listId, mutationId: newMutationId() }),

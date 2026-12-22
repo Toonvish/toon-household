@@ -11,7 +11,14 @@ import { Check } from "lucide-react";
 import type { TxKindValue } from "@toon/shared";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
-import { kindEffectText, TX_KIND_HINT_KEYS, TX_KIND_ICONS, TX_KIND_LABEL_KEYS, TX_KINDS, translateKind } from "../lib/kinds";
+import {
+  kindEffectText,
+  TX_KIND_HINT_KEYS,
+  TX_KIND_ICONS,
+  TX_KIND_LABEL_KEYS,
+  TX_KINDS,
+  translateKind,
+} from "../lib/kinds";
 
 export interface KindPickerProps {
   value: TxKindValue;

@@ -58,15 +58,7 @@ describe("src/runtime.ts", () => {
 
   test("(c) the health payload keeps its key order", async () => {
     const health = await runtime.runPromise(healthResponse);
-    expect(Object.keys(health)).toEqual([
-      "ok",
-      "status",
-      "version",
-      "time",
-      "database",
-      "modules",
-      "features",
-    ]);
+    expect(Object.keys(health)).toEqual(["ok", "status", "version", "time", "database", "modules", "features"]);
   });
 
   test("(d) a disposed runtime refuses further runs with the 'ManagedRuntime disposed' defect", async () => {

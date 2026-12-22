@@ -50,7 +50,10 @@ function at<A, E>(ms: number, effect: Effect.Effect<A, E, AppServices>): Promise
 }
 
 const createLink = (householdId: string, userId: string, scope: "all" | "mine", ms = NOON) =>
-  at(ms, CalendarFeedTokens.use((tokens) => tokens.create(householdId, userId, scope)));
+  at(
+    ms,
+    CalendarFeedTokens.use((tokens) => tokens.create(householdId, userId, scope)),
+  );
 
 /** Resolves the url's token and renders the feed at `ms`. */
 const render = (url: string, ms = NOON) =>
@@ -67,7 +70,11 @@ const resolveFails = (url: string) =>
   at(NOON, Effect.flip(CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(url)))));
 
 async function createEntry(householdId: string, user: TestUser, payload: Record<string, unknown>): Promise<string> {
-  const response = await call(calendarPath(householdId, "/entries"), { method: "POST", cookie: user.cookie, body: payload });
+  const response = await call(calendarPath(householdId, "/entries"), {
+    method: "POST",
+    cookie: user.cookie,
+    body: payload,
+  });
   if (response.status !== 201) throw new Error(`create failed: ${response.status} ${await response.text()}`);
   return (await body<{ id: string }>(response)).id;
 }
@@ -155,7 +162,11 @@ describe("scope, states and locale (P9, P10, P12)", () => {
     const kimId = await addPlaceholder(owner, home, "Kim");
 
     await createEntry(home, owner, event("Für alle", "2027-03-15"));
-    await createEntry(home, owner, event("Zahnarzt", "2027-03-16", { allDay: false, startTime: "10:30", attendeeIds: [robin.id] }));
+    await createEntry(
+      home,
+      owner,
+      event("Zahnarzt", "2027-03-16", { allDay: false, startTime: "10:30", attendeeIds: [robin.id] }),
+    );
     await createEntry(home, owner, event("Training", "2027-03-16", { attendeeIds: [kimId] }));
     await createEntry(home, owner, {
       kind: "task",
@@ -169,7 +180,11 @@ describe("scope, states and locale (P9, P10, P12)", () => {
     await insertWastePickup(home, owner.id, { date: "2027-03-17", category: "waste_rest" });
     await insertWastePickup(home, owner.id, { date: "2027-03-18", category: "waste_bio", assigneeId: robin.id });
     await insertWastePickup(home, owner.id, { date: "2027-03-19", category: "waste_paper", assigneeId: owner.id });
-    const car = await call(calendarPath(home, "/resources"), { method: "POST", cookie: owner.cookie, body: { name: "Familienauto" } });
+    const car = await call(calendarPath(home, "/resources"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { name: "Familienauto" },
+    });
     const carId = (await body<{ id: string }>(car)).id;
     const booking = { kind: "car", allDay: false, startTime: "08:00", endTime: "12:00", resourceId: carId };
     await createEntry(home, owner, { ...booking, title: "Arbeit", startDate: "2027-03-22", attendeeIds: [robin.id] });
@@ -216,7 +231,9 @@ describe("scope, states and locale (P9, P10, P12)", () => {
   test("scope all: everything but the skipped occurrence; the done one is marked", async () => {
     const events = parseIcsEvents((await render(all)).body);
     const summaries = events.map((item) => item.summary);
-    expect(summaries.filter((summary) => summary.startsWith("Blumen gießen") || summary.startsWith("✓ Blumen"))).toEqual([
+    expect(
+      summaries.filter((summary) => summary.startsWith("Blumen gießen") || summary.startsWith("✓ Blumen")),
+    ).toEqual([
       "Blumen gießen · Eric",
       "✓ Blumen gießen · Robin",
       "Blumen gießen · Eric",
@@ -279,7 +296,10 @@ describe("the link's life (P3, P4, P7, P13)", () => {
     const second = await createLink(home, owner.id, "mine", NOON + 60_000);
     expect(second.url).not.toBe(first.url);
     expect(await resolveFails(first.url)).toMatchObject({ _tag: "NotFound", status: 404 });
-    const resolved = await at(NOON, CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(second.url))));
+    const resolved = await at(
+      NOON,
+      CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(second.url))),
+    );
     expect(resolved).toMatchObject({ householdId: home, userId: owner.id, scope: "mine", lastUsedAt: null });
     const rows = await db.select().from(calendarFeedTokens).where(eq(calendarFeedTokens.householdId, home));
     expect(rows).toHaveLength(1);
@@ -289,17 +309,34 @@ describe("the link's life (P3, P4, P7, P13)", () => {
     const { url } = await createLink(home, owner.id, "all");
     const updated = await runTest(CalendarFeedTokens.use((tokens) => tokens.updateScope(home, owner.id, "mine")));
     expect(updated.scope).toBe("mine");
-    expect((await at(NOON, CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(url))))).scope).toBe("mine");
+    expect(
+      (
+        await at(
+          NOON,
+          CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(url))),
+        )
+      ).scope,
+    ).toBe("mine");
     await runTest(CalendarFeedTokens.use((tokens) => tokens.remove(home, owner.id)));
     await runTest(CalendarFeedTokens.use((tokens) => tokens.remove(home, owner.id)));
     expect(await resolveFails(url)).toMatchObject({ _tag: "NotFound" });
     expect(await runTest(CalendarFeedTokens.use((tokens) => tokens.get(home, owner.id)))).toBeNull();
-    const missing = await runTest(Effect.flip(CalendarFeedTokens.use((tokens) => tokens.updateScope(home, owner.id, "all"))));
+    const missing = await runTest(
+      Effect.flip(CalendarFeedTokens.use((tokens) => tokens.updateScope(home, owner.id, "all"))),
+    );
     expect(missing).toMatchObject({ _tag: "NotFound" });
   });
 
   test("malformed files are the same NotFound", async () => {
-    for (const file of ["", "x.ics", `${"a".repeat(43)}.ICS`, `${"a".repeat(42)}.ics`, `${"a".repeat(44)}.ics`, `${"a".repeat(43)}`, `${"a".repeat(42)}+.ics`]) {
+    for (const file of [
+      "",
+      "x.ics",
+      `${"a".repeat(43)}.ICS`,
+      `${"a".repeat(42)}.ics`,
+      `${"a".repeat(44)}.ics`,
+      `${"a".repeat(43)}`,
+      `${"a".repeat(42)}+.ics`,
+    ]) {
       const refusal = await at(NOON, Effect.flip(CalendarFeedTokens.use((tokens) => tokens.resolve(file))));
       expect(refusal).toMatchObject({ _tag: "NotFound", status: 404, code: "not_found" });
     }
@@ -346,13 +383,30 @@ describe("the member-removal hook (P14)", () => {
     const robinLink = await createLink(home, robin.id, "mine");
     const robinOther = await createLink(other, robin.id, "all");
 
-    const removed = await call(`/api/households/${home}/members/${robin.id}`, { method: "DELETE", cookie: owner.cookie });
+    const removed = await call(`/api/households/${home}/members/${robin.id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(removed.status).toBe(204);
 
     const rows = await db.select().from(calendarFeedTokens).where(eq(calendarFeedTokens.userId, robin.id));
     expect(rows.map((row) => row.householdId)).toEqual([other]);
     expect(await resolveFails(robinLink.url)).toMatchObject({ _tag: "NotFound" });
-    expect((await at(NOON, CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(ownerLink.url))))).userId).toBe(owner.id);
-    expect((await at(NOON, CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(robinOther.url))))).householdId).toBe(other);
+    expect(
+      (
+        await at(
+          NOON,
+          CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(ownerLink.url))),
+        )
+      ).userId,
+    ).toBe(owner.id);
+    expect(
+      (
+        await at(
+          NOON,
+          CalendarFeedTokens.use((tokens) => tokens.resolve(feedFileOf(robinOther.url))),
+        )
+      ).householdId,
+    ).toBe(other);
   });
 });

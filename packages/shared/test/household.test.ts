@@ -35,13 +35,9 @@ const household = {
 
 describe("household contract", () => {
   test("(a) HouseholdWithRoleSchema requires modules and rejects recipeCount without it", () => {
-    expect(safeParse(HouseholdWithRoleSchema, { ...household, modules: ["recipe"] }).success).toBe(
-      true,
-    );
+    expect(safeParse(HouseholdWithRoleSchema, { ...household, modules: ["recipe"] }).success).toBe(true);
     const { modules: _modules, ...withoutModules } = { ...household, modules: ["recipe"] };
-    expect(
-      safeParse(HouseholdWithRoleSchema, { ...withoutModules, recipeCount: 3 }).success,
-    ).toBe(false);
+    expect(safeParse(HouseholdWithRoleSchema, { ...withoutModules, recipeCount: 3 }).success).toBe(false);
   });
 
   test("(b) InvitePreviewResponseSchema requires householdName", () => {
@@ -53,12 +49,8 @@ describe("household contract", () => {
       expiresAt: ISO,
       claimsDisplayName: null,
     };
-    expect(safeParse(InvitePreviewResponseSchema, { ...preview, householdName: "X" }).success).toBe(
-      true,
-    );
-    expect(safeParse(InvitePreviewResponseSchema, { ...preview, groupName: "X" }).success).toBe(
-      false,
-    );
+    expect(safeParse(InvitePreviewResponseSchema, { ...preview, householdName: "X" }).success).toBe(true);
+    expect(safeParse(InvitePreviewResponseSchema, { ...preview, groupName: "X" }).success).toBe(false);
   });
 
   test("(c) AuthSessionResponseSchema parses an empty session", () => {

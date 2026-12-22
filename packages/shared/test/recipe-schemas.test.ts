@@ -128,12 +128,9 @@ describe("sourceUrl accepts only http(s)", () => {
     expect(result.success).toBe(false);
   });
 
-  test.each(["https://www.chefkoch.de/rezepte/1", "http://localhost:8080/fixture.html"])(
-    "accepts %p",
-    (sourceUrl) => {
-      expect(safeParse(CreateRecipeRequestSchema, { title: "Test", sourceUrl }).success).toBe(true);
-    },
-  );
+  test.each(["https://www.chefkoch.de/rezepte/1", "http://localhost:8080/fixture.html"])("accepts %p", (sourceUrl) => {
+    expect(safeParse(CreateRecipeRequestSchema, { title: "Test", sourceUrl }).success).toBe(true);
+  });
 
   test("null/undefined stay allowed (no source)", () => {
     expect(safeParse(CreateRecipeRequestSchema, { title: "Test" }).success).toBe(true);
@@ -187,25 +184,19 @@ describe("PlanDateSchema", () => {
 
 describe("MealPlanRangeQuerySchema", () => {
   test("rejects to < from", () => {
-    expect(safeParse(MealPlanRangeQuerySchema, { from: "2026-09-10", to: "2026-09-01" }).success).toBe(
-      false,
-    );
+    expect(safeParse(MealPlanRangeQuerySchema, { from: "2026-09-10", to: "2026-09-01" }).success).toBe(false);
   });
 
   test("accepts a range right at the boundary (rangeDays - 1)", () => {
     // planDaysBetween < rangeDays (62), so 61 days between the bounds is the widest
     // range that still passes — a range of EXACTLY rangeDays is rejected below.
-    expect(
-      safeParse(MealPlanRangeQuerySchema, { from: "2026-01-01", to: "2026-03-03" }).success,
-    ).toBe(true);
+    expect(safeParse(MealPlanRangeQuerySchema, { from: "2026-01-01", to: "2026-03-03" }).success).toBe(true);
   });
 
   test("rejects a range of exactly rangeDays (62) days", () => {
     // 2026-01-01 -> 2026-03-04 is 62 days apart, which is the first value the
     // `< PLAN_LIMITS.rangeDays` refinement rejects.
-    expect(
-      safeParse(MealPlanRangeQuerySchema, { from: "2026-01-01", to: "2026-03-04" }).success,
-    ).toBe(false);
+    expect(safeParse(MealPlanRangeQuerySchema, { from: "2026-01-01", to: "2026-03-04" }).success).toBe(false);
   });
 });
 

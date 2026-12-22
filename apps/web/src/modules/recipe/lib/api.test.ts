@@ -32,8 +32,7 @@ let calls: Array<{ url: string; method: string; body: string | null; headers: He
 let respond: () => Response;
 
 function answer(body: unknown, status = 200): void {
-  respond = () =>
-    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  respond = () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
 beforeEach(() => {

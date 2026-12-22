@@ -32,7 +32,11 @@ describe("homeWeekDays", () => {
   });
 
   test("several entries on one day are counted, and today wins over planned", () => {
-    const days = homeWeekDays([e("2026-10-14", 0), e("2026-10-14", 1), e("2026-10-15", 0), e("2026-10-15", 1), e("2026-10-15", 2)], week, "2026-10-14");
+    const days = homeWeekDays(
+      [e("2026-10-14", 0), e("2026-10-14", 1), e("2026-10-15", 0), e("2026-10-15", 1), e("2026-10-15", 2)],
+      week,
+      "2026-10-14",
+    );
     expect(days[2]).toEqual({ date: "2026-10-14", state: "today", count: 2 });
     expect(days[3]).toEqual({ date: "2026-10-15", state: "planned", count: 3 });
   });
@@ -44,8 +48,18 @@ describe("homeWeekDays", () => {
 
 describe("upcomingEntries", () => {
   test("drops past days, sorts by day then position, caps at max", () => {
-    const entries = [e("2026-10-16", 0), e("2026-10-13", 0), e("2026-10-14", 1), e("2026-10-14", 0), e("2026-10-17", 0)];
-    expect(upcomingEntries(entries, "2026-10-14").map((x) => x.id)).toEqual(["2026-10-14-0", "2026-10-14-1", "2026-10-16-0"]);
+    const entries = [
+      e("2026-10-16", 0),
+      e("2026-10-13", 0),
+      e("2026-10-14", 1),
+      e("2026-10-14", 0),
+      e("2026-10-17", 0),
+    ];
+    expect(upcomingEntries(entries, "2026-10-14").map((x) => x.id)).toEqual([
+      "2026-10-14-0",
+      "2026-10-14-1",
+      "2026-10-16-0",
+    ]);
     expect(upcomingEntries(entries, "2026-10-14", 2)).toHaveLength(2);
   });
 

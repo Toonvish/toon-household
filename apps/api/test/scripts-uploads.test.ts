@@ -207,7 +207,9 @@ describe("bun apps/api/scripts/localize-images.ts (subprocess)", () => {
       const run = runScript("localize-images.ts", dir, ["--dry-run"]);
       expect(run.code).toBe(0);
       const out = lines(run.stdout);
-      expect(out).toContain("[recipe:localize-images] 1 recipe image(s), 0 collection cover(s) still remote (dry run).");
+      expect(out).toContain(
+        "[recipe:localize-images] 1 recipe image(s), 0 collection cover(s) still remote (dry run).",
+      );
       expect(out).toContain(`  recipe ${id}  ${REMOTE}`);
     },
     SPAWN_TIMEOUT_MS,

@@ -20,11 +20,7 @@
  * this file is on the i18n check's allow list). An Effect over the CURRENT `Database` executor only (P14), with
  * direct statements in ONE transaction; the calendar module is not enabled here (the owner enables it on Home).
  */
-import {
-  type WasteCategory,
-  addCalendarDays,
-  calendarWeekday,
-} from "@toon/shared";
+import { type WasteCategory, addCalendarDays, calendarWeekday } from "@toon/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { Clock, Console, DateTime, Effect } from "effect";
 import { Database } from "../../db/database.ts";
@@ -85,7 +81,10 @@ export const seedCalendarDemo = Effect.fn("calendar.seedDemo")(function* (contex
       .from(householdMembers)
       .innerJoin(users, eq(users.id, householdMembers.userId))
       .where(
-        and(eq(householdMembers.householdId, householdId), inArray(users.email, ["robin@toon.local", "kim@toon.local"])),
+        and(
+          eq(householdMembers.householdId, householdId),
+          inArray(users.email, ["robin@toon.local", "kim@toon.local"]),
+        ),
       ),
   );
   const robin = people.find((person) => person.email === "robin@toon.local")?.id ?? userId;
@@ -98,12 +97,22 @@ export const seedCalendarDemo = Effect.fn("calendar.seedDemo")(function* (contex
   const entries: Array<NewCalendarEntryRow> = [];
   const members: Array<NewCalendarEntryMemberRow> = [];
   const add = (
-    entry: Omit<NewCalendarEntryRow, "id" | "householdId" | "createdAt" | "updatedAt" | "createdBy" | "endDate"> & { endDate?: string },
+    entry: Omit<NewCalendarEntryRow, "id" | "householdId" | "createdAt" | "updatedAt" | "createdBy" | "endDate"> & {
+      endDate?: string;
+    },
     attendees: ReadonlyArray<string> = [],
     assignees: ReadonlyArray<string> = [],
   ) => {
     const id = crypto.randomUUID();
-    entries.push({ ...entry, id, householdId, endDate: entry.endDate ?? entry.startDate, createdBy: userId, createdAt: now, updatedAt: now });
+    entries.push({
+      ...entry,
+      id,
+      householdId,
+      endDate: entry.endDate ?? entry.startDate,
+      createdBy: userId,
+      createdAt: now,
+      updatedAt: now,
+    });
     attendees.forEach((member, position) => members.push({ entryId: id, userId: member, role: "attendee", position }));
     assignees.forEach((member, position) => members.push({ entryId: id, userId: member, role: "assignee", position }));
     return id;
@@ -123,8 +132,16 @@ export const seedCalendarDemo = Effect.fn("calendar.seedDemo")(function* (contex
     },
     [robin],
   );
-  add({ kind: "event", title: "Elternabend", allDay: false, startDate: nextWeekday(today, 1, true), startTime: "19:30" });
-  add({ kind: "event", title: "Zahnarzt", allDay: false, startDate: addCalendarDays(today, 2), startTime: "10:30" }, [robin]);
+  add({
+    kind: "event",
+    title: "Elternabend",
+    allDay: false,
+    startDate: nextWeekday(today, 1, true),
+    startTime: "19:30",
+  });
+  add({ kind: "event", title: "Zahnarzt", allDay: false, startDate: addCalendarDays(today, 2), startTime: "10:30" }, [
+    robin,
+  ]);
   add(
     {
       kind: "event",
@@ -139,7 +156,15 @@ export const seedCalendarDemo = Effect.fn("calendar.seedDemo")(function* (contex
     [kim],
   );
   add(
-    { kind: "task", title: "Blumen gießen", allDay: true, startDate: today, repeatFreq: "daily", repeatInterval: 3, assigneeMode: "rotate" },
+    {
+      kind: "task",
+      title: "Blumen gießen",
+      allDay: true,
+      startDate: today,
+      repeatFreq: "daily",
+      repeatInterval: 3,
+      assigneeMode: "rotate",
+    },
     [],
     [userId, robin, kim].filter((member, index, all) => all.indexOf(member) === index),
   );
@@ -202,14 +227,23 @@ export const seedCalendarDemo = Effect.fn("calendar.seedDemo")(function* (contex
   yield* database.transaction(
     Effect.gen(function* () {
       yield* database.use((db) =>
-        db.insert(calendarResources).values({ id: carId, householdId, kind: "car", name: MARKER, archivedAt: null, createdAt: now }),
+        db
+          .insert(calendarResources)
+          .values({ id: carId, householdId, kind: "car", name: MARKER, archivedAt: null, createdAt: now }),
       );
       yield* database.use((db) => db.insert(calendarEntries).values(entries));
       if (members.length > 0) yield* database.use((db) => db.insert(calendarEntryMembers).values(members));
       yield* database.use((db) =>
         db
           .insert(calendarWasteSettings)
-          .values({ householdId, provider: "hattingen", tour: 4, sourceUrl: null, assigneeMode: "none", updatedAt: now })
+          .values({
+            householdId,
+            provider: "hattingen",
+            tour: 4,
+            sourceUrl: null,
+            assigneeMode: "none",
+            updatedAt: now,
+          })
           .onConflictDoNothing(),
       );
       if (wasteImports.length === 0) return;

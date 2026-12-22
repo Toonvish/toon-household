@@ -106,7 +106,10 @@ export function itemToObject(scope: ElementNode, depth = 0): Record<string, unkn
  * Every microdata item on the page whose `itemtype` matches `typeName`
  * (case-insensitive, schema.org prefix optional), outermost first.
  */
-export function extractMicrodataItems(source: string | ElementNode, typeName = "Recipe"): Array<Record<string, unknown>> {
+export function extractMicrodataItems(
+  source: string | ElementNode,
+  typeName = "Recipe",
+): Array<Record<string, unknown>> {
   const doc = typeof source === "string" ? parseHtml(source) : source;
   const needle = typeName.toLowerCase();
   const out: Array<Record<string, unknown>> = [];

@@ -38,7 +38,9 @@ export const checkModuleEnabled = Effect.fn("Module.check")(function* (household
 });
 
 /** A `RequireModule` on a group no `householdModuleApi` annotated is a wiring bug of the API definition. */
-const UNANNOTATED_GROUP = new Error("RequireModule runs on a group without a ModuleId annotation (use householdModuleApi)");
+const UNANNOTATED_GROUP = new Error(
+  "RequireModule runs on a group without a ModuleId annotation (use householdModuleApi)",
+);
 
 /** `RequireModule` (P5, P14): 404 `module_disabled` unless the household of the membership has the group's module. */
 export const RequireModuleLayer = Layer.effect(

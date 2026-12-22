@@ -20,17 +20,8 @@ export interface TagChipProps {
   className?: string;
 }
 
-export function TagChip({
-  tag,
-  kind = "free",
-  size = "md",
-  showCount = false,
-  className,
-}: TagChipProps) {
-  const content =
-    showCount && typeof tag.recipeCount === "number"
-      ? `${tag.name} · ${tag.recipeCount}`
-      : tag.name;
+export function TagChip({ tag, kind = "free", size = "md", showCount = false, className }: TagChipProps) {
+  const content = showCount && typeof tag.recipeCount === "number" ? `${tag.name} · ${tag.recipeCount}` : tag.name;
 
   if (kind === "course") {
     // CONTENT: the course name is German, rendered verbatim, never through t() — same

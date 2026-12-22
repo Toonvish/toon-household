@@ -74,7 +74,9 @@ export default function RecipeNewPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <PhoneHeaderRow />
-      <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{t("recipe.recipes.new.title")}</h1>
+      <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
+        {t("recipe.recipes.new.title")}
+      </h1>
       <RecipeForm
         initialValues={initialValues}
         initialCourse={null}

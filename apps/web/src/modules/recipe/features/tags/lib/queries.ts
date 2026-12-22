@@ -36,10 +36,7 @@ export interface UpdateTagInput extends UpdateTagRequest {
  * list has to go too — creating one does not, which is why `useCreateTag` above
  * invalidates less.
  */
-function invalidateTagsAndRecipes(
-  client: ReturnType<typeof useQueryClient>,
-  householdId: string,
-): Promise<unknown> {
+function invalidateTagsAndRecipes(client: ReturnType<typeof useQueryClient>, householdId: string): Promise<unknown> {
   return Promise.all([invalidate.tags(client, householdId), invalidate.recipes(client, householdId)]);
 }
 

@@ -1,12 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { BARCODE_FORMATS } from "@toon/shared";
 import { CATALOGS } from "@/lib/i18n/catalogs/index.ts";
-import {
-  CARD_FORMAT_LABEL_KEYS,
-  CARD_FORMAT_ORDER,
-  allFormatsOffered,
-  cardFormatFromScan,
-} from "./formats.ts";
+import { CARD_FORMAT_LABEL_KEYS, CARD_FORMAT_ORDER, allFormatsOffered, cardFormatFromScan } from "./formats.ts";
 
 describe("CARD_FORMAT_ORDER", () => {
   test("offers every symbology the contract allows", () => {

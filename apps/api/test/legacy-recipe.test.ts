@@ -108,19 +108,30 @@ describe("migrateRecipe", () => {
       const count = run.ctx.report.counts.find((c) => c.table === target && c.source === "recipe");
       expect(count).toMatchObject({ read: expected, written: expected, alreadyMigrated: 0, skipped: 0 });
       // one ledger entry per written row, in the SAME table namespace
-      const ledger = await rows(run, `SELECT count(*) AS n FROM legacy_ids WHERE "table" = ? AND legacy_source = 'recipe'`, [target]);
+      const ledger = await rows(
+        run,
+        `SELECT count(*) AS n FROM legacy_ids WHERE "table" = ? AND legacy_source = 'recipe'`,
+        [target],
+      );
       expect(Number(ledger[0]?.n)).toBe(expected);
     }
 
     // recipe ids and household ids are the legacy ones (no id of H taken them)
     const recipeRows = await rows(run, "SELECT id, household_id, created_by, title FROM recipe_recipes ORDER BY id");
-    expect(recipeRows.map((r) => r.id)).toEqual(Object.values(RECIPES).map((r) => r.id).sort());
+    expect(recipeRows.map((r) => r.id)).toEqual(
+      Object.values(RECIPES)
+        .map((r) => r.id)
+        .sort(),
+    );
     const apfel = recipeRows.find((r) => r.id === RECIPES.apfelkuchen.id);
     expect(apfel?.household_id).toBe(GROUPS.G1.id);
     expect(apfel?.household_id).toBe(run.ctx.ids.households.recipe.get(GROUPS.G1.id));
     expect(apfel?.created_by).toBe(userTarget(run, "anna"));
     const perHousehold = Object.fromEntries(
-      (await rows(run, "SELECT household_id, count(*) AS n FROM recipe_recipes GROUP BY household_id")).map((r) => [r.household_id, Number(r.n)]),
+      (await rows(run, "SELECT household_id, count(*) AS n FROM recipe_recipes GROUP BY household_id")).map((r) => [
+        r.household_id,
+        Number(r.n),
+      ]),
     );
     expect(perHousehold).toEqual({
       [GROUPS.G1.id]: GROUPS.G1.recipes,
@@ -160,7 +171,10 @@ describe("migrateRecipe", () => {
     expect(images[RECIPES.kaesespaetzle.id]).toBe(`/uploads/${MISSING_UPLOAD}`);
     const cover = await rows(run, "SELECT cover_image_url FROM recipe_collections");
     expect(cover[0]?.cover_image_url).toBe(`/uploads/${UPLOADS.cover.name}`);
-    const signed = await rows(run, "SELECT count(*) AS n FROM recipe_recipes WHERE image_url LIKE '%sig=%' OR image_url LIKE '%exp=%'");
+    const signed = await rows(
+      run,
+      "SELECT count(*) AS n FROM recipe_recipes WHERE image_url LIKE '%sig=%' OR image_url LIKE '%exp=%'",
+    );
     expect(Number(signed[0]?.n)).toBe(0);
   });
 
@@ -181,7 +195,9 @@ describe("migrateRecipe", () => {
     expect(draft.household_id).toBe(run.ctx.ids.households.recipe.get(String(legacyDraft.group_id)));
     // shopping lists keep their JSON and mutation ids too
     const legacyLists = await runLegacy(readAll(run.ctx.recipe!, "SELECT id, group_id FROM shopping_lists"));
-    const list = (await rows(run, "SELECT household_id FROM recipe_shopping_lists WHERE id = ?", [String(legacyLists[0]!.id)]))[0];
+    const list = (
+      await rows(run, "SELECT household_id FROM recipe_shopping_lists WHERE id = ?", [String(legacyLists[0]!.id)])
+    )[0];
     expect(list?.household_id).toBe(run.ctx.ids.households.recipe.get(String(legacyLists[0]!.group_id)));
   });
 
@@ -207,8 +223,20 @@ describe("migrateRecipe", () => {
     run.ctx.ids.users.recipe.delete(RECIPE_USERS.anna.id);
     await migrateRecipe(run.ctx);
     const skipped = run.ctx.report.skipped;
-    expect(skipped.some((s) => s.table === "recipe_recipes" && s.legacyId === RECIPES.apfelkuchen.id && s.error && s.reason === `user ${RECIPE_USERS.anna.id} not migrated`)).toBe(true);
-    expect(skipped.some((s) => s.table === "recipe_recipe_ingredients" && s.reason === `recipe ${RECIPES.apfelkuchen.id} not migrated`)).toBe(true);
+    expect(
+      skipped.some(
+        (s) =>
+          s.table === "recipe_recipes" &&
+          s.legacyId === RECIPES.apfelkuchen.id &&
+          s.error &&
+          s.reason === `user ${RECIPE_USERS.anna.id} not migrated`,
+      ),
+    ).toBe(true);
+    expect(
+      skipped.some(
+        (s) => s.table === "recipe_recipe_ingredients" && s.reason === `recipe ${RECIPES.apfelkuchen.id} not migrated`,
+      ),
+    ).toBe(true);
     expect(run.ctx.report.errors.length).toBe(skipped.filter((s) => s.error).length);
     expect(await countRows(run.target.client, "recipe_recipes")).toBeLessThan(EXPECTED.legacyRows.recipe.recipes!);
   });
@@ -233,10 +261,16 @@ describe("migrateUploads", () => {
       ignoredEntries: [],
     });
     expect(run.ctx.report.uploads).toBe(summary!);
-    expect(listing(run.uploadsTarget)).toEqual(Object.values(UPLOADS).map((u) => u.name).sort());
+    expect(listing(run.uploadsTarget)).toEqual(
+      Object.values(UPLOADS)
+        .map((u) => u.name)
+        .sort(),
+    );
     for (const file of Object.values(UPLOADS)) {
       expect(statSync(join(run.uploadsTarget, file.name)).size).toBe(file.size);
-      expect(readFileSync(join(run.uploadsTarget, file.name))).toEqual(readFileSync(join(run.uploadsSource!, file.name)));
+      expect(readFileSync(join(run.uploadsTarget, file.name))).toEqual(
+        readFileSync(join(run.uploadsSource!, file.name)),
+      );
     }
     expect(existsSync(join(run.uploadsTarget, UPLOADS.heroThumb.name))).toBe(true);
     expect(summary!.bytesCopied).toBe(Object.values(UPLOADS).reduce((sum, u) => sum + u.size, 0));
@@ -260,7 +294,13 @@ describe("migrateUploads", () => {
     const run = await migrated({ mode: "dry-run", withUploads: true });
     expect(run.ctx.uploads.copy).toBe(false);
     const summary = await migrateUploads(run.ctx);
-    expect(summary).toMatchObject({ copied: 0, wouldCopy: 7, alreadyPresent: 0, bytesCopied: 0, missingReferenced: [MISSING_UPLOAD] });
+    expect(summary).toMatchObject({
+      copied: 0,
+      wouldCopy: 7,
+      alreadyPresent: 0,
+      bytesCopied: 0,
+      missingReferenced: [MISSING_UPLOAD],
+    });
     expect(listing(run.uploadsTarget)).toEqual([]);
     // plan only never even creates a missing target directory
     const missingTarget = join(run.dir, "never-created");

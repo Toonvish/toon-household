@@ -21,8 +21,7 @@ export const cardsDe = {
   "recipe.cards.heading": "Karten",
   "recipe.cards.subtitle": "Kundenkarten und Ausweise — an der Kasse einfach vorzeigen.",
   "recipe.cards.add": "Karte hinzufügen",
-  "recipe.cards.privateHint":
-    "Karten gehören zu deinem Konto, nicht zur Gruppe — andere Mitglieder sehen sie nicht.",
+  "recipe.cards.privateHint": "Karten gehören zu deinem Konto, nicht zur Gruppe — andere Mitglieder sehen sie nicht.",
   "recipe.cards.count": { one: "{count} Karte", other: "{count} Karten" },
   "recipe.cards.empty.title": "Noch keine Karte gespeichert",
   "recipe.cards.empty.description":

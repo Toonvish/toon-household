@@ -11,16 +11,7 @@
  * The `n` shortcut is bound here, next to the state it flips, so it can never drift from what the
  * sheet advertises ("Esc schliesst" and the like live in the catalog).
  */
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export interface QuickAddApi {
   isOpen: boolean;

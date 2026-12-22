@@ -85,9 +85,7 @@ function RowBody({ recipe, wide, note }: { recipe: RecipeListItem; wide: boolean
       >
         {recipe.title}
       </h3>
-      {wide && recipe.description ? (
-        <p className="text-sm text-fg-muted">{recipe.description}</p>
-      ) : null}
+      {wide && recipe.description ? <p className="text-sm text-fg-muted">{recipe.description}</p> : null}
       {meta ? <p className="text-[12.5px] text-fg-subtle">{meta}</p> : null}
       {note ? <p className="text-[12.5px] text-fg-subtle">{note}</p> : null}
     </div>
@@ -112,11 +110,7 @@ export function RecipeEditorialRow({ recipe, className, as, onSelect, note }: Re
   }
 
   return (
-    <AppLink
-      to="/recipe/recipes/$recipeId"
-      params={{ recipeId: recipe.id }}
-      className={cn(rowClassName, className)}
-    >
+    <AppLink to="/recipe/recipes/$recipeId" params={{ recipeId: recipe.id }} className={cn(rowClassName, className)}>
       {children}
     </AppLink>
   );

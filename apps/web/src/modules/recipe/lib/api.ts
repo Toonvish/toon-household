@@ -9,14 +9,7 @@
  * signatures and `Promise` results as facades over `runPromise`; this file adds no transport of its own.
  * Ids are interpolated RAW into the paths (behaviour frozen, unlike the core client's `seg()`).
  */
-import {
-  getJson,
-  queryString,
-  sendForm,
-  sendJson,
-  sendVoid,
-  type RequestOptions,
-} from "@/lib/api";
+import { getJson, queryString, sendForm, sendJson, sendVoid, type RequestOptions } from "@/lib/api";
 import { runPromise } from "@/lib/runtime";
 import {
   CardListResponseSchema,
@@ -152,11 +145,7 @@ function collectionRecipe(
 export const RecipeApi = {
   /* recipes */
 
-  fetchRecipes: (
-    householdId: string,
-    query: Partial<RecipeListQuery> = {},
-    options?: RequestOptions,
-  ) =>
+  fetchRecipes: (householdId: string, query: Partial<RecipeListQuery> = {}, options?: RequestOptions) =>
     getJson(
       RecipeListResponseSchema,
       `/api/households/${householdId}/recipe/recipes${queryString({
@@ -183,24 +172,13 @@ export const RecipeApi = {
     getJson(RecipeResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}`, options),
 
   updateRecipe: (householdId: string, recipeId: string, body: UpdateRecipeRequest, options?: RequestOptions) =>
-    sendJson(
-      "PATCH",
-      RecipeResponseSchema,
-      `/api/households/${householdId}/recipe/recipes/${recipeId}`,
-      body,
-      options,
-    ),
+    sendJson("PATCH", RecipeResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}`, body, options),
 
   deleteRecipe: (householdId: string, recipeId: string, options?: RequestOptions) =>
     sendVoid("DELETE", `/api/households/${householdId}/recipe/recipes/${recipeId}`, undefined, options),
 
   uploadRecipeImage: (householdId: string, recipeId: string, file: File, options?: RequestOptions) =>
-    sendForm(
-      UploadResponseSchema,
-      `/api/households/${householdId}/recipe/recipes/${recipeId}/image`,
-      file,
-      options,
-    ),
+    sendForm(UploadResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}/image`, file, options),
 
   fetchScaledRecipe: (householdId: string, recipeId: string, servings: number, options?: RequestOptions) =>
     getJson(
@@ -209,12 +187,7 @@ export const RecipeApi = {
       options,
     ),
 
-  markRecipeCooked: (
-    householdId: string,
-    recipeId: string,
-    body: MarkCookedRequest = {},
-    options?: RequestOptions,
-  ) =>
+  markRecipeCooked: (householdId: string, recipeId: string, body: MarkCookedRequest = {}, options?: RequestOptions) =>
     sendJson(
       "POST",
       RecipeCookedResponseSchema,
@@ -246,13 +219,7 @@ export const RecipeApi = {
     getJson(CollectionListResponseSchema, `/api/households/${householdId}/recipe/collections`, options),
 
   createCollection: (householdId: string, body: CreateCollectionRequest, options?: RequestOptions) =>
-    sendJson(
-      "POST",
-      CollectionResponseSchema,
-      `/api/households/${householdId}/recipe/collections`,
-      body,
-      options,
-    ),
+    sendJson("POST", CollectionResponseSchema, `/api/households/${householdId}/recipe/collections`, body, options),
 
   fetchCollection: (householdId: string, collectionId: string, options?: RequestOptions) =>
     getJson(
@@ -278,19 +245,11 @@ export const RecipeApi = {
   deleteCollection: (householdId: string, collectionId: string, options?: RequestOptions) =>
     sendVoid("DELETE", `/api/households/${householdId}/recipe/collections/${collectionId}`, undefined, options),
 
-  addRecipeToCollection: (
-    householdId: string,
-    collectionId: string,
-    recipeId: string,
-    options?: RequestOptions,
-  ) => collectionRecipe("PUT", householdId, collectionId, recipeId, options),
+  addRecipeToCollection: (householdId: string, collectionId: string, recipeId: string, options?: RequestOptions) =>
+    collectionRecipe("PUT", householdId, collectionId, recipeId, options),
 
-  removeRecipeFromCollection: (
-    householdId: string,
-    collectionId: string,
-    recipeId: string,
-    options?: RequestOptions,
-  ) => collectionRecipe("DELETE", householdId, collectionId, recipeId, options),
+  removeRecipeFromCollection: (householdId: string, collectionId: string, recipeId: string, options?: RequestOptions) =>
+    collectionRecipe("DELETE", householdId, collectionId, recipeId, options),
 
   /* meal planner ("Wochenplan") */
 
@@ -309,20 +268,9 @@ export const RecipeApi = {
     ),
 
   createPlanEntry: (householdId: string, body: CreateMealPlanEntryRequest, options?: RequestOptions) =>
-    sendJson(
-      "POST",
-      MealPlanEntryResponseSchema,
-      `/api/households/${householdId}/recipe/plan`,
-      body,
-      options,
-    ),
+    sendJson("POST", MealPlanEntryResponseSchema, `/api/households/${householdId}/recipe/plan`, body, options),
 
-  updatePlanEntry: (
-    householdId: string,
-    entryId: string,
-    body: UpdateMealPlanEntryRequest,
-    options?: RequestOptions,
-  ) =>
+  updatePlanEntry: (householdId: string, entryId: string, body: UpdateMealPlanEntryRequest, options?: RequestOptions) =>
     sendJson(
       "PATCH",
       MealPlanEntryResponseSchema,
@@ -337,13 +285,7 @@ export const RecipeApi = {
   /* imports (every source produces an editable draft) */
 
   importFromUrl: (householdId: string, body: ImportUrlRequest, options?: RequestOptions) =>
-    sendJson(
-      "POST",
-      ImportDraftResponseSchema,
-      `/api/households/${householdId}/recipe/imports/url`,
-      body,
-      options,
-    ),
+    sendJson("POST", ImportDraftResponseSchema, `/api/households/${householdId}/recipe/imports/url`, body, options),
 
   importFromImage: (householdId: string, file: File, options?: RequestOptions) =>
     sendForm(ImportDraftResponseSchema, `/api/households/${householdId}/recipe/imports/image`, file, options),
@@ -352,19 +294,9 @@ export const RecipeApi = {
     sendForm(ImportDraftResponseSchema, `/api/households/${householdId}/recipe/imports/pdf`, file, options),
 
   importFromText: (householdId: string, body: ImportTextRequest, options?: RequestOptions) =>
-    sendJson(
-      "POST",
-      ImportDraftResponseSchema,
-      `/api/households/${householdId}/recipe/imports/text`,
-      body,
-      options,
-    ),
+    sendJson("POST", ImportDraftResponseSchema, `/api/households/${householdId}/recipe/imports/text`, body, options),
 
-  fetchImportDrafts: (
-    householdId: string,
-    query: Partial<ImportDraftListQuery> = {},
-    options?: RequestOptions,
-  ) =>
+  fetchImportDrafts: (householdId: string, query: Partial<ImportDraftListQuery> = {}, options?: RequestOptions) =>
     getJson(
       ImportDraftListResponseSchema,
       `/api/households/${householdId}/recipe/imports${queryString({
@@ -378,12 +310,7 @@ export const RecipeApi = {
   fetchImportDraft: (householdId: string, draftId: string, options?: RequestOptions) =>
     getJson(ImportDraftResponseSchema, `/api/households/${householdId}/recipe/imports/${draftId}`, options),
 
-  updateImportDraft: (
-    householdId: string,
-    draftId: string,
-    body: UpdateImportDraftRequest,
-    options?: RequestOptions,
-  ) =>
+  updateImportDraft: (householdId: string, draftId: string, body: UpdateImportDraftRequest, options?: RequestOptions) =>
     sendJson(
       "PATCH",
       ImportDraftResponseSchema,
@@ -448,19 +375,8 @@ export const RecipeApi = {
       options,
     ),
 
-  addShoppingItems: (
-    householdId: string,
-    listId: string,
-    body: AddShoppingItemsRequest,
-    options?: RequestOptions,
-  ) =>
-    sendJson(
-      "POST",
-      ShoppingListDetailResponseSchema,
-      `${shoppingBase(householdId, listId)}/items`,
-      body,
-      options,
-    ),
+  addShoppingItems: (householdId: string, listId: string, body: AddShoppingItemsRequest, options?: RequestOptions) =>
+    sendJson("POST", ShoppingListDetailResponseSchema, `${shoppingBase(householdId, listId)}/items`, body, options),
 
   updateShoppingItem: (
     householdId: string,
@@ -516,13 +432,7 @@ export const RecipeApi = {
     body: AddRecipeToShoppingListRequest,
     options?: RequestOptions,
   ) =>
-    sendJson(
-      "POST",
-      ShoppingListDetailResponseSchema,
-      `${shoppingBase(householdId, listId)}/recipes`,
-      body,
-      options,
-    ),
+    sendJson("POST", ShoppingListDetailResponseSchema, `${shoppingBase(householdId, listId)}/recipes`, body, options),
 
   addShoppingCatalogEntry: (
     householdId: string,
@@ -573,11 +483,7 @@ export const RecipeApi = {
       options,
     ),
 
-  fetchShoppingBoughtHistory: (
-    householdId: string,
-    query: ShoppingBoughtHistoryQuery = {},
-    options?: RequestOptions,
-  ) =>
+  fetchShoppingBoughtHistory: (householdId: string, query: ShoppingBoughtHistoryQuery = {}, options?: RequestOptions) =>
     getJson(
       ShoppingBoughtListResponseSchema,
       `/api/households/${householdId}/recipe/shopping-lists/bought${queryString({
@@ -612,12 +518,7 @@ export const RecipeApi = {
       options,
     ),
 
-  removeRecipeFromShoppingList: (
-    householdId: string,
-    listId: string,
-    recipeId: string,
-    options?: RequestOptions,
-  ) =>
+  removeRecipeFromShoppingList: (householdId: string, listId: string, recipeId: string, options?: RequestOptions) =>
     sendJson(
       "DELETE",
       ShoppingListDetailResponseSchema,
@@ -675,11 +576,7 @@ export function createRecipe(
   return runPromise(RecipeApi.createRecipe(householdId, body, options), options);
 }
 
-export function fetchRecipe(
-  householdId: string,
-  recipeId: string,
-  options?: RequestOptions,
-): Promise<RecipeResponse> {
+export function fetchRecipe(householdId: string, recipeId: string, options?: RequestOptions): Promise<RecipeResponse> {
   return runPromise(RecipeApi.fetchRecipe(householdId, recipeId, options), options);
 }
 
@@ -692,11 +589,7 @@ export function updateRecipe(
   return runPromise(RecipeApi.updateRecipe(householdId, recipeId, body, options), options);
 }
 
-export function deleteRecipe(
-  householdId: string,
-  recipeId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deleteRecipe(householdId: string, recipeId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deleteRecipe(householdId, recipeId, options), options);
 }
 
@@ -745,11 +638,7 @@ export function markRecipeCooked(
  * caller refetches the recipe rather than reading a new `lastCookedAt` off the
  * response, because the recomputed value may be another member's cook.
  */
-export function undoRecipeCooked(
-  householdId: string,
-  recipeId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function undoRecipeCooked(householdId: string, recipeId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.undoRecipeCooked(householdId, recipeId, options), options);
 }
 
@@ -761,11 +650,7 @@ export function fetchTags(householdId: string, options?: RequestOptions): Promis
   return runPromise(RecipeApi.fetchTags(householdId, options), options);
 }
 
-export function createTag(
-  householdId: string,
-  body: CreateTagRequest,
-  options?: RequestOptions,
-): Promise<TagResponse> {
+export function createTag(householdId: string, body: CreateTagRequest, options?: RequestOptions): Promise<TagResponse> {
   return runPromise(RecipeApi.createTag(householdId, body, options), options);
 }
 
@@ -778,11 +663,7 @@ export function updateTag(
   return runPromise(RecipeApi.updateTag(householdId, tagId, body, options), options);
 }
 
-export function deleteTag(
-  householdId: string,
-  tagId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deleteTag(householdId: string, tagId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deleteTag(householdId, tagId, options), options);
 }
 
@@ -790,10 +671,7 @@ export function deleteTag(
 /* collections                                                                */
 /* -------------------------------------------------------------------------- */
 
-export function fetchCollections(
-  householdId: string,
-  options?: RequestOptions,
-): Promise<CollectionListResponse> {
+export function fetchCollections(householdId: string, options?: RequestOptions): Promise<CollectionListResponse> {
   return runPromise(RecipeApi.fetchCollections(householdId, options), options);
 }
 
@@ -822,11 +700,7 @@ export function updateCollection(
   return runPromise(RecipeApi.updateCollection(householdId, collectionId, body, options), options);
 }
 
-export function deleteCollection(
-  householdId: string,
-  collectionId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deleteCollection(householdId: string, collectionId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deleteCollection(householdId, collectionId, options), options);
 }
 
@@ -894,11 +768,7 @@ export function updatePlanEntry(
   return runPromise(RecipeApi.updatePlanEntry(householdId, entryId, body, options), options);
 }
 
-export function deletePlanEntry(
-  householdId: string,
-  entryId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deletePlanEntry(householdId: string, entryId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deletePlanEntry(householdId, entryId, options), options);
 }
 
@@ -924,11 +794,7 @@ export function importFromImage(
 }
 
 /** PDF -> text layer first, rasterize + OCR as fallback -> draft. */
-export function importFromPdf(
-  householdId: string,
-  file: File,
-  options?: RequestOptions,
-): Promise<ImportDraftResponse> {
+export function importFromPdf(householdId: string, file: File, options?: RequestOptions): Promise<ImportDraftResponse> {
   return runPromise(RecipeApi.importFromPdf(householdId, file, options), options);
 }
 
@@ -975,11 +841,7 @@ export function commitImportDraft(
   return runPromise(RecipeApi.commitImportDraft(householdId, draftId, body, options), options);
 }
 
-export function deleteImportDraft(
-  householdId: string,
-  draftId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deleteImportDraft(householdId: string, draftId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deleteImportDraft(householdId, draftId, options), options);
 }
 
@@ -1029,11 +891,7 @@ export function setPrimaryShoppingList(
   return runPromise(RecipeApi.setPrimaryShoppingList(householdId, listId, primary, options), options);
 }
 
-export function deleteShoppingList(
-  householdId: string,
-  listId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function deleteShoppingList(householdId: string, listId: string, options?: RequestOptions): Promise<void> {
   return runPromise(RecipeApi.deleteShoppingList(householdId, listId, options), options);
 }
 
@@ -1128,10 +986,7 @@ export function setShoppingCatalogEntryHidden(
   body: UpdateShoppingCatalogEntryRequest,
   options?: RequestOptions,
 ): Promise<ShoppingListDetailResponse> {
-  return runPromise(
-    RecipeApi.setShoppingCatalogEntryHidden(householdId, listId, entryId, body, options),
-    options,
-  );
+  return runPromise(RecipeApi.setShoppingCatalogEntryHidden(householdId, listId, entryId, body, options), options);
 }
 
 /** The full "Häufig gekauft" sheet — every entry, hidden ones included on request. */
@@ -1224,18 +1079,11 @@ export function fetchCards(options?: RequestOptions): Promise<CardListResponse> 
   return runPromise(RecipeApi.fetchCards(options), options);
 }
 
-export function createCard(
-  body: CreateCardRequest,
-  options?: RequestOptions,
-): Promise<CardResponse> {
+export function createCard(body: CreateCardRequest, options?: RequestOptions): Promise<CardResponse> {
   return runPromise(RecipeApi.createCard(body, options), options);
 }
 
-export function updateCard(
-  cardId: string,
-  body: UpdateCardRequest,
-  options?: RequestOptions,
-): Promise<CardResponse> {
+export function updateCard(cardId: string, body: UpdateCardRequest, options?: RequestOptions): Promise<CardResponse> {
   return runPromise(RecipeApi.updateCard(cardId, body, options), options);
 }
 

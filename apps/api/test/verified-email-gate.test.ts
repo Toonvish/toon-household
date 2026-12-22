@@ -26,10 +26,7 @@ import { users } from "../src/db/schema.ts";
 import { app } from "../src/index.ts";
 import { SESSION_COOKIE } from "../src/lib/cookies.ts";
 import { EmailVerification } from "../src/core/services/auth/emailVerification.ts";
-import {
-  VerifiedEmail,
-  setVerifiedEmailRequired,
-} from "../src/core/services/auth/verifiedEmail.ts";
+import { VerifiedEmail, setVerifiedEmailRequired } from "../src/core/services/auth/verifiedEmail.ts";
 import { ConsoleMailer, setMailer } from "../src/core/services/mail/index.ts";
 import { runTest } from "./support/effect.ts";
 
@@ -191,20 +188,21 @@ describe("every write answers 403 email_unverified", () => {
     // No multipart body at all: a 403 here proves the middleware ran before the
     // handler tried to parse one (the same discipline the OCR capability guard
     // follows — never buffer 15 MB only to refuse it).
-    const response = await app.request(
-      `/api/households/${account.householdId}/recipe/imports/image`,
-      { method: "POST", headers: { Cookie: account.cookie } },
-    );
+    const response = await app.request(`/api/households/${account.householdId}/recipe/imports/image`, {
+      method: "POST",
+      headers: { Cookie: account.cookie },
+    });
     expect(response.status).toBe(403);
     expect(await errorCode(response)).toBe("email_unverified");
   });
 
   test("shopping lists — the one feature that is otherwise writable offline", async () => {
     const account = await register();
-    const response = await request(
-      `/api/households/${account.householdId}/recipe/shopping-lists`,
-      { method: "POST", body: { name: "Einkauf" }, cookie: account.cookie },
-    );
+    const response = await request(`/api/households/${account.householdId}/recipe/shopping-lists`, {
+      method: "POST",
+      body: { name: "Einkauf" },
+      cookie: account.cookie,
+    });
     expect(response.status).toBe(403);
     expect(await errorCode(response)).toBe("email_unverified");
   });
@@ -295,12 +293,9 @@ describe("what an unconfirmed account may still do", () => {
     expect(accepted.status).toBe(200);
 
     // ...and it can now READ the household it just joined, but still not write.
+    expect((await request(`/api/households/${host.householdId}`, { cookie: invited.cookie })).status).toBe(200);
     expect(
-      (await request(`/api/households/${host.householdId}`, { cookie: invited.cookie })).status,
-    ).toBe(200);
-    expect(
-      (await request(`/api/households/${host.householdId}/recipe/recipes`, { cookie: invited.cookie }))
-        .status,
+      (await request(`/api/households/${host.householdId}/recipe/recipes`, { cookie: invited.cookie })).status,
     ).toBe(200);
     expect(
       (
@@ -350,10 +345,9 @@ describe("what an unconfirmed account may still do", () => {
   test("ask for a new confirmation mail, and change its own profile", async () => {
     const account = await register();
 
-    expect(
-      (await request("/api/auth/email/verify/request", { method: "POST", cookie: account.cookie }))
-        .status,
-    ).toBe(200);
+    expect((await request("/api/auth/email/verify/request", { method: "POST", cookie: account.cookie })).status).toBe(
+      200,
+    );
     expect(
       (
         await request("/api/auth/me", {

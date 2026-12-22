@@ -73,19 +73,13 @@ export interface OriginCheckRequest {
  * True when a browser-originated unsafe request comes from a foreign origin.
  * `trustedOrigins` are `env.webOrigins` (WEB_ORIGIN, comma-separated).
  */
-export function isForeignOrigin(
-  request: OriginCheckRequest,
-  trustedOrigins: readonly string[] = [],
-): boolean {
+export function isForeignOrigin(request: OriginCheckRequest, trustedOrigins: readonly string[] = []): boolean {
   if (SAFE_METHODS.has(request.method.toUpperCase())) return false;
 
   const origin = request.header("origin");
   if (origin && origin !== "null") {
     const normalised = originOf(origin);
-    if (
-      normalised !== null &&
-      trustedOrigins.some((trusted) => originOf(trusted) === normalised)
-    ) {
+    if (normalised !== null && trustedOrigins.some((trusted) => originOf(trusted) === normalised)) {
       return false;
     }
   }

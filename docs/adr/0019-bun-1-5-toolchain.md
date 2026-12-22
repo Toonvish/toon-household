@@ -15,7 +15,7 @@ every third-party library Bun can replace, and to find out whether the app can b
    | before | now |
    | --- | --- |
    | `typescript` (`tsc`) | `bun check`, all six projects at once (`scripts/typecheck.ts`) |
-   | nothing | `bun run lint` (default rules, a CI step), `bun run fmt <files>` (120 columns; only for files one touches) |
+   | nothing | `bun run lint` (default rules, a CI step), `bun run fmt` (120 columns; the whole tree was formatted once, Markdown excepted) |
    | `@libsql/client` | `apps/api/src/db/sqlite.ts`, an asynchronous client with a connection pool over `bun:sqlite` |
    | `sharp` | `Bun.Image` (thumbnails, OCR preprocessing); `rsvg-convert` for `bun run icons` |
    | `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` | `apps/web/build.ts` (`Bun.build`), `apps/web/dev.ts` (`Bun.serve` with HMR) and `bun-plugin-tailwind` |

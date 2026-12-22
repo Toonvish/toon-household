@@ -40,9 +40,7 @@ function parseJson(value: unknown): Record<string, unknown> | undefined {
   if (typeof value !== "string" || value.length === 0) return undefined;
   try {
     const parsed: unknown = JSON.parse(value);
-    return Predicate.isObject(parsed)
-      ? (parsed as Record<string, unknown>)
-      : undefined;
+    return Predicate.isObject(parsed) ? (parsed as Record<string, unknown>) : undefined;
   } catch {
     return undefined;
   }

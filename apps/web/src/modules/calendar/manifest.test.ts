@@ -13,7 +13,12 @@ import type { AnyRoute, LinkProps } from "@tanstack/react-router";
 // Type-only: brings `router.tsx`'s `Register` augmentation into this program for the strict-tree check below;
 // erased at runtime, so the import order above still holds.
 import type { router } from "@/router";
-import { HOUSEHOLDS_NAV_ITEM, PROFILE_NAV_ITEM, primaryNavItems, secondaryNavItems } from "@/components/layout/nav-items";
+import {
+  HOUSEHOLDS_NAV_ITEM,
+  PROFILE_NAV_ITEM,
+  primaryNavItems,
+  secondaryNavItems,
+} from "@/components/layout/nav-items";
 import { CALENDAR_MONTH_PARAMS, CALENDAR_NEW_PARAMS, CALENDAR_OCCURRENCE_PARAMS } from "./routes";
 
 /** Every full path of the module's route tree (router-core joins them the same way at init). */
@@ -76,14 +81,23 @@ describe("calendarModule — navigation (design §4.1, D6)", () => {
       "calendar.nav.feed",
       HOUSEHOLDS_NAV_ITEM.labelKey,
     ]);
-    expect(items.map((item) => item.to)).toEqual(["/calendar/cars", "/calendar/waste", "/calendar/feed", "/households"]);
+    expect(items.map((item) => item.to)).toEqual([
+      "/calendar/cars",
+      "/calendar/waste",
+      "/calendar/feed",
+      "/households",
+    ]);
     expect(calendarModule.secondaryNavItems).toHaveLength(3);
     expect(calendarModule.catalogs.de["calendar.nav.feed"]).toBe("Kalender-Abo");
   });
 
   test("outside a module the phone tab bar shows Home · Rezepte · Finanzen · Kalender · Profil (ADR 0016)", async () => {
     const { WEB_MODULES } = await import("@/modules");
-    const items = primaryNavItems({ pathname: "/", modules: WEB_MODULES, enabledModuleIds: ["recipe", "finance", "calendar"] });
+    const items = primaryNavItems({
+      pathname: "/",
+      modules: WEB_MODULES,
+      enabledModuleIds: ["recipe", "finance", "calendar"],
+    });
     const moduleTabs = ["recipe", "finance", "calendar"].map((id) => `/${id}`);
     expect(items.map((item): string => item.to)).toEqual(["/", ...moduleTabs, "/settings"]);
   });
@@ -126,14 +140,26 @@ describe("calendarModule — route tree (plan m8 section 5.5)", () => {
 
   test("the search params each screen keeps", () => {
     const keep = (path: string, search: Record<string, unknown>) => {
-      const route = childrenOf(calendarModule.route).find((child) => (child.options as { path?: string }).path === path);
-      const validate = (route?.options as { validateSearch: (raw: Record<string, unknown>) => Record<string, unknown> }).validateSearch;
+      const route = childrenOf(calendarModule.route).find(
+        (child) => (child.options as { path?: string }).path === path,
+      );
+      const validate = (route?.options as { validateSearch: (raw: Record<string, unknown>) => Record<string, unknown> })
+        .validateSearch;
       return validate(search);
     };
-    expect(keep("month", { month: "2027-01", day: "2027-01-04", x: "drop" })).toEqual({ month: "2027-01", day: "2027-01-04" });
+    expect(keep("month", { month: "2027-01", day: "2027-01-04", x: "drop" })).toEqual({
+      month: "2027-01",
+      day: "2027-01-04",
+    });
     expect(keep("new", { kind: "car", date: "2027-01-04", x: "drop" })).toEqual({ kind: "car", date: "2027-01-04" });
     expect(keep("entries/$entryId", { date: "2027-01-04", x: "drop" })).toEqual({ date: "2027-01-04" });
-    expect([...CALENDAR_MONTH_PARAMS, ...CALENDAR_NEW_PARAMS, ...CALENDAR_OCCURRENCE_PARAMS]).toEqual(["month", "day", "kind", "date", "date"]);
+    expect([...CALENDAR_MONTH_PARAMS, ...CALENDAR_NEW_PARAMS, ...CALENDAR_OCCURRENCE_PARAMS]).toEqual([
+      "month",
+      "day",
+      "kind",
+      "date",
+      "date",
+    ]);
   });
 });
 

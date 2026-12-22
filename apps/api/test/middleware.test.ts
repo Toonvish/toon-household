@@ -66,9 +66,7 @@ async function makeHousehold(
     .insert(householdMembers)
     .values({ id: crypto.randomUUID(), householdId, userId: owner.userId, role: "owner" });
   for (const { account, role } of members) {
-    await db
-      .insert(householdMembers)
-      .values({ id: crypto.randomUUID(), householdId, userId: account.userId, role });
+    await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: account.userId, role });
   }
   return householdId;
 }
@@ -217,8 +215,9 @@ const moduleHandlers = HttpApiBuilder.group(ModuleApi, "mw.recipe", (handlers) =
     ),
 );
 
-const CardsGroup = HttpApiGroup.make("mw.recipe.cards")
-  .add(HttpApiEndpoint.get("getCards", "/cards").pipe(chain(RequireSession)));
+const CardsGroup = HttpApiGroup.make("mw.recipe.cards").add(
+  HttpApiEndpoint.get("getCards", "/cards").pipe(chain(RequireSession)),
+);
 const CardsApi = userModuleApi("recipe", HttpApi.make("mw.recipe.cards").add(CardsGroup));
 const cardsHandlers = HttpApiBuilder.group(CardsApi, "mw.recipe.cards", (handlers) =>
   handlers.handle(

@@ -38,10 +38,7 @@ const PAGE_SIZE = 24;
  * `boughtByName` is null), and `recipe.shopping.bought.buyers` ("{first} +{count}") once a
  * second distinct buyer shows up. Mirrors the panel's own composition (§7.6).
  */
-function buyerSummary(
-  rows: readonly ShoppingBoughtItem[],
-  t: ReturnType<typeof useT>,
-): string {
+function buyerSummary(rows: readonly ShoppingBoughtItem[], t: ReturnType<typeof useT>): string {
   const names = rows.map((row) => row.boughtByName ?? t("recipe.shopping.bought.unknownBuyer"));
   const distinct = [...new Set(names)];
   const first = distinct[0] ?? t("recipe.shopping.bought.unknownBuyer");
@@ -144,7 +141,9 @@ export default function ShoppingHistoryPage() {
             <section key={group.dayKey} aria-labelledby={`history-day-${group.dayKey}`}>
               <SectionHeader
                 id={`history-day-${group.dayKey}`}
-                title={group.dayKey === today ? t("recipe.shopping.history.today") : formatShortWeekdayDate(group.dayKey)}
+                title={
+                  group.dayKey === today ? t("recipe.shopping.history.today") : formatShortWeekdayDate(group.dayKey)
+                }
                 count={t("recipe.shopping.history.dayMeta", {
                   items: t("recipe.shopping.history.itemCount", { count: group.rows.length }),
                   who: buyerSummary(group.rows, t),
@@ -172,7 +171,11 @@ export default function ShoppingHistoryPage() {
                       </span>
                       {amount ? (
                         <span
-                          className={vague ? "text-item shrink-0 font-semibold tabular-nums text-fg-faint" : "text-item shrink-0 font-semibold tabular-nums text-accent-strong"}
+                          className={
+                            vague
+                              ? "text-item shrink-0 font-semibold tabular-nums text-fg-faint"
+                              : "text-item shrink-0 font-semibold tabular-nums text-accent-strong"
+                          }
                         >
                           {amount}
                         </span>

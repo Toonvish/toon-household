@@ -141,9 +141,7 @@ function classifyLine(text: string): Line {
   // ingredient list — note that "4 Portionen" DOES parse as quantity+unit, which
   // is exactly why this check runs before the ingredient check.
   const isMeta =
-    text.length <= 120 &&
-    !looksLikeSentence &&
-    (STRONG_META_LABEL_RE.test(text) || isStandaloneServings(text));
+    text.length <= 120 && !looksLikeSentence && (STRONG_META_LABEL_RE.test(text) || isStandaloneServings(text));
   if (isMeta) return { ...base, kind: "meta" };
   if (hasQuantity && text.length <= 110 && !looksLikeSentence) return { ...base, kind: "ingredient" };
   if (!hasQuantity && text.length <= 45 && wordCount <= 6 && !looksLikeSentence && !TEMPERATURE_RE.test(text)) {
@@ -174,7 +172,9 @@ export interface RecipeMeta {
 export function scanMeta(lines: readonly Line[]): RecipeMeta {
   const meta: RecipeMeta = { labelled: false };
   // Scan line by line so a label can never capture the NEXT line's value.
-  const candidates = lines.filter((line) => line.kind === "meta" || line.kind === "prose" || line.kind === "ingredient");
+  const candidates = lines.filter(
+    (line) => line.kind === "meta" || line.kind === "prose" || line.kind === "ingredient",
+  );
 
   for (const line of candidates) {
     const times = readLabelledTimes(line.text);
@@ -194,7 +194,8 @@ export function scanMeta(lines: readonly Line[]): RecipeMeta {
     // Only badge lines may define the servings — "4 Scheiben Brot" in the
     // ingredient list must not become "4 Scheiben" servings.
     const isBadgeLine =
-      line.kind === "meta" || (line.kind !== "ingredient" && line.text.length <= 120 && STRONG_META_LABEL_RE.test(line.text));
+      line.kind === "meta" ||
+      (line.kind !== "ingredient" && line.text.length <= 120 && STRONG_META_LABEL_RE.test(line.text));
     if (meta.servings === undefined && isBadgeLine) {
       const scan = readServings(line.text);
       if (scan.servings) {
@@ -247,7 +248,10 @@ function prettifyTitle(text: string): string {
   if (text.length < 4 || /\p{Ll}/u.test(text)) return text;
   return text
     .toLocaleLowerCase("de-DE")
-    .replace(/(^|[\s(\-–/])(\p{L})/gu, (_match, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase("de-DE"));
+    .replace(
+      /(^|[\s(\-–/])(\p{L})/gu,
+      (_match, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase("de-DE"),
+    );
 }
 
 /* ------------------------------ segmentation ------------------------------ */

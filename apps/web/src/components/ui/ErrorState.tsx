@@ -18,19 +18,10 @@ export interface ErrorStateProps {
   inline?: boolean;
 }
 
-export function ErrorState({
-  error,
-  title,
-  description,
-  onRetry,
-  action,
-  className,
-  inline = false,
-}: ErrorStateProps) {
+export function ErrorState({ error, title, description, onRetry, action, className, inline = false }: ErrorStateProps) {
   const t = useT();
   const offline = isApiError(error) && error.isOffline;
-  const heading =
-    title ?? (offline ? t("common.errorState.offlineTitle") : t("common.errorState.genericTitle"));
+  const heading = title ?? (offline ? t("common.errorState.offlineTitle") : t("common.errorState.genericTitle"));
   const message = description ?? (error !== undefined ? errorMessage(error) : undefined);
 
   if (inline) {

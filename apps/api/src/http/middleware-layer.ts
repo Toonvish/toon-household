@@ -13,7 +13,11 @@
  * constants are read when the function is called (the first request of a handler), never at import.
  */
 import { Layer } from "effect";
-import { RequireHouseholdAdminLayer, RequireHouseholdMemberLayer, RequireHouseholdOwnerLayer } from "../middleware/household.ts";
+import {
+  RequireHouseholdAdminLayer,
+  RequireHouseholdMemberLayer,
+  RequireHouseholdOwnerLayer,
+} from "../middleware/household.ts";
 import { RequireModuleLayer } from "../middleware/module.ts";
 import { OptionalSessionLayer, RequireSessionLayer } from "../middleware/session.ts";
 import { RequireVerifiedEmailLayer } from "../middleware/verifiedEmail.ts";

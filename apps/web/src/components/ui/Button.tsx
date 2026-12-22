@@ -2,15 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Spinner } from "./Spinner";
 
-export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "ghost"
-  | "danger"
-  | "accent"
-  | "success"
-  | "dashed";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "accent" | "success" | "dashed";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =

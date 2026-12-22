@@ -19,9 +19,7 @@ export function Label({ optional, required, className, children, ...rest }: Labe
           *
         </span>
       ) : null}
-      {optional ? (
-        <span className="ml-1 font-normal text-fg-subtle">{t("common.label.optional")}</span>
-      ) : null}
+      {optional ? <span className="ml-1 font-normal text-fg-subtle">{t("common.label.optional")}</span> : null}
     </label>
   );
 }

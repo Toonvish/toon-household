@@ -26,9 +26,7 @@ export function isPlanDate(value: string): boolean {
   const date = new Date(Date.UTC(year, month - 1, day));
   // Date.UTC normalises an out-of-range day/month (e.g. Feb 31 -> Mar 3), so a
   // mismatch after round-tripping is exactly what marks the input as unreal.
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 function pad2(value: number): string {
@@ -121,10 +119,7 @@ export function startOfLocalDay(at: Date | number): number {
  * logs, cook logs). Buckets themselves are ordered by first appearance, which is
  * how a newest-first row list stays newest-first bucket-by-bucket.
  */
-export function groupByLocalDay<T>(
-  rows: readonly T[],
-  at: (row: T) => string,
-): Array<{ dayKey: PlanDate; rows: T[] }> {
+export function groupByLocalDay<T>(rows: readonly T[], at: (row: T) => string): Array<{ dayKey: PlanDate; rows: T[] }> {
   const buckets = new Map<PlanDate, T[]>();
   for (const row of rows) {
     const dayKey = toPlanDate(new Date(at(row)));

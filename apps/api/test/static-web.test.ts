@@ -43,7 +43,12 @@ function miniApp(dir: string | null): InMemoryApp {
   return testHttpApp(
     [],
     Layer.empty,
-    Layer.mergeAll(health, uploads, fallbackRoutesLayer({ webDistDir: dir }), globalHttpLayer({ requestLog: false, webDistDir: dir })),
+    Layer.mergeAll(
+      health,
+      uploads,
+      fallbackRoutesLayer({ webDistDir: dir }),
+      globalHttpLayer({ requestLog: false, webDistDir: dir }),
+    ),
   );
 }
 

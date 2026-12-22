@@ -251,7 +251,10 @@ export async function seedRecipeDemoOn(
   const recipeIdByTitle = new Map<string, string>();
 
   for (const demo of demoRecipes) {
-    const existing = await db.select({ id: recipes.id, title: recipes.title }).from(recipes).where(eq(recipes.householdId, householdId));
+    const existing = await db
+      .select({ id: recipes.id, title: recipes.title })
+      .from(recipes)
+      .where(eq(recipes.householdId, householdId));
     const existingRow = existing.find((recipe) => recipe.title === demo.title);
     if (existingRow) {
       recipeIdByTitle.set(demo.title, existingRow.id);

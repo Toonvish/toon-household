@@ -62,22 +62,18 @@ describe("buildPersistPolicy — queries", () => {
   const policy = buildPersistPolicy([recipeSlice, financeSlice]);
 
   test("a query under a declared household prefix is persisted", () => {
-    expect(policy.shouldDehydrateQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(
-      true,
-    );
+    expect(policy.shouldDehydrateQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(true);
   });
 
   test("a query under an undeclared household prefix is not", () => {
-    expect(
-      policy.shouldDehydrateQuery(query(["toon", "household", householdId, "finance", "transactions"])),
-    ).toBe(false);
+    expect(policy.shouldDehydrateQuery(query(["toon", "household", householdId, "finance", "transactions"]))).toBe(
+      false,
+    );
   });
 
   test("no modules at all persists only the bootstrap payload", () => {
     const empty = buildPersistPolicy([]);
     expect(empty.shouldDehydrateQuery(query(["toon", "me"]))).toBe(true);
-    expect(empty.shouldDehydrateQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(
-      false,
-    );
+    expect(empty.shouldDehydrateQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(false);
   });
 });

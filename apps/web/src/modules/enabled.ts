@@ -27,17 +27,11 @@ export function moduleGuard(enabledIds: readonly string[], id: ModuleId): "rende
 }
 
 /** The build's modules the household has enabled, in registry order; unknown ids are ignored. */
-export function enabledWebModules(
-  modules: readonly WebModule[],
-  enabledIds: readonly string[],
-): WebModule[] {
+export function enabledWebModules(modules: readonly WebModule[], enabledIds: readonly string[]): WebModule[] {
   return modules.filter((module) => isModuleEnabled(enabledIds, module.id));
 }
 
 /** The build's modules the household has NOT enabled yet (what Settings offers to enable). */
-export function availableWebModules(
-  modules: readonly WebModule[],
-  enabledIds: readonly string[],
-): WebModule[] {
+export function availableWebModules(modules: readonly WebModule[], enabledIds: readonly string[]): WebModule[] {
   return modules.filter((module) => !isModuleEnabled(enabledIds, module.id));
 }

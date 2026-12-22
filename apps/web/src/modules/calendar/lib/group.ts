@@ -24,7 +24,12 @@ export function isWaste(occurrence: Pick<CalendarOccurrence, "category">): boole
 /** One line of a day: an occurrence, or the day's pickups merged. */
 export type AgendaRow =
   | { readonly type: "occurrence"; readonly key: string; readonly occurrence: CalendarOccurrence }
-  | { readonly type: "waste"; readonly key: string; readonly date: string; readonly occurrences: ReadonlyArray<CalendarOccurrence> };
+  | {
+      readonly type: "waste";
+      readonly key: string;
+      readonly date: string;
+      readonly occurrences: ReadonlyArray<CalendarOccurrence>;
+    };
 
 /** One day of the agenda with its rows. */
 export interface AgendaDay {
@@ -62,15 +67,26 @@ export function coversDate(occurrence: Pick<CalendarOccurrence, "date" | "endDat
  * The bookings of one car that still hold it on or after `from`, in list order. A skipped occurrence holds nothing
  * (plan m8 P11: the server's conflict check ignores it, so the car is free for another booking).
  */
-export function carBookingsFrom(items: ReadonlyArray<CalendarOccurrence>, carId: string, from: string): CalendarOccurrence[] {
+export function carBookingsFrom(
+  items: ReadonlyArray<CalendarOccurrence>,
+  carId: string,
+  from: string,
+): CalendarOccurrence[] {
   return items.filter(
     (occurrence) =>
-      occurrence.kind === "car" && occurrence.resourceId === carId && occurrence.status !== "skipped" && occurrence.endDate >= from,
+      occurrence.kind === "car" &&
+      occurrence.resourceId === carId &&
+      occurrence.status !== "skipped" &&
+      occurrence.endDate >= from,
   );
 }
 
 /** The bookings that hold one car on `date` (a skipped occurrence holds nothing), in list order. */
-export function carBookingsOn(items: ReadonlyArray<CalendarOccurrence>, carId: string, date: string): CalendarOccurrence[] {
+export function carBookingsOn(
+  items: ReadonlyArray<CalendarOccurrence>,
+  carId: string,
+  date: string,
+): CalendarOccurrence[] {
   return carBookingsFrom(items, carId, date).filter((occurrence) => coversDate(occurrence, date));
 }
 
@@ -92,9 +108,7 @@ export function groupByDay(items: ReadonlyArray<CalendarOccurrence>, from: strin
     if (bucket) bucket.push(occurrence);
     else byDay.set(day, [occurrence]);
   }
-  return [...byDay.keys()]
-    .sort()
-    .map((date) => ({ date, rows: agendaRows(byDay.get(date) ?? []) }));
+  return [...byDay.keys()].sort().map((date) => ({ date, rows: agendaRows(byDay.get(date) ?? []) }));
 }
 
 /**

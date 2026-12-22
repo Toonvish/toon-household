@@ -62,10 +62,7 @@ export class ShoppingLists extends Context.Service<
      * calendar-day boundary itself is a CLIENT concept (S4); this function only ever
      * compares instants.
      */
-    readonly listShoppingLists: (
-      householdId: string,
-      sinceMs?: number,
-    ) => Effect.Effect<ShoppingList[], DatabaseError>;
+    readonly listShoppingLists: (householdId: string, sinceMs?: number) => Effect.Effect<ShoppingList[], DatabaseError>;
     /** The raw list row inside the household, or a 404 that never leaks other groups. */
     readonly loadShoppingListRow: (
       householdId: string,
@@ -158,9 +155,7 @@ export class ShoppingLists extends Context.Service<
             )
             .groupBy(shoppingBoughtItems.listId),
         );
-        const boughtCounts = toCountMap(
-          boughtCountRows.map((row) => ({ key: row.listId, value: Number(row.value) })),
-        );
+        const boughtCounts = toCountMap(boughtCountRows.map((row) => ({ key: row.listId, value: Number(row.value) })));
 
         // Window function: the top listPreviewItems (8) rows per list, `position` order.
         // Verified through @libsql/client (bun test against file::memory: does exactly

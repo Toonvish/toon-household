@@ -41,7 +41,10 @@ export function isImageFile(file: File): boolean {
 /** Client-side mirror of the API's 15 MB guard. Returns a localised message or null. */
 export function checkFileSize(file: File): string | null {
   if (file.size > MAX_UPLOAD_BYTES) {
-    return translate("recipe.import.image.tooLarge", { size: formatBytes(file.size), max: formatBytes(MAX_UPLOAD_BYTES) });
+    return translate("recipe.import.image.tooLarge", {
+      size: formatBytes(file.size),
+      max: formatBytes(MAX_UPLOAD_BYTES),
+    });
   }
   if (file.size === 0) return translate("recipe.import.image.empty");
   return null;
@@ -110,7 +113,11 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 }
 
 function jpegName(original: string, suffix = ""): string {
-  const base = original.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N}_-]+/gu, "-").slice(0, 60) || "foto";
+  const base =
+    original
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+      .slice(0, 60) || "foto";
   return `${base}${suffix}.jpg`;
 }
 

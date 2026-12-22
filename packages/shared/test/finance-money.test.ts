@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { CENTS_PER_EURO, divRoundHalfAwayFromZero, halfForOther, halfForPayer, parseGermanAmount } from "../src/modules/finance/money.ts";
+import {
+  CENTS_PER_EURO,
+  divRoundHalfAwayFromZero,
+  halfForOther,
+  halfForPayer,
+  parseGermanAmount,
+} from "../src/modules/finance/money.ts";
 import { SAMPLE_ROWS } from "./fixtures/haushalt-xlsx.ts";
 
 describe("halfForOther / halfForPayer: table of small amounts", () => {

@@ -16,7 +16,8 @@ import { itemsOfList, listAfterHeading, textAfterHeading } from "../sections.ts"
 import type { AdapterContext, SiteAdapter } from "./types.ts";
 
 const INGREDIENT_HEADING_RE = /^\s*(zutaten|ingredients|einkaufsliste|du brauchst|was du brauchst)\b/i;
-const STEP_HEADING_RE = /^\s*(zubereitung|anleitung|zubereitungsschritte|und so geht'?s|so geht'?s|arbeitsschritte|instructions|preparation|schritt f(?:ü|u)r schritt)\b/i;
+const STEP_HEADING_RE =
+  /^\s*(zubereitung|anleitung|zubereitungsschritte|und so geht'?s|so geht'?s|arbeitsschritte|instructions|preparation|schritt f(?:ü|u)r schritt)\b/i;
 const NOTES_HEADING_RE = /^\s*(tipps?|hinweise?|anmerkungen?|notizen|variationen?|gut zu wissen)\b/i;
 
 /** Fraction of lines that parse into a quantity + unit — the "is a shopping list" score. */
@@ -39,7 +40,9 @@ function bestIngredientList(doc: ElementNode): string[] {
   walkElements(doc, (element) => {
     if (element.tag !== "ul" && element.tag !== "ol") return;
     // Ignore nav/footer/menu lists.
-    if (element.classList.some((className) => /(nav|menu|breadcrumb|social|share|widget|pagination)/i.test(className))) {
+    if (
+      element.classList.some((className) => /(nav|menu|breadcrumb|social|share|widget|pagination)/i.test(className))
+    ) {
       return;
     }
     const items = itemsOfList(element);

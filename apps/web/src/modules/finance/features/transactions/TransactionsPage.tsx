@@ -124,7 +124,9 @@ export function TransactionsPage() {
         </div>
         <ActiveFilterChips
           urlFilters={urlFilters}
-          categoryLabel={urlFilters.filters.categoryId ? (categoryLabelById[urlFilters.filters.categoryId] ?? null) : null}
+          categoryLabel={
+            urlFilters.filters.categoryId ? (categoryLabelById[urlFilters.filters.categoryId] ?? null) : null
+          }
           otherName={otherName}
         />
       </div>

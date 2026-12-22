@@ -83,9 +83,7 @@ export function ManageModulesDialog({ open, onClose, modules }: ManageModulesDia
         onClose={() => setPendingDisable(null)}
         title={t("home.modules.disableConfirmTitle")}
         description={
-          pendingDisable
-            ? t("home.modules.disableConfirmDescription", { name: t(pendingDisable.nameKey) })
-            : undefined
+          pendingDisable ? t("home.modules.disableConfirmDescription", { name: t(pendingDisable.nameKey) }) : undefined
         }
         confirmLabel={t("home.modules.disable")}
         destructive

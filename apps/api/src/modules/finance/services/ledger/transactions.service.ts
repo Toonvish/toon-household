@@ -37,7 +37,12 @@ import { ApiFailure, Conflict, Internal, NotFound } from "../../../../lib/errors
 import type { DatabaseError, ValidationFailed } from "../../../../lib/errors.ts";
 import { toIso } from "../../../../lib/http.ts";
 import { financeTimeMillis } from "../../lib/clock.ts";
-import { financeCategories as categories, financeTransactionTags as transactionTags, financeTransactions as transactions, type FinanceTransactionRow as TransactionRow } from "../../schema.ts";
+import {
+  financeCategories as categories,
+  financeTransactionTags as transactionTags,
+  financeTransactions as transactions,
+  type FinanceTransactionRow as TransactionRow,
+} from "../../schema.ts";
 import { FinanceCategories } from "../categories/categories.service.ts";
 import { FinanceParticipants } from "../participants/participants.service.ts";
 import { escapeLikePattern } from "../support.ts";
@@ -101,7 +106,11 @@ const assertManual = Effect.fnUntraced(function* (row: TransactionRow): Effect.f
  */
 const assertAmountNotZero = Effect.fnUntraced(function* (amountCents: number): Effect.fn.Return<void, ApiFailure> {
   if (amountCents === 0) {
-    return yield* new ApiFailure({ status: 422, code: "transaction_amount_zero", text: "server.validation.amountNotZero" });
+    return yield* new ApiFailure({
+      status: 422,
+      code: "transaction_amount_zero",
+      text: "server.validation.amountNotZero",
+    });
   }
 });
 
@@ -156,7 +165,8 @@ export interface TransactionListFilters {
  * member, and stays correct for any row whose payer is not a current member.
  */
 function kindFilterConditions(kind: TxKindValue, viewerId: string): SQL[] {
-  const splitMode: SplitModeValue = kind === "FOR_THEM" ? "OTHER_ONLY" : kind === "TRANSFER" ? "SETTLEMENT" : "SPLIT_EQUAL";
+  const splitMode: SplitModeValue =
+    kind === "FOR_THEM" ? "OTHER_ONLY" : kind === "TRANSFER" ? "SETTLEMENT" : "SPLIT_EQUAL";
   const payerIsViewer = kind === "MINE_SPLIT" || kind === "FOR_THEM";
   return [
     payerIsViewer ? eq(transactions.payerId, viewerId) : ne(transactions.payerId, viewerId),
@@ -243,7 +253,12 @@ export class FinanceTransactions extends Context.Service<
           tagsService.tagRefsByTransactionIds(rows.map((row) => row.id)),
         ]);
         return rows.map((row) =>
-          buildResponse(row, person1Id, row.categoryId === null ? null : (categorySlugs.get(row.categoryId) ?? null), tagRefs.get(row.id) ?? []),
+          buildResponse(
+            row,
+            person1Id,
+            row.categoryId === null ? null : (categorySlugs.get(row.categoryId) ?? null),
+            tagRefs.get(row.id) ?? [],
+          ),
         );
       });
 
@@ -283,7 +298,10 @@ export class FinanceTransactions extends Context.Service<
       const transactionIdsWithAllTags = Effect.fnUntraced(function* (tagIds: readonly string[]) {
         const rows = yield* database.use((db) =>
           db
-            .select({ transactionId: transactionTags.transactionId, tagCount: sql<number>`count(distinct ${transactionTags.tagId})` })
+            .select({
+              transactionId: transactionTags.transactionId,
+              tagCount: sql<number>`count(distinct ${transactionTags.tagId})`,
+            })
             .from(transactionTags)
             .where(inArray(transactionTags.tagId, [...tagIds]))
             .groupBy(transactionTags.transactionId)
@@ -305,7 +323,10 @@ export class FinanceTransactions extends Context.Service<
               if (!claim.claimed) {
                 if (!claim.transactionId) return yield* new Internal();
                 const existing = yield* loadRowOr404(input.householdId, claim.transactionId);
-                return { response: yield* toTransactionResponse(existing, person1Id), applied: false } satisfies MutationOutcome;
+                return {
+                  response: yield* toTransactionResponse(existing, person1Id),
+                  applied: false,
+                } satisfies MutationOutcome;
               }
             }
 
@@ -363,7 +384,10 @@ export class FinanceTransactions extends Context.Service<
               if (!claim.claimed) {
                 yield* checkOwnClaim(claim);
                 const current = yield* loadRowOr404(input.householdId, transactionId);
-                return { response: yield* toTransactionResponse(current, person1Id), applied: false } satisfies MutationOutcome;
+                return {
+                  response: yield* toTransactionResponse(current, person1Id),
+                  applied: false,
+                } satisfies MutationOutcome;
               }
             }
 
@@ -383,7 +407,8 @@ export class FinanceTransactions extends Context.Service<
             if (input.bookedAt !== undefined) patch.bookedAt = Date.parse(input.bookedAt);
 
             yield* database.use((db) => db.update(transactions).set(patch).where(eq(transactions.id, transactionId)));
-            if (input.tags !== undefined) yield* tagsService.syncTransactionTags(input.householdId, transactionId, input.tags);
+            if (input.tags !== undefined)
+              yield* tagsService.syncTransactionTags(input.householdId, transactionId, input.tags);
 
             const row = yield* loadRowOr404(input.householdId, transactionId);
             return { response: yield* toTransactionResponse(row, person1Id), applied: true } satisfies MutationOutcome;
@@ -448,23 +473,42 @@ export class FinanceTransactions extends Context.Service<
         if (filters.kind) conditions.push(...kindFilterConditions(filters.kind, viewerId));
 
         if (filters.tagIds) {
-          const ids = [...new Set(filters.tagIds.split(",").map((id) => id.trim()).filter((id) => id.length > 0))].slice(0, 10);
+          const ids = [
+            ...new Set(
+              filters.tagIds
+                .split(",")
+                .map((id) => id.trim())
+                .filter((id) => id.length > 0),
+            ),
+          ].slice(0, 10);
           if (ids.length > 0) {
             const matching = yield* transactionIdsWithAllTags(ids);
             if (matching.length === 0) {
-              return { items: [], total: 0, limit: filters.limit, offset: filters.offset } satisfies TransactionListResponse;
+              return {
+                items: [],
+                total: 0,
+                limit: filters.limit,
+                offset: filters.offset,
+              } satisfies TransactionListResponse;
             }
             conditions.push(inArray(transactions.id, matching));
           }
         }
 
         if (!filters.includeAggregates) {
-          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(Effect.provideService(Database, database));
+          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(
+            Effect.provideService(Database, database),
+          );
           if (excluded.length > 0) conditions.push(notInArray(transactions.id, excluded));
         }
 
         const where = and(...conditions);
-        const counted = yield* database.use((db) => db.select({ value: sql<number>`count(*)` }).from(transactions).where(where));
+        const counted = yield* database.use((db) =>
+          db
+            .select({ value: sql<number>`count(*)` })
+            .from(transactions)
+            .where(where),
+        );
         const [{ value: total } = { value: 0 }] = counted;
 
         const orderColumns =
@@ -487,7 +531,12 @@ export class FinanceTransactions extends Context.Service<
         );
 
         const items = yield* toResponsePage(rows, person1Id);
-        return { items, total: Number(total), limit: filters.limit, offset: filters.offset } satisfies TransactionListResponse;
+        return {
+          items,
+          total: Number(total),
+          limit: filters.limit,
+          offset: filters.offset,
+        } satisfies TransactionListResponse;
       });
 
       return FinanceTransactions.of({

@@ -31,16 +31,7 @@ import { TagChip } from "./components/TagChip";
 import { useCreateTag, useDeleteTag, useTags, useUpdateTag } from "./lib/queries";
 
 /** A small, food-appropriate default palette; users can type any hex value. */
-const PRESET_COLORS = [
-  "#c2532c",
-  "#d99a24",
-  "#5b8040",
-  "#2f6f7d",
-  "#6b4f9e",
-  "#c0392b",
-  "#8d7c67",
-  "#3f6212",
-] as const;
+const PRESET_COLORS = ["#c2532c", "#d99a24", "#5b8040", "#2f6f7d", "#6b4f9e", "#c0392b", "#8d7c67", "#3f6212"] as const;
 
 export default function TagsPage() {
   const t = useT();
@@ -72,9 +63,7 @@ export default function TagsPage() {
         <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">
           {t("recipe.count.recipes", { count: tag.recipeCount ?? 0 })}
         </span>
-        <span className="hidden shrink-0 text-xs text-fg-subtle sm:inline">
-          {t("recipe.tags.kindLegend")}
-        </span>
+        <span className="hidden shrink-0 text-xs text-fg-subtle sm:inline">{t("recipe.tags.kindLegend")}</span>
         <KindToggle tag={tag} onChange={(kind) => void changeKind(tag, kind)} />
         <IconButton
           label={t("recipe.tags.editLabel", { name: tag.name })}
@@ -109,9 +98,7 @@ export default function TagsPage() {
       <PhoneHeaderRow />
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg">
-            {t("recipe.tags.title")}
-          </h1>
+          <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg">{t("recipe.tags.title")}</h1>
           <p className="text-sm text-fg-muted">{t("recipe.tags.subtitle")}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="size-4" />}>
@@ -144,22 +131,16 @@ export default function TagsPage() {
             <>
               <SectionHeader title={t("recipe.tags.sectionCourses")} />
               <Card padding="none">
-                <ul className="flex flex-col divide-y divide-line">
-                  {courseTags.map(renderTagRow)}
-                </ul>
+                <ul className="flex flex-col divide-y divide-line">{courseTags.map(renderTagRow)}</ul>
               </Card>
               <SectionHeader title={t("recipe.tags.sectionFree")} />
               <Card padding="none">
-                <ul className="flex flex-col divide-y divide-line">
-                  {freeTags.map(renderTagRow)}
-                </ul>
+                <ul className="flex flex-col divide-y divide-line">{freeTags.map(renderTagRow)}</ul>
               </Card>
             </>
           ) : (
             <Card padding="none">
-              <ul className="flex flex-col divide-y divide-line">
-                {freeTags.map(renderTagRow)}
-              </ul>
+              <ul className="flex flex-col divide-y divide-line">{freeTags.map(renderTagRow)}</ul>
             </Card>
           )}
         </>
@@ -238,15 +219,7 @@ function KindToggle({ tag, onChange }: { tag: Tag; onChange: (kind: TagKind) => 
 }
 
 /** Create + edit in one dialog: `tag === null` means "create". */
-function TagDialog({
-  open,
-  onClose,
-  tag,
-}: {
-  open: boolean;
-  onClose: () => void;
-  tag: Tag | null;
-}) {
+function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () => void; tag: Tag | null }) {
   const t = useT();
   const { householdId } = useActiveHousehold();
   const createTag = useCreateTag(householdId);
@@ -342,9 +315,7 @@ function TagDialog({
                 style={{ backgroundColor: preset }}
                 className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                {color.toLowerCase() === preset ? (
-                  <Check aria-hidden="true" className="size-5" />
-                ) : null}
+                {color.toLowerCase() === preset ? <Check aria-hidden="true" className="size-5" /> : null}
               </button>
             ))}
           </div>

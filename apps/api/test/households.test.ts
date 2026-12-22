@@ -40,9 +40,7 @@ async function createUser(name: string): Promise<TestUser> {
   const email = `${name.toLowerCase()}.${id.slice(0, 8)}@toon.test`;
   await db.insert(users).values({ id, email, name, emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, email, name, cookie: `toon_session=${sessionId}` };
 }
 
@@ -150,10 +148,7 @@ describe("POST /api/households (module rows)", () => {
     const { householdId } = await runTest(
       Effect.flatMap(Users, (users) => users.createOwnedHousehold(user.id, "Registrierung")),
     );
-    const rows = await db
-      .select()
-      .from(householdModules)
-      .where(eq(householdModules.householdId, householdId));
+    const rows = await db.select().from(householdModules).where(eq(householdModules.householdId, householdId));
     expect(rows.map((row) => row.moduleId)).toEqual(["recipe"]);
   });
 });
@@ -238,12 +233,7 @@ describe("invites", () => {
 
   afterEach(() => setMailer(null));
 
-  async function invite(
-    owner: TestUser,
-    householdId: string,
-    email: string,
-    role = "member",
-  ): Promise<InvitePayload> {
+  async function invite(owner: TestUser, householdId: string, email: string, role = "member"): Promise<InvitePayload> {
     const response = await call(`/api/households/${householdId}/invites`, {
       method: "POST",
       cookie: owner.cookie,
@@ -291,9 +281,7 @@ describe("invites", () => {
     // public preview, no cookie at all
     const preview = await call(`/api/households/invites/${created.invite.token}`);
     expect(preview.status).toBe(200);
-    const previewBody = await body<{ householdName: string; invitedByName: string; role: string }>(
-      preview,
-    );
+    const previewBody = await body<{ householdName: string; invitedByName: string; role: string }>(preview);
     expect(previewBody.householdName).toBe("Familie");
     expect(previewBody.invitedByName).toBe(owner.name);
     expect(previewBody.role).toBe("member");
@@ -412,9 +400,7 @@ describe("members and roles", () => {
     const owner = await createUser("Chief");
     const other = await createUser("Second");
     const householdId = await createHousehold(owner, `Rollen ${crypto.randomUUID().slice(0, 6)}`);
-    await db
-      .insert(householdMembers)
-      .values({ id: crypto.randomUUID(), householdId, userId: other.id, role });
+    await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: other.id, role });
     return { owner, other, householdId };
   }
 
@@ -488,9 +474,7 @@ describe("members and roles", () => {
       cookie: other.cookie,
     });
     expect(leave.status).toBe(204);
-    expect([403, 404]).toContain(
-      (await call(`/api/households/${householdId}`, { cookie: other.cookie })).status,
-    );
+    expect([403, 404]).toContain((await call(`/api/households/${householdId}`, { cookie: other.cookie })).status);
 
     const admin = await createUser("Admin");
     const victim = await createUser("Victim");
@@ -558,9 +542,7 @@ describe("update and delete a household", () => {
     const owner = await createUser("Eraser");
     const admin = await createUser("Helper2");
     const householdId = await createHousehold(owner, "Weg damit");
-    await db
-      .insert(householdMembers)
-      .values({ id: crypto.randomUUID(), householdId, userId: admin.id, role: "admin" });
+    await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: admin.id, role: "admin" });
     const recipeResponse = await call(`/api/households/${householdId}/recipe/recipes`, {
       method: "POST",
       cookie: owner.cookie,
@@ -570,17 +552,17 @@ describe("update and delete a household", () => {
     const recipeId = (await body<{ recipe: { id: string } }>(recipeResponse)).recipe.id;
     expect(await db.select().from(recipes).where(eq(recipes.id, recipeId))).toHaveLength(1);
 
-    expect(
-      (await call(`/api/households/${householdId}`, { method: "DELETE", cookie: admin.cookie })).status,
-    ).toBe(403);
+    expect((await call(`/api/households/${householdId}`, { method: "DELETE", cookie: admin.cookie })).status).toBe(403);
 
-    expect(
-      (await call(`/api/households/${householdId}`, { method: "DELETE", cookie: owner.cookie })).status,
-    ).toBe(204);
+    expect((await call(`/api/households/${householdId}`, { method: "DELETE", cookie: owner.cookie })).status).toBe(204);
 
     expect(await db.select().from(households).where(eq(households.id, householdId))).toHaveLength(0);
     expect(await db.select().from(recipes).where(eq(recipes.householdId, householdId))).toHaveLength(0);
-    expect(await db.select().from(householdModules).where(eq(householdModules.householdId, householdId))).toHaveLength(0);
-    expect(await db.select().from(householdMembers).where(eq(householdMembers.householdId, householdId))).toHaveLength(0);
+    expect(await db.select().from(householdModules).where(eq(householdModules.householdId, householdId))).toHaveLength(
+      0,
+    );
+    expect(await db.select().from(householdMembers).where(eq(householdMembers.householdId, householdId))).toHaveLength(
+      0,
+    );
   });
 });

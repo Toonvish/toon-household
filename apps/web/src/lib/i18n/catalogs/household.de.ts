@@ -23,13 +23,11 @@ export const householdDe = {
   "household.list.subtitle": "Rezepte, Tags und Sammlungen gehören immer zu einer Gruppe.",
   "household.list.create": "Gruppe anlegen",
   "household.list.emptyTitle": "Noch keine Gruppe",
-  "household.list.emptyDescription":
-    "Lege eine Gruppe an, z. B. „Familie“, und lade andere per E-Mail ein.",
+  "household.list.emptyDescription": "Lege eine Gruppe an, z. B. „Familie“, und lade andere per E-Mail ein.",
   "household.list.activate": "Aktivieren",
   "household.list.manage": "Verwalten",
   "household.create.title": "Neue Gruppe",
-  "household.create.description":
-    "Du wirst automatisch Besitzer:in und kannst danach Mitglieder einladen.",
+  "household.create.description": "Du wirst automatisch Besitzer:in und kannst danach Mitglieder einladen.",
   "household.create.namePlaceholder": "Familie",
   "household.create.descriptionPlaceholder": "Unsere gesammelten Familienrezepte.",
   "household.create.successTitle": "Gruppe angelegt",
@@ -45,8 +43,7 @@ export const householdDe = {
   "household.detail.meta": "{members} · angelegt am {date}",
   "household.detail.activate": "Als aktive Gruppe setzen",
   "household.settings.heading": "Gruppendaten",
-  "household.settings.readonlyHint":
-    "Nur Administrator:innen und Besitzer:innen können diese Angaben ändern.",
+  "household.settings.readonlyHint": "Nur Administrator:innen und Besitzer:innen können diese Angaben ändern.",
   "household.settings.savedToast": "Gruppe gespeichert",
   "household.danger.heading": "Gruppe löschen",
   "household.danger.deleteButton": "Gruppe löschen",
@@ -55,8 +52,7 @@ export const householdDe = {
   "household.danger.warning":
     "Alle Inhalte und Einladungen dieser Gruppe werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
   "household.danger.confirmTitle": "Gruppe endgültig löschen?",
-  "household.danger.confirmDescription":
-    "Tippe den Gruppennamen „{name}“ ein, um das Löschen zu bestätigen.",
+  "household.danger.confirmDescription": "Tippe den Gruppennamen „{name}“ ein, um das Löschen zu bestätigen.",
   "household.danger.confirmButton": "Endgültig löschen",
   "household.danger.nameLabel": "Gruppenname",
   "household.danger.nameMismatch": "Der Name stimmt noch nicht überein.",
@@ -82,8 +78,7 @@ export const householdDe = {
   "household.members.leaveFailedToast": "Verlassen fehlgeschlagen",
 
   /* ---------------------------- components/InvitePanel.tsx ------------------- */
-  "household.invite.disabledHint":
-    "Einladungen können nur Administrator:innen und Besitzer:innen verwalten.",
+  "household.invite.disabledHint": "Einladungen können nur Administrator:innen und Besitzer:innen verwalten.",
   "household.invite.formHeading": "Person einladen",
   "household.invite.emailLabel": "E-Mail-Adresse",
   "household.invite.emailPlaceholder": "oma@example.com",
@@ -99,8 +94,7 @@ export const householdDe = {
   "household.invite.outcome.failed.hint":
     "Der Mailversand ist eingerichtet, hat die Nachricht aber abgelehnt — der Grund steht im Server-Log. Die Einladung selbst ist gültig: schicke den Link bitte selbst weiter.",
   "household.invite.outcome.unknown.title": "Neuer Einladungslink",
-  "household.invite.outcome.unknown.hint":
-    "Es wurde keine E-Mail verschickt. Schicke den Link bitte selbst weiter.",
+  "household.invite.outcome.unknown.hint": "Es wurde keine E-Mail verschickt. Schicke den Link bitte selbst weiter.",
   "household.invite.sentDescription": "Eine E-Mail ist an {email} unterwegs.",
   "household.invite.copiedHint": "Der Link ist in der Zwischenablage.",
   "household.invite.copyHint": "Kopiere den Link unten und schicke ihn weiter.",
@@ -147,8 +141,7 @@ export const householdDe = {
   "household.claim.create": "Link zum Verknüpfen erstellen",
   "household.claim.hint":
     "Der Link legt das Konto für diese Person an. Alles, was ihr in der Gruppe zugeordnet ist, bleibt ihr zugeordnet.",
-  "household.claim.linkHint":
-    "Der Link gilt 14 Tage. Wer ihn öffnet, erstellt damit das Konto für diese Person.",
+  "household.claim.linkHint": "Der Link gilt 14 Tage. Wer ihn öffnet, erstellt damit das Konto für diese Person.",
 } as const satisfies NamespaceCatalog<"household">;
 
 export type HouseholdCatalog = typeof householdDe;

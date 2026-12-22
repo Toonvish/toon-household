@@ -79,11 +79,7 @@ export const recipePlanHandlers = HttpApiBuilder.group(RecipePlanApi, "recipe.pl
         const planService = yield* MealPlan;
         const membership = yield* CurrentMembership;
         const user = yield* CurrentUser;
-        const { entry, created: isNew } = yield* planService.createPlanEntry(
-          membership.householdId,
-          user.id,
-          body,
-        );
+        const { entry, created: isNew } = yield* planService.createPlanEntry(membership.householdId, user.id, body);
         return isNew
           ? created({ entry }, `/api/households/${membership.householdId}/recipe/plan/${entry.id}`)
           : json({ entry });

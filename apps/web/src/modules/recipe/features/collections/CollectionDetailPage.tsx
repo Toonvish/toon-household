@@ -7,17 +7,7 @@
  * no "set position" endpoint (see the comment there).
  */
 import { useEffect, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  ListPlus,
-  Pencil,
-  Save,
-  Trash2,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ListPlus, Pencil, Save, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { UpdateCollectionRequestSchema, type RecipeListItem } from "@toon/shared";
 import {
   Button,
@@ -130,19 +120,11 @@ export default function CollectionDetailPage() {
             <h1 className="font-display text-display-2xl leading-[1.05] font-medium text-fg lg:text-display-3xl lg:leading-[1.1]">
               {collection.name}
             </h1>
-            {collection.description ? (
-              <p className="mt-1 text-fg-muted">{collection.description}</p>
-            ) : null}
-            <p className="mt-1 text-sm text-fg-subtle">
-              {t("recipe.count.recipes", { count: order.length })}
-            </p>
+            {collection.description ? <p className="mt-1 text-fg-muted">{collection.description}</p> : null}
+            <p className="mt-1 text-sm text-fg-subtle">{t("recipe.count.recipes", { count: order.length })}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setAddOpen(true)}
-              leftIcon={<ListPlus className="size-4" />}
-            >
+            <Button variant="outline" onClick={() => setAddOpen(true)} leftIcon={<ListPlus className="size-4" />}>
               {t("recipe.collectionDetail.addRecipes")}
             </Button>
             <IconButton
@@ -342,12 +324,7 @@ function EditCollectionDialog({
           <Button type="button" variant="secondary" onClick={onClose} fullWidth>
             {t("household.common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            loading={updateCollection.isPending}
-            fullWidth
-            leftIcon={<Save className="size-4" />}
-          >
+          <Button type="submit" loading={updateCollection.isPending} fullWidth leftIcon={<Save className="size-4" />}>
             {t("household.common.save")}
           </Button>
         </div>
@@ -402,9 +379,7 @@ function AddRecipesDialog({
         ) : list.isError ? (
           <ErrorState inline error={list.error} onRetry={() => void list.refetch()} />
         ) : recipes.length === 0 ? (
-          <p className="py-6 text-center text-sm text-fg-muted">
-            {t("recipe.collectionDetail.noRecipesFound")}
-          </p>
+          <p className="py-6 text-center text-sm text-fg-muted">{t("recipe.collectionDetail.noRecipesFound")}</p>
         ) : (
           <ul className="flex max-h-[50vh] flex-col overflow-y-auto">
             {recipes.map((recipe) => {

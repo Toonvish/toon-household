@@ -674,7 +674,12 @@ const rows: Row[] = [
     method: "POST",
     path: (c) => `${base(c)}/recipes`,
     as: "A",
-    body: { title: "Pfannkuchen", servingsAmount: 2, ingredients: [{ name: "Mehl", quantity: 250, unit: "g" }], steps: [{ text: "Backen." }] },
+    body: {
+      title: "Pfannkuchen",
+      servingsAmount: 2,
+      ingredients: [{ name: "Mehl", quantity: 250, unit: "g" }],
+      steps: [{ text: "Backen." }],
+    },
     status: 201,
     schema: RecipeResponseSchema,
     capture: (body, c) => {
@@ -1055,7 +1060,11 @@ const rows: Row[] = [
     path: (c) => `${listBase(c)}/items`,
     as: "A",
     body: {
-      items: [{ name: "Mehl", quantity: 500, unit: "g" }, { name: "Salz" }, { name: "Milch", quantity: 1, unit: "l", note: "Bio" }],
+      items: [
+        { name: "Mehl", quantity: 500, unit: "g" },
+        { name: "Salz" },
+        { name: "Milch", quantity: 1, unit: "l", note: "Bio" },
+      ],
       mutationId: crypto.randomUUID(),
     },
     status: 200,

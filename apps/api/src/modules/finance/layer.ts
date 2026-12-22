@@ -32,12 +32,7 @@ import { type PlanServices, planLayer } from "./services/plan/layer.ts";
 import { type SetupServices, setupLayer } from "./services/setup/layer.ts";
 
 /** Every service the finance module provides (`src/modules/index.ts` `ModuleServices`). */
-export type FinanceServices =
-  | ParticipantsServices
-  | CategoriesServices
-  | LedgerServices
-  | PlanServices
-  | SetupServices;
+export type FinanceServices = ParticipantsServices | CategoriesServices | LedgerServices | PlanServices | SetupServices;
 
 /** Every finance service, the areas nested by dependency. */
 export function financeLayer() {

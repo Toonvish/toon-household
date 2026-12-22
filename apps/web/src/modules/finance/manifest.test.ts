@@ -59,12 +59,7 @@ describe("financeModule — identity", () => {
 describe("financeModule — navigation (F/CLAUDE.md 'Navigation')", () => {
   test("inside the module: Übersicht · Buchungen · Erfassen, then the shell's Profil", () => {
     const items = primaryNavItems({ ...context, pathname: "/finance/transactions" });
-    expect(items.map((item) => item.to)).toEqual([
-      "/finance",
-      "/finance/transactions",
-      "/finance/new",
-      "/settings",
-    ]);
+    expect(items.map((item) => item.to)).toEqual(["/finance", "/finance/transactions", "/finance/new", "/settings"]);
     expect(items.map((item) => item.labelKey)).toEqual([
       "finance.nav.overview",
       "finance.nav.transactions",
@@ -126,7 +121,12 @@ describe("financeModule — route tree (decision 13)", () => {
   });
 
   test("every sidebar-only destination has a route (their phone routes link there)", () => {
-    for (const path of ["/finance/plan", "/finance/categories", "/finance/new", "/finance/transactions/$transactionId/edit"]) {
+    for (const path of [
+      "/finance/plan",
+      "/finance/categories",
+      "/finance/new",
+      "/finance/transactions/$transactionId/edit",
+    ]) {
       expect(paths).toContain(path);
     }
   });

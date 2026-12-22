@@ -29,7 +29,14 @@ import {
 } from "../src/modules/calendar/schema.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
 import { feedPathOf, parseIcsEvents } from "./support/calendar-feed.ts";
-import { type TestUser, body, calendarPath, call, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  type TestUser,
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 
 await runMigrations(db);
 
@@ -56,7 +63,13 @@ async function seedSide(label: string): Promise<Side> {
   const send = (path: string, payload: unknown) =>
     call(calendarPath(householdId, path), { method: "POST", cookie: owner.cookie, body: payload });
   const event = await expectOk<{ id: string }>(
-    await send("/entries", { kind: "event", title: `Termin ${label}`, allDay: true, startDate: DATE, attendeeIds: [owner.id] }),
+    await send("/entries", {
+      kind: "event",
+      title: `Termin ${label}`,
+      allDay: true,
+      startDate: DATE,
+      attendeeIds: [owner.id],
+    }),
     201,
   );
   const task = await expectOk<{ id: string }>(
@@ -133,7 +146,14 @@ function probes(): Probe[] {
       label: "POST booking of B's car",
       method: "POST",
       path: "/entries",
-      body: { kind: "car", title: "Fremd", allDay: true, startDate: "2027-05-01", attendeeIds: [a.owner.id], resourceId: b.carId },
+      body: {
+        kind: "car",
+        title: "Fremd",
+        allDay: true,
+        startDate: "2027-05-01",
+        attendeeIds: [a.owner.id],
+        resourceId: b.carId,
+      },
       ...notFound,
     },
     {
@@ -261,10 +281,18 @@ describe("the subscription link across households (M9, P13)", () => {
   let bLink = "";
   let aLink = "";
   beforeAll(async () => {
-    const created = await call(calendarPath(b.householdId, "/feed"), { method: "POST", cookie: b.owner.cookie, body: { scope: "all" } });
+    const created = await call(calendarPath(b.householdId, "/feed"), {
+      method: "POST",
+      cookie: b.owner.cookie,
+      body: { scope: "all" },
+    });
     expect(created.status).toBe(201);
     bLink = (await body<{ url: string }>(created)).url;
-    const own = await call(calendarPath(a.householdId, "/feed"), { method: "POST", cookie: a.owner.cookie, body: { scope: "all" } });
+    const own = await call(calendarPath(a.householdId, "/feed"), {
+      method: "POST",
+      cookie: a.owner.cookie,
+      body: { scope: "all" },
+    });
     expect(own.status).toBe(201);
     aLink = (await body<{ url: string }>(own)).url;
   });
@@ -277,23 +305,33 @@ describe("the subscription link across households (M9, P13)", () => {
       ["PATCH", { scope: "mine" }],
       ["DELETE", undefined],
     ] as const) {
-      const response = await call(calendarPath(b.householdId, "/feed"), { method, cookie: a.owner.cookie, body: payload });
+      const response = await call(calendarPath(b.householdId, "/feed"), {
+        method,
+        cookie: a.owner.cookie,
+        body: payload,
+      });
       expect([method, response.status]).toEqual([method, 403]);
       expect((await body<{ error: { code: string } }>(response)).error.code).toBe("forbidden");
     }
-    expect(await body<unknown>(await call(calendarPath(b.householdId, "/feed"), { cookie: b.owner.cookie }))).toEqual(before);
+    expect(await body<unknown>(await call(calendarPath(b.householdId, "/feed"), { cookie: b.owner.cookie }))).toEqual(
+      before,
+    );
     expect((await call(feedPathOf(bLink))).status).toBe(200);
   });
 
   test("U's own link in A shows U's own link only, and U's token of A never renders B's entries", async () => {
-    const mine = await body<{ feed: { scope: string } | null }>(await call(calendarPath(a.householdId, "/feed"), { cookie: a.owner.cookie }));
+    const mine = await body<{ feed: { scope: string } | null }>(
+      await call(calendarPath(a.householdId, "/feed"), { cookie: a.owner.cookie }),
+    );
     expect(mine.feed?.scope).toBe("all");
     const feed = await call(feedPathOf(aLink));
     expect(feed.status).toBe(200);
     const entryOf = (uid: string): string => uid.slice(0, 36);
     const ours = new Set(parseIcsEvents(await feed.text()).map((item) => entryOf(item.uid)));
     expect([...ours].sort()).toEqual([a.eventId, a.taskId, a.bookingId].sort());
-    const theirs = new Set(parseIcsEvents(await (await call(feedPathOf(bLink))).text()).map((item) => entryOf(item.uid)));
+    const theirs = new Set(
+      parseIcsEvents(await (await call(feedPathOf(bLink))).text()).map((item) => entryOf(item.uid)),
+    );
     expect([...theirs].sort()).toEqual([b.eventId, b.taskId, b.bookingId].sort());
   });
 });

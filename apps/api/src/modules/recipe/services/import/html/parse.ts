@@ -200,7 +200,10 @@ export function parseHtml(html: string): ElementNode {
         index = length;
         break;
       }
-      const tag = html.slice(next + 2, end).trim().toLowerCase();
+      const tag = html
+        .slice(next + 2, end)
+        .trim()
+        .toLowerCase();
       if (tag.length > 0) closeTag(tag);
       index = end + 1;
       continue;

@@ -97,10 +97,7 @@ export class SmtpMailer implements Mailer {
       await Promise.race([
         this.deliver(message, stamp),
         new Promise<never>((_resolve, reject) => {
-          deadline = setTimeout(
-            () => reject(new Error(`SMTP timeout after ${timeout} ms`)),
-            timeout,
-          );
+          deadline = setTimeout(() => reject(new Error(`SMTP timeout after ${timeout} ms`)), timeout);
         }),
       ]);
     } finally {
@@ -153,9 +150,7 @@ export class SmtpMailer implements Mailer {
     const mechanisms = authMechanisms(greeting);
 
     if (mechanisms.length > 0 && !mechanisms.includes("PLAIN") && !mechanisms.includes("LOGIN")) {
-      throw new Error(
-        `${this.config.host} only supports AUTH ${mechanisms.join("/")} — PLAIN or LOGIN is required`,
-      );
+      throw new Error(`${this.config.host} only supports AUTH ${mechanisms.join("/")} — PLAIN or LOGIN is required`);
     }
 
     if (mechanisms.length === 0 || mechanisms.includes("PLAIN")) {
@@ -193,8 +188,7 @@ class Wire {
   private lines: string[] = [];
   private decoder = new StringDecoder("utf8");
   private readonly queue: SmtpReply[] = [];
-  private waiter: { resolve: (reply: SmtpReply) => void; reject: (error: Error) => void } | null =
-    null;
+  private waiter: { resolve: (reply: SmtpReply) => void; reject: (error: Error) => void } | null = null;
   private failure: Error | null = null;
   private closed = false;
 
@@ -210,9 +204,7 @@ class Wire {
         // The connect-phase timeout handler rejects; from here on a stall must
         // destroy the socket instead, so it is replaced rather than stacked.
         pending.removeAllListeners("timeout");
-        pending.setTimeout(timeout, () =>
-          pending.destroy(new Error(`SMTP timeout (${config.host}:${config.port})`)),
-        );
+        pending.setTimeout(timeout, () => pending.destroy(new Error(`SMTP timeout (${config.host}:${config.port})`)));
         resolve(pending);
       };
       const onError = (error: Error): void => reject(wrapNetworkError(config, error));
@@ -386,9 +378,7 @@ function wrapNetworkError(config: SmtpConfig, error: Error): Error {
 
 /** True when an EHLO reply lists `keyword` as a capability. */
 function advertises(greeting: SmtpReply, keyword: string): boolean {
-  return greeting.text
-    .split("\n")
-    .some((line) => line.trim().toUpperCase().split(/\s+/)[0] === keyword);
+  return greeting.text.split("\n").some((line) => line.trim().toUpperCase().split(/\s+/)[0] === keyword);
 }
 
 /** The mechanisms from the `AUTH` capability line, upper-cased. */
@@ -494,10 +484,7 @@ export function dotStuff(payload: string): string {
 /** RFC 5322 `Date:` — `toUTCString()` ends in "GMT", which is only obsolete syntax. */
 function rfc5322Date(now: Date): string {
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const months = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-  ];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const pad = (value: number): string => String(value).padStart(2, "0");
   return (
     `${days[now.getUTCDay()]}, ${pad(now.getUTCDate())} ${months[now.getUTCMonth()]} ` +
@@ -513,12 +500,7 @@ function rfc5322Date(now: Date): string {
  * advertise 8BITMIME, cannot contain a line long enough to need folding, and
  * cannot contain a bare "." (see {@link dotStuff}).
  */
-export function buildMessage(
-  message: MailMessage,
-  from: string,
-  now: Date,
-  id: string = randomUUID(),
-): string {
+export function buildMessage(message: MailMessage, from: string, now: Date, id: string = randomUUID()): string {
   const subject = encodeHeaderValue(requireHeaderSafe(message.subject, "subject"));
   const domain = addressOf(from).split("@")[1] ?? "localhost";
   const headers = [

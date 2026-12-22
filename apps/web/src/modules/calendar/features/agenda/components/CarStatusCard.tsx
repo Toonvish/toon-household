@@ -43,7 +43,12 @@ export function CarStatusCard({
                     {next === undefined
                       ? t("calendar.agenda.cars.free")
                       : current !== undefined
-                        ? [who, current.allDay ? t("calendar.common.allDay") : formatTimeRange(current.startTime, current.endTime)]
+                        ? [
+                            who,
+                            current.allDay
+                              ? t("calendar.common.allDay")
+                              : formatTimeRange(current.startTime, current.endTime),
+                          ]
                             .filter((part) => part.length > 0)
                             .join(" · ")
                         : [who, t("calendar.agenda.cars.next", { date: formatShortDate(next.date, today) })]

@@ -70,10 +70,7 @@ function loadRootDotEnv(): void {
       const key = match[1]!;
       if (process.env[key] !== undefined) continue;
       let value = match[2]!.trim();
-      if (
-        (value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'"))
-      ) {
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
         value = value.slice(1, -1);
       } else {
         value = value.replace(/\s+#.*$/, "").trim();
@@ -122,157 +119,155 @@ function coercedInt(minimum: number, maximum: number) {
 }
 
 const EnvFields = Schema.Struct({
-    NODE_ENV: Schema.Literals(["development", "production", "test"]).pipe(
-      Schema.withDecodingDefaultType(Effect.succeed("development" as const)),
-    ),
+  NODE_ENV: Schema.Literals(["development", "production", "test"]).pipe(
+    Schema.withDecodingDefaultType(Effect.succeed("development" as const)),
+  ),
 
-    /** A local SQLite file, "file:./data/local.db"; a remote database is refused below (ADR 0019). */
-    DATABASE_URL: Schema.String.check(
-      Schema.isMinLength(1, { message: "DATABASE_URL fehlt (z. B. file:./data/local.db)" }),
-    ),
+  /** A local SQLite file, "file:./data/local.db"; a remote database is refused below (ADR 0019). */
+  DATABASE_URL: Schema.String.check(
+    Schema.isMinLength(1, { message: "DATABASE_URL fehlt (z. B. file:./data/local.db)" }),
+  ),
 
-    API_PORT: coercedInt(1, 65535).pipe(Schema.withDecodingDefaultType(Effect.succeed(3001))),
-    /**
-     * The interface locale a request/mail falls back to when nothing more
-     * specific is known: an unrecognised/absent `Accept-Language`, or a
-     * recipient whose `users.locale` is null. NOT the CONTENT language of a
-     * recipe (`recipes.language`) — see CLAUDE.md's interface/content gotcha.
-     */
-    DEFAULT_LOCALE: Schema.Literals(LOCALES).pipe(Schema.withDecodingDefaultType(Effect.succeed("de" as const))),
-    /** Comma-separated list of allowed browser origins (CORS, credentials: true). */
-    WEB_ORIGIN: Schema.String.check(Schema.isMinLength(1)).pipe(
-      Schema.withDecodingDefaultType(Effect.succeed("http://localhost:5173")),
-    ),
-    SESSION_SECRET: Schema.String.check(
-      Schema.isMinLength(16, { message: "SESSION_SECRET muss mindestens 16 Zeichen haben" }),
-    ),
+  API_PORT: coercedInt(1, 65535).pipe(Schema.withDecodingDefaultType(Effect.succeed(3001))),
+  /**
+   * The interface locale a request/mail falls back to when nothing more
+   * specific is known: an unrecognised/absent `Accept-Language`, or a
+   * recipient whose `users.locale` is null. NOT the CONTENT language of a
+   * recipe (`recipes.language`) — see CLAUDE.md's interface/content gotcha.
+   */
+  DEFAULT_LOCALE: Schema.Literals(LOCALES).pipe(Schema.withDecodingDefaultType(Effect.succeed("de" as const))),
+  /** Comma-separated list of allowed browser origins (CORS, credentials: true). */
+  WEB_ORIGIN: Schema.String.check(Schema.isMinLength(1)).pipe(
+    Schema.withDecodingDefaultType(Effect.succeed("http://localhost:5173")),
+  ),
+  SESSION_SECRET: Schema.String.check(
+    Schema.isMinLength(16, { message: "SESSION_SECRET muss mindestens 16 Zeichen haben" }),
+  ),
 
-    PUBLIC_API_URL: Schema.optional(Schema.String),
+  PUBLIC_API_URL: Schema.optional(Schema.String),
 
-    GOOGLE_CLIENT_ID: Schema.optional(Schema.String),
-    GOOGLE_CLIENT_SECRET: Schema.optional(Schema.String),
-    GITHUB_CLIENT_ID: Schema.optional(Schema.String),
-    GITHUB_CLIENT_SECRET: Schema.optional(Schema.String),
-    /** Public base URL of the API; OAuth redirect URIs are built from it. */
-    OAUTH_REDIRECT_BASE: Schema.String.pipe(
-      Schema.withDecodingDefaultType(Effect.succeed("http://localhost:3001")),
-    ),
+  GOOGLE_CLIENT_ID: Schema.optional(Schema.String),
+  GOOGLE_CLIENT_SECRET: Schema.optional(Schema.String),
+  GITHUB_CLIENT_ID: Schema.optional(Schema.String),
+  GITHUB_CLIENT_SECRET: Schema.optional(Schema.String),
+  /** Public base URL of the API; OAuth redirect URIs are built from it. */
+  OAUTH_REDIRECT_BASE: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("http://localhost:3001"))),
 
-    UPLOAD_DIR: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("./data/uploads"))),
+  UPLOAD_DIR: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("./data/uploads"))),
 
-    /**
-     * FEATURE FLAG for PHOTO import. **Off unless set**, which is the whole
-     * point: URL import is pure fetch-and-parse, while OCR needs the `tesseract`
-     * binary (~105 MB with the language packs Debian pulls in) plus an image decode
-     * resident whenever a job runs. A small VPS runs the app comfortably without
-     * it; turning this on is an explicit decision to pay for it. See
-     * services/import/capabilities.ts for what it gates.
-     *
-     * Enabling it on an image built WITHOUT the binary is not a crash: the
-     * pipeline answers the documented 422 (`ocr_failed` /
-     * `reason: "tesseract_unavailable"`). The Docker image derives its default
-     * from the `WITH_OCR` build arg, so a slim image ships with this off.
-     */
-    IMPORT_OCR_ENABLED: BooleanishSchema,
+  /**
+   * FEATURE FLAG for PHOTO import. **Off unless set**, which is the whole
+   * point: URL import is pure fetch-and-parse, while OCR needs the `tesseract`
+   * binary (~105 MB with the language packs Debian pulls in) plus an image decode
+   * resident whenever a job runs. A small VPS runs the app comfortably without
+   * it; turning this on is an explicit decision to pay for it. See
+   * services/import/capabilities.ts for what it gates.
+   *
+   * Enabling it on an image built WITHOUT the binary is not a crash: the
+   * pipeline answers the documented 422 (`ocr_failed` /
+   * `reason: "tesseract_unavailable"`). The Docker image derives its default
+   * from the `WITH_OCR` build arg, so a slim image ships with this off.
+   */
+  IMPORT_OCR_ENABLED: BooleanishSchema,
 
-    /**
-     * FEATURE FLAG for PDF import, separate from photos because it costs an order
-     * of magnitude more: a scan is up to MAX_PDF_PAGES tesseract runs plus poppler,
-     * and even a digital PDF hands `unpdf` the whole parsed document. On one core
-     * a ten-page scan cannot finish inside OCR_TIMEOUT_MS, so a small box wants
-     * photos WITHOUT PDFs.
-     *
-     * UNSET FOLLOWS `IMPORT_OCR_ENABLED`, so an existing deployment that turned OCR
-     * on keeps PDF import exactly as before and only an explicit `0` takes it away.
-     */
-    IMPORT_PDF_ENABLED: BooleanishSchema,
+  /**
+   * FEATURE FLAG for PDF import, separate from photos because it costs an order
+   * of magnitude more: a scan is up to MAX_PDF_PAGES tesseract runs plus poppler,
+   * and even a digital PDF hands `unpdf` the whole parsed document. On one core
+   * a ten-page scan cannot finish inside OCR_TIMEOUT_MS, so a small box wants
+   * photos WITHOUT PDFs.
+   *
+   * UNSET FOLLOWS `IMPORT_OCR_ENABLED`, so an existing deployment that turned OCR
+   * on keeps PDF import exactly as before and only an explicit `0` takes it away.
+   */
+  IMPORT_PDF_ENABLED: BooleanishSchema,
 
-    /**
-     * How many OCR pipelines may run at once, process-wide. This is directly the
-     * peak number of concurrent `tesseract` processes, i.e. the app's memory
-     * ceiling — see MAX_CONCURRENT_OCR's seat in services/ocr/index.ts.
-     *
-     * DEFAULT 1, because one job already saturates a one-core VPS and two peaked
-     * past what a 1 GB box has. Raise it only with a `docker stats` measurement of
-     * two parallel photo imports. A request that finds every slot taken now WAITS
-     * (bounded) instead of failing immediately.
-     */
-    IMPORT_OCR_CONCURRENCY: coercedInt(1, 8).pipe(Schema.withDecodingDefaultType(Effect.succeed(1))),
+  /**
+   * How many OCR pipelines may run at once, process-wide. This is directly the
+   * peak number of concurrent `tesseract` processes, i.e. the app's memory
+   * ceiling — see MAX_CONCURRENT_OCR's seat in services/ocr/index.ts.
+   *
+   * DEFAULT 1, because one job already saturates a one-core VPS and two peaked
+   * past what a 1 GB box has. Raise it only with a `docker stats` measurement of
+   * two parallel photo imports. A request that finds every slot taken now WAITS
+   * (bounded) instead of failing immediately.
+   */
+  IMPORT_OCR_CONCURRENCY: coercedInt(1, 8).pipe(Schema.withDecodingDefaultType(Effect.succeed(1))),
 
-    TESSERACT_LANGS: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("deu+eng"))),
-    /**
-     * OCR and PDF rasterization run as NATIVE SUBPROCESSES, so both binaries have
-     * to be on the host. The Docker image installs them (`tesseract-ocr`,
-     * `tesseract-ocr-deu`, `tesseract-ocr-eng`, `poppler-utils`); these overrides
-     * exist for a dev machine that keeps them somewhere else, or a Nix/Homebrew
-     * path. Each language in TESSERACT_LANGS needs its own `tesseract-ocr-<lang>`
-     * package — a missing one fails at recognise time with a 422 naming it.
-     */
-    TESSERACT_BIN: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("tesseract"))),
-    PDFTOPPM_BIN: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("pdftoppm"))),
+  TESSERACT_LANGS: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("deu+eng"))),
+  /**
+   * OCR and PDF rasterization run as NATIVE SUBPROCESSES, so both binaries have
+   * to be on the host. The Docker image installs them (`tesseract-ocr`,
+   * `tesseract-ocr-deu`, `tesseract-ocr-eng`, `poppler-utils`); these overrides
+   * exist for a dev machine that keeps them somewhere else, or a Nix/Homebrew
+   * path. Each language in TESSERACT_LANGS needs its own `tesseract-ocr-<lang>`
+   * package — a missing one fails at recognise time with a 422 naming it.
+   */
+  TESSERACT_BIN: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("tesseract"))),
+  PDFTOPPM_BIN: Schema.String.pipe(Schema.withDecodingDefaultType(Effect.succeed("pdftoppm"))),
 
-    /**
-     * Directory of the built web app (`apps/web/dist`). When set, the API also
-     * serves the PWA from its own port — which is how the Docker image runs, and
-     * the reason a container needs no CORS, no second origin and no API URL baked
-     * into the bundle at build time. Unset in dev, where the dev server serves it.
-     */
-    WEB_DIST_DIR: Schema.optional(Schema.String),
+  /**
+   * Directory of the built web app (`apps/web/dist`). When set, the API also
+   * serves the PWA from its own port — which is how the Docker image runs, and
+   * the reason a container needs no CORS, no second origin and no API URL baked
+   * into the bundle at build time. Unset in dev, where the dev server serves it.
+   */
+  WEB_DIST_DIR: Schema.optional(Schema.String),
 
-    /**
-     * Outgoing mail. ALL OPTIONAL: with nothing configured the API uses the
-     * ConsoleMailer, which logs the message (including the link) and sends
-     * nothing — so `bun run dev` and `bun test` never touch the network and an
-     * install without mail still boots.
-     *
-     * "console" (default) | "smtp" | "resend"
-     *
-     * "smtp" is the self-hosted transport and needs no API key at all — any mail
-     * provider's submission access will do; see MAIL_HOST below. The Docker stack
-     * leaves this UNSET, so a deployment that never configures mail logs its links
-     * rather than pretending to send them.
-     */
-    MAIL_TRANSPORT: Schema.optional(Schema.Literals(["console", "smtp", "resend"])),
-    /** Sender, "Name <address>" or a bare address. Required for a real transport. */
-    MAIL_FROM: Schema.optional(Schema.String),
-    /** Resend API key (re_…). Required when MAIL_TRANSPORT=resend. */
-    MAIL_API_KEY: Schema.optional(Schema.String),
+  /**
+   * Outgoing mail. ALL OPTIONAL: with nothing configured the API uses the
+   * ConsoleMailer, which logs the message (including the link) and sends
+   * nothing — so `bun run dev` and `bun test` never touch the network and an
+   * install without mail still boots.
+   *
+   * "console" (default) | "smtp" | "resend"
+   *
+   * "smtp" is the self-hosted transport and needs no API key at all — any mail
+   * provider's submission access will do; see MAIL_HOST below. The Docker stack
+   * leaves this UNSET, so a deployment that never configures mail logs its links
+   * rather than pretending to send them.
+   */
+  MAIL_TRANSPORT: Schema.optional(Schema.Literals(["console", "smtp", "resend"])),
+  /** Sender, "Name <address>" or a bare address. Required for a real transport. */
+  MAIL_FROM: Schema.optional(Schema.String),
+  /** Resend API key (re_…). Required when MAIL_TRANSPORT=resend. */
+  MAIL_API_KEY: Schema.optional(Schema.String),
 
-    /** SMTP relay host, e.g. "smtp.resend.com". Required when MAIL_TRANSPORT=smtp. */
-    MAIL_HOST: Schema.optional(Schema.String),
-    /** Defaults to 465 for MAIL_SECURITY=tls, otherwise 587. */
-    MAIL_PORT: Schema.optional(coercedInt(1, 65535)),
-    /** Omit both for a relay that does not authenticate. */
-    MAIL_USER: Schema.optional(Schema.String),
-    MAIL_PASSWORD: Schema.optional(Schema.String),
-    /**
-     * "starttls" (default) — plaintext greeting then a MANDATORY upgrade, port 587,
-     * "tls"                — TLS from the first byte, port 465,
-     * "none"               — plaintext, only defensible for a relay on the same
-     *                        private network, and env.ts refuses to combine it
-     *                        with credentials.
-     */
-    MAIL_SECURITY: Schema.optional(Schema.Literals(["starttls", "tls", "none"])),
-    /** Accept a self-signed relay certificate. Off unless you know why you need it. */
-    MAIL_TLS_INSECURE: BooleanishSchema,
+  /** SMTP relay host, e.g. "smtp.resend.com". Required when MAIL_TRANSPORT=smtp. */
+  MAIL_HOST: Schema.optional(Schema.String),
+  /** Defaults to 465 for MAIL_SECURITY=tls, otherwise 587. */
+  MAIL_PORT: Schema.optional(coercedInt(1, 65535)),
+  /** Omit both for a relay that does not authenticate. */
+  MAIL_USER: Schema.optional(Schema.String),
+  MAIL_PASSWORD: Schema.optional(Schema.String),
+  /**
+   * "starttls" (default) — plaintext greeting then a MANDATORY upgrade, port 587,
+   * "tls"                — TLS from the first byte, port 465,
+   * "none"               — plaintext, only defensible for a relay on the same
+   *                        private network, and env.ts refuses to combine it
+   *                        with credentials.
+   */
+  MAIL_SECURITY: Schema.optional(Schema.Literals(["starttls", "tls", "none"])),
+  /** Accept a self-signed relay certificate. Off unless you know why you need it. */
+  MAIL_TLS_INSECURE: BooleanishSchema,
 
-    /** Optional: set to 1 to log every SQL statement. */
-    DEBUG_SQL: BooleanishSchema,
+  /** Optional: set to 1 to log every SQL statement. */
+  DEBUG_SQL: BooleanishSchema,
 
-    /**
-     * DANGEROUS, development only: lets the URL importer fetch localhost /
-     * private-network addresses. Needed to import from a fixture served on
-     * 127.0.0.1 (see the smoke test in README.md). IGNORED in production.
-     */
-    IMPORT_ALLOW_PRIVATE_HOSTS: BooleanishSchema,
+  /**
+   * DANGEROUS, development only: lets the URL importer fetch localhost /
+   * private-network addresses. Needed to import from a fixture served on
+   * 127.0.0.1 (see the smoke test in README.md). IGNORED in production.
+   */
+  IMPORT_ALLOW_PRIVATE_HOSTS: BooleanishSchema,
 
-    /**
-     * Set to 1 ONLY when the API really sits behind a reverse proxy that
-     * overwrites X-Forwarded-For (nginx/Caddy/Traefik/Cloudflare). Without it the
-     * rate limiter uses the socket address, because otherwise anyone could reset
-     * their own login/register bucket by sending a fresh X-Forwarded-For header.
-     */
-    TRUST_PROXY: BooleanishSchema,
+  /**
+   * Set to 1 ONLY when the API really sits behind a reverse proxy that
+   * overwrites X-Forwarded-For (nginx/Caddy/Traefik/Cloudflare). Without it the
+   * rate limiter uses the socket address, because otherwise anyone could reset
+   * their own login/register bucket by sending a fresh X-Forwarded-For header.
+   */
+  TRUST_PROXY: BooleanishSchema,
 });
 
 /** The derived fields, computed once after the variables decoded. */
@@ -305,8 +300,7 @@ function deriveEnv(value: typeof EnvFields.Type) {
     /** Whether X-Forwarded-For / X-Real-IP may be believed (see TRUST_PROXY). */
     trustProxy: value.TRUST_PROXY === true,
     /** SSRF guard escape hatch — can never be enabled in production. */
-    allowPrivateImportHosts:
-      value.IMPORT_ALLOW_PRIVATE_HOSTS === true && value.NODE_ENV !== "production",
+    allowPrivateImportHosts: value.IMPORT_ALLOW_PRIVATE_HOSTS === true && value.NODE_ENV !== "production",
     /**
      * Whether PHOTO import is offered at all (see IMPORT_OCR_ENABLED).
      * Read through `isOcrImportEnabled()` in services/import/capabilities.ts,
@@ -322,10 +316,8 @@ function deriveEnv(value: typeof EnvFields.Type) {
     /** Peak concurrent OCR pipelines; see IMPORT_OCR_CONCURRENCY. */
     ocrConcurrency: value.IMPORT_OCR_CONCURRENCY,
     /** Which mail adapter services/mail/index.ts builds. Always "console" in tests. */
-    mailTransport: (value.NODE_ENV === "test" ? "console" : value.MAIL_TRANSPORT ?? "console") as
-      | "console"
-      | "smtp"
-      | "resend",
+    mailTransport: (value.NODE_ENV === "test" ? "console" : (value.MAIL_TRANSPORT ?? "console")) as
+      "console" | "smtp" | "resend",
     /** Sender address; the ConsoleMailer is happy with the placeholder. */
     mailFrom: value.MAIL_FROM ?? "Rezepte <noreply@localhost>",
     /** How the SMTP session is encrypted; see MAIL_SECURITY. */
@@ -333,8 +325,7 @@ function deriveEnv(value: typeof EnvFields.Type) {
     /** Submission port, defaulted from the chosen security rather than guessed. */
     mailPort: value.MAIL_PORT ?? (value.MAIL_SECURITY === "tls" ? 465 : 587),
     /** Absolute path of the built web app, or null when the API serves no UI. */
-    webDistDir:
-      value.WEB_DIST_DIR === undefined ? EMBEDDED_WEB_DIST : resolve(REPO_ROOT, value.WEB_DIST_DIR),
+    webDistDir: value.WEB_DIST_DIR === undefined ? EMBEDDED_WEB_DIST : resolve(REPO_ROOT, value.WEB_DIST_DIR),
     /** The locale `requestLocale(c)` and mail fall back to. See DEFAULT_LOCALE above. */
     defaultLocale: value.DEFAULT_LOCALE,
   };
@@ -601,9 +592,7 @@ export function resolveProcessEnv(): Env {
       onNone: () => [`  - (env): ${Cause.pretty(exit.cause)}`],
       onSome: configErrorLines,
     });
-    console.error(
-      ["Invalid environment variables — check your .env (template: .env.example):", ...lines].join("\n"),
-    );
+    console.error(["Invalid environment variables — check your .env (template: .env.example):", ...lines].join("\n"));
     return process.exit(1);
   }
   processEnv = exit.value;
@@ -626,9 +615,6 @@ export class AppConfig extends Context.Service<AppConfig, Env>()("toon/api/confi
    * (as `parseEnv` keeps it). A bad map fails the layer with a `Config.ConfigError`.
    */
   static layerFrom(values: Readonly<Record<string, string | undefined>>): Layer.Layer<AppConfig, Config.ConfigError> {
-    return Layer.effect(
-      AppConfig,
-      envConfig.parse(ConfigProvider.fromUnknown(values, { preserveEmptyStrings: true })),
-    );
+    return Layer.effect(AppConfig, envConfig.parse(ConfigProvider.fromUnknown(values, { preserveEmptyStrings: true })));
   }
 }

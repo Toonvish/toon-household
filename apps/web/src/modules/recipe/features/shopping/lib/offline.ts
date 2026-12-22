@@ -374,9 +374,7 @@ export function registerShoppingMutationDefaults(client: QueryClient): void {
         ...(variables.servings === undefined ? {} : { servings: variables.servings }),
         // Omitted, not `[]`, when everything is selected: an empty array would mean
         // "add nothing", and "the whole recipe" is the request we want to replay.
-        ...(variables.ingredientIds === undefined
-          ? {}
-          : { ingredientIds: [...variables.ingredientIds] }),
+        ...(variables.ingredientIds === undefined ? {} : { ingredientIds: [...variables.ingredientIds] }),
       };
       return addRecipeToShoppingList(variables.householdId, variables.listId, body);
     },
@@ -398,15 +396,11 @@ export function registerShoppingMutationDefaults(client: QueryClient): void {
             ? {
                 ...item,
                 ...(variables.patch.name === undefined ? {} : { name: variables.patch.name }),
-                ...(variables.patch.quantity === undefined
-                  ? {}
-                  : { quantity: variables.patch.quantity ?? null }),
+                ...(variables.patch.quantity === undefined ? {} : { quantity: variables.patch.quantity ?? null }),
                 ...(variables.patch.unit === undefined
                   ? {}
                   : { unit: variables.patch.unit ? normalizeUnit(variables.patch.unit) : null }),
-                ...(variables.patch.note === undefined
-                  ? {}
-                  : { note: variables.patch.note ?? null }),
+                ...(variables.patch.note === undefined ? {} : { note: variables.patch.note ?? null }),
               }
             : item,
         ),
@@ -452,8 +446,7 @@ export function registerShoppingMutationDefaults(client: QueryClient): void {
     // `mutationId` is carried in the variables for a uniform shape but deliberately not
     // sent: "delete every row on this list" is already idempotent, so a replay needs no
     // ledger entry — and spending one would only shorten the ledger's useful window.
-    mutationFn: (variables: ShoppingTarget) =>
-      clearShoppingList(variables.householdId, variables.listId),
+    mutationFn: (variables: ShoppingTarget) => clearShoppingList(variables.householdId, variables.listId),
     onMutate: (variables: ShoppingTarget) =>
       patchCache(client, variables.householdId, variables.listId, (current) => ({
         ...current,

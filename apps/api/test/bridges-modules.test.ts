@@ -37,7 +37,12 @@ import { FinanceParticipants } from "../src/modules/finance/services/participant
 import { type CreateDraftInput, ImportDrafts } from "../src/modules/recipe/services/import/drafts.ts";
 import { importFromTextEffect } from "../src/modules/recipe/services/import/ocr/index.ts";
 import { fetchHtmlWith, guardNow, type FetchHtmlOptions } from "../src/modules/recipe/services/import/url/fetch.ts";
-import { type AssertPublicUrlOptions, SsrfError, checkPublicUrl, entryGuard } from "../src/modules/recipe/services/import/url/ssrf.ts";
+import {
+  type AssertPublicUrlOptions,
+  SsrfError,
+  checkPublicUrl,
+  entryGuard,
+} from "../src/modules/recipe/services/import/url/ssrf.ts";
 import { runtime } from "../src/runtime.ts";
 import { FIXTURE_DIR } from "./support/legacy-harness.ts";
 import { countRows, createLegacyRun, type LegacyRun } from "./support/legacy-harness.ts";
@@ -160,7 +165,13 @@ describe("the recipe test doors match their Effect forms", () => {
     const parsed = Effect.runSync(
       importFromTextEffect("200 g Mehl\n1 Ei\n\nVerrühren und ausbacken.", { title: "Pfannkuchen" }),
     ).parsed;
-    const input: CreateDraftInput = { householdId, createdBy: a, sourceType: "manual" as const, parsed, rawText: "200 g Mehl" };
+    const input: CreateDraftInput = {
+      householdId,
+      createdBy: a,
+      sourceType: "manual" as const,
+      parsed,
+      rawText: "200 g Mehl",
+    };
     const fromDoor = await createDraft(scratch.db, input);
     const fromEffect = await runtime.runPromise(
       ImportDrafts.use((s) => s.createDraft(input)).pipe(Database.withExecutor(scratch.db)),
@@ -206,7 +217,9 @@ describe("the recipe test doors match their Effect forms", () => {
     expect(fromDoor.url).toBe("https://ok.example/r");
     expect(doorFetch.requests).toEqual(effectFetch.requests);
 
-    const doorRefusal = await rejection(fetchHtml("http://127.0.0.1:9999/secret", { fetchImpl: doorFetch.fetch, resolve }));
+    const doorRefusal = await rejection(
+      fetchHtml("http://127.0.0.1:9999/secret", { fetchImpl: doorFetch.fetch, resolve }),
+    );
     const effectRefusal = await failureOf(
       fetchHtmlProgram("http://127.0.0.1:9999/secret", { fetchImpl: effectFetch.fetch, resolve }),
     );
@@ -267,11 +280,18 @@ describe("the finance test doors match their Effect forms", () => {
     const assign = (householdId: string, assignment: ReadonlyArray<{ userId: string; memberSlot: number }>) =>
       financeProgram(FinanceParticipants.use((service) => service.assignParticipants(householdId, assignment)));
     const rename = (householdId: string, userId: string, displayName: string) =>
-      financeProgram(FinanceParticipants.use((service) => service.updateParticipantDisplayName(householdId, userId, displayName)));
+      financeProgram(
+        FinanceParticipants.use((service) => service.updateParticipantDisplayName(householdId, userId, displayName)),
+      );
     expect(await assignParticipants(scratch.db, doorHousehold.householdId, seats(doorHousehold))).toBeUndefined();
     expect(await Effect.runPromise(assign(effectHousehold.householdId, seats(effectHousehold)))).toBeUndefined();
 
-    const renamedByDoor = await updateParticipantDisplayName(scratch.db, doorHousehold.householdId, doorHousehold.b, "Bee");
+    const renamedByDoor = await updateParticipantDisplayName(
+      scratch.db,
+      doorHousehold.householdId,
+      doorHousehold.b,
+      "Bee",
+    );
     const renamedByEffect = await Effect.runPromise(rename(effectHousehold.householdId, effectHousehold.b, "Bee"));
     const stable = (participant: typeof renamedByDoor) => ({ ...participant, userId: "", joinedAt: "", email: "" });
     expect(stable(renamedByDoor)).toEqual(stable(renamedByEffect));
@@ -288,7 +308,9 @@ describe("the finance test doors match their Effect forms", () => {
 
     // a stranger: the same 404
     const stranger = crypto.randomUUID();
-    const doorMissing = await rejection(updateParticipantDisplayName(scratch.db, doorHousehold.householdId, stranger, "X"));
+    const doorMissing = await rejection(
+      updateParticipantDisplayName(scratch.db, doorHousehold.householdId, stranger, "X"),
+    );
     const effectMissing = await failureOf(rename(doorHousehold.householdId, stranger, "X"));
     expect(tagOf(doorMissing)).toBe(tagOf(effectMissing));
     expect(tagOf(doorMissing)).toBe("NotFound");

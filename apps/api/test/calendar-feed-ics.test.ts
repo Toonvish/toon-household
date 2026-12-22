@@ -132,7 +132,10 @@ function icsEvent(overrides: Partial<IcsEvent> = {}): IcsEvent {
 }
 
 describe("the calendar file", () => {
-  const body = icsCalendar({ name: "Haushalt · Familie, Süd", events: [icsEvent(), icsEvent({ uid: "e2-2027-03-15@toon-household" })] });
+  const body = icsCalendar({
+    name: "Haushalt · Familie, Süd",
+    events: [icsEvent(), icsEvent({ uid: "e2-2027-03-15@toon-household" })],
+  });
 
   test("CRLF only, ending in CRLF", () => {
     expect(body.endsWith("\r\n")).toBe(true);
@@ -233,7 +236,9 @@ describe("VEVENT times", () => {
     expect(lines).toContain("LOCATION:Schule\\, Raum 3");
     expect(lines.at(-1)).toBe("END:VEVENT");
     expect(veventLines(icsEvent())).toContain("TRANSP:OPAQUE");
-    expect(veventLines(icsEvent()).some((line) => line.startsWith("DESCRIPTION") || line.startsWith("LOCATION"))).toBe(false);
+    expect(veventLines(icsEvent()).some((line) => line.startsWith("DESCRIPTION") || line.startsWith("LOCATION"))).toBe(
+      false,
+    );
   });
 });
 
@@ -293,7 +298,13 @@ describe("feedEvent (P12)", () => {
   });
 
   test("task: title · assignee (the rotation's pick of THIS occurrence), done with the check mark", () => {
-    const task = { kind: "task" as const, title: "Blumen gießen", allDay: true, startTime: null, assigneeId: "u-robin" };
+    const task = {
+      kind: "task" as const,
+      title: "Blumen gießen",
+      allDay: true,
+      startTime: null,
+      assigneeId: "u-robin",
+    };
     expect(mapped(task)).toMatchObject({
       summary: "Blumen gießen · Robin",
       description: "Zuständig: Robin",

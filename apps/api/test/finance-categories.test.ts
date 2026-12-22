@@ -125,7 +125,10 @@ describe("DELETE /api/households/:householdId/finance/categories/:categoryId", (
     );
     const fixkosten = categories.items.find((c) => c.slug === "fixkosten")!;
 
-    const response = await call(`/api/households/${householdId}/finance/categories/${fixkosten.id}`, { method: "DELETE", cookie: owner.cookie });
+    const response = await call(`/api/households/${householdId}/finance/categories/${fixkosten.id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(response.status).toBe(409);
     expect((await body<ErrorPayload>(response)).error.code).toBe("category_system");
   });
@@ -155,14 +158,20 @@ describe("DELETE /api/households/:householdId/finance/categories/:categoryId", (
     expect(tx.status).toBe(201);
     const transaction = await body<TransactionResponse>(tx);
 
-    const blocked = await call(`/api/households/${householdId}/finance/categories/${oldCategory.id}`, { method: "DELETE", cookie: owner.cookie });
-    expect(blocked.status).toBe(409);
-    expect((await body<ErrorPayload>(blocked)).error.code).toBe("category_in_use");
-
-    const reassigned = await call(`/api/households/${householdId}/finance/categories/${oldCategory.id}?reassignTo=${newCategory.id}`, {
+    const blocked = await call(`/api/households/${householdId}/finance/categories/${oldCategory.id}`, {
       method: "DELETE",
       cookie: owner.cookie,
     });
+    expect(blocked.status).toBe(409);
+    expect((await body<ErrorPayload>(blocked)).error.code).toBe("category_in_use");
+
+    const reassigned = await call(
+      `/api/households/${householdId}/finance/categories/${oldCategory.id}?reassignTo=${newCategory.id}`,
+      {
+        method: "DELETE",
+        cookie: owner.cookie,
+      },
+    );
     expect(reassigned.status).toBe(204);
 
     const after = await body<TransactionResponse>(

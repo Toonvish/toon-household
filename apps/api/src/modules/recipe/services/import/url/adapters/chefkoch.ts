@@ -79,7 +79,7 @@ function ingredientsFromTable(doc: ElementNode): ParsedFields["ingredients"] {
 }
 
 function readServings(doc: ElementNode): ParsedFields["servings"] {
-  const input = queryOne(doc, "input#yield, input[name=\"portionen\"], .recipe-servings input");
+  const input = queryOne(doc, 'input#yield, input[name="portionen"], .recipe-servings input');
   const inputValue = attr(input, "value");
   const container = queryOne(doc, ".recipe-servings, .rds-recipe-meta__servings");
   const containerText = cleanText(textOf(container));

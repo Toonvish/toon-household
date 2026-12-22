@@ -74,21 +74,15 @@ function signedPath(filename: string): string {
 describe("thumbnail naming", () => {
   test("derives the URL from a stored value, in any of its forms", () => {
     expect(thumbnailUrlFor("/uploads/a.jpg")).toBe(`/uploads/a.jpg${THUMBNAIL_SUFFIX}`);
-    expect(thumbnailUrlFor("https://api.test/uploads/a.jpg")).toBe(
-      `/uploads/a.jpg${THUMBNAIL_SUFFIX}`,
-    );
-    expect(thumbnailUrlFor(signUploadUrl("/uploads/a.jpg"))).toBe(
-      `/uploads/a.jpg${THUMBNAIL_SUFFIX}`,
-    );
+    expect(thumbnailUrlFor("https://api.test/uploads/a.jpg")).toBe(`/uploads/a.jpg${THUMBNAIL_SUFFIX}`);
+    expect(thumbnailUrlFor(signUploadUrl("/uploads/a.jpg"))).toBe(`/uploads/a.jpg${THUMBNAIL_SUFFIX}`);
   });
 
   test("listImageUrlFor: the derivative for a hosted upload, the ORIGINAL for an external image", () => {
     // The slim DTOs (PlanRecipe, ShoppingListRecipe) carry no `imageUrl`, so the
     // external case must not be null here — that was an empty square on /plan.
     expect(listImageUrlFor("/uploads/a.jpg")).toBe(`/uploads/a.jpg${THUMBNAIL_SUFFIX}`);
-    expect(listImageUrlFor("https://chefkoch.de/bilder/rezept.jpg")).toBe(
-      "https://chefkoch.de/bilder/rezept.jpg",
-    );
+    expect(listImageUrlFor("https://chefkoch.de/bilder/rezept.jpg")).toBe("https://chefkoch.de/bilder/rezept.jpg");
     expect(listImageUrlFor(null)).toBeNull();
     expect(listImageUrlFor("")).toBeNull();
   });
@@ -123,93 +117,111 @@ describe("thumbnail naming", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("GET /uploads/<name>.thumb.webp", () => {
-  test("builds a downscaled WebP on first request and caches it on disk", async () => {
-    const original = await storePng(1600, 1200);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
+  test(
+    "builds a downscaled WebP on first request and caches it on disk",
+    async () => {
+      const original = await storePng(1600, 1200);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
 
-    const response = await app.request(signedPath(thumbnail));
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toContain("image/webp");
-    expect(response.headers.get("cache-control")).toContain("immutable");
-
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const meta = await new Bun.Image(bytes).metadata();
-    expect(meta.width).toBe(THUMBNAIL_WIDTH);
-    expect(meta.format).toBe("webp");
-
-    // Cached: the file is on disk now, and a second request is served from it.
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
-    const again = await app.request(signedPath(thumbnail));
-    expect(again.status).toBe(200);
-    expect(new Uint8Array(await again.arrayBuffer()).byteLength).toBe(bytes.byteLength);
-  }, IMAGE_TEST_TIMEOUT_MS);
-
-  test("never enlarges: a small original comes back at its own size", async () => {
-    const original = await storePng(120, 90);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
-
-    const response = await app.request(signedPath(thumbnail));
-    expect(response.status).toBe(200);
-    const meta = await new Bun.Image(new Uint8Array(await response.arrayBuffer())).metadata();
-    expect(meta.width).toBe(120);
-  }, IMAGE_TEST_TIMEOUT_MS);
-
-  test("serves the ORIGINAL when the conversion fails, not a 404", async () => {
-    // Not an image at all — the same outcome as a HEIC or AVIF, which Bun.Image
-    // does not decode on Linux: the realistic case this protects.
-    const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "jpg");
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-
-    const response = await app.request(signedPath(thumbnail));
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe("nicht wirklich ein Bild");
-    // Deliberately NOT immutable: this is the wrong answer and has to heal.
-    expect(response.headers.get("cache-control")).not.toContain("immutable");
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
-  }, IMAGE_TEST_TIMEOUT_MS);
-
-  test("404 without a valid signature, exactly like any other upload", async () => {
-    const original = await storePng(800, 600);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-
-    expect((await app.request(`/uploads/${thumbnail}`)).status).toBe(404);
-
-    const forged = await app.request(
-      `/uploads/${thumbnail}?exp=${currentExpiry()}&sig=${"0".repeat(32)}`,
-    );
-    expect(forged.status).toBe(404);
-    // Nothing was built for the rejected requests.
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
-  }, IMAGE_TEST_TIMEOUT_MS);
-
-  test("404 when the original is gone — a signature does not conjure one", async () => {
-    const thumbnail = `${crypto.randomUUID()}.jpg${THUMBNAIL_SUFFIX}`;
-    const exp = currentExpiry();
-    const response = await app.request(
-      `/uploads/${thumbnail}?exp=${exp}&sig=${uploadSignature(thumbnail, exp)}`,
-    );
-    expect(response.status).toBe(404);
-  }, IMAGE_TEST_TIMEOUT_MS);
-
-  test("concurrent first requests converge on one file", async () => {
-    const original = await storePng(1000, 800);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
-
-    const responses = await Promise.all(
-      Array.from({ length: 4 }, () => app.request(signedPath(thumbnail))),
-    );
-    for (const response of responses) {
+      const response = await app.request(signedPath(thumbnail));
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toContain("image/webp");
-    }
-    // A half-written temp file would have been left behind by a lost race.
-    const onDisk = await new Bun.Image(join(env.uploadDir, thumbnail)).metadata();
-    expect(onDisk.width).toBe(THUMBNAIL_WIDTH);
-  }, IMAGE_TEST_TIMEOUT_MS);
+      expect(response.headers.get("cache-control")).toContain("immutable");
+
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const meta = await new Bun.Image(bytes).metadata();
+      expect(meta.width).toBe(THUMBNAIL_WIDTH);
+      expect(meta.format).toBe("webp");
+
+      // Cached: the file is on disk now, and a second request is served from it.
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
+      const again = await app.request(signedPath(thumbnail));
+      expect(again.status).toBe(200);
+      expect(new Uint8Array(await again.arrayBuffer()).byteLength).toBe(bytes.byteLength);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "never enlarges: a small original comes back at its own size",
+    async () => {
+      const original = await storePng(120, 90);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
+
+      const response = await app.request(signedPath(thumbnail));
+      expect(response.status).toBe(200);
+      const meta = await new Bun.Image(new Uint8Array(await response.arrayBuffer())).metadata();
+      expect(meta.width).toBe(120);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "serves the ORIGINAL when the conversion fails, not a 404",
+    async () => {
+      // Not an image at all — the same outcome as a HEIC or AVIF, which Bun.Image
+      // does not decode on Linux: the realistic case this protects.
+      const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "jpg");
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+
+      const response = await app.request(signedPath(thumbnail));
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("nicht wirklich ein Bild");
+      // Deliberately NOT immutable: this is the wrong answer and has to heal.
+      expect(response.headers.get("cache-control")).not.toContain("immutable");
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "404 without a valid signature, exactly like any other upload",
+    async () => {
+      const original = await storePng(800, 600);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+
+      expect((await app.request(`/uploads/${thumbnail}`)).status).toBe(404);
+
+      const forged = await app.request(`/uploads/${thumbnail}?exp=${currentExpiry()}&sig=${"0".repeat(32)}`);
+      expect(forged.status).toBe(404);
+      // Nothing was built for the rejected requests.
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "404 when the original is gone — a signature does not conjure one",
+    async () => {
+      const thumbnail = `${crypto.randomUUID()}.jpg${THUMBNAIL_SUFFIX}`;
+      const exp = currentExpiry();
+      const response = await app.request(`/uploads/${thumbnail}?exp=${exp}&sig=${uploadSignature(thumbnail, exp)}`);
+      expect(response.status).toBe(404);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "concurrent first requests converge on one file",
+    async () => {
+      const original = await storePng(1000, 800);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
+
+      const responses = await Promise.all(Array.from({ length: 4 }, () => app.request(signedPath(thumbnail))));
+      for (const response of responses) {
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).toContain("image/webp");
+      }
+      // A half-written temp file would have been left behind by a lost race.
+      const onDisk = await new Bun.Image(join(env.uploadDir, thumbnail)).metadata();
+      expect(onDisk.width).toBe(THUMBNAIL_WIDTH);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
 });
 
 /* -------------------------------------------------------------------------- */
@@ -219,54 +231,71 @@ describe("GET /uploads/<name>.thumb.webp", () => {
 const resolve = (filename: string) => Thumbnails.use((thumbnails) => thumbnails.resolveThumbnail(filename));
 
 describe("Thumbnails service", () => {
-  test("builds the derivative and reports it as not a fallback", async () => {
-    const original = await storePng(1600, 1200);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
+  test(
+    "builds the derivative and reports it as not a fallback",
+    async () => {
+      const original = await storePng(1600, 1200);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
 
-    const resolved = await runTest(resolve(thumbnail));
-    expect(resolved).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
-  }, IMAGE_TEST_TIMEOUT_MS);
+      const resolved = await runTest(resolve(thumbnail));
+      expect(resolved).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
 
   test("undefined for a name that is no derivative and for a vanished original", async () => {
     expect(await runTest(resolve("a.jpg"))).toBeUndefined();
     expect(await runTest(resolve(`${crypto.randomUUID()}.jpg${THUMBNAIL_SUFFIX}`))).toBeUndefined();
   });
 
-  test("concurrent requests share one conversion", async () => {
-    const original = await storePng(1000, 800);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
+  test(
+    "concurrent requests share one conversion",
+    async () => {
+      const original = await storePng(1000, 800);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
 
-    const all = await runTest(Effect.all(Array.from({ length: 4 }, () => resolve(thumbnail)), { concurrency: "unbounded" }));
-    expect(all.map((resolved) => resolved?.fallback)).toEqual([false, false, false, false]);
-  }, IMAGE_TEST_TIMEOUT_MS);
+      const all = await runTest(
+        Effect.all(
+          Array.from({ length: 4 }, () => resolve(thumbnail)),
+          { concurrency: "unbounded" },
+        ),
+      );
+      expect(all.map((resolved) => resolved?.fallback)).toEqual([false, false, false, false]);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
 
-  test("ANY failure is remembered for ten minutes of Clock time, then the build is attempted again", async () => {
-    const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "png");
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
-    const real = await solidPng(800, 600);
+  test(
+    "ANY failure is remembered for ten minutes of Clock time, then the build is attempted again",
+    async () => {
+      const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "png");
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
+      const real = await solidPng(800, 600);
 
-    const outcome = await runTest(
-      Effect.gen(function* () {
-        const failed = yield* resolve(thumbnail);
-        // The file is a real image now, but the failure is cached: no second attempt inside the TTL.
-        yield* Effect.promise(() => writeFile(join(env.uploadDir, original), real));
-        yield* TestClock.adjust("9 minutes");
-        const cached = yield* resolve(thumbnail);
-        yield* TestClock.adjust("2 minutes");
-        const healed = yield* resolve(thumbnail);
-        return { failed, cached, healed };
-      }),
-      { clock: "test" },
-    );
+      const outcome = await runTest(
+        Effect.gen(function* () {
+          const failed = yield* resolve(thumbnail);
+          // The file is a real image now, but the failure is cached: no second attempt inside the TTL.
+          yield* Effect.promise(() => writeFile(join(env.uploadDir, original), real));
+          yield* TestClock.adjust("9 minutes");
+          const cached = yield* resolve(thumbnail);
+          yield* TestClock.adjust("2 minutes");
+          const healed = yield* resolve(thumbnail);
+          return { failed, cached, healed };
+        }),
+        { clock: "test" },
+      );
 
-    expect(outcome.failed).toEqual({ path: join(env.uploadDir, original), fallback: true });
-    expect(outcome.cached?.fallback).toBe(true);
-    expect(outcome.healed).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
-  }, IMAGE_TEST_TIMEOUT_MS);
+      expect(outcome.failed).toEqual({ path: join(env.uploadDir, original), fallback: true });
+      expect(outcome.cached?.fallback).toBe(true);
+      expect(outcome.healed).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
 
   test("warm is a no-op under the test env and a detached fork of it returns a fiber at once", async () => {
     // The convention that replaced the sync bridge (plan e3 P20): a detached fork starts the warm and returns at once.
@@ -282,23 +311,25 @@ describe("Thumbnails service", () => {
     await runTest(Thumbnails.use((thumbnails) => thumbnails.warm("missing.png")));
   });
 
-  test("warm builds the derivative where the config is not the test env", async () => {
-    const original = await storePng(900, 600);
-    const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
-    written.push(thumbnail);
-    const layer = Thumbnails.layer.pipe(
-      Layer.provide(
-        AppConfig.layerFrom({
-          NODE_ENV: "development",
-          DATABASE_URL: "file:./data/x.db",
-          SESSION_SECRET: "0123456789abcdef0123456789abcdef",
-          UPLOAD_DIR: env.uploadDir,
-        }),
-      ),
-    );
-    await Effect.runPromise(
-      Thumbnails.use((thumbnails) => thumbnails.warm(original)).pipe(Effect.provide(layer)),
-    );
-    expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
-  }, IMAGE_TEST_TIMEOUT_MS);
+  test(
+    "warm builds the derivative where the config is not the test env",
+    async () => {
+      const original = await storePng(900, 600);
+      const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
+      written.push(thumbnail);
+      const layer = Thumbnails.layer.pipe(
+        Layer.provide(
+          AppConfig.layerFrom({
+            NODE_ENV: "development",
+            DATABASE_URL: "file:./data/x.db",
+            SESSION_SECRET: "0123456789abcdef0123456789abcdef",
+            UPLOAD_DIR: env.uploadDir,
+          }),
+        ),
+      );
+      await Effect.runPromise(Thumbnails.use((thumbnails) => thumbnails.warm(original)).pipe(Effect.provide(layer)));
+      expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
+    },
+    IMAGE_TEST_TIMEOUT_MS,
+  );
 });

@@ -66,7 +66,9 @@ export function CategoryRow({
               {category.isHidden ? <Badge variant="neutral">{t("finance.categories.hidden")}</Badge> : null}
             </div>
           )}
-          <p className="mt-0.5 text-xs text-fg-muted">{t("finance.categories.usage", { count: category.usageCount })}</p>
+          <p className="mt-0.5 text-xs text-fg-muted">
+            {t("finance.categories.usage", { count: category.usageCount })}
+          </p>
         </div>
 
         {!editing ? (

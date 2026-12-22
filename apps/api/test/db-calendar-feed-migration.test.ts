@@ -69,7 +69,9 @@ async function count(where = "1 = 1", args: InValue[] = []): Promise<number> {
 
 describe("migration 0005_calendar_feed", () => {
   test("it is the journal's sixth entry and creates calendar_feed_tokens with its indexes", async () => {
-    const journal = JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, "meta/_journal.json"), "utf8")) as { entries: Array<{ tag: string }> };
+    const journal = JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, "meta/_journal.json"), "utf8")) as {
+      entries: Array<{ tag: string }>;
+    };
     expect(journal.entries.map((entry) => entry.tag)[5]).toBe("0005_calendar_feed");
     const columns = (await client.execute("PRAGMA table_info(calendar_feed_tokens)")).rows.map((row) => [
       String(row.name),
@@ -100,7 +102,9 @@ describe("migration 0005_calendar_feed", () => {
 
   test("scope CHECK: all or mine", async () => {
     await insertToken({ household_id: "h1", user_id: "u1", scope: "mine" });
-    await expect(insertToken({ household_id: "h2", user_id: "u1", scope: "everyone" })).rejects.toThrow("calendar_feed_tokens_scope");
+    await expect(insertToken({ household_id: "h2", user_id: "u1", scope: "everyone" })).rejects.toThrow(
+      "calendar_feed_tokens_scope",
+    );
     await client.execute("DELETE FROM calendar_feed_tokens");
   });
 
@@ -131,7 +135,9 @@ describe("migration 0005_calendar_feed", () => {
     await insertToken({ household_id: "h1", user_id: "u1" });
     await insertToken({ household_id: "h2", user_id: "u1" });
     await insertToken({ household_id: "h2", user_id: "u2", last_used_at: 5 });
-    expect(await scalar("SELECT last_used_at FROM calendar_feed_tokens WHERE household_id = 'h2' AND user_id = 'u2'")).toBe(5);
+    expect(
+      await scalar("SELECT last_used_at FROM calendar_feed_tokens WHERE household_id = 'h2' AND user_id = 'u2'"),
+    ).toBe(5);
 
     await client.execute("DELETE FROM households WHERE id = 'h1'");
     expect(await count("household_id = 'h1'")).toBe(0);

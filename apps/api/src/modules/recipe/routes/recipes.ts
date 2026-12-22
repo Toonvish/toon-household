@@ -96,12 +96,7 @@ export const recipesHandlers = HttpApiBuilder.group(RecipeRecipesApi, "recipe.re
         const recipeService = yield* Recipes;
         const membership = yield* CurrentMembership;
         // Absent child arrays must stay untouched — see keepOnlySentKeys().
-        const input = keepOnlySentKeys(body, yield* rawJsonOrDie, [
-          "ingredients",
-          "steps",
-          "tags",
-          "collectionIds",
-        ]);
+        const input = keepOnlySentKeys(body, yield* rawJsonOrDie, ["ingredients", "steps", "tags", "collectionIds"]);
         const recipe = yield* recipeService.updateRecipe(membership, params.recipeId, input);
         return json({ recipe });
       }),
@@ -150,9 +145,7 @@ export const recipesHandlers = HttpApiBuilder.group(RecipeRecipesApi, "recipe.re
         const cookLogService = yield* CookLog;
         const membership = yield* CurrentMembership;
         const user = yield* CurrentUser;
-        return json(
-          yield* cookLogService.recordCooked(membership.householdId, user.id, params.recipeId, body),
-        );
+        return json(yield* cookLogService.recordCooked(membership.householdId, user.id, params.recipeId, body));
       }),
       UNINTERRUPTIBLE,
     )
@@ -279,9 +272,7 @@ export const recipesHandlers = HttpApiBuilder.group(RecipeRecipesApi, "recipe.re
       Effect.fn("recipe.recipes.getCollectionsByCollectionId")(function* ({ params }) {
         const collectionService = yield* RecipeCollections;
         const membership = yield* CurrentMembership;
-        return json(
-          yield* collectionService.getCollectionDetail(membership.householdId, params.collectionId),
-        );
+        return json(yield* collectionService.getCollectionDetail(membership.householdId, params.collectionId));
       }),
       UNINTERRUPTIBLE,
     )
@@ -298,9 +289,7 @@ export const recipesHandlers = HttpApiBuilder.group(RecipeRecipesApi, "recipe.re
         const collectionService = yield* RecipeCollections;
         const membership = yield* CurrentMembership;
         // `recipeIds` only replaces the membership when it was actually sent.
-        const input = keepOnlySentKeys(body, yield* rawJsonOrDie, [
-          "recipeIds",
-        ]);
+        const input = keepOnlySentKeys(body, yield* rawJsonOrDie, ["recipeIds"]);
         const collection = yield* collectionService.updateCollection(
           membership.householdId,
           params.collectionId,
@@ -329,11 +318,7 @@ export const recipesHandlers = HttpApiBuilder.group(RecipeRecipesApi, "recipe.re
       Effect.fn("recipe.recipes.putCollectionsByCollectionIdRecipesByRecipeId")(function* ({ params }) {
         const collectionService = yield* RecipeCollections;
         const membership = yield* CurrentMembership;
-        yield* collectionService.addRecipeToCollection(
-          membership.householdId,
-          params.collectionId,
-          params.recipeId,
-        );
+        yield* collectionService.addRecipeToCollection(membership.householdId, params.collectionId, params.recipeId);
         return noContent();
       }),
       UNINTERRUPTIBLE,

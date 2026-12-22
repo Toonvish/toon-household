@@ -123,10 +123,7 @@ export interface BalanceBreakdown {
  * `computeBalance is order-independent` / `is antisymmetric` in
  * `test/ledger.test.ts`.
  */
-export function computeBreakdown(
-  txs: readonly BalanceTransaction[],
-  person1Id: string,
-): BalanceBreakdown {
+export function computeBreakdown(txs: readonly BalanceTransaction[], person1Id: string): BalanceBreakdown {
   let splitOtherCents = 0;
   let forOtherCents = 0;
   let settledCents = 0;

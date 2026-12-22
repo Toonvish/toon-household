@@ -22,8 +22,7 @@ export function applyTheme(preference: ThemePreference): void {
 
   // Keep the browser UI colour in sync with the rendered background.
   const dark =
-    preference === "dark" ||
-    (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    preference === "dark" || (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = dark ? THEME_COLORS.dark : THEME_COLORS.light;
 }

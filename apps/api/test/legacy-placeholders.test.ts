@@ -23,7 +23,14 @@ import { exitCodeFor, renderReport, totalWritten } from "../scripts/legacy/repor
 import { runLegacyMigration } from "./support/bridges/legacy-run.ts";
 import { openLegacy } from "./support/bridges/legacy-sources.ts";
 import type { LegacyDb, Report } from "../scripts/legacy/types.ts";
-import { EXPECTED, FH6_CLAIM_INVITE, FINANCE_HOUSEHOLDS, FINANCE_USERS, GROUPS, RECIPE_USERS } from "./fixtures/legacy/facts.ts";
+import {
+  EXPECTED,
+  FH6_CLAIM_INVITE,
+  FINANCE_HOUSEHOLDS,
+  FINANCE_USERS,
+  GROUPS,
+  RECIPE_USERS,
+} from "./fixtures/legacy/facts.ts";
 import { countRows, createLegacyRun, FIXTURE_DIR, type LegacyRun } from "./support/legacy-harness.ts";
 
 const ORIGIN = "https://toon.example";
@@ -244,7 +251,10 @@ describe("claim invites (legacy harness, temp file targets)", () => {
     expect(piaEntry(dry).inviteUrl).toBeUndefined();
 
     // a spent link is not re-printed
-    await run.target.client.execute({ sql: "UPDATE household_invites SET status = 'accepted' WHERE id = ?", args: [FH6_CLAIM_INVITE.id] });
+    await run.target.client.execute({
+      sql: "UPDATE household_invites SET status = 'accepted' WHERE id = ?",
+      args: [FH6_CLAIM_INVITE.id],
+    });
     const third = await runLegacyMigration(runOptions(run, "apply"));
     expect(piaEntry(third).claimInvite).toBe("already-migrated");
     expect(piaEntry(third).inviteUrl).toBeUndefined();
@@ -255,7 +265,9 @@ describe("claim invites (legacy harness, temp file targets)", () => {
 
 /** Every address the finance-only run could write, plus the one pia registers with. */
 const FIXTURE_EMAILS = [
-  ...Object.values(FINANCE_USERS).flatMap((user): string[] => (user.emailNormalized === null ? [] : [user.emailNormalized])),
+  ...Object.values(FINANCE_USERS).flatMap((user): string[] =>
+    user.emailNormalized === null ? [] : [user.emailNormalized],
+  ),
   "pia@example.test",
 ];
 const PIA_EMAIL = "pia@example.test";
@@ -286,10 +298,13 @@ describe("a migrated placeholder is claimable by register (shared DB, finance-on
       );
     }
     const fk = await sharedClient.execute("PRAGMA foreign_keys");
-    if (Number(fk.rows[0]?.foreign_keys) !== 1) throw new Error("the shared test DB runs without foreign keys; the cleanup relies on cascades");
+    if (Number(fk.rows[0]?.foreign_keys) !== 1)
+      throw new Error("the shared test DB runs without foreign keys; the cleanup relies on cascades");
     before = {};
     for (const table of COUNTED) before[table] = await countRows(sharedClient, table);
-    ledgerBefore = new Set((await sharedClient.execute('SELECT "table", legacy_source, legacy_id FROM legacy_ids')).rows.map(ledgerKey));
+    ledgerBefore = new Set(
+      (await sharedClient.execute('SELECT "table", legacy_source, legacy_id FROM legacy_ids')).rows.map(ledgerKey),
+    );
 
     // the finance-only input: the fixture finance.db copied to a temp dir, no recipe, no uploads
     dir = mkdtempSync(join(tmpdir(), "toon-legacy-claim-"));
@@ -312,12 +327,15 @@ describe("a migrated placeholder is claimable by register (shared DB, finance-on
 
   afterAll(async () => {
     try {
-      const written = (await sharedClient.execute('SELECT "table", legacy_source, legacy_id, new_id FROM legacy_ids')).rows.filter(
-        (row) => !ledgerBefore.has(ledgerKey(row)),
-      );
-      const ids = (table: string) => [...new Set(written.filter((row) => row.table === table).map((row) => String(row.new_id)))];
+      const written = (
+        await sharedClient.execute('SELECT "table", legacy_source, legacy_id, new_id FROM legacy_ids')
+      ).rows.filter((row) => !ledgerBefore.has(ledgerKey(row)));
+      const ids = (table: string) => [
+        ...new Set(written.filter((row) => row.table === table).map((row) => String(row.new_id))),
+      ];
       // households first: the cascade takes memberships, invites, module rows and every finance_* row
-      for (const id of ids("households")) await sharedClient.execute({ sql: "DELETE FROM households WHERE id = ?", args: [id] });
+      for (const id of ids("households"))
+        await sharedClient.execute({ sql: "DELETE FROM households WHERE id = ?", args: [id] });
       for (const id of ids("users")) await sharedClient.execute({ sql: "DELETE FROM users WHERE id = ?", args: [id] });
       for (const row of written) {
         await sharedClient.execute({
@@ -355,12 +373,18 @@ describe("a migrated placeholder is claimable by register (shared DB, finance-on
       body: JSON.stringify({ email: PIA_EMAIL, name: "Pia", password: PIA_PASSWORD, inviteToken: claimToken }),
     });
     expect(registered.status).toBe(201);
-    const session = (await registered.json()) as { user: { id: string; email: string }; activeHouseholdId: string | null };
+    const session = (await registered.json()) as {
+      user: { id: string; email: string };
+      activeHouseholdId: string | null;
+    };
     expect(session.user.id).toBe(piaTargetId);
     expect(session.user.email).toBe(PIA_EMAIL);
     expect(session.activeHouseholdId).toBe(fh6TargetId);
 
-    const user = await sharedClient.execute({ sql: "SELECT email, password_hash FROM users WHERE id = ?", args: [piaTargetId] });
+    const user = await sharedClient.execute({
+      sql: "SELECT email, password_hash FROM users WHERE id = ?",
+      args: [piaTargetId],
+    });
     expect(user.rows[0]?.email).toBe(PIA_EMAIL);
     expect(user.rows[0]?.password_hash).not.toBeNull();
     const invite = await sharedClient.execute({
@@ -378,7 +402,9 @@ describe("a migrated placeholder is claimable by register (shared DB, finance-on
     expect(login.status).toBe(200);
     const cookie = (login.headers.getSetCookie().find((c) => c.startsWith("toon_session=")) ?? "").split(";")[0] ?? "";
     expect(cookie).not.toBe("");
-    const participants = await app.request(`/api/households/${fh6TargetId}/finance/participants`, { headers: { Cookie: cookie } });
+    const participants = await app.request(`/api/households/${fh6TargetId}/finance/participants`, {
+      headers: { Cookie: cookie },
+    });
     expect(participants.status).toBe(200);
     const list = (await participants.json()) as {
       items: { userId: string; memberSlot: number; displayName: string; hasAccount: boolean }[];

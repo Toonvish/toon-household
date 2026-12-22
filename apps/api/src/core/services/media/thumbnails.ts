@@ -200,15 +200,17 @@ export class Thumbnails extends Context.Service<
         // the shared work with it; every requester awaits the same `Deferred`.
         const done = yield* Deferred.make<boolean>();
         inFlight.set(thumbnailPath, done);
-        yield* slots.withPermits(1)(generate(originalPath, thumbnailPath)).pipe(
-          Effect.onExit((exit) =>
-            Effect.sync(() => inFlight.delete(thumbnailPath)).pipe(
-              Effect.andThen(Deferred.done(done, Exit.isSuccess(exit) ? exit : Exit.succeed(false))),
-              Effect.asVoid,
+        yield* slots
+          .withPermits(1)(generate(originalPath, thumbnailPath))
+          .pipe(
+            Effect.onExit((exit) =>
+              Effect.sync(() => inFlight.delete(thumbnailPath)).pipe(
+                Effect.andThen(Deferred.done(done, Exit.isSuccess(exit) ? exit : Exit.succeed(false))),
+                Effect.asVoid,
+              ),
             ),
-          ),
-          Effect.forkDetach,
-        );
+            Effect.forkDetach,
+          );
         return yield* Deferred.await(done);
       });
 

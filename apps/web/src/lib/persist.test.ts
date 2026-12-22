@@ -60,12 +60,8 @@ describe("createShouldPersistQuery — what MAY be written", () => {
 
   test("a household prefix matches the key itself and everything below it", () => {
     expect(shouldPersist(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(true);
-    expect(
-      shouldPersist(query(["toon", "household", householdId, "recipe", "recipes", { sort: "title" }])),
-    ).toBe(true);
-    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "recipes", "r1"]))).toBe(
-      true,
-    );
+    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "recipes", { sort: "title" }]))).toBe(true);
+    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "recipes", "r1"]))).toBe(true);
   });
 
   test("the household id is a wildcard segment, any household matches", () => {
@@ -74,9 +70,7 @@ describe("createShouldPersistQuery — what MAY be written", () => {
 
   test("an exact household prefix matches only the key itself", () => {
     expect(shouldPersist(query(["toon", "household", householdId, "recipe", "detail"]))).toBe(true);
-    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "detail", "r1"]))).toBe(
-      false,
-    );
+    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "detail", "r1"]))).toBe(false);
   });
 
   test("a user prefix matches ['toon', ...path, ...rest]", () => {
@@ -138,9 +132,7 @@ describe("createShouldPersistQuery — what may NOT be written", () => {
   });
 
   test("the default export is the core-only policy: only the bootstrap key", () => {
-    expect(shouldPersistQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(
-      false,
-    );
+    expect(shouldPersistQuery(query(["toon", "household", householdId, "recipe", "recipes"]))).toBe(false);
     expect(shouldPersistQuery(query(["toon", "recipe", "cards"]))).toBe(false);
   });
 
@@ -156,9 +148,7 @@ describe("createShouldPersistQuery — what may NOT be written", () => {
   });
 
   test("a successful but empty allow-listed query is not stored either", () => {
-    expect(
-      shouldPersist(query(["toon", "household", householdId, "recipe", "recipes"], { data: null })),
-    ).toBe(false);
+    expect(shouldPersist(query(["toon", "household", householdId, "recipe", "recipes"], { data: null }))).toBe(false);
   });
 });
 
@@ -179,7 +169,10 @@ function mutation(
 }
 
 describe("createShouldPersistMutation", () => {
-  const persistMutation = createShouldPersistMutation([["recipe", "shopping"], ["finance", "tx"]]);
+  const persistMutation = createShouldPersistMutation([
+    ["recipe", "shopping"],
+    ["finance", "tx"],
+  ]);
 
   test("a PAUSED mutation inside a declared namespace is queued for replay", () => {
     expect(persistMutation(mutation(["toon", "recipe", "shopping", "check"]))).toBe(true);
@@ -193,14 +186,10 @@ describe("createShouldPersistMutation", () => {
    * mutationId, but this is the first line of defence.
    */
   test("a mutation that is NOT paused is never persisted", () => {
-    expect(
-      persistMutation(mutation(["toon", "finance", "tx", "create"], { isPaused: false })),
-    ).toBe(false);
-    expect(
-      persistMutation(
-        mutation(["toon", "finance", "tx", "create"], { isPaused: false, status: "success" }),
-      ),
-    ).toBe(false);
+    expect(persistMutation(mutation(["toon", "finance", "tx", "create"], { isPaused: false }))).toBe(false);
+    expect(persistMutation(mutation(["toon", "finance", "tx", "create"], { isPaused: false, status: "success" }))).toBe(
+      false,
+    );
   });
 
   test("namespaces are matched as a whole path, not a first segment", () => {

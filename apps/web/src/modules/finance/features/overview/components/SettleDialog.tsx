@@ -129,16 +129,14 @@ export function SettleDialog({
         </div>
       ) : (
         <div className="flex flex-col gap-4 pb-2">
-          <p className="text-sm text-fg-muted">{t("finance.balance.settle.direction", { from: fromName, to: toName })}</p>
+          <p className="text-sm text-fg-muted">
+            {t("finance.balance.settle.direction", { from: fromName, to: toName })}
+          </p>
 
           {formError ? <ErrorState inline description={formError} /> : null}
 
           <div className="flex flex-col gap-2">
-            <Button
-              variant={partial ? "outline" : "primary"}
-              fullWidth
-              onClick={() => setPartial(false)}
-            >
+            <Button variant={partial ? "outline" : "primary"} fullWidth onClick={() => setPartial(false)}>
               {t("finance.balance.settle.full", { amount: formatCurrency(fullAmountCents) })}
             </Button>
             <Button variant={partial ? "primary" : "outline"} fullWidth onClick={() => setPartial(true)}>
@@ -154,11 +152,19 @@ export function SettleDialog({
               value={amountInput}
               onChange={(event) => setAmountInput(event.currentTarget.value)}
               placeholder={t("finance.transactions.form.amountPlaceholder")}
-              error={amountInput.length > 0 && amountCents === null ? t("finance.transactions.form.amountInvalid") : undefined}
+              error={
+                amountInput.length > 0 && amountCents === null
+                  ? t("finance.transactions.form.amountInvalid")
+                  : undefined
+              }
             />
           ) : null}
 
-          {overpaying ? <p className="text-sm text-warning-soft-fg">{t("finance.balance.settle.overpayHint", { name: otherName })}</p> : null}
+          {overpaying ? (
+            <p className="text-sm text-warning-soft-fg">
+              {t("finance.balance.settle.overpayHint", { name: otherName })}
+            </p>
+          ) : null}
 
           <Textarea
             label={t("finance.balance.settle.note")}

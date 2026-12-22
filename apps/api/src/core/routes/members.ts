@@ -64,11 +64,7 @@ export const membersHandlers = HttpApiBuilder.group(HouseholdsApi, "members", (h
         const body = yield* jsonBody(UpdatePlaceholderMemberRequestSchema);
         const households = yield* Households;
         const membership = yield* CurrentMembership;
-        const member = yield* households.renamePlaceholderMember(
-          membership.householdId,
-          params.userId,
-          body.name,
-        );
+        const member = yield* households.renamePlaceholderMember(membership.householdId, params.userId, body.name);
         return json({ member });
       }),
       UNINTERRUPTIBLE,

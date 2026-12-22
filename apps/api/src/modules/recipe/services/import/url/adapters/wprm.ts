@@ -68,7 +68,9 @@ function readIngredients(container: ElementNode): RecipeIngredient[] {
   const scopes: Array<{ scope: ElementNode; section?: string }> =
     groups.length > 0
       ? groups.map((group) => {
-          const name = cleanText(textOf(queryOne(group, ".wprm-recipe-ingredient-group-name, .wprm-recipe-group-name")));
+          const name = cleanText(
+            textOf(queryOne(group, ".wprm-recipe-ingredient-group-name, .wprm-recipe-group-name")),
+          );
           return name.length > 0 ? { scope: group, section: normalizeSection(name) } : { scope: group };
         })
       : [{ scope: container }];
@@ -176,12 +178,8 @@ export const wprmAdapter: SiteAdapter = {
     if (notes.length > 0) fields.notes = notes;
 
     const tags = dedupeTags([
-      ...queryAll(card, ".wprm-recipe-course, .wprm-recipe-cuisine, .wprm-recipe-keyword")
-        .map(textOf)
-        .map(cleanText),
-      ...queryAll(doc, ".post-categories a, .entry-categories a, .tags-links a")
-        .map(textOf)
-        .map(cleanText),
+      ...queryAll(card, ".wprm-recipe-course, .wprm-recipe-cuisine, .wprm-recipe-keyword").map(textOf).map(cleanText),
+      ...queryAll(doc, ".post-categories a, .entry-categories a, .tags-links a").map(textOf).map(cleanText),
     ]);
     if (tags.length > 0) fields.tags = tags;
 

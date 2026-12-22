@@ -227,9 +227,7 @@ describe("parseEnv: the booleanish rule", () => {
   test("allowPrivateImportHosts is never true in production", () => {
     expect(ok({ IMPORT_ALLOW_PRIVATE_HOSTS: "1" }).allowPrivateImportHosts).toBe(true);
     expect(ok({ IMPORT_ALLOW_PRIVATE_HOSTS: "1", NODE_ENV: "test" }).allowPrivateImportHosts).toBe(true);
-    expect(ok({ IMPORT_ALLOW_PRIVATE_HOSTS: "1", NODE_ENV: "production" }).allowPrivateImportHosts).toBe(
-      false,
-    );
+    expect(ok({ IMPORT_ALLOW_PRIVATE_HOSTS: "1", NODE_ENV: "production" }).allowPrivateImportHosts).toBe(false);
     expect(ok({ IMPORT_ALLOW_PRIVATE_HOSTS: "0" }).allowPrivateImportHosts).toBe(false);
   });
 });
@@ -377,9 +375,7 @@ describe("parseEnv: derived fields", () => {
     expect(ok({ NODE_ENV: "test", MAIL_TRANSPORT: "smtp" }).mailTransport).toBe("console");
     expect(ok({ NODE_ENV: "test", MAIL_TRANSPORT: "resend" }).mailTransport).toBe("console");
     expect(ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c" }).mailTransport).toBe("smtp");
-    expect(ok({ MAIL_TRANSPORT: "resend", MAIL_API_KEY: "k", MAIL_FROM: "a@b.c" }).mailTransport).toBe(
-      "resend",
-    );
+    expect(ok({ MAIL_TRANSPORT: "resend", MAIL_API_KEY: "k", MAIL_FROM: "a@b.c" }).mailTransport).toBe("resend");
   });
 });
 
@@ -433,7 +429,9 @@ describe("parseEnv: the failure line form", () => {
 
   test("a root issue is `  - (env): message`", () => {
     const lines = failLines({ ...BASE, DATABASE_URL: "libsql://x.turso.io" });
-    expect(lines).toEqual(["  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)"]);
+    expect(lines).toEqual([
+      "  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)",
+    ]);
   });
 
   test("a field issue stops the cross-field refinements", () => {
@@ -451,32 +449,35 @@ describe("parseEnv: the failure line form", () => {
 describe("parseEnv: the six refinements", () => {
   const PLACEHOLDER =
     "  - (env): SESSION_SECRET is still the .env.example placeholder — generate one: openssl rand -hex 32";
-  const REMOTE = "  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)";
+  const REMOTE =
+    "  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)";
   const API_KEY = "  - (env): MAIL_API_KEY is required for MAIL_TRANSPORT=resend";
   const FROM = "  - (env): MAIL_FROM is required for a real MAIL_TRANSPORT (a verified sender domain)";
-  const HOST =
-    "  - (env): MAIL_HOST is required for MAIL_TRANSPORT=smtp (your mail provider's submission host)";
+  const HOST = "  - (env): MAIL_HOST is required for MAIL_TRANSPORT=smtp (your mail provider's submission host)";
   const CREDENTIALS =
     "  - (env): MAIL_USER/MAIL_PASSWORD must not be combined with MAIL_SECURITY=none — the credentials would cross the network in cleartext (use MAIL_SECURITY=starttls or =tls)";
 
   test("1. the .env.example placeholder secret is refused in production only", () => {
     const placeholder = "change-me-to-a-32-byte-random-hex-string-0000000";
     expect(failLines({ ...BASE, NODE_ENV: "production", SESSION_SECRET: placeholder })).toEqual([PLACEHOLDER]);
-    expect(
-      failLines({ ...BASE, NODE_ENV: "production", SESSION_SECRET: "Change-Me-0123456789abcdef" }),
-    ).toEqual([PLACEHOLDER]);
+    expect(failLines({ ...BASE, NODE_ENV: "production", SESSION_SECRET: "Change-Me-0123456789abcdef" })).toEqual([
+      PLACEHOLDER,
+    ]);
     expect(ok({ NODE_ENV: "development", SESSION_SECRET: placeholder }).SESSION_SECRET).toBe(placeholder);
     expect(ok({ NODE_ENV: "test", SESSION_SECRET: placeholder }).SESSION_SECRET).toBe(placeholder);
-    expect(ok({ NODE_ENV: "production", SESSION_SECRET: "a-change-me-in-the-middle-0000" }).isProduction).toBe(
-      true,
-    );
-    expect(ok({ NODE_ENV: "production", SESSION_SECRET: "0123456789abcdef0123456789abcdef" }).isProduction).toBe(
-      true,
-    );
+    expect(ok({ NODE_ENV: "production", SESSION_SECRET: "a-change-me-in-the-middle-0000" }).isProduction).toBe(true);
+    expect(ok({ NODE_ENV: "production", SESSION_SECRET: "0123456789abcdef0123456789abcdef" }).isProduction).toBe(true);
   });
 
   test("2. a remote database is refused, with or without the old token", () => {
-    for (const url of ["libsql://x.turso.io", "LIBSQL://X.TURSO.IO", "https://x.example", "http://x.example/db", "wss://x.example", "ws://x.example"]) {
+    for (const url of [
+      "libsql://x.turso.io",
+      "LIBSQL://X.TURSO.IO",
+      "https://x.example",
+      "http://x.example/db",
+      "wss://x.example",
+      "ws://x.example",
+    ]) {
       expect(failLines({ ...BASE, DATABASE_URL: url })).toEqual([REMOTE]);
       expect(failLines({ ...BASE, DATABASE_URL: url, DATABASE_AUTH_TOKEN: "t" })).toEqual([REMOTE]);
     }
@@ -485,9 +486,7 @@ describe("parseEnv: the six refinements", () => {
 
   test("3. resend needs MAIL_API_KEY (and, as a real transport, MAIL_FROM)", () => {
     expect(failLines({ ...BASE, MAIL_TRANSPORT: "resend", MAIL_FROM: "a@b.c" })).toEqual([API_KEY]);
-    expect(failLines({ ...BASE, MAIL_TRANSPORT: "resend", MAIL_FROM: "a@b.c", MAIL_API_KEY: "" })).toEqual([
-      API_KEY,
-    ]);
+    expect(failLines({ ...BASE, MAIL_TRANSPORT: "resend", MAIL_FROM: "a@b.c", MAIL_API_KEY: "" })).toEqual([API_KEY]);
     expect(ok({ MAIL_TRANSPORT: "resend", MAIL_FROM: "a@b.c", MAIL_API_KEY: "k" }).mailTransport).toBe("resend");
   });
 
@@ -510,12 +509,14 @@ describe("parseEnv: the six refinements", () => {
     expect(ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_SECURITY: "none" }).mailSecurity).toBe(
       "none",
     );
-    expect(ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_SECURITY: "none", MAIL_USER: "" }).mailSecurity).toBe(
-      "none",
-    );
-    expect(ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_SECURITY: "tls", MAIL_USER: "u" }).MAIL_USER).toBe(
-      "u",
-    );
+    expect(
+      ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_SECURITY: "none", MAIL_USER: "" })
+        .mailSecurity,
+    ).toBe("none");
+    expect(
+      ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_SECURITY: "tls", MAIL_USER: "u" })
+        .MAIL_USER,
+    ).toBe("u");
     expect(ok({ MAIL_TRANSPORT: "smtp", MAIL_HOST: "h", MAIL_FROM: "a@b.c", MAIL_USER: "u" }).MAIL_USER).toBe("u");
     // the rule is about smtp: a forced-console env (test) never trips it
     expect(ok({ NODE_ENV: "test", MAIL_TRANSPORT: "smtp", MAIL_SECURITY: "none", MAIL_USER: "u" }).mailTransport).toBe(

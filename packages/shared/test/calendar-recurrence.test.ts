@@ -43,7 +43,8 @@ function naive(s: CalendarSeries, to: string): Array<{ date: string; ordinal: nu
   const out: Array<{ date: string; ordinal: number }> = [];
   const [sy, sm, sd] = s.startDate.split("-").map(Number) as [number, number, number];
   const startWeekday = calendarWeekday(s.startDate);
-  const listed = s.repeat.weekdays.length > 0 ? s.repeat.weekdays.map((w) => CALENDAR_WEEKDAYS.indexOf(w)) : [startWeekday];
+  const listed =
+    s.repeat.weekdays.length > 0 ? s.repeat.weekdays.map((w) => CALENDAR_WEEKDAYS.indexOf(w)) : [startWeekday];
   const mondayOfStart = calendarDayNumber(s.startDate) - startWeekday;
   const last = s.repeat.until !== null && s.repeat.until < to ? s.repeat.until : to;
   for (let day = calendarDayNumber(s.startDate); day <= calendarDayNumber(last); day += 1) {
@@ -128,7 +129,13 @@ describe("weekly", () => {
   test("interval 2 counts ISO weeks from the start's week", () => {
     // Sunday 2027-01-10 is in the week of Monday 2027-01-04; selected weeks: 04, 18, 01 Feb.
     const s = series("2027-01-10", "weekly", { interval: 2, weekdays: ["MO", "SU"] });
-    expect(dates(s, "2027-01-01", "2027-02-07")).toEqual(["2027-01-10", "2027-01-18", "2027-01-24", "2027-02-01", "2027-02-07"]);
+    expect(dates(s, "2027-01-01", "2027-02-07")).toEqual([
+      "2027-01-10",
+      "2027-01-18",
+      "2027-01-24",
+      "2027-02-01",
+      "2027-02-07",
+    ]);
   });
 
   test("weekday order in the input does not matter", () => {
@@ -179,27 +186,28 @@ describe("yearly", () => {
   });
 
   test("2100 is no leap year", () => {
-    expect(dates(series("2096-02-29", "yearly", { interval: 4 }), "2096-01-01", "2105-12-31")).toEqual(["2096-02-29", "2104-02-29"]);
+    expect(dates(series("2096-02-29", "yearly", { interval: 4 }), "2096-01-01", "2105-12-31")).toEqual([
+      "2096-02-29",
+      "2104-02-29",
+    ]);
   });
 });
 
 describe("until (inclusive, bounds the start date)", () => {
   test("on an occurrence", () => {
-    expect(dates(series("2027-01-01", "daily", { interval: 2, until: "2027-01-07" }), "2027-01-01", "2027-01-31")).toEqual([
-      "2027-01-01",
-      "2027-01-03",
-      "2027-01-05",
-      "2027-01-07",
-    ]);
+    expect(
+      dates(series("2027-01-01", "daily", { interval: 2, until: "2027-01-07" }), "2027-01-01", "2027-01-31"),
+    ).toEqual(["2027-01-01", "2027-01-03", "2027-01-05", "2027-01-07"]);
   });
 
   test("off an occurrence", () => {
-    expect(dates(series("2027-01-01", "daily", { interval: 2, until: "2027-01-06" }), "2027-01-01", "2027-01-31")).toEqual([
-      "2027-01-01",
-      "2027-01-03",
-      "2027-01-05",
+    expect(
+      dates(series("2027-01-01", "daily", { interval: 2, until: "2027-01-06" }), "2027-01-01", "2027-01-31"),
+    ).toEqual(["2027-01-01", "2027-01-03", "2027-01-05"]);
+    expect(dates(series("2027-01-31", "monthly", { until: "2027-04-30" }), "2027-01-01", "2027-12-31")).toEqual([
+      "2027-01-31",
+      "2027-03-31",
     ]);
-    expect(dates(series("2027-01-31", "monthly", { until: "2027-04-30" }), "2027-01-01", "2027-12-31")).toEqual(["2027-01-31", "2027-03-31"]);
   });
 
   test("a multi-day occurrence starting on until still runs past it", () => {
@@ -253,7 +261,10 @@ describe("ordinals against the naive enumerator (seeded property loop)", () => {
     ];
     for (const s of cases) {
       const oracle = naive(s, "2027-12-31").filter((o) => o.date >= "2027-11-01");
-      const got = expandOccurrences(s, "2027-11-01", "2027-12-31").occurrences.map((o) => ({ date: o.date, ordinal: o.ordinal }));
+      const got = expandOccurrences(s, "2027-11-01", "2027-12-31").occurrences.map((o) => ({
+        date: o.date,
+        ordinal: o.ordinal,
+      }));
       expect(got).toEqual(oracle);
       expect(got.length).toBeGreaterThan(0);
     }
@@ -335,9 +346,8 @@ describe("nextOccurrences", () => {
   });
 
   test("stops at until", () => {
-    expect(nextOccurrences(series("2027-01-01", "daily", { until: "2027-01-02" }), "2026-12-01", 5).map((o) => o.date)).toEqual([
-      "2027-01-01",
-      "2027-01-02",
-    ]);
+    expect(
+      nextOccurrences(series("2027-01-01", "daily", { until: "2027-01-02" }), "2026-12-01", 5).map((o) => o.date),
+    ).toEqual(["2027-01-01", "2027-01-02"]);
   });
 });

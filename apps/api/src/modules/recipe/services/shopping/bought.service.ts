@@ -16,11 +16,7 @@
  * helpers over `Database` that `items.service.ts` provides inside `checkShoppingItem`: no service depends on a
  * service of its own cycle (P2).
  */
-import {
-  nameKey,
-  type ShoppingBoughtListResponse,
-  type ShoppingListDetailResponse,
-} from "@toon/shared";
+import { nameKey, type ShoppingBoughtListResponse, type ShoppingListDetailResponse } from "@toon/shared";
 import { and, count, desc, eq, lt, sql } from "drizzle-orm";
 import { Clock, Context, Effect, Layer } from "effect";
 import { Database } from "../../../../db/database.ts";
@@ -186,12 +182,7 @@ export class ShoppingBought extends Context.Service<
               db
                 .update(shoppingListCatalog)
                 .set({ useCount: sql`max(${shoppingListCatalog.useCount} - 1, 0)` })
-                .where(
-                  and(
-                    eq(shoppingListCatalog.listId, listId),
-                    eq(shoppingListCatalog.nameKey, nameKey(row.name)),
-                  ),
-                ),
+                .where(and(eq(shoppingListCatalog.listId, listId), eq(shoppingListCatalog.nameKey, nameKey(row.name)))),
             );
             const now = yield* Clock.currentTimeMillis;
             yield* database.use((db) =>

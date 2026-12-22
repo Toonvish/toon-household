@@ -57,7 +57,11 @@ export function wasteUnparseable(check: WasteCheck, extra: WasteUnparseableExtra
 
 /** `400 calendar_waste_source_refused`: the URL is not https or its host is not the provider's (also a redirect hop). */
 export function wasteSourceRefused(): ApiFailure {
-  return new ApiFailure({ status: 400, code: "calendar_waste_source_refused", text: "server.calendar.wasteSourceRefused" });
+  return new ApiFailure({
+    status: 400,
+    code: "calendar_waste_source_refused",
+    text: "server.calendar.wasteSourceRefused",
+  });
 }
 
 /** `502 calendar_waste_fetch_failed` with `details: [{ reason }]`. */

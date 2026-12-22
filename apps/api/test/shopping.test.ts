@@ -41,9 +41,7 @@ async function createUser(name: string): Promise<TestUser> {
     emailVerified: true,
   });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, name, cookie: `toon_session=${sessionId}` };
 }
 
@@ -120,9 +118,7 @@ async function setup(): Promise<Fixture> {
   });
   expect(created.status).toBe(201);
   const householdId = (await body<{ household: { id: string } }>(created)).household.id;
-  await db
-    .insert(householdMembers)
-    .values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
+  await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
 
   const list = await call(`/api/households/${householdId}/recipe/shopping-lists`, {
     method: "POST",
@@ -227,10 +223,11 @@ describe("shopping lists CRUD", () => {
 
   test("renaming to its own name is allowed", async () => {
     const fixture = await setup();
-    const response = await call(
-      `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}`,
-      { method: "PATCH", cookie: fixture.owner.cookie, body: { name: "Rewe" } },
-    );
+    const response = await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}`, {
+      method: "PATCH",
+      cookie: fixture.owner.cookie,
+      body: { name: "Rewe" },
+    });
     expect(response.status).toBe(200);
   });
 
@@ -262,18 +259,15 @@ describe("shopping lists CRUD", () => {
       cookie: fixture.owner.cookie,
     });
 
+    expect(await db.select().from(shoppingListItems).where(eq(shoppingListItems.listId, fixture.listId))).toHaveLength(
+      0,
+    );
     expect(
-      await db.select().from(shoppingListItems).where(eq(shoppingListItems.listId, fixture.listId)),
+      await db.select().from(shoppingListCatalog).where(eq(shoppingListCatalog.listId, fixture.listId)),
     ).toHaveLength(0);
-    expect(
-      await db
-        .select()
-        .from(shoppingListCatalog)
-        .where(eq(shoppingListCatalog.listId, fixture.listId)),
-    ).toHaveLength(0);
-    expect(
-      await db.select().from(shoppingMutations).where(eq(shoppingMutations.listId, fixture.listId)),
-    ).toHaveLength(0);
+    expect(await db.select().from(shoppingMutations).where(eq(shoppingMutations.listId, fixture.listId))).toHaveLength(
+      0,
+    );
   });
 });
 
@@ -302,7 +296,9 @@ describe("the primary shopping list", () => {
     const setDrogerie = await call(`${base}/${drogerie.id}/primary`, { method: "PUT", cookie: fixture.member.cookie });
     expect(setDrogerie.status).toBe(200);
     // Setting it again is a no-op, not a conflict.
-    expect((await call(`${base}/${drogerie.id}/primary`, { method: "PUT", cookie: fixture.owner.cookie })).status).toBe(200);
+    expect((await call(`${base}/${drogerie.id}/primary`, { method: "PUT", cookie: fixture.owner.cookie })).status).toBe(
+      200,
+    );
 
     const listed = await body<{ items: ListPayload[] }>(await call(base, { cookie: fixture.owner.cookie }));
     expect(listed.items.map((list) => [list.name, list.isPrimary])).toEqual([
@@ -315,7 +311,9 @@ describe("the primary shopping list", () => {
     const fixture = await setup();
     const url = `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}`;
     await call(`${url}/primary`, { method: "PUT", cookie: fixture.owner.cookie });
-    expect((await body<{ list: ListPayload }>(await call(url, { cookie: fixture.owner.cookie }))).list.isPrimary).toBe(true);
+    expect((await body<{ list: ListPayload }>(await call(url, { cookie: fixture.owner.cookie }))).list.isPrimary).toBe(
+      true,
+    );
 
     for (let round = 0; round < 2; round += 1) {
       const cleared = await call(`${url}/primary`, { method: "DELETE", cookie: fixture.owner.cookie });
@@ -358,20 +356,18 @@ describe("shopping list access control", () => {
 
   test("a non-member gets 403, never the contents", async () => {
     const fixture = await setup();
-    const response = await call(
-      `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}`,
-      { cookie: fixture.outsider.cookie },
-    );
+    const response = await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}`, {
+      cookie: fixture.outsider.cookie,
+    });
     expect(response.status).toBe(403);
   });
 
   test("a list of another household is 404, not readable through its id", async () => {
     const first = await setup();
     const second = await setup();
-    const response = await call(
-      `/api/households/${second.householdId}/recipe/shopping-lists/${first.listId}`,
-      { cookie: second.owner.cookie },
-    );
+    const response = await call(`/api/households/${second.householdId}/recipe/shopping-lists/${first.listId}`, {
+      cookie: second.owner.cookie,
+    });
     expect(response.status).toBe(404);
   });
 
@@ -391,10 +387,7 @@ describe("shopping list access control", () => {
 describe("adding and merging items", () => {
   test("adds lines in order and reports an item count", async () => {
     const fixture = await setup();
-    const detail = await addItems(fixture, [
-      { name: "Milch", quantity: 1, unit: "l" },
-      { name: "Klopapier" },
-    ]);
+    const detail = await addItems(fixture, [{ name: "Milch", quantity: 1, unit: "l" }, { name: "Klopapier" }]);
     expect(detail.items.map((item) => item.name)).toEqual(["Milch", "Klopapier"]);
     expect(detail.items.map((item) => item.position)).toEqual([0, 1]);
     expect(detail.list.itemCount).toBe(2);
@@ -539,12 +532,7 @@ describe("editing items", () => {
     const [entry] = await db
       .select()
       .from(shoppingListCatalog)
-      .where(
-        and(
-          eq(shoppingListCatalog.listId, fixture.listId),
-          eq(shoppingListCatalog.nameKey, "milch"),
-        ),
-      );
+      .where(and(eq(shoppingListCatalog.listId, fixture.listId), eq(shoppingListCatalog.nameKey, "milch")));
     expect(entry?.useCount).toBe(0);
   });
 
@@ -575,10 +563,7 @@ describe("editing items", () => {
 describe("checking off items", () => {
   test("removes the item from the list and offers it as a suggestion", async () => {
     const fixture = await setup();
-    const added = await addItems(fixture, [
-      { name: "Milch", quantity: 1, unit: "l" },
-      { name: "Brot" },
-    ]);
+    const added = await addItems(fixture, [{ name: "Milch", quantity: 1, unit: "l" }, { name: "Brot" }]);
     const milch = findItem(added, "Milch")!;
     // While Milch is ON the list it must not be suggested.
     expect(added.catalog.map((entry) => entry.name)).not.toContain("Milch");
@@ -676,9 +661,7 @@ describe("checking off items", () => {
     const added = await addItems(fixture, [{ name: "Milch" }]);
     const url = `${itemsUrl(fixture)}/${added.items[0]!.id}/check`;
 
-    expect((await call(url, { method: "POST", cookie: fixture.owner.cookie, body: {} })).status).toBe(
-      200,
-    );
+    expect((await call(url, { method: "POST", cookie: fixture.owner.cookie, body: {} })).status).toBe(200);
     const replay = await call(url, { method: "POST", cookie: fixture.owner.cookie, body: {} });
     expect(replay.status).toBe(200);
     const detail = await body<DetailPayload>(replay);
@@ -719,9 +702,7 @@ describe("adding a recipe to a list", () => {
 
   test("without `servings` the recipe's own amounts land unchanged", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Suppe", 4, [
-      { name: "Möhren", quantity: 300, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Suppe", 4, [{ name: "Möhren", quantity: 300, unit: "g" }]);
     const detail = await body<DetailPayload>(
       await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}/recipes`, {
         method: "POST",
@@ -734,9 +715,7 @@ describe("adding a recipe to a list", () => {
 
   test("a recipe without a portion count is added unscaled rather than refused", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Ohne Portionen", null, [
-      { name: "Reis", quantity: 100, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Ohne Portionen", null, [{ name: "Reis", quantity: 100, unit: "g" }]);
     const response = await call(
       `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}/recipes`,
       { method: "POST", cookie: fixture.owner.cookie, body: { recipeId, servings: 8 } },
@@ -778,9 +757,7 @@ describe("adding a recipe to a list", () => {
 
   test("an id that is not part of the recipe is ignored, not an error", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Reisgericht", 2, [
-      { name: "Reis", quantity: 100, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Reisgericht", 2, [{ name: "Reis", quantity: 100, unit: "g" }]);
     const response = await call(
       `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}/recipes`,
       {
@@ -836,9 +813,7 @@ describe("adding a recipe to a list", () => {
 
   test("a deleted recipe keeps its provenance id but resolves to no source", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Wegwerf", 1, [
-      { name: "Linsen", quantity: 200, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Wegwerf", 1, [{ name: "Linsen", quantity: 200, unit: "g" }]);
     await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}/recipes`, {
       method: "POST",
       cookie: fixture.owner.cookie,
@@ -894,9 +869,7 @@ describe("mutationId (offline replay safety)", () => {
 
   test("replaying a recipe add applies it exactly once", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Brot", 1, [
-      { name: "Mehl", quantity: 500, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Brot", 1, [{ name: "Mehl", quantity: 500, unit: "g" }]);
     const mutationId = crypto.randomUUID();
     const url = `/api/households/${fixture.householdId}/recipe/shopping-lists/${fixture.listId}/recipes`;
     const payload = { recipeId, mutationId };
@@ -940,10 +913,11 @@ describe("mutationId (offline replay safety)", () => {
     // A DIFFERENT list must still accept work, even under the same id: the ids are
     // per-device-per-mutation, and the primary key is global, so this documents that
     // a collision across lists is treated as already-applied.
-    const response = await call(
-      `/api/households/${fixture.householdId}/recipe/shopping-lists/${otherListId}/items`,
-      { method: "POST", cookie: fixture.owner.cookie, body: { items, mutationId } },
-    );
+    const response = await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/${otherListId}/items`, {
+      method: "POST",
+      cookie: fixture.owner.cookie,
+      body: { items, mutationId },
+    });
     expect(response.status).toBe(200);
     expect((await body<DetailPayload>(response)).items).toHaveLength(0);
   });

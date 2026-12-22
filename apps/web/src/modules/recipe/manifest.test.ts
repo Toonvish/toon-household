@@ -136,7 +136,15 @@ describe("recipeModule — route tree", () => {
 
   test("/recipe and /recipe/search keep the same filter params (R gotcha)", () => {
     const children = childrenOf(recipeModule.route);
-    const search = { q: "suppe", tags: "a,b", collectionId: "c1", maxMinutes: "30", difficulty: "einfach", sort: "title", x: "drop" };
+    const search = {
+      q: "suppe",
+      tags: "a,b",
+      collectionId: "c1",
+      maxMinutes: "30",
+      difficulty: "einfach",
+      sort: "title",
+      x: "drop",
+    };
     const byPath = (path: string) =>
       children.find((child) => (child.options as { path?: string }).path === path)?.options as {
         validateSearch: (raw: Record<string, unknown>) => Record<string, unknown>;

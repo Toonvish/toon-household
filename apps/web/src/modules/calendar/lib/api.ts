@@ -84,7 +84,10 @@ export const CalendarApi = {
   ) =>
     getJson(
       CalendarOccurrenceListResponseSchema,
-      calendarPath(householdId, `occurrences${queryString({ from, to, memberId: filters.memberId, kind: filters.kind })}`),
+      calendarPath(
+        householdId,
+        `occurrences${queryString({ from, to, memberId: filters.memberId, kind: filters.kind })}`,
+      ),
       options,
     ),
 
@@ -141,7 +144,8 @@ export const CalendarApi = {
     resourceId: string,
     body: UpdateCalendarResourceRequest,
     options?: RequestOptions,
-  ) => sendJson("PATCH", CalendarResourceSchema, calendarPath(householdId, "resources", seg(resourceId)), body, options),
+  ) =>
+    sendJson("PATCH", CalendarResourceSchema, calendarPath(householdId, "resources", seg(resourceId)), body, options),
 
   deleteResource: (householdId: string, resourceId: string, options?: RequestOptions) =>
     sendVoid("DELETE", calendarPath(householdId, "resources", seg(resourceId)), undefined, options),
@@ -158,7 +162,9 @@ export const CalendarApi = {
     sendJson("POST", CalendarWastePreviewSchema, calendarPath(householdId, "waste", "preview"), body, options),
 
   previewWasteFromFile: (householdId: string, file: File, tour: number, options?: RequestOptions) =>
-    sendForm(CalendarWastePreviewSchema, calendarPath(householdId, "waste", "preview"), file, options, { tour: String(tour) }),
+    sendForm(CalendarWastePreviewSchema, calendarPath(householdId, "waste", "preview"), file, options, {
+      tour: String(tour),
+    }),
 
   importWasteFromUrl: (householdId: string, body: CalendarWasteSourceRequest, options?: RequestOptions) =>
     sendJson("POST", CalendarWasteImportResponseSchema, calendarPath(householdId, "waste", "import"), body, options),

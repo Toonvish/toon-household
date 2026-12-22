@@ -15,12 +15,7 @@ import { useT } from "@/lib/i18n";
 import type { FieldErrors } from "@/lib/validation";
 import { moveItem, moveTargetIndex, patchRow, removeRow } from "../lib/hooks";
 import { joinableSectionAbove, sectionNames } from "../lib/format";
-import {
-  emptyIngredientRow,
-  ingredientToRow,
-  rowsFromPastedIngredients,
-  type IngredientRow,
-} from "../lib/formState";
+import { emptyIngredientRow, ingredientToRow, rowsFromPastedIngredients, type IngredientRow } from "../lib/formState";
 
 export interface IngredientsEditorProps {
   rows: IngredientRow[];
@@ -30,12 +25,7 @@ export interface IngredientsEditorProps {
   disabled?: boolean;
 }
 
-export function IngredientsEditor({
-  rows,
-  onChange,
-  errors = {},
-  disabled = false,
-}: IngredientsEditorProps) {
+export function IngredientsEditor({ rows, onChange, errors = {}, disabled = false }: IngredientsEditorProps) {
   const t = useT();
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
@@ -130,10 +120,7 @@ export function IngredientsEditor({
           const isFirstOfSection = index === 0 || rows[index - 1]?.section !== row.section;
           const sectionAbove = joinableSectionAbove(rows, index);
           return (
-            <li
-              key={row.key}
-              className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3"
-            >
+            <li key={row.key} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
               {isFirstOfSection || row.section.length > 0 ? (
                 <Input
                   label={t("recipe.recipes.ingredientsEditor.section.label")}

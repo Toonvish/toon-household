@@ -254,8 +254,7 @@ function resolves(path: string): boolean {
   return H_PATHS.some((pattern) => {
     const parts = segments(pattern);
     return (
-      parts.length === concrete.length &&
-      parts.every((part, index) => part.startsWith("$") || part === concrete[index])
+      parts.length === concrete.length && parts.every((part, index) => part.startsWith("$") || part === concrete[index])
     );
   });
 }
@@ -363,7 +362,10 @@ describe("(c) no source route falls through to a dead end", () => {
   test("the samples cover every old path of Table R", () => {
     for (const row of TABLE_R) {
       const covered = SOURCE_SAMPLES[row.host].some((url) => rowFor(row.host, url, TABLE_R)?.row === row);
-      expect({ row: `${row.host} ${row.matcher}`, covered }).toEqual({ row: `${row.host} ${row.matcher}`, covered: true });
+      expect({ row: `${row.host} ${row.matcher}`, covered }).toEqual({
+        row: `${row.host} ${row.matcher}`,
+        covered: true,
+      });
     }
   });
 });

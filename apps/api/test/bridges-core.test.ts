@@ -24,7 +24,12 @@ import { type RateLimitRule, checkIn, resetRateLimits } from "../src/core/servic
 import { Sessions } from "../src/core/services/auth/sessions.ts";
 import { Users } from "../src/core/services/auth/users.ts";
 import { type MailMessage, MailerService, setMailer } from "../src/core/services/mail/index.ts";
-import { type Database as DrizzleDatabase, client as sharedClient, createDatabase, db as sharedDb } from "../src/db/client.ts";
+import {
+  type Database as DrizzleDatabase,
+  client as sharedClient,
+  createDatabase,
+  db as sharedDb,
+} from "../src/db/client.ts";
 import { Database } from "../src/db/database.ts";
 import { migrateDatabase } from "../src/db/migrate.ts";
 import { householdMembers, households, users } from "../src/db/schema.ts";
@@ -170,13 +175,19 @@ describe("the core test doors match the Effect forms they wrap", () => {
         new ApiFailure({ status: 418, code: "teapot", text: "server.error.badRequest", details: { a: 1 } }),
       ],
       [ApiError.badRequest(), new BadRequest()],
-      [ApiError.badRequest("server.error.validationFailed", [1]), new BadRequest({ text: "server.error.validationFailed", details: [1] })],
+      [
+        ApiError.badRequest("server.error.validationFailed", [1]),
+        new BadRequest({ text: "server.error.validationFailed", details: [1] }),
+      ],
       [ApiError.unauthorized(), new Unauthorized()],
       [ApiError.invalidCredentials(), new InvalidCredentials()],
       [ApiError.forbidden(), new Forbidden()],
       [ApiError.notFound(), new NotFound()],
       [ApiError.conflict(), new Conflict()],
-      [ApiError.conflict("email_taken", "server.error.conflict"), new Conflict({ code: "email_taken", text: "server.error.conflict" })],
+      [
+        ApiError.conflict("email_taken", "server.error.conflict"),
+        new Conflict({ code: "email_taken", text: "server.error.conflict" }),
+      ],
       [ApiError.payloadTooLarge(), new PayloadTooLarge()],
       [ApiError.unsupportedMediaType(), new UnsupportedMediaType()],
       [ApiError.validationFailed([{ path: "x" }]), new ValidationFailed({ details: [{ path: "x" }] })],
@@ -233,7 +244,9 @@ describe("the core test doors match the Effect forms they wrap", () => {
     const householdId = crypto.randomUUID();
     createdHouseholdIds.push(householdId);
     await sharedDb.insert(households).values({ id: householdId, name: "Bridges", createdBy: ownerId });
-    await sharedDb.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: ownerId, role: "owner" });
+    await sharedDb
+      .insert(householdMembers)
+      .values({ id: crypto.randomUUID(), householdId, userId: ownerId, role: "owner" });
     const forDoor = await createPlaceholder(householdId, "Platz Eins");
     const forEffect = await createPlaceholder(householdId, "Platz Zwei");
     const input = (tag: string) => ({
@@ -260,10 +273,7 @@ describe("the core test doors match the Effect forms they wrap", () => {
     expect((doorAgain as ApiError).code).toBe("member_has_account");
     expect((doorAgain as ApiError).status).toBe((effectAgain as ApiError).status);
 
-    const rows = await sharedDb
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(eq(users.id, forDoor));
+    const rows = await sharedDb.select({ id: users.id, email: users.email }).from(users).where(eq(users.id, forDoor));
     expect(rows[0]?.email).toBe(input("door").email);
     const effectRows = await sharedDb.select({ email: users.email }).from(users).where(eq(users.id, forEffect));
     expect(effectRows[0]?.email).toBe(input("effect").email);

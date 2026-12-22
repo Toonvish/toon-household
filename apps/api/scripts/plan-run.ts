@@ -42,11 +42,16 @@ export const planRun = Effect.fn("plan-run")(function* (targetId: string | undef
           .from(households)
           .innerJoin(householdModules, financeEnabled)
           .where(eq(households.id, targetId))
-      : db.select({ id: households.id, name: households.name }).from(households).innerJoin(householdModules, financeEnabled),
+      : db
+          .select({ id: households.id, name: households.name })
+          .from(households)
+          .innerJoin(householdModules, financeEnabled),
   );
 
   if (rows.length === 0) {
-    yield* Console.error(targetId ? `[plan-run] no household ${targetId} with finance enabled` : "[plan-run] no households to run");
+    yield* Console.error(
+      targetId ? `[plan-run] no household ${targetId} with finance enabled` : "[plan-run] no households to run",
+    );
     return targetId ? 1 : 0;
   }
 

@@ -19,19 +19,12 @@ export type { ServerKey };
  * caller MUST fall back to the wire's own `message`, never to the raw key
  * (§2). This is the ONLY sanctioned way to translate an untyped `string`.
  */
-export function resolveWireKey(
-  locale: Locale,
-  key: string,
-  values?: MessageValues,
-): string | undefined {
+export function resolveWireKey(locale: Locale, key: string, values?: MessageValues): string | undefined {
   return resolveCatalogKey(SERVER_CATALOGS[locale] ?? SERVER_CATALOGS[DEFAULT_LOCALE], locale, key, values);
 }
 
 /** Renders a `ServerKey` (or `{ key, values }`) in `locale` — used by `ApiError.toBody()`. */
-export function serverText(
-  locale: Locale,
-  text: ServerKey | { key: ServerKey; values: MessageValues },
-): string {
+export function serverText(locale: Locale, text: ServerKey | { key: ServerKey; values: MessageValues }): string {
   const key = typeof text === "string" ? text : text.key;
   const values = typeof text === "string" ? undefined : text.values;
   return resolveWireKey(locale, key, values) ?? key;

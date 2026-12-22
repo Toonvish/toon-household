@@ -75,9 +75,7 @@ export function useMarkCardUsed(): (cardId: string) => void {
       current === undefined
         ? current
         : {
-            items: current.items.map((card) =>
-              card.id === cardId ? { ...card, lastUsedAt: shownAt } : card,
-            ),
+            items: current.items.map((card) => (card.id === cardId ? { ...card, lastUsedAt: shownAt } : card)),
           },
     );
     void markCardUsed(cardId).catch(() => undefined);

@@ -121,10 +121,7 @@ export function uploadSignature(filename: string, expiresAt: number): string {
  * this is safe to wrap around any `imageUrl`-shaped column. Idempotent: an already
  * signed value is re-signed for the current window rather than double-signed.
  */
-export function signUploadUrl<T extends string | null | undefined>(
-  value: T,
-  now: number = Date.now(),
-): T {
+export function signUploadUrl<T extends string | null | undefined>(value: T, now: number = Date.now()): T {
   if (typeof value !== "string") return value;
   const ref = parseUploadRef(value);
   if (!ref) return value;

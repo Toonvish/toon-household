@@ -22,7 +22,13 @@ export const CalendarOccurrenceQuerySchema = Schema.Struct({
   to: CalendarDateSchema,
   memberId: Schema.optional(IdSchema),
   kind: Schema.optional(CalendarEntryKindSchema),
-}).check(keyed((query: { readonly from: string; readonly to: string }) => query.to >= query.from, "server.calendar.rangeOrder", { path: ["to"] }));
+}).check(
+  keyed(
+    (query: { readonly from: string; readonly to: string }) => query.to >= query.from,
+    "server.calendar.rangeOrder",
+    { path: ["to"] },
+  ),
+);
 export type CalendarOccurrenceQuery = Types.DeepMutable<typeof CalendarOccurrenceQuerySchema.Type>;
 
 export const CalendarOccurrenceSchema = Schema.Struct({
@@ -62,4 +68,6 @@ export type CalendarOccurrenceListResponse = Types.DeepMutable<typeof CalendarOc
 export const SetCalendarOccurrenceStatusRequestSchema = Schema.Struct({
   status: Schema.NullOr(Enum(["done", "skipped"])),
 });
-export type SetCalendarOccurrenceStatusRequest = Types.DeepMutable<typeof SetCalendarOccurrenceStatusRequestSchema.Type>;
+export type SetCalendarOccurrenceStatusRequest = Types.DeepMutable<
+  typeof SetCalendarOccurrenceStatusRequestSchema.Type
+>;

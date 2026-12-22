@@ -16,12 +16,7 @@ import {
   trim,
 } from "../../../core/schemas/checks.ts";
 import { HttpUrlSchema, IdSchema, IsoDateSchema, listResponse } from "../../../core/schemas/common.ts";
-import {
-  DifficultySchema,
-  RecipeDetailSchema,
-  RecipeIngredientSchema,
-  RecipeStepSchema,
-} from "./recipe.ts";
+import { DifficultySchema, RecipeDetailSchema, RecipeIngredientSchema, RecipeStepSchema } from "./recipe.ts";
 
 /** 0..1 confidence per field. Absent = "no opinion". */
 export const ConfidenceSchema = Num.check(min(0), max(1));

@@ -64,7 +64,10 @@ describe("the optimistic toggle", () => {
   test("withStatus: skipped and reset clear doneBy", () => {
     const done = withStatus(occurrence("2026-11-12"), "done", "me");
     expect([done.status, done.doneBy]).toEqual(["done", "me"]);
-    expect([withStatus(done, "skipped", "me").status, withStatus(done, "skipped", "me").doneBy]).toEqual(["skipped", null]);
+    expect([withStatus(done, "skipped", "me").status, withStatus(done, "skipped", "me").doneBy]).toEqual([
+      "skipped",
+      null,
+    ]);
     expect([withStatus(done, null, "me").status, withStatus(done, null, "me").doneBy]).toEqual(["open", null]);
   });
 });

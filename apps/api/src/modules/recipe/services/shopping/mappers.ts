@@ -62,10 +62,7 @@ export function toShoppingList(
  * link to. That is why the column is not a FK — a deleted recipe must not take the
  * shopping item with it.
  */
-export function toShoppingItem(
-  row: ShoppingListItemRow,
-  titles: ReadonlyMap<string, string>,
-): ShoppingItem {
+export function toShoppingItem(row: ShoppingListItemRow, titles: ReadonlyMap<string, string>): ShoppingItem {
   const sourceRecipeIds = Array.isArray(row.sourceRecipeIds) ? row.sourceRecipeIds : [];
   const sources: ShoppingItemSource[] = [];
   for (const id of sourceRecipeIds) {
@@ -105,10 +102,7 @@ export function toShoppingCatalogEntry(row: ShoppingListCatalogRow): ShoppingCat
  * account (the row itself outlives the membership), and the client renders the
  * catalog's `shopping.bought.unknownBuyer` ("Unbekannt"/"Unknown") for that case.
  */
-export function toShoppingBoughtItem(
-  row: ShoppingBoughtItemRow,
-  boughtByName: string | null,
-): ShoppingBoughtItem {
+export function toShoppingBoughtItem(row: ShoppingBoughtItemRow, boughtByName: string | null): ShoppingBoughtItem {
   return {
     id: row.id,
     listId: row.listId,

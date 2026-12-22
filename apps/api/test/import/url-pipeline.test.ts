@@ -78,18 +78,14 @@ describe("importFromUrl", () => {
     const scripted = createScriptedFetch({
       [url]: { body: "<html><body><h1>Impressum</h1><p>Angaben gemäß § 5 TMG.</p></body></html>" },
     });
-    const error = await expectApiError(
-      importFromUrl(url, scripted.fetch, { downloadImage: false }),
-    );
+    const error = await expectApiError(importFromUrl(url, scripted.fetch, { downloadImage: false }));
     expect(error.status).toBe(422);
     expect(error.code).toBe("parse_failed");
   });
 
   test("400 fetch_failed for a private target, without issuing a request", async () => {
     const scripted = createScriptedFetch({});
-    const error = await expectApiError(
-      importFromUrl("http://10.0.0.5/recipe", scripted.fetch),
-    );
+    const error = await expectApiError(importFromUrl("http://10.0.0.5/recipe", scripted.fetch));
     expect(error.status).toBe(400);
     expect(error.code).toBe("fetch_failed");
     expect(scripted.requests).toEqual([]);

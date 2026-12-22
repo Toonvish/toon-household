@@ -20,13 +20,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import {
-  formatQuantity,
-  parseDuration,
-  parseNumberToken,
-  type Difficulty,
-  type ParsedRecipe,
-} from "@toon/shared";
+import { formatQuantity, parseDuration, parseNumberToken, type Difficulty, type ParsedRecipe } from "@toon/shared";
 import { formatMinutes } from "@/modules/recipe/lib/format";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { Button, Input, Label, Select, Textarea, readChangeValue } from "../lib/shell";
@@ -159,9 +153,7 @@ function RowAction({
       aria-label={label}
       className={clsx(
         "rounded-md p-1.5 transition disabled:cursor-not-allowed disabled:opacity-30",
-        danger
-          ? "text-danger hover:bg-danger-soft"
-          : "text-fg-muted hover:bg-surface-2 hover:text-fg",
+        danger ? "text-danger hover:bg-danger-soft" : "text-fg-muted hover:bg-surface-2 hover:text-fg",
       )}
     >
       {children}
@@ -334,9 +326,9 @@ function BasicsSection({
                   servings:
                     amount === undefined || amount <= 0
                       ? undefined
-                      // Same key `formState.ts` and `draftEdit.ts` already write into
-                      // data for a missing servings unit — one decision, one place.
-                      : { amount, unit: value.servings?.unit ?? t("common.servings.defaultUnit") },
+                      : // Same key `formState.ts` and `draftEdit.ts` already write into
+                        // data for a missing servings unit — one decision, one place.
+                        { amount, unit: value.servings?.unit ?? t("common.servings.defaultUnit") },
                 })
               }
             />
@@ -509,7 +501,9 @@ function IngredientsSection({
     <SectionCard
       title={t("recipe.import.editor.ingredients.title", { count: value.ingredients.length })}
       badge={
-        flagged > 0 ? <ConfidenceBadge level="low" label={t("recipe.import.editor.flagged", { count: flagged })} /> : null
+        flagged > 0 ? (
+          <ConfidenceBadge level="low" label={t("recipe.import.editor.flagged", { count: flagged })} />
+        ) : null
       }
       actions={
         <>
@@ -579,9 +573,7 @@ function IngredientsSection({
                 <div
                   className={clsx(
                     "rounded-lg border p-2",
-                    check.needsCheck
-                      ? "border-warning/40 bg-warning-soft/60"
-                      : "border-line",
+                    check.needsCheck ? "border-warning/40 bg-warning-soft/60" : "border-line",
                   )}
                 >
                   {/* minmax(0,1fr), not 1fr: a plain `1fr` track keeps its automatic
@@ -622,14 +614,18 @@ function IngredientsSection({
                           value={ingredient.note ?? ""}
                           aria-label={t("recipe.import.editor.ingredients.note.ariaLabel", { index: index + 1 })}
                           placeholder={t("recipe.import.editor.ingredients.note.placeholder")}
-                          onChange={(event) => onChange(updateIngredient(value, index, { note: readChangeValue(event) }))}
+                          onChange={(event) =>
+                            onChange(updateIngredient(value, index, { note: readChangeValue(event) }))
+                          }
                         />
                       </div>
                       <Input
                         value={ingredient.section ?? ""}
                         aria-label={t("recipe.import.editor.ingredients.section.ariaLabel", { index: index + 1 })}
                         placeholder={t("recipe.import.editor.ingredients.section.placeholder")}
-                        onChange={(event) => onChange(updateIngredient(value, index, { section: readChangeValue(event) }))}
+                        onChange={(event) =>
+                          onChange(updateIngredient(value, index, { section: readChangeValue(event) }))
+                        }
                       />
                       <div className="space-y-1">
                         <Label className="text-[11px] font-medium text-fg-muted">
@@ -641,7 +637,9 @@ function IngredientsSection({
                             containerClassName="flex-1"
                             aria-label={t("recipe.import.editor.ingredients.raw.ariaLabel", { index: index + 1 })}
                             className="font-mono text-[13px]"
-                            onChange={(event) => onChange(updateIngredient(value, index, { raw: readChangeValue(event) }))}
+                            onChange={(event) =>
+                              onChange(updateIngredient(value, index, { raw: readChangeValue(event) }))
+                            }
                           />
                           <Button
                             type="button"
@@ -702,9 +700,7 @@ function IngredientsSection({
                       <Trash2 aria-hidden className="h-4 w-4" />
                     </RowAction>
                     {!isExpanded && (ingredient.note ?? "").length > 0 ? (
-                      <span className="ml-1 truncate text-[11px] text-fg-muted">
-                        {ingredient.note}
-                      </span>
+                      <span className="ml-1 truncate text-[11px] text-fg-muted">{ingredient.note}</span>
                     ) : null}
                   </div>
 
@@ -752,7 +748,9 @@ function StepsSection({
     <SectionCard
       title={t("recipe.import.editor.steps.title", { count: value.steps.length })}
       badge={
-        flagged > 0 ? <ConfidenceBadge level="low" label={t("recipe.import.editor.flagged", { count: flagged })} /> : null
+        flagged > 0 ? (
+          <ConfidenceBadge level="low" label={t("recipe.import.editor.flagged", { count: flagged })} />
+        ) : null
       }
       actions={
         <>
@@ -822,9 +820,7 @@ function StepsSection({
                 <div
                   className={clsx(
                     "rounded-lg border p-2",
-                    check.needsCheck
-                      ? "border-warning/40 bg-warning-soft/60"
-                      : "border-line",
+                    check.needsCheck ? "border-warning/40 bg-warning-soft/60" : "border-line",
                   )}
                 >
                   <div className="flex gap-2">

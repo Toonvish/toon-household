@@ -75,9 +75,7 @@ describe("trySendMail", () => {
   test("reports delivery and records the message", async () => {
     const recorder = new ConsoleMailer(() => undefined);
 
-    const result = await runTest(
-      withMailer(recorder, trySend({ to: "a@b.de", subject: "Hallo", text: "Text" })),
-    );
+    const result = await runTest(withMailer(recorder, trySend({ to: "a@b.de", subject: "Hallo", text: "Text" })));
 
     expect(result).toEqual({ delivered: true, transport: "console" });
     expect(recorder.sent).toHaveLength(1);
@@ -130,7 +128,10 @@ describe("trySendMail", () => {
   test("send() fails with a MailError carrying the transport and the reason (outside the API family)", async () => {
     const failing = recordingMailer({ name: "relay", fail: "relay down" });
     const error = await runTest(
-      withMailer(failing, Effect.flip(MailerService.use((mailer) => mailer.send({ to: "a@b.de", subject: "s", text: "t" })))),
+      withMailer(
+        failing,
+        Effect.flip(MailerService.use((mailer) => mailer.send({ to: "a@b.de", subject: "s", text: "t" }))),
+      ),
     );
     expect(error._tag).toBe("MailError");
     expect(error.transport).toBe("relay");
@@ -139,7 +140,12 @@ describe("trySendMail", () => {
   });
 
   test("the service reports the name of the installed transport", async () => {
-    const name = await runTest(withMailer(recordingMailer({ name: "relay" }), MailerService.use((mailer) => Effect.succeed(mailer.name))));
+    const name = await runTest(
+      withMailer(
+        recordingMailer({ name: "relay" }),
+        MailerService.use((mailer) => Effect.succeed(mailer.name)),
+      ),
+    );
     expect(name).toBe("relay");
     expect(await runTest(MailerService.use((mailer) => Effect.succeed(mailer.name)))).toBe("console");
   });
@@ -206,9 +212,7 @@ describe("ResendMailer", () => {
       new Response("The domain is not verified", { status: 403 })) as unknown as typeof fetch;
 
     const mailer = new ResendMailer("re_secret", "a@b.de");
-    await expect(mailer.send({ to: "x@y.de", subject: "s", text: "t" })).rejects.toThrow(
-      /403.*not verified/,
-    );
+    await expect(mailer.send({ to: "x@y.de", subject: "s", text: "t" })).rejects.toThrow(/403.*not verified/);
   });
 
   test("omits html when there is none", async () => {
@@ -315,7 +319,10 @@ describe("VerifiedEmail follows the mailer (E2-T04)", () => {
 
   test("always off under the test env, even with a transport installed", async () => {
     const required = await runTest(
-      withMailer(recordingMailer({ name: "relay" }), VerifiedEmail.use((gate) => gate.isRequired)),
+      withMailer(
+        recordingMailer({ name: "relay" }),
+        VerifiedEmail.use((gate) => gate.isRequired),
+      ),
     );
     expect(required).toBe(false);
   });

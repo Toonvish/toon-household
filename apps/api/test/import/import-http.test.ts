@@ -37,7 +37,9 @@ function pageFailure(fetchImpl: typeof fetch, url: string, limits?: FetchLimits)
 
 function imageOf(fetchImpl: typeof fetch, url: string, options?: FetchImageOptions) {
   return runTest(
-    ImportHttp.use((http) => http.fetchImage(url, options)).pipe(Effect.provideService(FetchHttpClient.Fetch, fetchImpl)),
+    ImportHttp.use((http) => http.fetchImage(url, options)).pipe(
+      Effect.provideService(FetchHttpClient.Fetch, fetchImpl),
+    ),
   );
 }
 
@@ -73,9 +75,13 @@ describe("ImportHttp.fetchHtml", () => {
     expect(request?.headers.get("accept-language")).toBe("de-DE,de;q=0.9,en;q=0.6");
     expect(request?.headers.get("cache-control")).toBe("no-cache");
     expect(request?.headers.get("pragma")).toBe("no-cache");
-    expect([...(request?.headers.keys() ?? [])].sort()).toEqual(
-      ["accept", "accept-language", "cache-control", "pragma", "user-agent"],
-    );
+    expect([...(request?.headers.keys() ?? [])].sort()).toEqual([
+      "accept",
+      "accept-language",
+      "cache-control",
+      "pragma",
+      "user-agent",
+    ]);
     expect(request?.headers.has("traceparent")).toBe(false);
     expect(request?.headers.has("b3")).toBe(false);
   });
@@ -230,7 +236,9 @@ describe("ImportHttp.fetchImage", () => {
 
   test("answers undefined for an empty body and for one over the cap", async () => {
     setImportGuardForTests({ resolve: createResolver() });
-    const empty = createScriptedFetch({ "https://cdn.example/e.png": { body: "", headers: { "content-type": "image/png" } } });
+    const empty = createScriptedFetch({
+      "https://cdn.example/e.png": { body: "", headers: { "content-type": "image/png" } },
+    });
     expect(await imageOf(empty.fetch, "https://cdn.example/e.png")).toBeUndefined();
     const big = createScriptedFetch({
       "https://cdn.example/b.png": { body: "x".repeat(2000), headers: { "content-type": "image/png" } },

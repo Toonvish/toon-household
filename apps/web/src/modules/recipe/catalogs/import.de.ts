@@ -51,8 +51,7 @@ export const importDe = {
   "recipe.import.page.document.subtitle": "Bei PDFs wird zuerst die Textebene gelesen – das ist exakt und schnell.",
   // Der kleine Build: Foto-Erkennung an, PDF-Import aus (IMPORT_PDF_ENABLED=0).
   "recipe.import.page.document.headingImageOnly": "Bilddatei",
-  "recipe.import.page.document.subtitleImageOnly":
-    "PDF-Import ist auf diesem Server aus – Bilddateien werden gelesen.",
+  "recipe.import.page.document.subtitleImageOnly": "PDF-Import ist auf diesem Server aus – Bilddateien werden gelesen.",
   "recipe.import.page.document.dragHint": "Datei hierher ziehen oder",
   "recipe.import.page.document.pick": "Datei auswählen",
   "recipe.import.page.document.formats": "PDF, JPEG, PNG, WebP oder HEIC · max. {size}",
@@ -98,7 +97,8 @@ export const importDe = {
   "recipe.import.review.autosaveError.retry": "Jetzt speichern",
   "recipe.import.review.committed.title": "Dieser Entwurf wurde bereits als Rezept gespeichert.",
   "recipe.import.review.committed.open": "Rezept öffnen",
-  "recipe.import.review.groupMismatch.text": "Dieser Entwurf gehört zur Gruppe {groupName}. Gespeichert wird das Rezept dort.",
+  "recipe.import.review.groupMismatch.text":
+    "Dieser Entwurf gehört zur Gruppe {groupName}. Gespeichert wird das Rezept dort.",
   "recipe.import.review.groupMismatch.fallbackName": "einer anderen Gruppe",
   "recipe.import.review.groupMismatch.switch": "Gruppe wechseln",
   "recipe.import.review.groupStays.title": "Entwurf bleibt in seiner Gruppe",
@@ -118,7 +118,8 @@ export const importDe = {
   "recipe.import.review.discardDialog.title": "Entwurf verwerfen?",
   "recipe.import.review.discardDialog.description":
     "Der Import-Entwurf wird gelöscht. Das Foto bzw. der erkannte Text ist dann weg – das Rezept wurde noch nicht gespeichert.",
-  "recipe.import.review.discardDialog.message": "Der Import-Entwurf wird gelöscht. Das Rezept wurde noch nicht gespeichert.",
+  "recipe.import.review.discardDialog.message":
+    "Der Import-Entwurf wird gelöscht. Das Rezept wurde noch nicht gespeichert.",
   "recipe.import.review.discardDialog.confirm": "Verwerfen",
   "recipe.import.review.discardDialog.cancel": "Weiter bearbeiten",
   "recipe.import.review.toast.saved.title": "Rezept gespeichert",
@@ -175,7 +176,8 @@ export const importDe = {
   "recipe.import.ocrProgress.text.body":
     "Zuerst wird die Textebene des PDFs ausgelesen. Fehlt sie, werden die Seiten in Bilder umgewandelt und per Texterkennung gelesen – das dauert dann bis zu einer Minute.",
   "recipe.import.ocrProgress.url.title": "Seite wird geladen…",
-  "recipe.import.ocrProgress.url.body": "Die Seite wird abgerufen und nach Rezeptdaten durchsucht. Das dauert meist nur wenige Sekunden.",
+  "recipe.import.ocrProgress.url.body":
+    "Die Seite wird abgerufen und nach Rezeptdaten durchsucht. Das dauert meist nur wenige Sekunden.",
   "recipe.import.ocrProgress.preparing": "Foto wird vorbereitet…",
   "recipe.import.ocrProgress.uploading": "Datei wird übertragen…",
   "recipe.import.ocrProgress.longWait":
@@ -200,7 +202,8 @@ export const importDe = {
   "recipe.import.source.tab.image": "Bild",
   "recipe.import.source.tab.text": "Rohtext",
   "recipe.import.source.tab.link": "Quelle",
-  "recipe.import.source.empty": "Für diesen Entwurf gibt es keine Quellansicht. Du kannst die Felder rechts direkt bearbeiten.",
+  "recipe.import.source.empty":
+    "Für diesen Entwurf gibt es keine Quellansicht. Du kannst die Felder rechts direkt bearbeiten.",
   "recipe.import.source.imageFailed":
     "Das Quellbild konnte nicht geladen werden. Vielleicht bist du kein Mitglied dieser Gruppe mehr, oder die Datei wurde gelöscht.",
   "recipe.import.source.zoom.out": "Verkleinern",
@@ -380,7 +383,8 @@ export const importDe = {
   "recipe.import.error.validation.hint":
     "Bitte prüfe die markierten Felder. Ein Titel ist Pflicht, Mengen müssen Zahlen sein.",
   "recipe.import.error.server.title": "Serverfehler",
-  "recipe.import.error.server.hint": "Auf dem Server ist etwas schiefgelaufen. Bitte versuche es in einem Moment erneut.",
+  "recipe.import.error.server.hint":
+    "Auf dem Server ist etwas schiefgelaufen. Bitte versuche es in einem Moment erneut.",
   "recipe.import.error.unknown.title": "Unerwarteter Fehler",
   "recipe.import.error.unknown.hint":
     "Bitte versuche es erneut. Falls es wieder passiert, notiere dir was du getan hast.",

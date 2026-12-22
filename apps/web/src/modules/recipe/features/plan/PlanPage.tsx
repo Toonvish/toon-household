@@ -59,9 +59,7 @@ export default function PlanPage() {
     writeStorage(PLAN_VISITED_KEY, "1");
   }, []);
 
-  const week = startOfPlanWeek(
-    search.week !== undefined && isPlanDate(search.week) ? search.week : todayPlanDate(),
-  );
+  const week = startOfPlanWeek(search.week !== undefined && isPlanDate(search.week) ? search.week : todayPlanDate());
   const days = planWeek(week);
   const today = todayPlanDate();
 

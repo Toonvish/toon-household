@@ -21,8 +21,7 @@ export const financeParticipantsDe = {
     "Für die Haushaltskasse braucht der Haushalt mindestens zwei Mitglieder. Lade zuerst jemanden ein.",
   "finance.participants.enableTitle": "Finanzen aktivieren",
   "finance.participants.notParticipantTitle": "Du nimmst an der Haushaltskasse nicht teil",
-  "finance.participants.notParticipantBody":
-    "Die Haushaltskasse dieses Haushalts führen {first} und {second}.",
+  "finance.participants.notParticipantBody": "Die Haushaltskasse dieses Haushalts führen {first} und {second}.",
   "finance.participants.notParticipantAdminHint":
     "Inhaber und Admins können die Teilnehmenden in den Einstellungen ändern.",
   "finance.participants.toSettings": "Zu den Einstellungen",

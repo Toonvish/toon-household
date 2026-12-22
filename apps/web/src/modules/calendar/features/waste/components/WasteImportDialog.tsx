@@ -60,7 +60,8 @@ export function WasteImportDialog({
       setProblem({ message: t("calendar.waste.import.tourMissing") });
       return null;
     }
-    if (sourceType === "url") return { type: "url", request: { provider: "hattingen", tour: tourNumber, url: url.trim() } };
+    if (sourceType === "url")
+      return { type: "url", request: { provider: "hattingen", tour: tourNumber, url: url.trim() } };
     if (file === null) {
       setProblem({ message: t("calendar.waste.import.fileMissing") });
       return null;
@@ -102,7 +103,8 @@ export function WasteImportDialog({
   }
 
   const total = result === null ? 0 : WASTE_CATEGORIES.reduce((sum, category) => sum + result.counts[category], 0);
-  const replaces = result !== null && imports.some((item) => item.year === result.year && item.provider === result.provider);
+  const replaces =
+    result !== null && imports.some((item) => item.year === result.year && item.provider === result.provider);
 
   return (
     <Dialog
@@ -133,7 +135,10 @@ export function WasteImportDialog({
             setTour(event.target.value);
             reset();
           }}
-          options={TOURS.map((value) => ({ value: String(value), label: t("calendar.waste.settings.tourOption", { tour: value }) }))}
+          options={TOURS.map((value) => ({
+            value: String(value),
+            label: t("calendar.waste.settings.tourOption", { tour: value }),
+          }))}
           hint={t("calendar.waste.settings.tourHint")}
         />
         <Tabs
@@ -171,7 +176,10 @@ export function WasteImportDialog({
         )}
 
         {problem !== null ? (
-          <div role="alert" className="flex flex-col gap-1 rounded-card border border-danger/30 bg-danger-soft p-3 text-sm text-danger-soft-fg">
+          <div
+            role="alert"
+            className="flex flex-col gap-1 rounded-card border border-danger/30 bg-danger-soft p-3 text-sm text-danger-soft-fg"
+          >
             <p className="font-semibold">{t("calendar.waste.error.title")}</p>
             <p>{problem.message}</p>
             {problem.hint ? <p>{problem.hint}</p> : null}
@@ -179,7 +187,10 @@ export function WasteImportDialog({
         ) : null}
 
         {result !== null ? (
-          <section aria-labelledby="calendar-waste-preview" className="flex flex-col gap-3 rounded-card border border-line bg-surface-2 p-3">
+          <section
+            aria-labelledby="calendar-waste-preview"
+            className="flex flex-col gap-3 rounded-card border border-line bg-surface-2 p-3"
+          >
             <h3 id="calendar-waste-preview" className="font-semibold text-fg">
               {t("calendar.waste.import.previewTitle", { year: result.year, tour: result.tour })}
             </h3>

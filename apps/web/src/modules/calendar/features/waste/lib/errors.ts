@@ -43,7 +43,9 @@ export interface WasteWarningGroup {
  * The preview's warnings grouped by code (the 2027 flyer yields seven `hiddenCopyDiffers`, one sentence is enough): a
  * known code is its sentence, an unknown one (a newer server) the bare code.
  */
-export function wasteWarningGroups(warnings: ReadonlyArray<{ readonly code: string; readonly date: string | null }>): WasteWarningGroup[] {
+export function wasteWarningGroups(
+  warnings: ReadonlyArray<{ readonly code: string; readonly date: string | null }>,
+): WasteWarningGroup[] {
   const byCode = new Map<string, string[]>();
   for (const warning of warnings) {
     const dates = byCode.get(warning.code) ?? [];

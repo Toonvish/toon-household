@@ -453,12 +453,27 @@ export const migrateUsersEffect = Effect.fn("legacy.migrateUsers")(function* (
   // old order: recipe sessions, finance sessions, finance reset tokens.
   const notMigrated: { table: string; source: LegacySource; rows: number; reason: string }[] = [];
   if (ctx.recipe) {
-    notMigrated.push({ table: "sessions", source: "recipe", rows: yield* scalar(ctx, "recipe", "SELECT count(*) AS n FROM sessions"), reason: "everyone logs in again" });
+    notMigrated.push({
+      table: "sessions",
+      source: "recipe",
+      rows: yield* scalar(ctx, "recipe", "SELECT count(*) AS n FROM sessions"),
+      reason: "everyone logs in again",
+    });
   }
   if (ctx.finance) {
     notMigrated.push(
-      { table: "sessions", source: "finance", rows: yield* scalar(ctx, "finance", "SELECT count(*) AS n FROM sessions"), reason: "everyone logs in again" },
-      { table: "password_reset_tokens", source: "finance", rows: yield* scalar(ctx, "finance", "SELECT count(*) AS n FROM password_reset_tokens"), reason: "short-lived tokens; request a new reset link" },
+      {
+        table: "sessions",
+        source: "finance",
+        rows: yield* scalar(ctx, "finance", "SELECT count(*) AS n FROM sessions"),
+        reason: "everyone logs in again",
+      },
+      {
+        table: "password_reset_tokens",
+        source: "finance",
+        rows: yield* scalar(ctx, "finance", "SELECT count(*) AS n FROM password_reset_tokens"),
+        reason: "short-lived tokens; request a new reset link",
+      },
     );
   }
   report.notMigrated = report.notMigrated.filter(

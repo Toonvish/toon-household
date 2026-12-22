@@ -56,8 +56,7 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
 
   // DeleteListDialog
   "recipe.shopping.delete.title": "Delete shopping list?",
-  "recipe.shopping.delete.confirmDescription":
-    "“{name}” and all {itemCount} will be deleted. This cannot be undone.",
+  "recipe.shopping.delete.confirmDescription": "“{name}” and all {itemCount} will be deleted. This cannot be undone.",
   "recipe.shopping.delete.success": "“{name}” deleted",
   "recipe.shopping.delete.error": "Delete failed",
 
@@ -70,13 +69,10 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
     other: "{count} changes pending",
   },
   "recipe.shopping.detail.clearList": "Clear list",
-  "recipe.shopping.detail.offlineBanner":
-    "Offline — checking off and adding still work and will sync later.",
+  "recipe.shopping.detail.offlineBanner": "Offline — checking off and adding still work and will sync later.",
   "recipe.shopping.detail.empty.title": "Nothing left to buy",
-  "recipe.shopping.detail.empty.descriptionWithCatalog":
-    "Tap a suggestion below or enter something new.",
-  "recipe.shopping.detail.empty.description":
-    "Add items below — or send a whole recipe over from the recipe view.",
+  "recipe.shopping.detail.empty.descriptionWithCatalog": "Tap a suggestion below or enter something new.",
+  "recipe.shopping.detail.empty.description": "Add items below — or send a whole recipe over from the recipe view.",
   "recipe.shopping.detail.subtitle": "{open} to buy · {bought} bought today · tap to tick off",
   "recipe.shopping.detail.subtitleShort": "{open} to buy · {bought} bought · tap to tick off",
   "recipe.shopping.detail.share": "Share",
@@ -111,20 +107,16 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.addRecipe.list.label": "List",
   "recipe.shopping.addRecipe.servings.label": "Servings",
   "recipe.shopping.addRecipe.servings.hint": "Amounts are scaled accordingly.",
-  "recipe.shopping.addRecipe.noServings":
-    "This recipe has no serving size, so the amounts are added unchanged.",
+  "recipe.shopping.addRecipe.noServings": "This recipe has no serving size, so the amounts are added unchanged.",
   "recipe.shopping.addRecipe.ingredients.heading": "Ingredients",
   "recipe.shopping.addRecipe.selectAll": "All",
   "recipe.shopping.addRecipe.selectAtLeastOne": "Select at least one ingredient.",
   "recipe.shopping.addRecipe.mergeNotice": {
     one: "Will be merged into {count} item. Matching items are added to what is already on the list.",
-    other:
-      "Will be merged into {count} items. Matching items are added to what is already on the list.",
+    other: "Will be merged into {count} items. Matching items are added to what is already on the list.",
   },
-  "recipe.shopping.addRecipe.mergeHint":
-    "Matching items are added to what is already on the list.",
-  "recipe.shopping.addRecipe.noIngredients":
-    "This recipe has no ingredients that fit on a shopping list.",
+  "recipe.shopping.addRecipe.mergeHint": "Matching items are added to what is already on the list.",
+  "recipe.shopping.addRecipe.noIngredients": "This recipe has no ingredients that fit on a shopping list.",
 
   // EditItemDialog
   "recipe.shopping.editItem.title": "Edit item",
@@ -136,8 +128,7 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.editItem.unit.placeholder": "g, ml, pcs …",
   "recipe.shopping.editItem.note.label": "Note",
   "recipe.shopping.editItem.note.placeholder": "e.g. lactose-free",
-  "recipe.shopping.editItem.mergeWarning":
-    "“{name}” is already on the list — the two items will be merged.",
+  "recipe.shopping.editItem.mergeWarning": "“{name}” is already on the list — the two items will be merged.",
 
   // FrequentlyUsed
   "recipe.shopping.frequentlyUsed.heading": "Frequently bought",
@@ -188,8 +179,7 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   "recipe.shopping.bought.unknownBuyer": "Unknown",
   "recipe.shopping.bought.buyers": "{first} +{count}",
   "recipe.shopping.bought.undo": "Back on the list",
-  "recipe.shopping.bought.undoMergeHint":
-    "If “{name}” is on the list again, the amounts are added together.",
+  "recipe.shopping.bought.undoMergeHint": "If “{name}” is on the list again, the amounts are added together.",
   "recipe.shopping.bought.undoSuccess": "“{name}” is back on the list",
   "recipe.shopping.bought.undoFailed": "Could not be put back",
 
@@ -241,8 +231,7 @@ export const shoppingEn: LocaleCatalog<ShoppingCatalog> = {
   },
   "recipe.shopping.listRecipe.remove.sharedNote": {
     one: "One item stays because it also comes from another recipe — its amount does not change.",
-    other:
-      "{count} items stay because they also come from other recipes — their amounts do not change.",
+    other: "{count} items stay because they also come from other recipes — their amounts do not change.",
   },
   "recipe.shopping.listRecipe.remove.descriptionExclusive": {
     one: "The only item from “{title}” will be removed.",

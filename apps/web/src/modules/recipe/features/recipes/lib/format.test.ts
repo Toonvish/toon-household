@@ -2,13 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { joinableSectionAbove } from "./format";
 
 describe("joinableSectionAbove", () => {
-  const rows = [
-    { section: "Kartoffeln" },
-    { section: "" },
-    { section: "" },
-    { section: "Soße" },
-    { section: null },
-  ];
+  const rows = [{ section: "Kartoffeln" }, { section: "" }, { section: "" }, { section: "Soße" }, { section: null }];
 
   test("an unsectioned row below a section can join it", () => {
     expect(joinableSectionAbove(rows, 1)).toBe("Kartoffeln");

@@ -18,12 +18,7 @@ import type {
   TransactionListQuery,
   TransactionSummaryQuery,
 } from "@toon/shared";
-import {
-  filterKey,
-  invalidate as coreInvalidate,
-  queryKeys as coreQueryKeys,
-  STALE_TIME,
-} from "@/lib/queries";
+import { filterKey, invalidate as coreInvalidate, queryKeys as coreQueryKeys, STALE_TIME } from "@/lib/queries";
 import { FinanceApi } from "./api";
 import { runPromise } from "@/lib/runtime";
 
@@ -38,8 +33,7 @@ const ROOT = "toon" as const;
 export const queryKeys = {
   ...coreQueryKeys,
 
-  financeParticipants: (householdId: string) =>
-    [ROOT, "household", householdId, "finance", "participants"] as const,
+  financeParticipants: (householdId: string) => [ROOT, "household", householdId, "finance", "participants"] as const,
 
   transactions: (householdId: string, query?: Partial<TransactionListQuery>) =>
     [ROOT, "household", householdId, "finance", "transactions", filterKey(query)] as const,
@@ -106,10 +100,7 @@ export const transactionQuery = (householdId: string, transactionId: string) =>
     networkMode: "offlineFirst",
   });
 
-export const transactionSummaryQuery = (
-  householdId: string,
-  query: Partial<TransactionSummaryQuery> = {},
-) =>
+export const transactionSummaryQuery = (householdId: string, query: Partial<TransactionSummaryQuery> = {}) =>
   queryOptions({
     queryKey: queryKeys.transactionSummary(householdId, query),
     queryFn: ({ signal }) => runPromise(FinanceApi.fetchTransactionSummary(householdId, query), { signal }),

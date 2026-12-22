@@ -44,7 +44,10 @@ export const financeHouseholdIds = Effect.fnUntraced(function* () {
     db
       .select({ id: households.id })
       .from(households)
-      .innerJoin(householdModules, and(eq(householdModules.householdId, households.id), eq(householdModules.moduleId, "finance"))),
+      .innerJoin(
+        householdModules,
+        and(eq(householdModules.householdId, households.id), eq(householdModules.moduleId, "finance")),
+      ),
   );
   return rows.map((row) => row.id);
 });

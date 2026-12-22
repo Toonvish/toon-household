@@ -31,7 +31,11 @@ describe("parseGoogleClaims", () => {
       },
     ],
     ["email_verified as the string true", { sub: "1", email_verified: "true" }, { sub: "1", email_verified: "true" }],
-    ["email_verified as the string false", { sub: "1", email_verified: "false" }, { sub: "1", email_verified: "false" }],
+    [
+      "email_verified as the string false",
+      { sub: "1", email_verified: "false" },
+      { sub: "1", email_verified: "false" },
+    ],
     ["email_verified false", { sub: "1", email_verified: false }, { sub: "1", email_verified: false }],
     ["an empty email", { sub: "1", email: "" }, { sub: "1", email: "" }],
     ["unknown keys are stripped", { sub: "1", locale: "de", hd: "x" }, { sub: "1" }],
@@ -86,11 +90,7 @@ describe("parseGitHubUser", () => {
       { id: 1, login: "octocat", name: null, email: null, avatar_url: null },
       { id: 1, login: "octocat", name: null, email: null, avatar_url: null },
     ],
-    [
-      "absent name, email and avatar",
-      { id: 1, login: "octocat" },
-      { id: 1, login: "octocat" },
-    ],
+    ["absent name, email and avatar", { id: 1, login: "octocat" }, { id: 1, login: "octocat" }],
     ["undefined name", { id: 1, login: "octocat", name: undefined }, { id: 1, login: "octocat" }],
     ["unknown keys are stripped", { id: 1, login: "o", plan: { name: "free" }, type: "User" }, { id: 1, login: "o" }],
   ];

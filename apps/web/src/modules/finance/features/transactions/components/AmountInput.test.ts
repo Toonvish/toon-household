@@ -20,7 +20,7 @@ function step(utility: string, text: string): number {
 
 describe("AmountInput currency glyph", () => {
   const input = source.match(/<input[\s\S]*?\/>/)?.[0] ?? "";
-  const glyph = source.match(/<span aria-hidden="true"[^>]*data-amount-currency[^>]*>/)?.[0] ?? "";
+  const glyph = source.match(/<span\s+aria-hidden="true"[^>]*data-amount-currency[^>]*>/)?.[0] ?? "";
   // text-display-lg is 1.5rem; the euro sign is at most one em wide.
   const glyphWidthRem = 1.5;
 

@@ -36,14 +36,33 @@ import { Clock, Context, Effect, Layer, type Schema } from "effect";
 import { Database } from "../../../../db/database.ts";
 import { ApiFailure, type DatabaseError, type NotFound, ValidationFailed } from "../../../../lib/errors.ts";
 import { decode } from "../../../../lib/validate.ts";
-import { type NewCalendarEntryMemberRow, calendarEntries, calendarEntryMembers, calendarOccurrenceStates } from "../../schema.ts";
+import {
+  type NewCalendarEntryMemberRow,
+  calendarEntries,
+  calendarEntryMembers,
+  calendarOccurrenceStates,
+} from "../../schema.ts";
 import { CalendarMembers } from "../members.ts";
 import { CalendarCarConflicts } from "./conflicts.service.ts";
 import { CalendarResources } from "./resources.service.ts";
-import { type EntryRecord, loadEntryOr404, loadEntryRecords, loadStates, seriesOf, toEntryDto, weekdaysToColumn } from "./rows.ts";
+import {
+  type EntryRecord,
+  loadEntryOr404,
+  loadEntryRecords,
+  loadStates,
+  seriesOf,
+  toEntryDto,
+  weekdaysToColumn,
+} from "./rows.ts";
 
 /** The keys a PATCH of an imported waste entry may carry (P8); `allowConflict` and `today` are context, not fields. */
-const WASTE_PATCH_KEYS: ReadonlySet<string> = new Set(["notes", "assigneeMode", "assigneeIds", "allowConflict", "today"]);
+const WASTE_PATCH_KEYS: ReadonlySet<string> = new Set([
+  "notes",
+  "assigneeMode",
+  "assigneeIds",
+  "allowConflict",
+  "today",
+]);
 
 /** The create-shaped fields the merge of P7 overlays (every create field but `kind` and the flag). */
 const MERGE_KEYS = [
@@ -71,7 +90,12 @@ interface NormalisedEntry {
   readonly startTime: string | null;
   readonly endDate: string;
   readonly endTime: string | null;
-  readonly repeat: { freq: "none" | "daily" | "weekly" | "monthly" | "yearly"; interval: number; weekdays: Array<"MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU">; until: string | null };
+  readonly repeat: {
+    freq: "none" | "daily" | "weekly" | "monthly" | "yearly";
+    interval: number;
+    weekdays: Array<"MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU">;
+    until: string | null;
+  };
   readonly location: string | null;
   readonly notes: string | null;
   readonly attendeeIds: ReadonlyArray<string>;
@@ -125,7 +149,12 @@ function storedAsCreate(record: EntryRecord): Record<string, unknown> {
     startTime: row.startTime,
     endDate: row.endDate,
     endTime: row.endTime,
-    repeat: { freq: series.repeat.freq, interval: series.repeat.interval, weekdays: [...series.repeat.weekdays], until: series.repeat.until },
+    repeat: {
+      freq: series.repeat.freq,
+      interval: series.repeat.interval,
+      weekdays: [...series.repeat.weekdays],
+      until: series.repeat.until,
+    },
     location: row.location,
     notes: row.notes,
     attendeeIds: [...record.attendeeIds],
@@ -135,7 +164,10 @@ function storedAsCreate(record: EntryRecord): Record<string, unknown> {
   };
 }
 
-function memberRows(entryId: string, entry: Pick<NormalisedEntry, "attendeeIds" | "assigneeIds">): Array<NewCalendarEntryMemberRow> {
+function memberRows(
+  entryId: string,
+  entry: Pick<NormalisedEntry, "attendeeIds" | "assigneeIds">,
+): Array<NewCalendarEntryMemberRow> {
   return [
     ...entry.attendeeIds.map((userId, position) => ({ entryId, userId, role: "attendee", position })),
     ...entry.assigneeIds.map((userId, position) => ({ entryId, userId, role: "assignee", position })),
@@ -148,7 +180,12 @@ function scheduleOf(entry: {
   readonly startTime: string | null;
   readonly endDate: string;
   readonly endTime: string | null;
-  readonly repeat: { readonly freq: string; readonly interval: number; readonly weekdays: ReadonlyArray<string>; readonly until: string | null };
+  readonly repeat: {
+    readonly freq: string;
+    readonly interval: number;
+    readonly weekdays: ReadonlyArray<string>;
+    readonly until: string | null;
+  };
 }): string {
   return JSON.stringify([
     entry.allDay,
@@ -168,7 +205,10 @@ export type EntryWriteError = NotFound | ValidationFailed | ApiFailure | Schema.
 export class CalendarEntries extends Context.Service<
   CalendarEntries,
   {
-    readonly list: (householdId: string, query: CalendarEntryListQuery) => Effect.Effect<Array<CalendarEntry>, DatabaseError>;
+    readonly list: (
+      householdId: string,
+      query: CalendarEntryListQuery,
+    ) => Effect.Effect<Array<CalendarEntry>, DatabaseError>;
     readonly get: (householdId: string, entryId: string) => Effect.Effect<CalendarEntry, NotFound | DatabaseError>;
     readonly create: (
       householdId: string,
@@ -180,7 +220,10 @@ export class CalendarEntries extends Context.Service<
       entryId: string,
       body: UpdateCalendarEntryRequest,
     ) => Effect.Effect<CalendarEntry, EntryWriteError>;
-    readonly remove: (householdId: string, entryId: string) => Effect.Effect<void, NotFound | ApiFailure | DatabaseError>;
+    readonly remove: (
+      householdId: string,
+      entryId: string,
+    ) => Effect.Effect<void, NotFound | ApiFailure | DatabaseError>;
   }
 >()("toon/api/modules/calendar/services/entries/entries.service/CalendarEntries") {
   static readonly layer = Layer.effect(
@@ -215,7 +258,12 @@ export class CalendarEntries extends Context.Service<
           options.today,
         );
         if (found.length > 0) {
-          return yield* new ApiFailure({ status: 409, code: "calendar_car_conflict", text: "server.calendar.carConflict", details: found });
+          return yield* new ApiFailure({
+            status: 409,
+            code: "calendar_car_conflict",
+            text: "server.calendar.carConflict",
+            details: found,
+          });
         }
       });
 
@@ -292,7 +340,11 @@ export class CalendarEntries extends Context.Service<
         const patch: Record<string, unknown> = body;
         const isWaste = row.wasteImportId !== null;
         if (isWaste && Object.keys(patch).some((key) => patch[key] !== undefined && !WASTE_PATCH_KEYS.has(key))) {
-          return yield* new ApiFailure({ status: 409, code: "calendar_entry_imported", text: "server.calendar.entryImported" });
+          return yield* new ApiFailure({
+            status: 409,
+            code: "calendar_entry_imported",
+            text: "server.calendar.entryImported",
+          });
         }
 
         const merged = storedAsCreate(record);
@@ -306,7 +358,9 @@ export class CalendarEntries extends Context.Service<
           const key = "server.calendar.wasteNoRotation";
           return yield* new ValidationFailed({
             text: key,
-            details: [{ path: "assigneeMode", code: "custom", message: serverText(DEFAULT_LOCALE, key), i18n: { key } }],
+            details: [
+              { path: "assigneeMode", code: "custom", message: serverText(DEFAULT_LOCALE, key), i18n: { key } },
+            ],
           });
         }
         const scheduleChanged =
@@ -320,7 +374,12 @@ export class CalendarEntries extends Context.Service<
             repeat: seriesOf(row).repeat,
           });
         const resourceChanged = entry.resourceId !== row.resourceId;
-        yield* checkEntry(householdId, entry, { resourceChanged, scheduleChanged, excludeEntryId: entryId, today: body.today ?? null });
+        yield* checkEntry(householdId, entry, {
+          resourceChanged,
+          scheduleChanged,
+          excludeEntryId: entryId,
+          today: body.today ?? null,
+        });
 
         const now = yield* Clock.currentTimeMillis;
         yield* database.transaction(
@@ -351,7 +410,9 @@ export class CalendarEntries extends Context.Service<
                 )
                 .where(and(eq(calendarEntries.id, entryId), eq(calendarEntries.householdId, householdId))),
             );
-            yield* database.use((db) => db.delete(calendarEntryMembers).where(eq(calendarEntryMembers.entryId, entryId)));
+            yield* database.use((db) =>
+              db.delete(calendarEntryMembers).where(eq(calendarEntryMembers.entryId, entryId)),
+            );
             const rows = memberRows(entryId, isWaste ? { attendeeIds: [], assigneeIds: entry.assigneeIds } : entry);
             if (rows.length > 0) yield* database.use((db) => db.insert(calendarEntryMembers).values(rows));
             if (scheduleChanged) {
@@ -380,10 +441,16 @@ export class CalendarEntries extends Context.Service<
       const remove = Effect.fn("CalendarEntries.remove")(function* (householdId: string, entryId: string) {
         const record = yield* loadEntryOr404(database, householdId, entryId);
         if (record.row.wasteImportId !== null) {
-          return yield* new ApiFailure({ status: 409, code: "calendar_entry_imported", text: "server.calendar.entryImported" });
+          return yield* new ApiFailure({
+            status: 409,
+            code: "calendar_entry_imported",
+            text: "server.calendar.entryImported",
+          });
         }
         yield* database.use((db) =>
-          db.delete(calendarEntries).where(and(eq(calendarEntries.id, entryId), eq(calendarEntries.householdId, householdId))),
+          db
+            .delete(calendarEntries)
+            .where(and(eq(calendarEntries.id, entryId), eq(calendarEntries.householdId, householdId))),
         );
       });
 

@@ -172,15 +172,10 @@ const normalizedUpdateCardFields = {
  */
 export const UpdateCardRequestSchema = Schema.Struct(updateCardFields)
   .check(
-    keyed(
-      (input) => (input.format === undefined) === (input.value === undefined),
-      "server.card.formatAndValue",
-      { path: ["value"] },
-    ),
-    keyed(
-      (input) => Object.values(input).some((field) => field !== undefined),
-      "server.validation.noChanges",
-    ),
+    keyed((input) => (input.format === undefined) === (input.value === undefined), "server.card.formatAndValue", {
+      path: ["value"],
+    }),
+    keyed((input) => Object.values(input).some((field) => field !== undefined), "server.validation.noChanges"),
   )
   .pipe(
     Schema.decodeTo(

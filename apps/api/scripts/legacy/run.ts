@@ -23,15 +23,7 @@ import { type KnownIds, type MappingError, validateMappingOverride } from "./map
 import { migrateRecipeEffect } from "./recipe.ts";
 import { createReport } from "./report.ts";
 import { LEGACY_SCHEMAS, readAll } from "./sources.ts";
-import type {
-  LegacyDb,
-  MappingOverride,
-  MigrationContext,
-  Mode,
-  Report,
-  TargetDb,
-  UploadOptions,
-} from "./types.ts";
+import type { LegacyDb, MappingOverride, MigrationContext, Mode, Report, TargetDb, UploadOptions } from "./types.ts";
 import { migrateUploads } from "./uploads.ts";
 import { migrateUsersEffect } from "./users.ts";
 import { CHUNK_SIZE, type CopyProgrammingError } from "./copy.ts";
@@ -57,7 +49,9 @@ export interface RunOptions {
 export type RunError = MappingError | CopyProgrammingError | DatabaseError | Internal;
 
 /** Row counts of every user table of a snapshot (the `== Inputs ==` section). */
-const tableCounts = Effect.fnUntraced(function* (legacy: LegacyDb): Effect.fn.Return<Record<string, number>, DatabaseError> {
+const tableCounts = Effect.fnUntraced(function* (
+  legacy: LegacyDb,
+): Effect.fn.Return<Record<string, number>, DatabaseError> {
   const names = yield* readAll(
     legacy,
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> '__drizzle_migrations' ORDER BY name",
@@ -65,7 +59,9 @@ const tableCounts = Effect.fnUntraced(function* (legacy: LegacyDb): Effect.fn.Re
   const counts: Record<string, number> = {};
   for (const row of names) {
     const name = String(row.name);
-    const result = yield* legacyTry(() => legacy.client.execute(`SELECT count(*) AS n FROM "${name.replaceAll('"', '""')}"`));
+    const result = yield* legacyTry(() =>
+      legacy.client.execute(`SELECT count(*) AS n FROM "${name.replaceAll('"', '""')}"`),
+    );
     counts[name] = Number(result.rows[0]?.n ?? 0);
   }
   return counts;

@@ -73,7 +73,8 @@ const ORDERED_RULES: CategoryRule[] = [
   { slug: "drogerie", pattern: /parfum|pafum|douglas|rituals|creme|apotheke|holy\b/i },
   {
     slug: "kleidung",
-    pattern: /zalando|schuhe|hose|pulli|adidas|intersport|kingsley|kingley|birkenstock|hoodie|outlet|jacke|shopping|schmuck|swarovski/i,
+    pattern:
+      /zalando|schuhe|hose|pulli|adidas|intersport|kingsley|kingley|birkenstock|hoodie|outlet|jacke|shopping|schmuck|swarovski/i,
   },
   {
     slug: "spiele_medien",

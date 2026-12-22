@@ -119,9 +119,7 @@ export function mediaUrl(url: string | null | undefined): string | undefined {
  * A recipe list renders up to 24 of these, so it must never pull the full-size photo.
  * Detail screens keep using `mediaUrl(imageUrl)` — there the big one is the point.
  */
-export function thumbnailUrl(
-  media: { thumbnailUrl?: string | null; imageUrl?: string | null },
-): string | undefined {
+export function thumbnailUrl(media: { thumbnailUrl?: string | null; imageUrl?: string | null }): string | undefined {
   return mediaUrl(media.thumbnailUrl ?? media.imageUrl);
 }
 
@@ -243,7 +241,10 @@ function decodeResponse<S extends ResponseSchema>(
   const schema: ResponseSchema = isLenient(spec) ? spec.schema : spec;
   const value: Effect.Effect<unknown, ApiError> = response.noContent
     ? Effect.succeed(undefined)
-    : Schema.decodeUnknownEffect(schema, DECODE_OPTIONS)(response.parsed).pipe(
+    : Schema.decodeUnknownEffect(
+        schema,
+        DECODE_OPTIONS,
+      )(response.parsed).pipe(
         Effect.catchTag("SchemaError", (error) =>
           passThrough
             ? Effect.as(warnMismatch(path, error), response.parsed)
@@ -369,8 +370,7 @@ export function uploadForm(file: File): Effect.Effect<FormData, ApiError> {
  * where the function set it). Members are arrow functions: nothing is read at definition (P16).
  */
 export const CoreApi = {
-  fetchHealth: (_options?: RequestOptions) =>
-    getJson(HealthResponseSchema, "/api/health", { allowUnauthorized: true }),
+  fetchHealth: (_options?: RequestOptions) => getJson(HealthResponseSchema, "/api/health", { allowUnauthorized: true }),
 
   registerAccount: (body: RegisterRequest, _options?: RequestOptions) =>
     sendJson("POST", AuthSessionResponseSchema, "/api/auth/register", body, { allowUnauthorized: true }),
@@ -378,11 +378,9 @@ export const CoreApi = {
   loginWithPassword: (body: LoginRequest, _options?: RequestOptions) =>
     sendJson("POST", AuthSessionResponseSchema, "/api/auth/login", body, { allowUnauthorized: true }),
 
-  logout: (_options?: RequestOptions) =>
-    sendVoid("POST", "/api/auth/logout", undefined, { allowUnauthorized: true }),
+  logout: (_options?: RequestOptions) => sendVoid("POST", "/api/auth/logout", undefined, { allowUnauthorized: true }),
 
-  fetchMe: (_options?: RequestOptions) =>
-    getJson(MeResponseSchema, "/api/auth/me", { allowUnauthorized: true }),
+  fetchMe: (_options?: RequestOptions) => getJson(MeResponseSchema, "/api/auth/me", { allowUnauthorized: true }),
 
   updateProfile: (body: UpdateProfileRequest, options?: RequestOptions) =>
     sendJson("PATCH", UserResponseSchema, "/api/auth/me", body, options),
@@ -402,8 +400,7 @@ export const CoreApi = {
   confirmEmailVerification: (body: VerifyEmailRequest, _options?: RequestOptions) =>
     sendJson("POST", UserResponseSchema, "/api/auth/email/verify/confirm", body, { allowUnauthorized: true }),
 
-  fetchSessions: (options?: RequestOptions) =>
-    getJson(SessionListResponseSchema, "/api/auth/sessions", options),
+  fetchSessions: (options?: RequestOptions) => getJson(SessionListResponseSchema, "/api/auth/sessions", options),
 
   revokeSession: (sessionId: string, options?: RequestOptions) =>
     sendVoid("DELETE", `/api/auth/sessions/${seg(sessionId)}`, undefined, options),
@@ -417,8 +414,7 @@ export const CoreApi = {
   unlinkOAuthProvider: (provider: OAuthProvider, options?: RequestOptions) =>
     sendVoid("DELETE", `/api/auth/oauth/${seg(provider)}`, undefined, options),
 
-  fetchHouseholds: (options?: RequestOptions) =>
-    getJson(HouseholdListResponseSchema, "/api/households", options),
+  fetchHouseholds: (options?: RequestOptions) => getJson(HouseholdListResponseSchema, "/api/households", options),
 
   createHousehold: (body: CreateHouseholdRequest, options?: RequestOptions) =>
     sendJson("POST", HouseholdResponseSchema, "/api/households", body, options),
@@ -513,17 +509,11 @@ export function fetchHealth(options?: RequestOptions): Promise<HealthResponse> {
 /* auth                                                                       */
 /* -------------------------------------------------------------------------- */
 
-export function registerAccount(
-  body: RegisterRequest,
-  options?: RequestOptions,
-): Promise<AuthSessionResponse> {
+export function registerAccount(body: RegisterRequest, options?: RequestOptions): Promise<AuthSessionResponse> {
   return runPromise(CoreApi.registerAccount(body, options), options);
 }
 
-export function loginWithPassword(
-  body: LoginRequest,
-  options?: RequestOptions,
-): Promise<AuthSessionResponse> {
+export function loginWithPassword(body: LoginRequest, options?: RequestOptions): Promise<AuthSessionResponse> {
   return runPromise(CoreApi.loginWithPassword(body, options), options);
 }
 
@@ -536,17 +526,11 @@ export function fetchMe(options?: RequestOptions): Promise<MeResponse> {
   return runPromise(CoreApi.fetchMe(options), options);
 }
 
-export function updateProfile(
-  body: UpdateProfileRequest,
-  options?: RequestOptions,
-): Promise<UserResponse> {
+export function updateProfile(body: UpdateProfileRequest, options?: RequestOptions): Promise<UserResponse> {
   return runPromise(CoreApi.updateProfile(body, options), options);
 }
 
-export function changePassword(
-  body: ChangePasswordRequest,
-  options?: RequestOptions,
-): Promise<void> {
+export function changePassword(body: ChangePasswordRequest, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.changePassword(body, options), options);
 }
 
@@ -557,10 +541,7 @@ export function changePassword(
  * the calling screen must show the same confirmation either way and must NOT try to
  * infer anything from the result. A 429 still surfaces, which is intentional.
  */
-export function requestPasswordReset(
-  body: ForgotPasswordRequest,
-  options?: RequestOptions,
-): Promise<void> {
+export function requestPasswordReset(body: ForgotPasswordRequest, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.requestPasswordReset(body, options), options);
 }
 
@@ -570,10 +551,7 @@ export function requestPasswordReset(
  * screen navigates to `/login`. 400 `reset_token_invalid` covers
  * unknown/expired/already-used alike.
  */
-export function resetPassword(
-  body: ResetPasswordRequest,
-  options?: RequestOptions,
-): Promise<void> {
+export function resetPassword(body: ResetPasswordRequest, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.resetPassword(body, options), options);
 }
 
@@ -583,9 +561,7 @@ export function resetPassword(
  * `mailDelivery` says whether it really went out — a send can fail without the
  * request failing, so a resolved promise is NOT "the mail is on its way".
  */
-export function requestEmailVerification(
-  options?: RequestOptions,
-): Promise<EmailVerificationRequestResponse> {
+export function requestEmailVerification(options?: RequestOptions): Promise<EmailVerificationRequestResponse> {
   return runPromise(CoreApi.requestEmailVerification(options), options);
 }
 
@@ -593,10 +569,7 @@ export function requestEmailVerification(
  * Confirms an address from a mailed link. Works without a session — the link is
  * regularly opened on a different device than the one that is signed in.
  */
-export function confirmEmailVerification(
-  body: VerifyEmailRequest,
-  options?: RequestOptions,
-): Promise<UserResponse> {
+export function confirmEmailVerification(body: VerifyEmailRequest, options?: RequestOptions): Promise<UserResponse> {
   return runPromise(CoreApi.confirmEmailVerification(body, options), options);
 }
 
@@ -617,10 +590,7 @@ export function oauthStartUrl(provider: OAuthProvider, next?: string): string {
 }
 
 /** Same as {@link oauthStartUrl} but returns the provider URL as JSON (`?json=1`). */
-export function fetchOAuthStartUrl(
-  provider: OAuthProvider,
-  options?: RequestOptions,
-): Promise<OAuthStartResponse> {
+export function fetchOAuthStartUrl(provider: OAuthProvider, options?: RequestOptions): Promise<OAuthStartResponse> {
   return runPromise(CoreApi.fetchOAuthStartUrl(provider, options), options);
 }
 
@@ -647,10 +617,7 @@ export function startOAuthLink(provider: OAuthProvider, next = "/settings"): voi
 }
 
 /** Detaches a provider. 409 `last_login_method` when it is the only way in. */
-export function unlinkOAuthProvider(
-  provider: OAuthProvider,
-  options?: RequestOptions,
-): Promise<void> {
+export function unlinkOAuthProvider(provider: OAuthProvider, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.unlinkOAuthProvider(provider, options), options);
 }
 
@@ -662,25 +629,16 @@ export function fetchHouseholds(options?: RequestOptions): Promise<HouseholdList
   return runPromise(CoreApi.fetchHouseholds(options), options);
 }
 
-export function createHousehold(
-  body: CreateHouseholdRequest,
-  options?: RequestOptions,
-): Promise<HouseholdResponse> {
+export function createHousehold(body: CreateHouseholdRequest, options?: RequestOptions): Promise<HouseholdResponse> {
   return runPromise(CoreApi.createHousehold(body, options), options);
 }
 
 /** Public invite preview for the landing page — works without a session. */
-export function fetchInvitePreview(
-  token: string,
-  options?: RequestOptions,
-): Promise<InvitePreviewResponse> {
+export function fetchInvitePreview(token: string, options?: RequestOptions): Promise<InvitePreviewResponse> {
   return runPromise(CoreApi.fetchInvitePreview(token, options), options);
 }
 
-export function acceptInvite(
-  body: AcceptInviteRequest,
-  options?: RequestOptions,
-): Promise<AcceptInviteResponse> {
+export function acceptInvite(body: AcceptInviteRequest, options?: RequestOptions): Promise<AcceptInviteResponse> {
   return runPromise(CoreApi.acceptInvite(body, options), options);
 }
 
@@ -736,11 +694,7 @@ export function renamePlaceholderMember(
 }
 
 /** Also used to leave a household (pass your own user id). */
-export function removeHouseholdMember(
-  householdId: string,
-  userId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function removeHouseholdMember(householdId: string, userId: string, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.removeHouseholdMember(householdId, userId, options), options);
 }
 
@@ -760,11 +714,7 @@ export function createHouseholdInvite(
   return runPromise(CoreApi.createHouseholdInvite(householdId, body, options), options);
 }
 
-export function revokeHouseholdInvite(
-  householdId: string,
-  inviteId: string,
-  options?: RequestOptions,
-): Promise<void> {
+export function revokeHouseholdInvite(householdId: string, inviteId: string, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.revokeHouseholdInvite(householdId, inviteId, options), options);
 }
 
@@ -782,11 +732,7 @@ export function enableModule(
 }
 
 /** Disables a module for a household (admin, verified e-mail). Its data stays in its tables. */
-export function disableModule(
-  householdId: string,
-  moduleId: ModuleId,
-  options?: RequestOptions,
-): Promise<void> {
+export function disableModule(householdId: string, moduleId: ModuleId, options?: RequestOptions): Promise<void> {
   return runPromise(CoreApi.disableModule(householdId, moduleId, options), options);
 }
 

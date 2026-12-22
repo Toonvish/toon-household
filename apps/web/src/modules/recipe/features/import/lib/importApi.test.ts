@@ -264,11 +264,20 @@ describe("constructor table", () => {
       const envelope =
         row.code === undefined && row.message === undefined
           ? undefined
-          : { error: { ...(row.code === undefined ? {} : { code: row.code }), ...(row.message === undefined ? {} : { message: row.message }), details: { x: 1 } } };
+          : {
+              error: {
+                ...(row.code === undefined ? {} : { code: row.code }),
+                ...(row.message === undefined ? {} : { message: row.message }),
+                details: { x: 1 },
+              },
+            };
       let error: ImportApiError | undefined;
-      expect(() => {
-        error = toImportApiError(row.status, envelope);
-      }, `status=${row.status} code=${row.code ?? "-"}`).not.toThrow();
+      expect(
+        () => {
+          error = toImportApiError(row.status, envelope);
+        },
+        `status=${row.status} code=${row.code ?? "-"}`,
+      ).not.toThrow();
       expect(error?.kind, `status=${row.status} code=${row.code ?? "-"}`).toBe(row.kind);
       expect(error?._tag).toBe("ImportApiError");
       expect(error?.status).toBe(row.status);

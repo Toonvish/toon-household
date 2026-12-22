@@ -82,7 +82,10 @@ const HEADING_STOP_RE = /^(?:und\s+)?(?:so\s+geht|zubereitung|anleitung|schritte
  * follow instead of an ingredient of its own.
  */
 export function isIngredientSectionHeading(line: string): boolean {
-  const text = line.trim().replace(/^[-–—•*\s]+/u, "").trim();
+  const text = line
+    .trim()
+    .replace(/^[-–—•*\s]+/u, "")
+    .trim();
   if (text.length === 0 || text.length > 80) return false;
   if (HEADING_STOP_RE.test(text)) return false;
 
@@ -108,7 +111,10 @@ export function isIngredientSectionHeading(line: string): boolean {
 
 /** Normalises a heading for use as `section`. */
 export function normalizeSection(line: string): string {
-  const text = cleanText(line).replace(/^[-–—•*\s]+/u, "").replace(/\s*:\s*$/, "").trim();
+  const text = cleanText(line)
+    .replace(/^[-–—•*\s]+/u, "")
+    .replace(/\s*:\s*$/, "")
+    .trim();
   const cased = text === text.toUpperCase() && text.length > 2 ? titleCaseGerman(text) : text;
   return truncate(cased, LIMITS.section);
 }
@@ -130,10 +136,7 @@ export interface BuildIngredientsOptions {
  * Parses raw ingredient lines into contract shape, promoting "Für den Teig:"
  * style entries to `section` and dropping empty/noise lines.
  */
-export function buildIngredients(
-  lines: readonly string[],
-  options: BuildIngredientsOptions = {},
-): RecipeIngredient[] {
+export function buildIngredients(lines: readonly string[], options: BuildIngredientsOptions = {}): RecipeIngredient[] {
   const out: RecipeIngredient[] = [];
   let section = options.initialSection;
 
@@ -254,12 +257,10 @@ export function mergeParsedFields(base: ParsedFields, extra: ParsedFields): Pars
  *
  * @returns true when sections were adopted (>= 60 % of the donor list matched).
  */
-export function adoptIngredientSections(
-  target: RecipeIngredient[],
-  donor: readonly RecipeIngredient[],
-): boolean {
+export function adoptIngredientSections(target: RecipeIngredient[], donor: readonly RecipeIngredient[]): boolean {
   if (target.length === 0 || donor.length === 0) return false;
-  if (target.some((ingredient) => typeof ingredient.section === "string" && ingredient.section.length > 0)) return false;
+  if (target.some((ingredient) => typeof ingredient.section === "string" && ingredient.section.length > 0))
+    return false;
   const donorSections = donor.filter(
     (ingredient) => typeof ingredient.section === "string" && ingredient.section.length > 0,
   );

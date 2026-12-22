@@ -34,11 +34,15 @@ export function WasteImportList({
             <li key={item.id} className="flex min-w-0 items-center gap-3 py-2">
               <FileText aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium text-fg">{t("calendar.waste.imports.row", { year: item.year, tour: item.tour })}</span>
+                <span className="font-medium text-fg">
+                  {t("calendar.waste.imports.row", { year: item.year, tour: item.tour })}
+                </span>
                 <span className="text-sm break-words text-fg-muted">
                   {t("calendar.waste.imports.entries", { count: item.entryCount })}
                   {" · "}
-                  {item.source === "url" ? t("calendar.waste.imports.fromUrl") : t("calendar.waste.imports.fromUpload", { name: item.sourceName })}
+                  {item.source === "url"
+                    ? t("calendar.waste.imports.fromUrl")
+                    : t("calendar.waste.imports.fromUpload", { name: item.sourceName })}
                   {" · "}
                   {formatDate(item.importedAt)}
                 </span>

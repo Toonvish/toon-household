@@ -26,7 +26,10 @@ export function CarConflictNotice({
 }) {
   const t = useT();
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-card border border-warning/40 bg-warning-soft p-3 text-warning-soft-fg">
+    <div
+      role="alert"
+      className="flex flex-col gap-3 rounded-card border border-warning/40 bg-warning-soft p-3 text-warning-soft-fg"
+    >
       <p className="flex items-center gap-2 font-semibold">
         <CarFront aria-hidden="true" className="size-5 shrink-0" />
         {t("calendar.entries.conflict.title")}
@@ -36,10 +39,15 @@ export function CarConflictNotice({
           <li key={`${conflict.entryId}:${conflict.date}`}>
             {t("calendar.entries.conflict.line", {
               car: carName,
-              name: conflict.memberIds.length === 0 ? t("calendar.common.nobody") : conflict.memberIds.map((id) => memberName(members, id)).join(", "),
+              name:
+                conflict.memberIds.length === 0
+                  ? t("calendar.common.nobody")
+                  : conflict.memberIds.map((id) => memberName(members, id)).join(", "),
               date: formatShortDate(conflict.date, today),
               time:
-                conflict.startTime === null ? t("calendar.common.allDay") : formatTimeRange(conflict.startTime, conflict.endTime),
+                conflict.startTime === null
+                  ? t("calendar.common.allDay")
+                  : formatTimeRange(conflict.startTime, conflict.endTime),
             })}
           </li>
         ))}

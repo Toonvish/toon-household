@@ -15,10 +15,7 @@ export function formatMinutes(minutes: number | null | undefined): string {
 }
 
 /** "4 Portionen" */
-export function formatServingsLabel(
-  amount: number | null | undefined,
-  unit: string | null | undefined,
-): string {
+export function formatServingsLabel(amount: number | null | undefined, unit: string | null | undefined): string {
   if (amount === null || amount === undefined) return translate("common.common.dash");
   const servings: Servings = {
     amount,

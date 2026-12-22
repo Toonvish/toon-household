@@ -13,14 +13,7 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-  secondaryAction,
-  className,
-}: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, secondaryAction, className }: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -37,9 +30,7 @@ export function EmptyState({
         </span>
       ) : null}
       <h2 className="font-display text-display-md font-medium text-fg">{title}</h2>
-      {description ? (
-        <p className="max-w-prose text-sm text-fg-muted">{description}</p>
-      ) : null}
+      {description ? <p className="max-w-prose text-sm text-fg-muted">{description}</p> : null}
       {action ? <div className="mt-2 flex w-full max-w-xs flex-col gap-2">{action}</div> : null}
       {secondaryAction ? <div className="mt-1">{secondaryAction}</div> : null}
     </div>

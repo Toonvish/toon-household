@@ -103,9 +103,15 @@ describe("GET and the participant gate", () => {
       [1, "Owner"],
       [2, "Bea"],
     ]);
-    expect(Object.keys(asC.items[0] ?? {}).sort()).toEqual(
-      ["displayName", "email", "hasAccount", "joinedAt", "memberSlot", "name", "userId"],
-    );
+    expect(Object.keys(asC.items[0] ?? {}).sort()).toEqual([
+      "displayName",
+      "email",
+      "hasAccount",
+      "joinedAt",
+      "memberSlot",
+      "name",
+      "userId",
+    ]);
 
     expect((await list(b, householdId)).viewerSlot).toBe(2);
     expect((await list(owner, householdId)).viewerSlot).toBe(1);
@@ -152,7 +158,12 @@ describe("GET and the participant gate", () => {
 describe("PUT", () => {
   test("(b) a member is refused 403; an admin swaps the slots and GET shows the swap", async () => {
     const { owner, b, c, householdId } = await trio();
-    const swap = { participants: [{ userId: b.id, memberSlot: 1 }, { userId: owner.id, memberSlot: 2 }] };
+    const swap = {
+      participants: [
+        { userId: b.id, memberSlot: 1 },
+        { userId: owner.id, memberSlot: 2 },
+      ],
+    };
 
     const refused = await call(participantsPath(householdId), { method: "PUT", cookie: c.cookie, body: swap });
     expect(refused.status).toBe(403);
@@ -192,7 +203,12 @@ describe("PUT", () => {
     const replace = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: c.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: c.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(replace.status).toBe(409);
     expect((await errorOf(replace)).code).toBe("finance_participant_in_use");
@@ -219,7 +235,12 @@ describe("PUT", () => {
     const replace = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: c.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: c.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(replace.status).toBe(409);
     expect((await errorOf(replace)).code).toBe("finance_participant_in_use");
@@ -233,7 +254,12 @@ describe("PUT", () => {
     const swap = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: b.id, memberSlot: 1 }, { userId: owner.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: b.id, memberSlot: 1 },
+          { userId: owner.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(swap.status).toBe(200);
   });
@@ -243,7 +269,12 @@ describe("PUT", () => {
     const replace = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: c.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: c.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(replace.status).toBe(200);
     expect((await list(owner, householdId)).items.map((item) => item.userId)).toEqual([owner.id, c.id]);
@@ -256,23 +287,42 @@ describe("PUT", () => {
     const attempts: Array<[string, unknown, string]> = [
       [
         "same user twice",
-        { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: owner.id, memberSlot: 2 }] },
+        {
+          participants: [
+            { userId: owner.id, memberSlot: 1 },
+            { userId: owner.id, memberSlot: 2 },
+          ],
+        },
         "finance_participants_required",
       ],
       [
         "a non-member",
-        { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: outsider.id, memberSlot: 2 }] },
+        {
+          participants: [
+            { userId: owner.id, memberSlot: 1 },
+            { userId: outsider.id, memberSlot: 2 },
+          ],
+        },
         "finance_participants_required",
       ],
       ["one entry", { participants: [{ userId: owner.id, memberSlot: 1 }] }, "validation_failed"],
       [
         "both in slot 1",
-        { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: b.id, memberSlot: 1 }] },
+        {
+          participants: [
+            { userId: owner.id, memberSlot: 1 },
+            { userId: b.id, memberSlot: 1 },
+          ],
+        },
         "finance_participants_required",
       ],
     ];
     for (const [label, payload, code] of attempts) {
-      const response = await call(participantsPath(householdId), { method: "PUT", cookie: owner.cookie, body: payload });
+      const response = await call(participantsPath(householdId), {
+        method: "PUT",
+        cookie: owner.cookie,
+        body: payload,
+      });
       expect([label, response.status]).toEqual([label, 422]);
       expect([label, (await errorOf(response)).code]).toEqual([label, code]);
     }
@@ -282,7 +332,12 @@ describe("PUT", () => {
   test("(f) an unconfirmed e-mail is refused 403 email_unverified while the gate is on", async () => {
     const { owner, b, householdId } = await trio();
     await db.update(users).set({ emailVerified: false, emailVerifiedAt: null }).where(eq(users.id, owner.id));
-    const swap = { participants: [{ userId: b.id, memberSlot: 1 }, { userId: owner.id, memberSlot: 2 }] };
+    const swap = {
+      participants: [
+        { userId: b.id, memberSlot: 1 },
+        { userId: owner.id, memberSlot: 2 },
+      ],
+    };
     setVerifiedEmailRequired(true);
 
     const blocked = await call(participantsPath(householdId), { method: "PUT", cookie: owner.cookie, body: swap });
@@ -421,7 +476,12 @@ describe("a participant leaving the household (toon-finance member_has_ledger, S
     const replace = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: c.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: c.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(replace.status).toBe(200);
     expect((await list(owner, householdId)).items.map((item) => item.userId)).toEqual([owner.id, c.id]);
@@ -453,7 +513,12 @@ describe("a participant leaving the household (toon-finance member_has_ledger, S
     const reseat = await call(participantsPath(householdId), {
       method: "PUT",
       cookie: owner.cookie,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: c.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: c.id, memberSlot: 2 },
+        ],
+      },
     });
     expect(reseat.status).toBe(200);
     expect((await list(owner, householdId)).items.map((item) => item.userId)).toEqual([owner.id, c.id]);
@@ -461,7 +526,10 @@ describe("a participant leaving the household (toon-finance member_has_ledger, S
 
   test("(h4c) a leaving payer of the fixed-cost plan hands the plan to the remaining participant", async () => {
     const { owner, b, householdId } = await trio();
-    await db.update(financeFixedCostPlans).set({ payerId: b.id }).where(eq(financeFixedCostPlans.householdId, householdId));
+    await db
+      .update(financeFixedCostPlans)
+      .set({ payerId: b.id })
+      .where(eq(financeFixedCostPlans.householdId, householdId));
     expect((await call(membersPath(householdId, b.id), { method: "DELETE", cookie: b.cookie })).status).toBe(204);
     const plans = await db
       .select({ payerId: financeFixedCostPlans.payerId })
@@ -518,7 +586,9 @@ describe("a participant leaving the household (toon-finance member_has_ledger, S
 
     const after = await db.select().from(financeParticipants).where(eq(financeParticipants.householdId, householdId));
     expect(after.map((row) => [row.userId, row.memberSlot])).toEqual([[owner.id, 1]]);
-    expect((await list(owner, householdId)).items.map((item) => [item.userId, item.memberSlot])).toEqual([[owner.id, 1]]);
+    expect((await list(owner, householdId)).items.map((item) => [item.userId, item.memberSlot])).toEqual([
+      [owner.id, 1],
+    ]);
     expect((await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie })).status).toBe(200);
   });
 
@@ -576,7 +646,9 @@ describe("placeholder seats (plan m3b decision 6, ADR 0006; toon-finance b1b517d
     };
     const response = await call(participantsPath(householdId), { method: "PUT", cookie: owner.cookie, body: swap });
     expect(response.status).toBe(422);
-    const payload = (await body<{ error: { code: string; message: string; details?: Array<{ path: string }> } }>(response)).error;
+    const payload = (
+      await body<{ error: { code: string; message: string; details?: Array<{ path: string }> } }>(response)
+    ).error;
     expect(payload.code).toBe("validation_failed");
     expect(payload.message).toBe("Eine Person ohne Konto kann nur Platz 2 belegen.");
     expect(payload.details?.[0]?.path).toBe("participants.0.userId");
@@ -635,7 +707,12 @@ describe("placeholder seats (plan m3b decision 6, ADR 0006; toon-finance b1b517d
         await call(participantsPath(householdId), {
           method: "PUT",
           cookie: owner.cookie,
-          body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: b.id, memberSlot: 2 }] },
+          body: {
+            participants: [
+              { userId: owner.id, memberSlot: 1 },
+              { userId: b.id, memberSlot: 2 },
+            ],
+          },
         })
       ).status,
     ).toBe(200);
@@ -706,7 +783,9 @@ describe("placeholder seats (plan m3b decision 6, ADR 0006; toon-finance b1b517d
     const { owner, placeholderId, householdId } = await withPlaceholder();
     const removed = await call(membersPath(householdId, placeholderId), { method: "DELETE", cookie: owner.cookie });
     expect(removed.status).toBe(204);
-    expect((await list(owner, householdId)).items.map((item) => [item.userId, item.memberSlot])).toEqual([[owner.id, 1]]);
+    expect((await list(owner, householdId)).items.map((item) => [item.userId, item.memberSlot])).toEqual([
+      [owner.id, 1],
+    ]);
     const rows = await db.select({ id: users.id }).from(users).where(eq(users.id, placeholderId));
     expect(rows).toEqual([]);
   });

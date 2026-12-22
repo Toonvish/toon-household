@@ -375,29 +375,93 @@ async function sweepRecipe(sweep: Sweep, cookie: string, householdId: string): P
     const detail = await read(sweep, cookie, "GET recipes/:id", "RecipeResponseSchema", `${base}/recipes/${recipe.id}`);
     // a recipe without servings cannot be scaled (422 server.recipes.noServingsToScale): the web never asks
     if (typeof detail?.recipe?.servingsAmount === "number" && detail.recipe.servingsAmount > 0) {
-      await read(sweep, cookie, "GET recipes/:id/scale", "ScaledRecipeResponseSchema", `${base}/recipes/${recipe.id}/scale?servings=${detail.recipe.servingsAmount}`);
+      await read(
+        sweep,
+        cookie,
+        "GET recipes/:id/scale",
+        "ScaledRecipeResponseSchema",
+        `${base}/recipes/${recipe.id}/scale?servings=${detail.recipe.servingsAmount}`,
+      );
     }
   }
   await read(sweep, cookie, "GET tags", "TagListResponseSchema", `${base}/tags`);
-  const collections = await read(sweep, cookie, "GET collections", "CollectionListResponseSchema", `${base}/collections`);
+  const collections = await read(
+    sweep,
+    cookie,
+    "GET collections",
+    "CollectionListResponseSchema",
+    `${base}/collections`,
+  );
   for (const collection of (collections?.items ?? []).slice(0, sweep.detailCap)) {
-    await read(sweep, cookie, "GET collections/:id", "CollectionDetailResponseSchema", `${base}/collections/${collection.id}`);
+    await read(
+      sweep,
+      cookie,
+      "GET collections/:id",
+      "CollectionDetailResponseSchema",
+      `${base}/collections/${collection.id}`,
+    );
   }
   const ranges = await planRanges(householdId);
   for (const range of ranges) {
-    await read(sweep, cookie, "GET plan", "MealPlanRangeResponseSchema", `${base}/plan?from=${range.from}&to=${range.to}`);
+    await read(
+      sweep,
+      cookie,
+      "GET plan",
+      "MealPlanRangeResponseSchema",
+      `${base}/plan?from=${range.from}&to=${range.to}`,
+    );
   }
-  await read(sweep, cookie, "GET plan/last-planned", "LastPlannedResponseSchema", `${base}/plan/last-planned?before=2100-01-01`);
+  await read(
+    sweep,
+    cookie,
+    "GET plan/last-planned",
+    "LastPlannedResponseSchema",
+    `${base}/plan/last-planned?before=2100-01-01`,
+  );
 
-  const lists = await readAll(sweep, cookie, "GET shopping-lists", "ShoppingListListResponseSchema", `${base}/shopping-lists`, 100);
-  await readAll(sweep, cookie, "GET shopping-lists/bought", "ShoppingBoughtListResponseSchema", `${base}/shopping-lists/bought`, 100);
+  const lists = await readAll(
+    sweep,
+    cookie,
+    "GET shopping-lists",
+    "ShoppingListListResponseSchema",
+    `${base}/shopping-lists`,
+    100,
+  );
+  await readAll(
+    sweep,
+    cookie,
+    "GET shopping-lists/bought",
+    "ShoppingBoughtListResponseSchema",
+    `${base}/shopping-lists/bought`,
+    100,
+  );
   for (const list of lists.slice(0, sweep.detailCap)) {
     const listBase = `${base}/shopping-lists/${list.id}`;
     await read(sweep, cookie, "GET shopping-lists/:id", "ShoppingListDetailResponseSchema", listBase);
-    await readAll(sweep, cookie, "GET shopping-lists/:id/catalog", "ShoppingCatalogListResponseSchema", `${listBase}/catalog?includeHidden=1`, 100);
-    await readAll(sweep, cookie, "GET shopping-lists/bought?listId", "ShoppingBoughtListResponseSchema", `${base}/shopping-lists/bought?listId=${list.id}`, 100);
+    await readAll(
+      sweep,
+      cookie,
+      "GET shopping-lists/:id/catalog",
+      "ShoppingCatalogListResponseSchema",
+      `${listBase}/catalog?includeHidden=1`,
+      100,
+    );
+    await readAll(
+      sweep,
+      cookie,
+      "GET shopping-lists/bought?listId",
+      "ShoppingBoughtListResponseSchema",
+      `${base}/shopping-lists/bought?listId=${list.id}`,
+      100,
+    );
     const range = ranges[0]!;
-    await read(sweep, cookie, "GET shopping-lists/:id/from-plan", "PlanShoppingPreviewResponseSchema", `${listBase}/from-plan?from=${range.from}&to=${addDays(range.from, 6)}`);
+    await read(
+      sweep,
+      cookie,
+      "GET shopping-lists/:id/from-plan",
+      "PlanShoppingPreviewResponseSchema",
+      `${listBase}/from-plan?from=${range.from}&to=${addDays(range.from, 6)}`,
+    );
   }
 
   const drafts = await readAll(sweep, cookie, "GET imports", "ImportDraftListResponseSchema", `${base}/imports`, 100);
@@ -406,30 +470,93 @@ async function sweepRecipe(sweep: Sweep, cookie: string, householdId: string): P
   }
 }
 
-async function sweepFinance(sweep: Sweep, cookie: string, householdId: string, userId: string, visited: Visited): Promise<void> {
+async function sweepFinance(
+  sweep: Sweep,
+  cookie: string,
+  householdId: string,
+  userId: string,
+  visited: Visited,
+): Promise<void> {
   const base = `/api/households/${householdId}/finance`;
-  visited.participants = await read(sweep, cookie, "GET participants", "FinanceParticipantListResponseSchema", `${base}/participants`);
+  visited.participants = await read(
+    sweep,
+    cookie,
+    "GET participants",
+    "FinanceParticipantListResponseSchema",
+    `${base}/participants`,
+  );
   // every other finance route is for a seated participant (a member without a seat gets 403 by design, D3)
   if (!(visited.participants?.items ?? []).some((p: { userId: string }) => p.userId === userId)) return;
-  const transactions = await readAll(sweep, cookie, "GET transactions", "TransactionListResponseSchema", `${base}/transactions`, 200);
-  await readAll(sweep, cookie, "GET transactions?includeAggregates=false", "TransactionListResponseSchema", `${base}/transactions?includeAggregates=false`, 200);
+  const transactions = await readAll(
+    sweep,
+    cookie,
+    "GET transactions",
+    "TransactionListResponseSchema",
+    `${base}/transactions`,
+    200,
+  );
+  await readAll(
+    sweep,
+    cookie,
+    "GET transactions?includeAggregates=false",
+    "TransactionListResponseSchema",
+    `${base}/transactions?includeAggregates=false`,
+    200,
+  );
   for (const transaction of transactions.slice(0, sweep.detailCap)) {
-    await read(sweep, cookie, "GET transactions/:id", "TransactionResponseSchema", `${base}/transactions/${transaction.id}`);
+    await read(
+      sweep,
+      cookie,
+      "GET transactions/:id",
+      "TransactionResponseSchema",
+      `${base}/transactions/${transaction.id}`,
+    );
   }
-  await read(sweep, cookie, "GET transactions/summary", "TransactionSummaryResponseSchema", `${base}/transactions/summary`);
-  await read(sweep, cookie, "GET transactions/summary?includeAggregates=false", "TransactionSummaryResponseSchema", `${base}/transactions/summary?includeAggregates=false`);
+  await read(
+    sweep,
+    cookie,
+    "GET transactions/summary",
+    "TransactionSummaryResponseSchema",
+    `${base}/transactions/summary`,
+  );
+  await read(
+    sweep,
+    cookie,
+    "GET transactions/summary?includeAggregates=false",
+    "TransactionSummaryResponseSchema",
+    `${base}/transactions/summary?includeAggregates=false`,
+  );
   await read(sweep, cookie, "GET categories", "CategoryListResponseSchema", `${base}/categories`);
-  await read(sweep, cookie, "GET categories?includeHidden", "CategoryListResponseSchema", `${base}/categories?includeHidden=true`);
+  await read(
+    sweep,
+    cookie,
+    "GET categories?includeHidden",
+    "CategoryListResponseSchema",
+    `${base}/categories?includeHidden=true`,
+  );
   await read(sweep, cookie, "GET tags", "FinanceTagListResponseSchema", `${base}/tags`);
   visited.plan = await read(sweep, cookie, "GET plan", "PlanResponseSchema", `${base}/plan`);
   const period = visited.plan?.plan?.startPeriod;
   if (typeof period === "string") {
     // an incomplete plan answers 4xx by design: that is not a schema failure
-    await read(sweep, cookie, "GET plan/preview", "PlanComputationResponseSchema", `${base}/plan/preview?period=${period}`, { allow: [400, 409, 422] });
+    await read(
+      sweep,
+      cookie,
+      "GET plan/preview",
+      "PlanComputationResponseSchema",
+      `${base}/plan/preview?period=${period}`,
+      { allow: [400, 409, 422] },
+    );
   }
   await readAll(sweep, cookie, "GET plan/runs", "AccrualRunListResponseSchema", `${base}/plan/runs`, 200);
   await read(sweep, cookie, "GET balance", "BalanceResponseSchema", `${base}/balance`);
-  await read(sweep, cookie, "GET balance?includeAggregates=false", "BalanceResponseSchema", `${base}/balance?includeAggregates=false`);
+  await read(
+    sweep,
+    cookie,
+    "GET balance?includeAggregates=false",
+    "BalanceResponseSchema",
+    `${base}/balance?includeAggregates=false`,
+  );
   await read(sweep, cookie, "GET balance/history", "BalanceHistoryResponseSchema", `${base}/balance/history`);
   await readAll(sweep, cookie, "GET settlements", "TransactionListResponseSchema", `${base}/settlements`, 200);
 }
@@ -472,7 +599,15 @@ const FIXTURE_EMAILS = [
   ),
   "pia@example.test",
 ];
-const COUNTED = ["users", "households", "household_invites", "legacy_ids", "recipe_recipes", "recipe_cards", "finance_transactions"] as const;
+const COUNTED = [
+  "users",
+  "households",
+  "household_invites",
+  "legacy_ids",
+  "recipe_recipes",
+  "recipe_cards",
+  "finance_transactions",
+] as const;
 
 /** Who is expected to be able to log in, and the password the migration carried for them. */
 const PASSWORD_ACCOUNTS = [
@@ -521,10 +656,13 @@ describe.skipIf(SNAPSHOT)("web contract over migrated legacy data (shared DB, re
       );
     }
     const fk = await sharedClient.execute("PRAGMA foreign_keys");
-    if (Number(fk.rows[0]?.foreign_keys) !== 1) throw new Error("the shared test DB runs without foreign keys; the cleanup relies on cascades");
+    if (Number(fk.rows[0]?.foreign_keys) !== 1)
+      throw new Error("the shared test DB runs without foreign keys; the cleanup relies on cascades");
     before = {};
     for (const table of COUNTED) before[table] = await countRows(sharedClient, table);
-    ledgerBefore = new Set((await sharedClient.execute('SELECT "table", legacy_source, legacy_id FROM legacy_ids')).rows.map(ledgerKey));
+    ledgerBefore = new Set(
+      (await sharedClient.execute('SELECT "table", legacy_source, legacy_id FROM legacy_ids')).rows.map(ledgerKey),
+    );
 
     // the full input: the fixture databases and uploads copied to a temp dir
     dir = mkdtempSync(join(tmpdir(), "toon-web-contract-legacy-"));
@@ -546,12 +684,15 @@ describe.skipIf(SNAPSHOT)("web contract over migrated legacy data (shared DB, re
 
   afterAll(async () => {
     try {
-      const written = (await sharedClient.execute('SELECT "table", legacy_source, legacy_id, new_id FROM legacy_ids')).rows.filter(
-        (row) => !ledgerBefore.has(ledgerKey(row)),
-      );
-      const ids = (table: string) => [...new Set(written.filter((row) => row.table === table).map((row) => String(row.new_id)))];
+      const written = (
+        await sharedClient.execute('SELECT "table", legacy_source, legacy_id, new_id FROM legacy_ids')
+      ).rows.filter((row) => !ledgerBefore.has(ledgerKey(row)));
+      const ids = (table: string) => [
+        ...new Set(written.filter((row) => row.table === table).map((row) => String(row.new_id))),
+      ];
       // households first: the cascade takes memberships, invites, module rows and every recipe_* and finance_* row
-      for (const id of ids("households")) await sharedClient.execute({ sql: "DELETE FROM households WHERE id = ?", args: [id] });
+      for (const id of ids("households"))
+        await sharedClient.execute({ sql: "DELETE FROM households WHERE id = ?", args: [id] });
       for (const id of ids("users")) await sharedClient.execute({ sql: "DELETE FROM users WHERE id = ?", args: [id] });
       for (const row of written) {
         await sharedClient.execute({
@@ -590,7 +731,9 @@ describe.skipIf(SNAPSHOT)("web contract over migrated legacy data (shared DB, re
     // health once, anonymously
     await read(sweep, "", "GET /api/health", "HealthResponseSchema", "/api/health");
 
-    console.log(`[web-contract-legacy] ${loggedIn.length} accounts, ${sweep.visited.size} households, ${sweep.requests} requests`);
+    console.log(
+      `[web-contract-legacy] ${loggedIn.length} accounts, ${sweep.visited.size} households, ${sweep.requests} requests`,
+    );
     expect(sweep.failures, sweep.lines().join("\n")).toBe(0);
     // every schema of the list met at least one body
     for (const name of Object.keys(SCHEMAS) as SchemaName[]) {
@@ -642,13 +785,17 @@ describe.skipIf(SNAPSHOT)("web contract over migrated legacy data (shared DB, re
 describe.skipIf(!SNAPSHOT)("web contract snapshot sweep (WEB_CONTRACT_SNAPSHOT=1, TEST_DATABASE_URL = a copy)", () => {
   test("every read route decodes to the body for one member of every household", async () => {
     if (!process.env.TEST_DATABASE_URL) {
-      throw new Error("WEB_CONTRACT_SNAPSHOT=1 needs TEST_DATABASE_URL=file:<a COPY of the snapshot>; refusing to sweep the temp test DB");
+      throw new Error(
+        "WEB_CONTRACT_SNAPSHOT=1 needs TEST_DATABASE_URL=file:<a COPY of the snapshot>; refusing to sweep the temp test DB",
+      );
     }
     // The verified-e-mail gate stays ON: an unconfirmed member must still read.
     setVerifiedEmailRequired(true);
     const minted: string[] = [];
     try {
-      const households = (await sharedClient.execute("SELECT id FROM households ORDER BY id")).rows.map((row) => String(row.id));
+      const households = (await sharedClient.execute("SELECT id FROM households ORDER BY id")).rows.map((row) =>
+        String(row.id),
+      );
       // one REAL member per household (a placeholder cannot sign in): a finance participant first (the other finance
       // routes answer 403 to a member without a seat), then the highest role
       const byUser = new Map<string, Set<string>>();

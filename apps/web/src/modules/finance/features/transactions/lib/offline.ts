@@ -80,10 +80,7 @@ export interface OptimisticContext {
   otherId: string;
 }
 
-function buildOptimisticTransaction(
-  variables: CreateTransactionVariables,
-  nowIso: string,
-): TransactionResponse {
+function buildOptimisticTransaction(variables: CreateTransactionVariables, nowIso: string): TransactionResponse {
   const { payerId, splitMode } = kindToStorage(
     variables.kind,
     variables.optimistic.viewerId,
@@ -245,7 +242,9 @@ export function registerTransactionMutationDefaults(client: QueryClient): void {
       // case is not exotic: a plan-generated row answers `409
       // transaction_generated`, and `shouldRetry` never retries a 4xx.
       const snapshot = client
-        .getQueriesData<TransactionListPage | undefined>({ queryKey: queryKeys.transactionsRoot(variables.householdId) })
+        .getQueriesData<TransactionListPage | undefined>({
+          queryKey: queryKeys.transactionsRoot(variables.householdId),
+        })
         .filter(([, data]) => data?.items.some((item) => item.id === variables.transactionId));
       removeOptimisticRow(client, variables.householdId, variables.transactionId);
       return { snapshot };
@@ -263,4 +262,3 @@ export function registerTransactionMutationDefaults(client: QueryClient): void {
     },
   });
 }
-

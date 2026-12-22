@@ -40,8 +40,7 @@ export function ResetPasswordPage() {
     onError: (error) => setErrors(apiFieldErrors(error)),
   });
 
-  const tokenDead =
-    isApiError(submitReset.error) && submitReset.error.code === "reset_token_invalid";
+  const tokenDead = isApiError(submitReset.error) && submitReset.error.code === "reset_token_invalid";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,10 +61,7 @@ export function ResetPasswordPage() {
 
   if (tokenDead) {
     return (
-      <AuthLayout
-        title={t("auth.common.linkExpiredTitle")}
-        description={t("auth.resetPassword.expired.description")}
-      >
+      <AuthLayout title={t("auth.common.linkExpiredTitle")} description={t("auth.resetPassword.expired.description")}>
         <div className="flex flex-col gap-4">
           <ErrorState
             inline
@@ -77,10 +73,7 @@ export function ResetPasswordPage() {
               {t("auth.resetPassword.requestNew.action")}
             </Button>
           </Link>
-          <Link
-            to="/login"
-            className="text-center text-sm font-semibold text-brand underline-offset-2 hover:underline"
-          >
+          <Link to="/login" className="text-center text-sm font-semibold text-brand underline-offset-2 hover:underline">
             {t("auth.common.backToLoginLink")}
           </Link>
         </div>

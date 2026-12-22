@@ -129,7 +129,10 @@ export function useUrlTransactionFilters(debounceMs = 300): UrlTransactionFilter
     [filters, debouncedText],
   );
 
-  const setFilters = useCallback((next: TransactionUrlFilters) => push(searchFromFilters(next, searchText)), [push, searchText]);
+  const setFilters = useCallback(
+    (next: TransactionUrlFilters) => push(searchFromFilters(next, searchText)),
+    [push, searchText],
+  );
 
   const reset = useCallback(() => {
     setSearchText("");
@@ -148,7 +151,13 @@ export function useUrlTransactionFilters(debounceMs = 300): UrlTransactionFilter
   return { searchText, setSearchText, filters, setFilters, effectiveQuery, hasFilters, reset };
 }
 
-const ORIGIN_LABEL_KEYS: Record<TransactionOriginValue, "finance.transactions.origin.manual" | "finance.transactions.origin.plan" | "finance.transactions.origin.planAdjustment" | "finance.transactions.origin.import"> = {
+const ORIGIN_LABEL_KEYS: Record<
+  TransactionOriginValue,
+  | "finance.transactions.origin.manual"
+  | "finance.transactions.origin.plan"
+  | "finance.transactions.origin.planAdjustment"
+  | "finance.transactions.origin.import"
+> = {
   manual: "finance.transactions.origin.manual",
   fixed_plan: "finance.transactions.origin.plan",
   fixed_plan_adjustment: "finance.transactions.origin.planAdjustment",
@@ -222,7 +231,10 @@ export function TransactionFilterPanel({
             setFilters({ ...filters, kind: (value || undefined) as TxKindValue | undefined });
           }}
           placeholder={t("finance.common.all")}
-          options={TX_KINDS.map((kind) => ({ value: kind, label: translateKind(t, TX_KIND_LABEL_KEYS[kind], { name: otherName }) }))}
+          options={TX_KINDS.map((kind) => ({
+            value: kind,
+            label: translateKind(t, TX_KIND_LABEL_KEYS[kind], { name: otherName }),
+          }))}
         />
 
         <Select
@@ -261,7 +273,9 @@ export function TransactionFilterPanel({
                       onClick={() => toggleTag(tag.id)}
                       className={cn(
                         "min-h-8 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150",
-                        active ? "border-brand bg-brand-soft text-brand-soft-fg" : "border-line bg-surface text-fg hover:border-line-strong",
+                        active
+                          ? "border-brand bg-brand-soft text-brand-soft-fg"
+                          : "border-line bg-surface text-fg hover:border-line-strong",
                       )}
                     >
                       {tag.name}

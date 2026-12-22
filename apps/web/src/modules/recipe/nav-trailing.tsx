@@ -43,9 +43,7 @@ export function sumItemCounts(lists: readonly { itemCount?: number | undefined }
 function NavCount({ count, isActive }: { count: number | undefined; isActive: boolean }): ReactElement | null {
   if (count === undefined) return null;
   return (
-    <span
-      className={cn("ml-auto text-xs font-medium tabular-nums", isActive ? "text-brand-hover" : "text-fg-subtle")}
-    >
+    <span className={cn("ml-auto text-xs font-medium tabular-nums", isActive ? "text-brand-hover" : "text-fg-subtle")}>
       {count}
     </span>
   );

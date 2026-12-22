@@ -18,7 +18,10 @@ export function useCalendarContext(): { householdId: string; userId: string; tod
 }
 
 /** The done/skip toggle for rows, gated like every write (online, confirmed address). */
-export function useOccurrenceToggle(householdId: string, userId: string): {
+export function useOccurrenceToggle(
+  householdId: string,
+  userId: string,
+): {
   canToggle: boolean;
   onToggle: (change: OccurrenceStatusChange) => void;
 } {

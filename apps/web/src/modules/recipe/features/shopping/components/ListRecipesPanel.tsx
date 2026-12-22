@@ -56,14 +56,7 @@ export interface ListRecipesPanelProps {
   isOnline: boolean;
 }
 
-export function ListRecipesPanel({
-  householdId,
-  listId,
-  list,
-  recipes,
-  canMutate,
-  isOnline,
-}: ListRecipesPanelProps) {
+export function ListRecipesPanel({ householdId, listId, list, recipes, canMutate, isOnline }: ListRecipesPanelProps) {
   const t = useT();
   const toast = useToast();
   const client = useQueryClient();
@@ -75,8 +68,7 @@ export function ListRecipesPanel({
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<ShoppingListRecipe | null>(null);
 
-  const pickerFilters =
-    debouncedQuery.trim().length > 0 ? { q: debouncedQuery.trim(), limit: 8 } : { limit: 8 };
+  const pickerFilters = debouncedQuery.trim().length > 0 ? { q: debouncedQuery.trim(), limit: 8 } : { limit: 8 };
   const results = useRecipeList(pickerOpen ? householdId : null, pickerFilters);
   const pickedDetail = useRecipe(householdId, pickedId ?? undefined);
 
@@ -135,9 +127,7 @@ export function ListRecipesPanel({
                   ) : null}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="font-display block truncate text-[15px] font-medium text-fg">
-                    {recipe.title}
-                  </span>
+                  <span className="font-display block truncate text-[15px] font-medium text-fg">{recipe.title}</span>
                   <span className="block truncate text-xs text-fg-muted">{meta}</span>
                 </span>
                 <button

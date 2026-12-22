@@ -253,9 +253,7 @@ const touchCatalog = Effect.fnUntraced(function* (
           name: trimmed,
           unit,
           lastUsedAt: timestamp,
-          useCount: options.bought
-            ? sql`${shoppingListCatalog.useCount} + 1`
-            : sql`${shoppingListCatalog.useCount}`,
+          useCount: options.bought ? sql`${shoppingListCatalog.useCount} + 1` : sql`${shoppingListCatalog.useCount}`,
         },
       }),
   );
@@ -539,7 +537,12 @@ export class ShoppingItems extends Context.Service<
         yield* database.transaction(
           Effect.gen(function* () {
             if (!(yield* mutations.claimMutation(listId, input.mutationId))) return;
-            yield* withDatabase(applyAdditions(listId, input.items.map((item) => toDraft(item))));
+            yield* withDatabase(
+              applyAdditions(
+                listId,
+                input.items.map((item) => toDraft(item)),
+              ),
+            );
           }),
         );
         yield* mutations.pruneMutationLedger;
@@ -570,14 +573,10 @@ export class ShoppingItems extends Context.Service<
         const base = recipe.servingsAmount;
         const target = input.servings;
         const factor =
-          typeof base === "number" && base > 0 && typeof target === "number" && target > 0
-            ? target / base
-            : 1;
+          typeof base === "number" && base > 0 && typeof target === "number" && target > 0 ? target / base : 1;
 
         const scaled =
-          factor === 1
-            ? ingredients
-            : scaleIngredients(ingredients, factor, { keepNonScalingUnits: true });
+          factor === 1 ? ingredients : scaleIngredients(ingredients, factor, { keepNonScalingUnits: true });
         const additions = recipeToShoppingItems(scaled, recipe.id);
 
         yield* database.transaction(
@@ -688,8 +687,7 @@ export class ShoppingItems extends Context.Service<
               ? null
               : normalizeUnit(input.unit);
         const quantity = input.quantity === undefined ? row.quantity : (input.quantity ?? null);
-        const note =
-          input.note === undefined ? row.note : input.note && input.note.length > 0 ? input.note : null;
+        const note = input.note === undefined ? row.note : input.note && input.note.length > 0 ? input.note : null;
 
         const nextKey = shoppingItemKey(name, unit);
         const timestamp = yield* Clock.currentTimeMillis;

@@ -26,13 +26,7 @@
  */
 import { beforeAll, describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
-import {
-  encodeBarcode,
-  encodeQr,
-  normalizeBarcodeValue,
-  type BarcodeFormat,
-  type QrEccLevel,
-} from "@toon/shared";
+import { encodeBarcode, encodeQr, normalizeBarcodeValue, type BarcodeFormat, type QrEccLevel } from "@toon/shared";
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 
 /** Scale and quiet zone of the rendered bitmaps — generous, this is not a stress test. */

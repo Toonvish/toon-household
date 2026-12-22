@@ -90,9 +90,7 @@ describe("resolveWireKey", () => {
   });
 
   test("resolves server.module.disabled in English", () => {
-    expect(resolveWireKey("en", "server.module.disabled")).toBe(
-      "This module is not enabled for this household.",
-    );
+    expect(resolveWireKey("en", "server.module.disabled")).toBe("This module is not enabled for this household.");
   });
 });
 
@@ -100,9 +98,7 @@ describe("resolveWireKey", () => {
 // of that file live in recipe-schemas.test.ts).
 describe("ApiErrorSchema", () => {
   test("accepts the standard envelope", () => {
-    expect(
-      parse(ApiErrorSchema, { error: { code: "not_found", message: "Rezept nicht gefunden" } }),
-    ).toBeTruthy();
+    expect(parse(ApiErrorSchema, { error: { code: "not_found", message: "Rezept nicht gefunden" } })).toBeTruthy();
   });
 
   test("rejects a bare message", () => {
@@ -121,8 +117,6 @@ describe("RegisterRequestSchema", () => {
   });
 
   test("rejects short passwords", () => {
-    expect(
-      safeParse(RegisterRequestSchema, { email: "a@b.de", name: "A", password: "kurz" }).success,
-    ).toBe(false);
+    expect(safeParse(RegisterRequestSchema, { email: "a@b.de", name: "A", password: "kurz" }).success).toBe(false);
   });
 });

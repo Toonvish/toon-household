@@ -50,7 +50,8 @@ export function IncomeList({
   const updateIncome = useUpdateIncome(householdId);
   const deleteIncome = useDeleteIncome(householdId);
 
-  const nameOf = (userId: string): string => members.items.find((member) => member.userId === userId)?.displayName ?? "";
+  const nameOf = (userId: string): string =>
+    members.items.find((member) => member.userId === userId)?.displayName ?? "";
   const sorted = [...incomes].sort((a, b) => b.validFrom.localeCompare(a.validFrom));
 
   return (
@@ -74,7 +75,10 @@ export function IncomeList({
                 <p className="truncate font-medium text-fg">{nameOf(income.personId)}</p>
                 <p className="text-xs text-fg-muted">
                   {income.validTo
-                    ? t("finance.plan.items.validity", { from: periodShort(income.validFrom), to: periodShort(income.validTo) })
+                    ? t("finance.plan.items.validity", {
+                        from: periodShort(income.validFrom),
+                        to: periodShort(income.validTo),
+                      })
                     : t("finance.plan.items.validityOpen", { from: periodShort(income.validFrom) })}
                 </p>
               </div>

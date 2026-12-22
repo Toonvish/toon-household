@@ -136,11 +136,7 @@ export function setSteps(draft: ParsedRecipe, steps: readonly RecipeStep[]): Par
   return { ...draft, steps: reindexSteps(steps).slice(0, LIMITS.maxSteps) };
 }
 
-export function updateIngredient(
-  draft: ParsedRecipe,
-  index: number,
-  patch: Partial<RecipeIngredient>,
-): ParsedRecipe {
+export function updateIngredient(draft: ParsedRecipe, index: number, patch: Partial<RecipeIngredient>): ParsedRecipe {
   const current = draft.ingredients[index];
   if (current === undefined) return draft;
   return setIngredients(
@@ -426,7 +422,10 @@ export function canSplitStep(step: RecipeStep): boolean {
 
 /** "Alle Schritte neu aufteilen" — rebuilds the list from the joined text. */
 export function reparseAllSteps(draft: ParsedRecipe): ParsedRecipe {
-  const joined = draft.steps.map((step) => step.text.trim()).filter((text) => text.length > 0).join("\n\n");
+  const joined = draft.steps
+    .map((step) => step.text.trim())
+    .filter((text) => text.length > 0)
+    .join("\n\n");
   if (joined.length === 0) return draft;
   const parsed = parseStepBlock(joined);
   if (parsed.length === 0) return draft;
@@ -456,7 +455,8 @@ export function removeTag(draft: ParsedRecipe, name: string): ParsedRecipe {
 /* -------------------------------------------------------------------------- */
 
 const INGREDIENT_HEADING_RE = /^\s*(zutaten|ingredients|einkaufsliste)\b.*$/iu;
-const STEP_HEADING_RE = /^\s*(zubereitung|anleitung|und so geht'?s|so geht'?s|preparation|instructions|method|schritte)\b.*$/iu;
+const STEP_HEADING_RE =
+  /^\s*(zubereitung|anleitung|und so geht'?s|so geht'?s|preparation|instructions|method|schritte)\b.*$/iu;
 
 export interface RawTextSections {
   title?: string;
@@ -529,10 +529,7 @@ function normalizeConfidence(confidence: ParsedRecipeConfidence | undefined): Pa
 
 function normalizeIngredient(ingredient: RecipeIngredient, position: number): RecipeIngredient | undefined {
   const rawText = clip(ingredient.raw, LIMITS.raw);
-  const name =
-    clip(ingredient.name, LIMITS.ingredientName) ??
-    clip(rawText, LIMITS.ingredientName) ??
-    undefined;
+  const name = clip(ingredient.name, LIMITS.ingredientName) ?? clip(rawText, LIMITS.ingredientName) ?? undefined;
   if (name === undefined) return undefined;
   const quantity = clampNumber(ingredient.quantity, 1_000_000);
   const quantityMaxRaw = clampNumber(ingredient.quantityMax, 1_000_000);

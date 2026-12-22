@@ -38,9 +38,7 @@ async function createUser(name: string): Promise<TestUser> {
     emailVerified: true,
   });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
@@ -117,8 +115,7 @@ describe("GET /api/recipe/cards", () => {
     const second = await saveCard(user, { label: "Rewe", format: "code128", value: "AB-99887766" });
 
     // Nothing shown yet: newest first.
-    let items = (await body<{ items: CardPayload[] }>(await call("/api/recipe/cards", { cookie: user.cookie })))
-      .items;
+    let items = (await body<{ items: CardPayload[] }>(await call("/api/recipe/cards", { cookie: user.cookie }))).items;
     expect(items.map((card) => card.id)).toEqual([second.id, first.id]);
 
     // Showing the older card moves it to the front, where a till needs it.
@@ -136,8 +133,7 @@ describe("GET /api/recipe/cards", () => {
     const ben = await createUser("Ben");
     await saveCard(anna, { label: "Payback", format: "ean13", value: "401234567890" });
 
-    const items = (await body<{ items: CardPayload[] }>(await call("/api/recipe/cards", { cookie: ben.cookie })))
-      .items;
+    const items = (await body<{ items: CardPayload[] }>(await call("/api/recipe/cards", { cookie: ben.cookie }))).items;
     expect(items).toEqual([]);
   });
 });
@@ -269,9 +265,7 @@ describe("PATCH /api/recipe/cards/:cardId", () => {
       body: { value: "12345678" },
     });
     expect(response.status).toBe(422);
-    expect((await body<ErrorPayload>(response)).error.details?.[0]?.i18n?.key).toBe(
-      "server.card.formatAndValue",
-    );
+    expect((await body<ErrorPayload>(response)).error.details?.[0]?.i18n?.key).toBe("server.card.formatAndValue");
   });
 
   test("changes the code when both arrive, normalising again", async () => {
@@ -321,9 +315,7 @@ describe("DELETE /api/recipe/cards/:cardId", () => {
   test("forgets the card", async () => {
     const user = await createUser("Deleter");
     const card = await saveCard(user, { label: "Alt", format: "ean13", value: "401234567890" });
-    expect((await call(`/api/recipe/cards/${card.id}`, { method: "DELETE", cookie: user.cookie })).status).toBe(
-      204,
-    );
+    expect((await call(`/api/recipe/cards/${card.id}`, { method: "DELETE", cookie: user.cookie })).status).toBe(204);
     expect(await db.select().from(cards).where(eq(cards.id, card.id))).toEqual([]);
   });
 
@@ -355,9 +347,7 @@ describe("POST /api/recipe/cards/:cardId/used", () => {
     const anna = await createUser("AnnaUse");
     const ben = await createUser("BenUse");
     const card = await saveCard(anna, { label: "Payback", format: "ean13", value: "401234567890" });
-    expect(
-      (await call(`/api/recipe/cards/${card.id}/used`, { method: "POST", cookie: ben.cookie })).status,
-    ).toBe(404);
+    expect((await call(`/api/recipe/cards/${card.id}/used`, { method: "POST", cookie: ben.cookie })).status).toBe(404);
   });
 });
 

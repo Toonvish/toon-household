@@ -46,13 +46,9 @@ export function UploadProgress({
         <Icon aria-hidden className="h-4 w-4 shrink-0 text-fg-muted" />
         <span className="min-w-0 flex-1 truncate text-fg">
           {fileName ?? t("recipe.import.upload.defaultFileName")}
-          {typeof bytes === "number" ? (
-            <span className="text-fg-muted"> · {formatBytes(bytes)}</span>
-          ) : null}
+          {typeof bytes === "number" ? <span className="text-fg-muted"> · {formatBytes(bytes)}</span> : null}
         </span>
-        <span className="shrink-0 tabular-nums text-fg-muted">
-          {label ?? (indeterminate ? "" : `${percent} %`)}
-        </span>
+        <span className="shrink-0 tabular-nums text-fg-muted">{label ?? (indeterminate ? "" : `${percent} %`)}</span>
       </div>
       {indeterminate ? (
         <div

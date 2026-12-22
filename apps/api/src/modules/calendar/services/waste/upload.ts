@@ -30,11 +30,7 @@ import type { WasteSource } from "./waste.service.ts";
 
 /** What reading the body may refuse with. */
 export type WasteSourceRefusal =
-  | BadRequest
-  | PayloadTooLarge
-  | UnsupportedMediaType
-  | ValidationFailed
-  | Schema.SchemaError;
+  BadRequest | PayloadTooLarge | UnsupportedMediaType | ValidationFailed | Schema.SchemaError;
 
 /** `422 validation_failed` at path `file`: neither a file nor a link. */
 function fileRequired(): ValidationFailed {
@@ -62,11 +58,14 @@ const readUpload = Effect.fn("CalendarWaste.readUpload")(function* (request: Req
     catch: () => new BadRequest({ text: "server.error.requestFailed" }),
   });
   const tourValue = form.get("tour");
-  const fields = yield* decode(CalendarWasteUploadFieldsSchema, { tour: Predicate.isString(tourValue) ? tourValue : undefined });
+  const fields = yield* decode(CalendarWasteUploadFieldsSchema, {
+    tour: Predicate.isString(tourValue) ? tourValue : undefined,
+  });
   const value = form.get("file");
   if (value === null || Predicate.isString(value)) return yield* fileRequired();
   const file = value as File;
-  if (file.size > CALENDAR_LIMITS.wastePdfMaxBytes) return yield* new PayloadTooLarge({ text: "server.calendar.wasteTooLarge" });
+  if (file.size > CALENDAR_LIMITS.wastePdfMaxBytes)
+    return yield* new PayloadTooLarge({ text: "server.calendar.wasteTooLarge" });
   const bytes = new Uint8Array(yield* Effect.promise(() => file.arrayBuffer()));
   if (bytes.byteLength === 0) return yield* fileRequired();
   if (bytes.byteLength > CALENDAR_LIMITS.wastePdfMaxBytes) {
@@ -84,9 +83,19 @@ export const readWasteSource: Effect.Effect<WasteSource, WasteSourceRefusal, Htt
     if (MULTIPART.test(contentType)) return yield* readUpload(yield* webRequest);
     if (!JSON_TYPE.test(contentType)) return yield* fileRequired();
     const value = yield* rawJsonOr(() => new BadRequest({ text: "server.error.requestFailed" }));
-    if (!Predicate.isObject(value) || !Predicate.hasProperty(value, "url") || value.url === undefined || value.url === "") {
+    if (
+      !Predicate.isObject(value) ||
+      !Predicate.hasProperty(value, "url") ||
+      value.url === undefined ||
+      value.url === ""
+    ) {
       return yield* fileRequired();
     }
     const body = yield* decode(CalendarWasteSourceRequestSchema, value);
-    return { kind: "url", provider: body.provider ?? "hattingen", tour: body.tour, url: body.url } satisfies WasteSource;
+    return {
+      kind: "url",
+      provider: body.provider ?? "hattingen",
+      tour: body.tour,
+      url: body.url,
+    } satisfies WasteSource;
   });

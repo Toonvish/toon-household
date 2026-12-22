@@ -86,7 +86,12 @@ let nextFakeYear = 1000;
 export async function insertWastePickup(
   householdId: string,
   createdBy: string,
-  pickup: { readonly date: string; readonly category: WasteCategory; readonly assigneeId?: string | null; readonly notes?: string },
+  pickup: {
+    readonly date: string;
+    readonly category: WasteCategory;
+    readonly assigneeId?: string | null;
+    readonly notes?: string;
+  },
 ): Promise<string> {
   const importId = crypto.randomUUID();
   await db.insert(calendarWasteImports).values({

@@ -97,7 +97,9 @@ export function TodayCard({
                           [
                             car.name,
                             booking.memberIds.map((id) => memberName(members, id)).join(", "),
-                            booking.allDay ? t("calendar.common.allDay") : formatTimeRange(booking.startTime, booking.endTime),
+                            booking.allDay
+                              ? t("calendar.common.allDay")
+                              : formatTimeRange(booking.startTime, booking.endTime),
                           ]
                             .filter((part) => part.length > 0)
                             .join(" · "),

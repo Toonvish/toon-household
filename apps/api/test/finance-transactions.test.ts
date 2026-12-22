@@ -9,7 +9,15 @@ import { eq } from "drizzle-orm";
 import { db } from "../src/db/client.ts";
 import { financeTransactions as transactions } from "../src/modules/finance/schema.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { body, call, createHousehold, createSoloFinanceHousehold, createUser, joinAsSecondMember, type TestUser } from "./support/finance-harness.ts";
+import {
+  body,
+  call,
+  createHousehold,
+  createSoloFinanceHousehold,
+  createUser,
+  joinAsSecondMember,
+  type TestUser,
+} from "./support/finance-harness.ts";
 
 await runMigrations(db);
 
@@ -223,7 +231,10 @@ describe("generated rows are protected", () => {
     expect(patch.status).toBe(409);
     expect((await body<ErrorPayload>(patch)).error.code).toBe("transaction_generated");
 
-    const del = await call(`/api/households/${householdId}/finance/transactions/${id}`, { method: "DELETE", cookie: owner.cookie });
+    const del = await call(`/api/households/${householdId}/finance/transactions/${id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(del.status).toBe(409);
     expect((await body<ErrorPayload>(del)).error.code).toBe("transaction_generated");
   });
@@ -270,9 +281,14 @@ describe("generated rows are protected", () => {
         body: { kind: "MINE_SPLIT", amountCents: 100, description: "Weg" },
       }),
     );
-    const deleted = await call(`/api/households/${householdId}/finance/transactions/${created.id}`, { method: "DELETE", cookie: owner.cookie });
+    const deleted = await call(`/api/households/${householdId}/finance/transactions/${created.id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(deleted.status).toBe(204);
-    const gone = await call(`/api/households/${householdId}/finance/transactions/${created.id}`, { cookie: owner.cookie });
+    const gone = await call(`/api/households/${householdId}/finance/transactions/${created.id}`, {
+      cookie: owner.cookie,
+    });
     expect(gone.status).toBe(404);
   });
 });
@@ -282,18 +298,34 @@ describe("GET /api/households/:householdId/finance/transactions — filters and 
     const owner = await createUser("Owner");
     const householdId = await createHousehold(owner, "Filter");
     const category = await body<{ id: string }>(
-      await call(`/api/households/${householdId}/finance/categories`, { method: "POST", cookie: owner.cookie, body: { label: "Tierbedarf" } }),
+      await call(`/api/households/${householdId}/finance/categories`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { label: "Tierbedarf" },
+      }),
     );
 
     await call(`/api/households/${householdId}/finance/transactions`, {
       method: "POST",
       cookie: owner.cookie,
-      body: { kind: "MINE_SPLIT", amountCents: 100, description: "Fressnapf Amazon", categoryId: category.id, tags: ["tiere", "amazon"] },
+      body: {
+        kind: "MINE_SPLIT",
+        amountCents: 100,
+        description: "Fressnapf Amazon",
+        categoryId: category.id,
+        tags: ["tiere", "amazon"],
+      },
     });
     await call(`/api/households/${householdId}/finance/transactions`, {
       method: "POST",
       cookie: owner.cookie,
-      body: { kind: "MINE_SPLIT", amountCents: 200, description: "Katzenstreu", categoryId: category.id, tags: ["tiere"] },
+      body: {
+        kind: "MINE_SPLIT",
+        amountCents: 200,
+        description: "Katzenstreu",
+        categoryId: category.id,
+        tags: ["tiere"],
+      },
     });
     await call(`/api/households/${householdId}/finance/transactions`, {
       method: "POST",
@@ -308,7 +340,9 @@ describe("GET /api/households/:householdId/finance/transactions — filters and 
     expect(byQ.items[0]?.description).toBe("Fressnapf Amazon");
 
     const byCategory = await body<TransactionListResponse>(
-      await call(`/api/households/${householdId}/finance/transactions?categoryId=${category.id}`, { cookie: owner.cookie }),
+      await call(`/api/households/${householdId}/finance/transactions?categoryId=${category.id}`, {
+        cookie: owner.cookie,
+      }),
     );
     expect(byCategory.total).toBe(2);
 
@@ -319,7 +353,9 @@ describe("GET /api/households/:householdId/finance/transactions — filters and 
     const amazonId = tagList.items.find((t) => t.name === "amazon")!.id;
 
     const byBothTags = await body<TransactionListResponse>(
-      await call(`/api/households/${householdId}/finance/transactions?tagIds=${tiereId},${amazonId}`, { cookie: owner.cookie }),
+      await call(`/api/households/${householdId}/finance/transactions?tagIds=${tiereId},${amazonId}`, {
+        cookie: owner.cookie,
+      }),
     );
     expect(byBothTags.items).toHaveLength(1);
     expect(byBothTags.items[0]?.description).toBe("Fressnapf Amazon");
@@ -330,13 +366,17 @@ describe("GET /api/households/:householdId/finance/transactions — filters and 
     expect(byTiereOnly.total).toBe(2);
 
     const page1 = await body<TransactionListResponse>(
-      await call(`/api/households/${householdId}/finance/transactions?limit=2&offset=0&sort=amount`, { cookie: owner.cookie }),
+      await call(`/api/households/${householdId}/finance/transactions?limit=2&offset=0&sort=amount`, {
+        cookie: owner.cookie,
+      }),
     );
     expect(page1.total).toBe(3);
     expect(page1.items.map((t) => t.amountCents)).toEqual([100, 200]);
 
     const page2 = await body<TransactionListResponse>(
-      await call(`/api/households/${householdId}/finance/transactions?limit=2&offset=2&sort=amount`, { cookie: owner.cookie }),
+      await call(`/api/households/${householdId}/finance/transactions?limit=2&offset=2&sort=amount`, {
+        cookie: owner.cookie,
+      }),
     );
     expect(page2.items.map((t) => t.amountCents)).toEqual([300]);
   });

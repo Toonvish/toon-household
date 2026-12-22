@@ -75,9 +75,7 @@ export function ModuleCards({ modules }: ModuleCardsProps) {
           </Card>
         ))}
       </ul>
-      {dialogModule?.enableDialog ? (
-        <dialogModule.enableDialog open onClose={() => setDialogModule(null)} />
-      ) : null}
+      {dialogModule?.enableDialog ? <dialogModule.enableDialog open onClose={() => setDialogModule(null)} /> : null}
     </section>
   );
 }

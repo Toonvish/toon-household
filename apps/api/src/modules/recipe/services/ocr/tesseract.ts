@@ -65,61 +65,55 @@ export interface TesseractRunConfig {
  * The spawn primitive stays `Bun.spawn`: a missing binary has to read as Bun reports it (`Executable not found in
  * $PATH: "tesseract"`), because that text reaches the wire as `details.cause` of the documented `422 ocr_failed`.
  */
-export const tesseractRecognize = Effect.fnUntraced(
-  function* (
-    input: Uint8Array,
-    options: OcrOptions,
-    config: TesseractRunConfig,
-  ): Effect.fn.Return<OcrResult, ApiFailure, Scope.Scope> {
-    const langs = options.langs === undefined ? config.langs : normalizeLangs(options.langs);
-    const psm = PSM_BY_LAYOUT[options.layout ?? "page"];
+export const tesseractRecognize = Effect.fnUntraced(function* (
+  input: Uint8Array,
+  options: OcrOptions,
+  config: TesseractRunConfig,
+): Effect.fn.Return<OcrResult, ApiFailure, Scope.Scope> {
+  const langs = options.langs === undefined ? config.langs : normalizeLangs(options.langs);
+  const psm = PSM_BY_LAYOUT[options.layout ?? "page"];
 
-    const directory = yield* Effect.acquireRelease(
-      Effect.promise(() => mkdtemp(join(tmpdir(), "toon-ocr-"))),
-      (created) => Effect.promise(() => rm(created, { recursive: true, force: true }).catch(() => undefined)),
-    );
-    const base = join(directory, "page");
+  const directory = yield* Effect.acquireRelease(
+    Effect.promise(() => mkdtemp(join(tmpdir(), "toon-ocr-"))),
+    (created) => Effect.promise(() => rm(created, { recursive: true, force: true }).catch(() => undefined)),
+  );
+  const base = join(directory, "page");
 
-    // The output configs (`txt`, `tsv`) MUST come last — tesseract reads every
-    // trailing bare word as a config name.
-    const args = ["-", base, "-l", langs, "--psm", psm, "-c", "preserve_interword_spaces=1", "txt", "tsv"];
+  // The output configs (`txt`, `tsv`) MUST come last — tesseract reads every
+  // trailing bare word as a config name.
+  const args = ["-", base, "-l", langs, "--psm", psm, "-c", "preserve_interword_spaces=1", "txt", "tsv"];
 
-    const child = yield* Effect.acquireRelease(
-      Effect.try({
-        try: () => Bun.spawn([config.bin, ...args], { stdin: input, stdout: "ignore", stderr: "pipe" }),
-        // ENOENT: the binary is not installed at all.
-        catch: (error) => unavailableError(error, config.bin),
+  const child = yield* Effect.acquireRelease(
+    Effect.try({
+      try: () => Bun.spawn([config.bin, ...args], { stdin: input, stdout: "ignore", stderr: "pipe" }),
+      // ENOENT: the binary is not installed at all.
+      catch: (error) => unavailableError(error, config.bin),
+    }),
+    // Kills a child that is still running: the hard timeout interrupts the run, which closes this scope.
+    (spawned) =>
+      Effect.sync(() => {
+        if (spawned.exitCode === null) spawned.kill();
       }),
-      // Kills a child that is still running: the hard timeout interrupts the run, which closes this scope.
-      (spawned) =>
-        Effect.sync(() => {
-          if (spawned.exitCode === null) spawned.kill();
-        }),
-    );
+  );
 
-    const [exitCode, stderr] = yield* Effect.promise(() =>
-      Promise.all([child.exited, new Response(child.stderr as ReadableStream<Uint8Array>).text()]),
-    );
-    if (exitCode !== 0) return yield* failedError(stderr, exitCode, langs);
+  const [exitCode, stderr] = yield* Effect.promise(() =>
+    Promise.all([child.exited, new Response(child.stderr as ReadableStream<Uint8Array>).text()]),
+  );
+  if (exitCode !== 0) return yield* failedError(stderr, exitCode, langs);
 
-    const [txt, tsv] = yield* Effect.promise(() =>
-      Promise.all([
-        readFile(`${base}.txt`, "utf8").catch(() => ""),
-        readFile(`${base}.tsv`, "utf8").catch(() => ""),
-      ]),
-    );
-    const parsed = parseTesseractOutput(txt, tsv);
+  const [txt, tsv] = yield* Effect.promise(() =>
+    Promise.all([readFile(`${base}.txt`, "utf8").catch(() => ""), readFile(`${base}.tsv`, "utf8").catch(() => "")]),
+  );
+  const parsed = parseTesseractOutput(txt, tsv);
 
-    return {
-      text: parsed.text,
-      confidence: parsed.confidence,
-      engine: ENGINE_NAME,
-      langs,
-      ...(parsed.blocks.length > 0 ? { blocks: parsed.blocks } : {}),
-    };
-  },
-  Effect.scoped,
-);
+  return {
+    text: parsed.text,
+    confidence: parsed.confidence,
+    engine: ENGINE_NAME,
+    langs,
+    ...(parsed.blocks.length > 0 ? { blocks: parsed.blocks } : {}),
+  };
+}, Effect.scoped);
 
 const ENGINE_NAME = "tesseract-native";
 
@@ -285,7 +279,11 @@ function toInt(raw: string | undefined): number {
  * file rather than rebuilding the text from the tsv.
  */
 function cleanTesseractText(txt: string): string {
-  return txt.replace(/\r\n?/g, "\n").replace(/\f/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return txt
+    .replace(/\r\n?/g, "\n")
+    .replace(/\f/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** Fallback text: words joined per line, lines per block. */

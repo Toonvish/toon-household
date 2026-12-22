@@ -16,7 +16,13 @@ import { useCanMutate } from "@/lib/session";
 import { copyToClipboard } from "@/lib/share";
 import { CalendarPageHeader } from "@/modules/calendar/components/CalendarPageHeader";
 import { useCalendarContext } from "@/modules/calendar/lib/hooks";
-import { feedQuery, useCreateFeed, useDeleteFeed, useOfflineGuard, useUpdateFeed } from "@/modules/calendar/lib/queries";
+import {
+  feedQuery,
+  useCreateFeed,
+  useDeleteFeed,
+  useOfflineGuard,
+  useUpdateFeed,
+} from "@/modules/calendar/lib/queries";
 import { FeedView } from "./components/FeedView";
 import { feedPlatformOrder } from "./lib/platforms";
 import type { CalendarFeedScope } from "./lib/scopes";

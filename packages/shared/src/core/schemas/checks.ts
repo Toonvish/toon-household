@@ -133,8 +133,7 @@ const UUID_REGEX =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
 
 /** zod 4.5.4 `regexes.email`. */
-const EMAIL_REGEX =
-  /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+const EMAIL_REGEX = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 
 /** zod 4.5.4 `regexes.datetime({ offset: true, local: false, precision: null })`: seconds required, `Z` or `±hh:mm`. */
 const DATETIME_OFFSET_REGEX =
@@ -278,7 +277,11 @@ export function keyed<T>(
   const path = options?.path;
   return Schema.makeFilter<T>(
     (value) =>
-      predicate(value) ? undefined : path === undefined ? wireIssue(keyedMeta(key)) : { path, issue: wireIssue(keyedMeta(key)) },
+      predicate(value)
+        ? undefined
+        : path === undefined
+          ? wireIssue(keyedMeta(key))
+          : { path, issue: wireIssue(keyedMeta(key)) },
     { expected: key, ...wire(keyedMeta(key)) },
   );
 }

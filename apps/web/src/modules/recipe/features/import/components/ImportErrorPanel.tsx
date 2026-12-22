@@ -27,13 +27,7 @@ export function ImportErrorPanel({ error, onRetry, retryLabel, actions, classNam
   if (error === undefined || error === null) return null;
   const resolvedRetryLabel = retryLabel ?? t("recipe.import.errorPanel.retry");
   return (
-    <div
-      className={clsx(
-        "rounded-xl border border-danger/40 bg-danger-soft p-3",
-        className,
-      )}
-      role="alert"
-    >
+    <div className={clsx("rounded-xl border border-danger/40 bg-danger-soft p-3", className)} role="alert">
       <div className="flex gap-2">
         <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
         <div className="min-w-0 space-y-1">

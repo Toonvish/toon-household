@@ -32,7 +32,10 @@ import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { db } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { financeMutationClaims as mutationClaims, financeTransactions as transactions } from "../src/modules/finance/schema.ts";
+import {
+  financeMutationClaims as mutationClaims,
+  financeTransactions as transactions,
+} from "../src/modules/finance/schema.ts";
 import {
   checkOwnClaim,
   FinanceMutationClaims,
@@ -112,40 +115,37 @@ describe("claimMutation — the primitive", () => {
     expect(replay.transactionId).toBe(transactionId);
   });
 
-  test(
-    "two CONCURRENT claims of the same id: exactly one wins — this is why it is an INSERT, not a SELECT-then-write",
-    async () => {
-      const owner = await createUser("Owner");
-      const householdId = await createHousehold(owner, "Wettlauf");
-      // Created SEQUENTIALLY — only the two `claimMutation` calls below need
-      // to race; a local SQLite file is one serialized write track
-      // (docs/reference-architecture.md §3.2), and two concurrent HTTP
-      // creates would just contend over that, not exercise anything this
-      // test cares about.
-      const candidateA = await createManualTransaction(owner, householdId, "Kandidat A");
-      const candidateB = await createManualTransaction(owner, householdId, "Kandidat B");
-      const mutationId = crypto.randomUUID();
+  test("two CONCURRENT claims of the same id: exactly one wins — this is why it is an INSERT, not a SELECT-then-write", async () => {
+    const owner = await createUser("Owner");
+    const householdId = await createHousehold(owner, "Wettlauf");
+    // Created SEQUENTIALLY — only the two `claimMutation` calls below need
+    // to race; a local SQLite file is one serialized write track
+    // (docs/reference-architecture.md §3.2), and two concurrent HTTP
+    // creates would just contend over that, not exercise anything this
+    // test cares about.
+    const candidateA = await createManualTransaction(owner, householdId, "Kandidat A");
+    const candidateB = await createManualTransaction(owner, householdId, "Kandidat B");
+    const mutationId = crypto.randomUUID();
 
-      const [a, b] = await Promise.all([
-        claimMutation(mutationId, householdId, candidateA!),
-        claimMutation(mutationId, householdId, candidateB!),
-      ]);
+    const [a, b] = await Promise.all([
+      claimMutation(mutationId, householdId, candidateA!),
+      claimMutation(mutationId, householdId, candidateB!),
+    ]);
 
-      const winners = [a, b].filter((result) => result.claimed);
-      expect(winners).toHaveLength(1);
-      // The loser reads back whichever transactionId the winner claimed
-      // with — never null, and never its OWN candidate id (a SELECT-then-
-      // write implementation could let both read "not yet applied" and both
-      // report their own candidate as the winner — this is what catches that).
-      const loser = a.claimed ? b : a;
-      expect(loser.claimed).toBe(false);
-      expect(loser.transactionId).toBe(winners[0]!.transactionId);
-      expect(loser.transactionId === candidateA || loser.transactionId === candidateB).toBe(true);
+    const winners = [a, b].filter((result) => result.claimed);
+    expect(winners).toHaveLength(1);
+    // The loser reads back whichever transactionId the winner claimed
+    // with — never null, and never its OWN candidate id (a SELECT-then-
+    // write implementation could let both read "not yet applied" and both
+    // report their own candidate as the winner — this is what catches that).
+    const loser = a.claimed ? b : a;
+    expect(loser.claimed).toBe(false);
+    expect(loser.transactionId).toBe(winners[0]!.transactionId);
+    expect(loser.transactionId === candidateA || loser.transactionId === candidateB).toBe(true);
 
-      const rows = await db.select().from(mutationClaims).where(eq(mutationClaims.id, mutationId));
-      expect(rows).toHaveLength(1);
-    },
-  );
+    const rows = await db.select().from(mutationClaims).where(eq(mutationClaims.id, mutationId));
+    expect(rows).toHaveLength(1);
+  });
 });
 
 describe("pruneMutationClaims — TTL", () => {
@@ -196,7 +196,10 @@ describe("pruneMutationClaims — TTL", () => {
     await claimMutation(onEdge, householdId);
     await claimMutation(pastEdge, householdId);
     await db.update(mutationClaims).set({ appliedAt: edgeAt }).where(eq(mutationClaims.id, onEdge));
-    await db.update(mutationClaims).set({ appliedAt: edgeAt - 1 }).where(eq(mutationClaims.id, pastEdge));
+    await db
+      .update(mutationClaims)
+      .set({ appliedAt: edgeAt - 1 })
+      .where(eq(mutationClaims.id, pastEdge));
 
     const dropped = async (at: number) =>
       runTest(
@@ -278,10 +281,13 @@ describe("PATCH and DELETE replay over HTTP", () => {
     const transactionId = await createManualTransaction(owner, householdId, "Weg damit");
     const mutationId = crypto.randomUUID();
 
-    const first = await call(`/api/households/${householdId}/finance/transactions/${transactionId}?mutationId=${mutationId}`, {
-      method: "DELETE",
-      cookie: owner.cookie,
-    });
+    const first = await call(
+      `/api/households/${householdId}/finance/transactions/${transactionId}?mutationId=${mutationId}`,
+      {
+        method: "DELETE",
+        cookie: owner.cookie,
+      },
+    );
     expect(first.status).toBe(204);
 
     const rows = await db.select().from(transactions).where(eq(transactions.id, transactionId));
@@ -289,10 +295,13 @@ describe("PATCH and DELETE replay over HTTP", () => {
 
     // The row is gone; a naive load-then-claim ordering would 404 here
     // (this is the gap the fix in `deleteTransaction` closes — see file doc).
-    const second = await call(`/api/households/${householdId}/finance/transactions/${transactionId}?mutationId=${mutationId}`, {
-      method: "DELETE",
-      cookie: owner.cookie,
-    });
+    const second = await call(
+      `/api/households/${householdId}/finance/transactions/${transactionId}?mutationId=${mutationId}`,
+      {
+        method: "DELETE",
+        cookie: owner.cookie,
+      },
+    );
     expect(second.status).toBe(204);
   });
 
@@ -301,10 +310,16 @@ describe("PATCH and DELETE replay over HTTP", () => {
     const householdId = await createHousehold(owner, "Delete-ohne-Schluessel");
     const transactionId = await createManualTransaction(owner, householdId, "Weg, ohne Schluessel");
 
-    const first = await call(`/api/households/${householdId}/finance/transactions/${transactionId}`, { method: "DELETE", cookie: owner.cookie });
+    const first = await call(`/api/households/${householdId}/finance/transactions/${transactionId}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(first.status).toBe(204);
 
-    const second = await call(`/api/households/${householdId}/finance/transactions/${transactionId}`, { method: "DELETE", cookie: owner.cookie });
+    const second = await call(`/api/households/${householdId}/finance/transactions/${transactionId}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(second.status).toBe(404);
   });
 });
@@ -315,8 +330,16 @@ describe("no mutationId — no replay guard, and that is by design", () => {
     const householdId = await createHousehold(owner, "Ohne Schluessel");
     const requestBody = { kind: "MINE_SPLIT" as const, amountCents: 111, description: "Kein Schluessel" };
 
-    const first = await call(`/api/households/${householdId}/finance/transactions`, { method: "POST", cookie: owner.cookie, body: requestBody });
-    const second = await call(`/api/households/${householdId}/finance/transactions`, { method: "POST", cookie: owner.cookie, body: requestBody });
+    const first = await call(`/api/households/${householdId}/finance/transactions`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: requestBody,
+    });
+    const second = await call(`/api/households/${householdId}/finance/transactions`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: requestBody,
+    });
     expect(first.status).toBe(201);
     expect(second.status).toBe(201);
 

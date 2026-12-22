@@ -127,9 +127,6 @@ describe("groupByLocalDay", () => {
       { id: "d", at: "2026-09-07T22:00:00" },
     ];
     const grouped = groupByLocalDay(rows, (row) => row.at);
-    expect(grouped.map((bucket) => bucket.rows.map((row) => row.id))).toEqual([
-      ["a", "b", "c"],
-      ["d"],
-    ]);
+    expect(grouped.map((bucket) => bucket.rows.map((row) => row.id))).toEqual([["a", "b", "c"], ["d"]]);
   });
 });

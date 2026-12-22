@@ -130,10 +130,7 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function withStore<T>(
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const database = await openDatabase();
   return await new Promise<T>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, mode);
@@ -177,12 +174,7 @@ export type QueryKeyPrefix = {
 };
 
 /** True when `key` has `path` at `offset` and (if `exact`) ends right after it. */
-function matchesPath(
-  key: readonly unknown[],
-  offset: number,
-  path: readonly string[],
-  exact: boolean,
-): boolean {
+function matchesPath(key: readonly unknown[], offset: number, path: readonly string[], exact: boolean): boolean {
   if (path.length === 0) return false;
   if (key.length < offset + path.length) return false;
   if (exact && key.length !== offset + path.length) return false;
@@ -311,9 +303,7 @@ export function createIndexedDbPersister(): Persister {
       const userId = activeCacheUser();
       if (userId === null || !isPersistenceAvailable()) return undefined;
       try {
-        return await withStore<PersistedClient | undefined>("readonly", (store) =>
-          store.get(cacheKeyForUser(userId)),
-        );
+        return await withStore<PersistedClient | undefined>("readonly", (store) => store.get(cacheKeyForUser(userId)));
       } catch {
         return undefined;
       }

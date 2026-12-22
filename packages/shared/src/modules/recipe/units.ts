@@ -77,7 +77,7 @@ const KIND_BY_UNIT: Record<CanonicalUnit, UnitKind> = {
   Schuss: "spoon",
   Spritzer: "spoon",
   Tropfen: "spoon",
-  "Stück": "count",
+  Stück: "count",
   Prise: "count",
   Bund: "count",
   "Pck.": "count",
@@ -93,13 +93,13 @@ const KIND_BY_UNIT: Record<CanonicalUnit, UnitKind> = {
   Zweig: "count",
   Blatt: "count",
   Scheibe: "count",
-  "Würfel": "count",
+  Würfel: "count",
   Kugel: "count",
   Handvoll: "count",
   Rispe: "count",
   Portion: "count",
   Riegel: "count",
-  "Päckchen": "count",
+  Päckchen: "count",
   cm: "length",
   mm: "length",
 };
@@ -269,16 +269,10 @@ const UNIT_ALIASES: Record<string, CanonicalUnit> = {
 };
 
 /** Alias keys sorted longest-first — used by the ingredient tokeniser. */
-export const UNIT_ALIAS_KEYS: readonly string[] = Object.keys(UNIT_ALIASES).sort(
-  (a, b) => b.length - a.length,
-);
+export const UNIT_ALIAS_KEYS: readonly string[] = Object.keys(UNIT_ALIASES).sort((a, b) => b.length - a.length);
 
 function aliasKey(raw: string): string {
-  return raw
-    .trim()
-    .replace(/\.$/, "")
-    .replace(/\.$/, "")
-    .toLowerCase();
+  return raw.trim().replace(/\.$/, "").replace(/\.$/, "").toLowerCase();
 }
 
 /**
@@ -394,10 +388,7 @@ export function convertUnit(value: number, from: string, to: string): number | u
  * unit never merges with a present one, because "200 g Mehl" and "Mehl" are a
  * different statement about how much to buy.
  */
-export function areUnitsCompatible(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): boolean {
+export function areUnitsCompatible(a: string | null | undefined, b: string | null | undefined): boolean {
   const left = a ? normalizeUnit(a) : "";
   const right = b ? normalizeUnit(b) : "";
   if (left === right) return true;
@@ -410,10 +401,7 @@ export function areUnitsCompatible(
  * (`{ quantity: 1200, unit: "g" }` -> `{ quantity: 1.2, unit: "kg" }`).
  * Non-convertible units are returned untouched.
  */
-export function preferredDisplayUnit(
-  quantity: number,
-  unit: string,
-): { quantity: number; unit: string } {
+export function preferredDisplayUnit(quantity: number, unit: string): { quantity: number; unit: string } {
   const canonical = normalizeUnit(unit) as CanonicalUnit;
   const kind = unitKind(canonical);
   const ladder = DISPLAY_LADDER[kind];

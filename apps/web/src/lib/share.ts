@@ -10,11 +10,7 @@ interface ShareLike {
 }
 
 /** navigator.share with a clipboard fallback. Never throws. */
-export async function shareOrCopy(data: {
-  title?: string;
-  text?: string;
-  url?: string;
-}): Promise<ShareResult> {
+export async function shareOrCopy(data: { title?: string; text?: string; url?: string }): Promise<ShareResult> {
   const nav = navigator as unknown as ShareLike;
   if (typeof nav.share === "function") {
     try {
@@ -25,9 +21,7 @@ export async function shareOrCopy(data: {
       if (error instanceof DOMException && error.name === "AbortError") return "shared";
     }
   }
-  return (await copyToClipboard([data.text, data.url].filter(Boolean).join("\n\n")))
-    ? "copied"
-    : "unavailable";
+  return (await copyToClipboard([data.text, data.url].filter(Boolean).join("\n\n"))) ? "copied" : "unavailable";
 }
 
 /** Clipboard write with a legacy `execCommand` fallback. Returns success. */

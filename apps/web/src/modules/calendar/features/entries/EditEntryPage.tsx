@@ -35,7 +35,10 @@ export function EditEntryPage() {
     pending: update.isPending,
     skipDraftCheck: imported,
     send: ({ state, allowConflict }, callbacks) => {
-      update.mutate({ entryId, body: withSaveContext(toUpdateBody(state, imported), state.kind, today, allowConflict) }, callbacks);
+      update.mutate(
+        { entryId, body: withSaveContext(toUpdateBody(state, imported), state.kind, today, allowConflict) },
+        callbacks,
+      );
     },
     successMessage: t("calendar.entries.toast.saved"),
     destination: (entry) => ({ to: "/calendar/entries/$entryId", params: { entryId: entry.id } }),
@@ -117,4 +120,3 @@ export function EditEntryPage() {
     </div>
   );
 }
-

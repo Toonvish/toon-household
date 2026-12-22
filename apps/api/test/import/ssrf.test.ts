@@ -334,7 +334,9 @@ describe("fetchHtml", () => {
     const impl = (async () => {
       throw new TypeError("connection refused");
     }) as unknown as typeof fetch;
-    const error = await expectApiError(fetchHtml("https://down.example/r", { fetchImpl: impl, resolve: publicResolver }));
+    const error = await expectApiError(
+      fetchHtml("https://down.example/r", { fetchImpl: impl, resolve: publicResolver }),
+    );
     expect(error.status).toBe(400);
   });
 });

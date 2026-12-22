@@ -40,7 +40,10 @@ describe("Dialog initial focus", () => {
   });
 
   test("the scroll lock effect no longer moves focus", () => {
-    const lock = code.slice(code.indexOf("previouslyFocused.current = document.activeElement"), code.indexOf("const autofocusDone"));
+    const lock = code.slice(
+      code.indexOf("previouslyFocused.current = document.activeElement"),
+      code.indexOf("const autofocusDone"),
+    );
     // The only `.focus(` left in that effect is the cleanup that restores the opener's focus.
     expect(lock.match(/\.focus\(/g)?.length).toBe(1);
     expect(lock).toContain("previouslyFocused.current?.focus");

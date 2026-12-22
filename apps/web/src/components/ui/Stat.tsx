@@ -34,9 +34,7 @@ export function Stat({ label, value, tone = "default", size = "sm", className }:
   return (
     <div className={cn("min-w-0", className)}>
       <span className="eyebrow block text-fg-faint">{label}</span>
-      <span className={cn("font-display font-medium tabular-nums", sizeClasses[size], toneClasses[tone])}>
-        {value}
-      </span>
+      <span className={cn("font-display font-medium tabular-nums", sizeClasses[size], toneClasses[tone])}>{value}</span>
     </div>
   );
 }

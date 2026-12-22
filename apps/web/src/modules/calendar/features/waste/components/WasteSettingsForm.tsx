@@ -84,7 +84,10 @@ export function WasteSettingsForm({
             value={tour}
             placeholder={t("calendar.entries.who.pick")}
             onChange={(event) => onTourChange(event.target.value)}
-            options={TOURS.map((value) => ({ value: String(value), label: t("calendar.waste.settings.tourOption", { tour: value }) }))}
+            options={TOURS.map((value) => ({
+              value: String(value),
+              label: t("calendar.waste.settings.tourOption", { tour: value }),
+            }))}
             error={errors.tour}
           />
         </div>

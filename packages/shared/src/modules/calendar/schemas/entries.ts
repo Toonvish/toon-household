@@ -45,7 +45,11 @@ export const CalendarRepeatSchema = Schema.Struct({
   interval: Int.check(min(1), max(CALENDAR_LIMITS.intervalMax)).pipe(Schema.withDecodingDefault(Effect.succeed(1))),
   weekdays: Schema.Array(CalendarWeekdaySchema)
     .check(maxItems(7))
-    .pipe(Schema.withDecodingDefaultType(Effect.sync((): ReadonlyArray<"MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU"> => []))),
+    .pipe(
+      Schema.withDecodingDefaultType(
+        Effect.sync((): ReadonlyArray<"MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU"> => []),
+      ),
+    ),
   until: Schema.NullOr(CalendarDateSchema).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
 });
 export type CalendarRepeat = Types.DeepMutable<typeof CalendarRepeatSchema.Type>;
@@ -93,7 +97,8 @@ type CreateFields = {
   readonly startTime?: string | null | undefined;
   readonly endDate?: string | null | undefined;
   readonly endTime?: string | null | undefined;
-  readonly repeat?: { readonly freq: string; readonly weekdays: ReadonlyArray<string>; readonly until: string | null } | undefined;
+  readonly repeat?:
+    { readonly freq: string; readonly weekdays: ReadonlyArray<string>; readonly until: string | null } | undefined;
   readonly attendeeIds?: ReadonlyArray<string> | undefined;
   readonly assigneeMode?: "none" | "fixed" | "rotate" | undefined;
   readonly assigneeIds?: ReadonlyArray<string> | undefined;
@@ -125,7 +130,13 @@ function calendarEntryIssues(entry: CreateFields): Array<Schema.FilterIssue> {
     if (entry.kind === "car" && endTime === null) add("server.calendar.timeRequired", ["endTime"]);
   }
   if (endDate < entry.startDate) add("server.calendar.endBeforeStart", ["endDate"]);
-  else if (!entry.allDay && startTime !== null && endTime !== null && endDate === entry.startDate && endTime <= startTime) {
+  else if (
+    !entry.allDay &&
+    startTime !== null &&
+    endTime !== null &&
+    endDate === entry.startDate &&
+    endTime <= startTime
+  ) {
     add("server.calendar.endBeforeStart", ["endTime"]);
   }
   if (entry.kind === "task" && endDate !== entry.startDate) add("server.calendar.taskSingleDay", ["endDate"]);
@@ -133,8 +144,10 @@ function calendarEntryIssues(entry: CreateFields): Array<Schema.FilterIssue> {
   // Rhythm.
   const repeat = entry.repeat;
   if (repeat !== undefined) {
-    if (repeat.until !== null && repeat.until < entry.startDate) add("server.calendar.untilBeforeStart", ["repeat", "until"]);
-    if (repeat.freq !== "weekly" && repeat.weekdays.length > 0) add("server.calendar.weekdaysOnlyWeekly", ["repeat", "weekdays"]);
+    if (repeat.until !== null && repeat.until < entry.startDate)
+      add("server.calendar.untilBeforeStart", ["repeat", "until"]);
+    if (repeat.freq !== "weekly" && repeat.weekdays.length > 0)
+      add("server.calendar.weekdaysOnlyWeekly", ["repeat", "weekdays"]);
   }
 
   // Who.
@@ -162,10 +175,13 @@ function calendarEntryIssues(entry: CreateFields): Array<Schema.FilterIssue> {
 
 /** POST `/entries` (P6). */
 export const CreateCalendarEntryRequestSchema = Schema.Struct({ kind: CalendarEntryKindSchema, ...entryFields }).check(
-  Schema.makeFilter((entry: CreateFields) => {
-    const issues = calendarEntryIssues(entry);
-    return issues.length === 0 ? undefined : issues;
-  }, { expected: "a consistent calendar entry" }),
+  Schema.makeFilter(
+    (entry: CreateFields) => {
+      const issues = calendarEntryIssues(entry);
+      return issues.length === 0 ? undefined : issues;
+    },
+    { expected: "a consistent calendar entry" },
+  ),
 );
 export type CreateCalendarEntryRequest = Types.DeepMutable<typeof CreateCalendarEntryRequestSchema.Type>;
 

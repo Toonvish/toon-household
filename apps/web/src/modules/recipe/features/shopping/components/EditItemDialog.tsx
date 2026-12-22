@@ -44,9 +44,7 @@ export function EditItemDialog({ item, siblings, onClose, onSave }: EditItemDial
   const wouldMerge =
     item !== null &&
     trimmedName.length > 0 &&
-    siblings.some(
-      (sibling) => sibling.id !== item.id && nameKey(sibling.name) === nameKey(trimmedName),
-    );
+    siblings.some((sibling) => sibling.id !== item.id && nameKey(sibling.name) === nameKey(trimmedName));
 
   const save = () => {
     if (!item || trimmedName.length === 0 || quantityInvalid) return;

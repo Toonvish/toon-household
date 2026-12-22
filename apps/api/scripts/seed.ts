@@ -95,7 +95,9 @@ const seed = Effect.gen(function* () {
           updatedAt: now,
         }),
       );
-      yield* Console.log(config.isProduction ? `[seed] user ${DEMO_EMAIL}` : `[seed] user ${DEMO_EMAIL} / ${demoPassword}`);
+      yield* Console.log(
+        config.isProduction ? `[seed] user ${DEMO_EMAIL}` : `[seed] user ${DEMO_EMAIL} / ${demoPassword}`,
+      );
     }
     const seedUserId = userId;
 

@@ -144,9 +144,9 @@ export function createScriptedFetch(routes: Record<string, ScriptedResponse>): S
 }
 
 /** A DNS resolver stub: every host maps to a public address unless overridden. */
-export function createResolver(map: Record<string, string> = {}): (
-  hostname: string,
-) => Promise<Array<{ address: string; family: number }>> {
+export function createResolver(
+  map: Record<string, string> = {},
+): (hostname: string) => Promise<Array<{ address: string; family: number }>> {
   return async (hostname: string) => {
     const address = map[hostname] ?? "93.184.216.34";
     return [{ address, family: address.includes(":") ? 6 : 4 }];

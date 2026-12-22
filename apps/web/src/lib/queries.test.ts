@@ -48,18 +48,8 @@ describe("queryKeys", () => {
   });
 
   test("household module data starts ['toon','household',id,'<module>']", () => {
-    expect(queryKeys.householdModule(householdId, "recipe")).toEqual([
-      "toon",
-      "household",
-      householdId,
-      "recipe",
-    ]);
-    expect(queryKeys.householdModule(householdId, "finance")).toEqual([
-      "toon",
-      "household",
-      householdId,
-      "finance",
-    ]);
+    expect(queryKeys.householdModule(householdId, "recipe")).toEqual(["toon", "household", householdId, "recipe"]);
+    expect(queryKeys.householdModule(householdId, "finance")).toEqual(["toon", "household", householdId, "finance"]);
   });
 
   test("user module data starts ['toon','<module>']", () => {
@@ -113,12 +103,8 @@ describe("invalidate (households)", () => {
     expect(qc.getQueryState([...queryKeys.householdDetail(householdId)])?.isInvalidated).toBe(true);
     expect(qc.getQueryState([...queryKeys.householdMembers(householdId)])?.isInvalidated).toBe(false);
     await invalidate.invites(qc, householdId);
-    expect(
-      qc.getQueryState([...queryKeys.householdInvites(householdId, { limit: 5 })])?.isInvalidated,
-    ).toBe(true);
-    expect(qc.getQueryState([...queryKeys.householdModule(householdId, "recipe")])?.isInvalidated).toBe(
-      false,
-    );
+    expect(qc.getQueryState([...queryKeys.householdInvites(householdId, { limit: 5 })])?.isInvalidated).toBe(true);
+    expect(qc.getQueryState([...queryKeys.householdModule(householdId, "recipe")])?.isInvalidated).toBe(false);
   });
 });
 

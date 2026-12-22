@@ -23,9 +23,6 @@ export function isBoughtToday(boughtAt: string, now: Date = new Date()): boolean
 }
 
 /** The entries of `entries` bought today, order kept. */
-export function boughtToday(
-  entries: readonly ShoppingBoughtItem[],
-  now: Date = new Date(),
-): ShoppingBoughtItem[] {
+export function boughtToday(entries: readonly ShoppingBoughtItem[], now: Date = new Date()): ShoppingBoughtItem[] {
   return entries.filter((entry) => isBoughtToday(entry.boughtAt, now));
 }

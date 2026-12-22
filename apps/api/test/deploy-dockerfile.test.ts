@@ -107,12 +107,8 @@ describe("Dockerfile", () => {
   });
 
   test("the two German build echoes are replaced by the English ones", () => {
-    expect(dockerfile).toContain(
-      'echo "[build] OCR left out (WITH_OCR=$WITH_OCR): photo import is disabled."',
-    );
-    expect(dockerfile).toContain(
-      'echo "[build] poppler left out (WITH_PDF=$WITH_PDF): PDF import is disabled."',
-    );
+    expect(dockerfile).toContain('echo "[build] OCR left out (WITH_OCR=$WITH_OCR): photo import is disabled."');
+    expect(dockerfile).toContain('echo "[build] poppler left out (WITH_PDF=$WITH_PDF): PDF import is disabled."');
     expect(dockerfile).not.toContain("weggelassen");
   });
 });

@@ -99,7 +99,10 @@ describe("(a) snapshotDatabase", () => {
     await writer.execute("PRAGMA wal_autocheckpoint = 0");
     await writer.execute("CREATE TABLE items (id TEXT PRIMARY KEY, label TEXT NOT NULL)");
     for (let index = 0; index < 7; index += 1) {
-      await writer.execute({ sql: "INSERT INTO items (id, label) VALUES (?, ?)", args: [`i${index}`, `Item ${index}`] });
+      await writer.execute({
+        sql: "INSERT INTO items (id, label) VALUES (?, ?)",
+        args: [`i${index}`, `Item ${index}`],
+      });
     }
     // The writer stays open: closing the last connection would checkpoint the WAL into the main file.
     expect(existsSync(`${source}-wal`)).toBe(true);
@@ -275,14 +278,21 @@ async function copyRun(chunkSize: number): Promise<CopyRun> {
   // the toy legacy table, opened like a snapshot (the gate is (b)'s subject)
   const legacyPath = join(dir, "legacy.db");
   const legacyClient = plainClient(legacyPath);
-  await legacyClient.execute("CREATE TABLE people (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)");
+  await legacyClient.execute(
+    "CREATE TABLE people (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)",
+  );
   for (const person of PEOPLE) {
     await legacyClient.execute({
       sql: "INSERT INTO people (id, email, name, created_at) VALUES (?, ?, ?, ?)",
       args: [person.id, person.email, person.name, person.created_at],
     });
   }
-  const legacy: LegacyDb = { source: "recipe", client: legacyClient, originalPath: legacyPath, snapshotPath: legacyPath };
+  const legacy: LegacyDb = {
+    source: "recipe",
+    client: legacyClient,
+    originalPath: legacyPath,
+    snapshotPath: legacyPath,
+  };
 
   const url = `file:${join(dir, "target.db")}`;
   const created = createDatabase({ url });
@@ -337,9 +347,14 @@ describe("(c) copyTable with the ledger", () => {
     expect(run.batches()).toBe(3);
     expect(await count(run.target, "SELECT count(*) AS n FROM users")).toBe(5);
     expect(
-      await count(run.target, `SELECT count(*) AS n FROM legacy_ids WHERE "table" = 'users' AND legacy_source = 'recipe'`),
+      await count(
+        run.target,
+        `SELECT count(*) AS n FROM legacy_ids WHERE "table" = 'users' AND legacy_source = 'recipe'`,
+      ),
     ).toBe(5);
-    const anna = await run.target.execute("SELECT email, email_verified, created_at, updated_at FROM users WHERE id = 'p1'");
+    const anna = await run.target.execute(
+      "SELECT email, email_verified, created_at, updated_at FROM users WHERE id = 'p1'",
+    );
     expect(anna.rows[0]?.email).toBe("anna@example.test");
     expect(anna.rows[0]?.email_verified).toBe(0);
     expect(anna.rows[0]?.updated_at).toBe(1_700_000_000_001);
@@ -359,7 +374,10 @@ describe("(c) copyTable with the ledger", () => {
     // p1 and p2 were written by an earlier run (row + ledger entry in one batch)
     for (const person of PEOPLE.slice(0, 2)) {
       const values = personToUser(person as unknown as Row);
-      await run.target.batch([insertStatement(users, values), ledgerStatement("users", "recipe", person.id, person.id)], "write");
+      await run.target.batch(
+        [insertStatement(users, values), ledgerStatement("users", "recipe", person.id, person.id)],
+        "write",
+      );
     }
     const result = await runLegacy(copyTable(run.ctx, peopleSpec));
     expect(result).toMatchObject({ read: 5, written: 3, alreadyMigrated: 2, skipped: 0 });
@@ -368,12 +386,19 @@ describe("(c) copyTable with the ledger", () => {
 
   test("newId and ledgerTable overrides land in the ledger; skips are counted and recorded", async () => {
     const run = await copyRun(10);
-    const result = await runLegacy(copyTable(run.ctx, {
-      ...peopleSpec,
-      ledgerTable: "users-toy",
-      transform: (row) => (row.id === "p3" ? { skip: "user p3 not migrated", error: true } : row.id === "p4" ? { skip: "by design" } : personToUser(row)),
-      newId: (values) => `new-${String(values.id)}`,
-    }));
+    const result = await runLegacy(
+      copyTable(run.ctx, {
+        ...peopleSpec,
+        ledgerTable: "users-toy",
+        transform: (row) =>
+          row.id === "p3"
+            ? { skip: "user p3 not migrated", error: true }
+            : row.id === "p4"
+              ? { skip: "by design" }
+              : personToUser(row),
+        newId: (values) => `new-${String(values.id)}`,
+      }),
+    );
     expect(result).toMatchObject({ read: 5, written: 3, skipped: 2 });
     expect(await runLegacy(lookupMany(run.target, "users-toy", "recipe", ["p1", "p3", "p4", "p5", "p1"]))).toEqual(
       new Map([
@@ -420,24 +445,38 @@ describe("(d) per-row fallback", () => {
 
   test("writeEntries writes ledger-only entries and returns what it wrote", async () => {
     const run = await copyRun(2);
-    const tally: TableCount = { table: "users", source: "finance", read: 0, written: 0, alreadyMigrated: 0, skipped: 0 };
-    const written = await runLegacy(writeEntries(
-      run.ctx,
-      users,
-      [
-        { values: null, ledger: [{ source: "finance", legacyId: "f1" }], newId: "merged-target", label: "decision f1" },
-        {
-          values: personToUser(PEOPLE[1] as unknown as Row),
-          ledger: [
-            { source: "recipe", legacyId: "p2" },
-            { source: "finance", legacyId: "f2" },
-          ],
-          newId: "p2",
-          label: "users ben@example.test",
-        },
-      ],
-      tally,
-    ));
+    const tally: TableCount = {
+      table: "users",
+      source: "finance",
+      read: 0,
+      written: 0,
+      alreadyMigrated: 0,
+      skipped: 0,
+    };
+    const written = await runLegacy(
+      writeEntries(
+        run.ctx,
+        users,
+        [
+          {
+            values: null,
+            ledger: [{ source: "finance", legacyId: "f1" }],
+            newId: "merged-target",
+            label: "decision f1",
+          },
+          {
+            values: personToUser(PEOPLE[1] as unknown as Row),
+            ledger: [
+              { source: "recipe", legacyId: "p2" },
+              { source: "finance", legacyId: "f2" },
+            ],
+            newId: "p2",
+            label: "users ben@example.test",
+          },
+        ],
+        tally,
+      ),
+    );
     expect(written.map((entry) => entry.label)).toEqual(["decision f1", "users ben@example.test"]);
     expect(tally.written).toBe(2);
     expect(await runLegacy(loadAll(run.target, "users", "finance"))).toEqual(
@@ -479,7 +518,9 @@ describe("(e) programming errors", () => {
   test("an extra key or an undefined value throws too", () => {
     const values = personToUser(PEOPLE[0] as unknown as Row);
     expect(() => insertStatement(users, { ...values, group_id: "g1" })).toThrow("extra: group_id");
-    expect(() => insertStatement(users, { ...values, locale: undefined as unknown as null })).toThrow("undefined values in locale");
+    expect(() => insertStatement(users, { ...values, locale: undefined as unknown as null })).toThrow(
+      "undefined values in locale",
+    );
     expect(columnNames(users)).toEqual(Object.keys(values));
   });
 });
@@ -490,7 +531,12 @@ describe("(e) programming errors", () => {
 
 function handBuiltReport(mode: "dry-run" | "apply"): Report {
   const report = createReport(mode, "file:/tmp/target.db");
-  report.inputs.push({ source: "recipe", path: "/in/recipe/local.db", schema: "0008_shopping_bought", tables: { users: 3, groups: 2 } });
+  report.inputs.push({
+    source: "recipe",
+    path: "/in/recipe/local.db",
+    schema: "0008_shopping_bought",
+    tables: { users: 3, groups: 2 },
+  });
   report.decisions.push({
     financeHouseholdId: "fh1",
     financeName: "WG",
@@ -572,7 +618,9 @@ describe("(f) report", () => {
     expect(lastLine(renderReport(createReport("dry-run", "file:/tmp/t.db")))).toBe(
       "[migrate:legacy] dry run complete: already migrated, nothing would be written. Nothing was written.",
     );
-    expect(lastLine(renderReport(handBuiltReport("apply")))).toBe("[migrate:legacy] applied: 3 rows written, 2 files copied.");
+    expect(lastLine(renderReport(handBuiltReport("apply")))).toBe(
+      "[migrate:legacy] applied: 3 rows written, 2 files copied.",
+    );
     expect(lastLine(renderReport(createReport("apply", "file:/tmp/t.db")))).toBe(
       "[migrate:legacy] already migrated: nothing written.",
     );

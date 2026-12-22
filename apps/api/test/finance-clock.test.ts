@@ -36,7 +36,9 @@ let privateDb: CreatedDatabase;
 /** The names in the private DB's `probe` table, in insertion order. */
 function probeNames(): Effect.Effect<string[], DatabaseError, Database> {
   return Database.use((database) =>
-    database.use(async (db) => (await db.all<{ name: string }>(sql`SELECT name FROM probe ORDER BY rowid`)).map((row) => row.name)),
+    database.use(async (db) =>
+      (await db.all<{ name: string }>(sql`SELECT name FROM probe ORDER BY rowid`)).map((row) => row.name),
+    ),
   );
 }
 

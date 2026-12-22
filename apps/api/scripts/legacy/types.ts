@@ -132,13 +132,7 @@ export interface BalanceCheck {
  * step reported why), `failed` when the insert failed (an error in the report).
  */
 export type ClaimInviteState =
-  | "would-create"
-  | "would-reuse"
-  | "created"
-  | "reused"
-  | "already-migrated"
-  | "no-household"
-  | "failed";
+  "would-create" | "would-reuse" | "created" | "reused" | "already-migrated" | "no-household" | "failed";
 /** One migrated toon-finance placeholder and its claim invite (`== Placeholders and claim invites ==`). */
 export interface PlaceholderEntry {
   financeUserId: string;

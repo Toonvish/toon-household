@@ -46,29 +46,20 @@ describe("resolveIssue — the field/code/facet resolution ladder", () => {
   });
 
   test("a field-specific candidate wins over the generic one", () => {
-    const resolved = resolveIssue(
-      issue({ code: "invalid_format", path: ["email"], format: "email" }),
-      "de",
-    );
+    const resolved = resolveIssue(issue({ code: "invalid_format", path: ["email"], format: "email" }), "de");
     expect(resolved.key).toBe("server.zod.field.email.invalid_format");
   });
 
   // H: the core has no `server.zod.invalid_format.uuid` (F's generic key is not ported, ADR 0002), and
   // `url` has a field key in the core, so the path is a field with no key of its own.
   test("without a field-specific key, falls back to code.facet", () => {
-    const resolved = resolveIssue(
-      issue({ code: "invalid_format", path: ["note"], format: "uuid" }),
-      "de",
-    );
+    const resolved = resolveIssue(issue({ code: "invalid_format", path: ["note"], format: "uuid" }), "de");
     expect(resolved.key).toBe("server.zod.invalid_format");
     expect(resolved.message).toBe("Ungültiges Format");
   });
 
   test("an explicit refineKey on a custom issue always wins", () => {
-    const resolved = resolveIssue(
-      issue({ code: "custom", params: { i18n: "server.validation.periodFormat" } }),
-      "de",
-    );
+    const resolved = resolveIssue(issue({ code: "custom", params: { i18n: "server.validation.periodFormat" } }), "de");
     expect(resolved.key).toBe("server.validation.periodFormat");
     expect(resolved.message).toBe("Bitte gib einen Monat im Format JJJJ-MM an.");
   });
@@ -83,17 +74,11 @@ describe("resolveIssue — the field/code/facet resolution ladder", () => {
   });
 
   test("too_big on the description renders its bound (200)", () => {
-    const de = resolveIssue(
-      issue({ code: "too_big", path: ["description"], origin: "string", maximum: 200 }),
-      "de",
-    );
+    const de = resolveIssue(issue({ code: "too_big", path: ["description"], origin: "string", maximum: 200 }), "de");
     expect(de.key).toBe("server.zod.field.description.too_big.200");
     expect(de.message).toBe("Die Beschreibung ist zu lang (höchstens 200 Zeichen).");
 
-    const en = resolveIssue(
-      issue({ code: "too_big", path: ["description"], origin: "string", maximum: 200 }),
-      "en",
-    );
+    const en = resolveIssue(issue({ code: "too_big", path: ["description"], origin: "string", maximum: 200 }), "en");
     expect(en.message).toBe("The description is too long (at most 200 characters).");
   });
 });

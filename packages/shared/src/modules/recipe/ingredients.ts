@@ -328,11 +328,7 @@ export function parseStepBlock(text: string): RecipeStep[] {
 
   const numbered = normalized.split(/\n(?=\s*(?:Schritt\s*)?\d{1,2}\s*[.)]\s)/iu);
   const chunks =
-    numbered.length > 1
-      ? numbered
-      : normalized.includes("\n\n")
-        ? normalized.split(/\n{2,}/)
-        : normalized.split(/\n/);
+    numbered.length > 1 ? numbered : normalized.includes("\n\n") ? normalized.split(/\n{2,}/) : normalized.split(/\n/);
 
   const steps: RecipeStep[] = [];
   let section: string | undefined;
@@ -350,7 +346,9 @@ export function parseStepBlock(text: string): RecipeStep[] {
       .replace(/[ \t]+/g, " ")
       .trim();
     if (cleaned.length === 0) continue;
-    steps.push(section ? { position: steps.length, section, text: cleaned } : { position: steps.length, text: cleaned });
+    steps.push(
+      section ? { position: steps.length, section, text: cleaned } : { position: steps.length, text: cleaned },
+    );
   }
   return steps;
 }

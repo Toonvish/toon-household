@@ -69,7 +69,11 @@ async function migrated(options: Parameters<typeof createLegacyRun>[0] = {}): Pr
 
 type Plain = Record<string, unknown>;
 
-async function rows(client: { execute(q: { sql: string; args: (string | number)[] }): Promise<{ columns: string[]; rows: unknown[][] }> }, sql: string, args: (string | number)[] = []): Promise<Plain[]> {
+async function rows(
+  client: { execute(q: { sql: string; args: (string | number)[] }): Promise<{ columns: string[]; rows: unknown[][] }> },
+  sql: string,
+  args: (string | number)[] = [],
+): Promise<Plain[]> {
   const result = await client.execute({ sql, args });
   return result.rows.map((row) => {
     const out: Plain = {};
@@ -158,11 +162,23 @@ describe("migrateFinance on the fixtures", () => {
   test("categories keep is_system / is_hidden as 0/1 and the custom label", async () => {
     const run = await migrated();
     const fh1 = financeTarget(run, "FH1");
-    const system = await targetRows(run, "SELECT is_system, is_hidden FROM finance_categories WHERE household_id = ? AND slug = 'fixkosten'", [fh1]);
+    const system = await targetRows(
+      run,
+      "SELECT is_system, is_hidden FROM finance_categories WHERE household_id = ? AND slug = 'fixkosten'",
+      [fh1],
+    );
     expect(system).toEqual([{ is_system: 1, is_hidden: 0 }]);
-    const hidden = await targetRows(run, "SELECT slug, typeof(is_hidden) AS t FROM finance_categories WHERE household_id = ? AND is_hidden = 1", [fh1]);
+    const hidden = await targetRows(
+      run,
+      "SELECT slug, typeof(is_hidden) AS t FROM finance_categories WHERE household_id = ? AND is_hidden = 1",
+      [fh1],
+    );
     expect(hidden).toEqual([{ slug: "steuern_abgaben", t: "integer" }]);
-    const custom = await targetRows(run, "SELECT custom_label FROM finance_categories WHERE household_id = ? AND custom_label IS NOT NULL", [fh1]);
+    const custom = await targetRows(
+      run,
+      "SELECT custom_label FROM finance_categories WHERE household_id = ? AND custom_label IS NOT NULL",
+      [fh1],
+    );
     expect(custom).toContainEqual({ custom_label: "Fellnasen" });
   });
 
@@ -179,10 +195,17 @@ describe("migrateFinance on the fixtures", () => {
 
   test("plan rows and import rows keep plan_period, import_seq and external_key", async () => {
     const run = await migrated();
-    const legacy = await legacyRows(run, "SELECT id, origin, plan_period, import_seq, external_key, created_by FROM transactions WHERE origin != 'manual' ORDER BY id");
+    const legacy = await legacyRows(
+      run,
+      "SELECT id, origin, plan_period, import_seq, external_key, created_by FROM transactions WHERE origin != 'manual' ORDER BY id",
+    );
     expect(legacy.length).toBeGreaterThanOrEqual(4);
     for (const row of legacy) {
-      const [copy] = await targetRows(run, "SELECT origin, plan_period, import_seq, external_key FROM finance_transactions WHERE id = ?", [String(row.id)]);
+      const [copy] = await targetRows(
+        run,
+        "SELECT origin, plan_period, import_seq, external_key FROM finance_transactions WHERE id = ?",
+        [String(row.id)],
+      );
       expect(copy).toEqual({
         origin: row.origin,
         plan_period: row.plan_period,
@@ -194,17 +217,31 @@ describe("migrateFinance on the fixtures", () => {
 
   test("the sammelbuchung tag and its link exist", async () => {
     const run = await migrated();
-    const tag = await targetRows(run, "SELECT id, name_key FROM finance_tags WHERE household_id = ? AND name_key = 'sammelbuchung'", [financeTarget(run, "FH1")]);
+    const tag = await targetRows(
+      run,
+      "SELECT id, name_key FROM finance_tags WHERE household_id = ? AND name_key = 'sammelbuchung'",
+      [financeTarget(run, "FH1")],
+    );
     expect(tag).toHaveLength(1);
-    const links = await targetRows(run, "SELECT transaction_id FROM finance_transaction_tags WHERE tag_id = ?", [String(tag[0]?.id)]);
+    const links = await targetRows(run, "SELECT transaction_id FROM finance_transaction_tags WHERE tag_id = ?", [
+      String(tag[0]?.id),
+    ]);
     expect(links).toHaveLength(1);
   });
 
   test("the plan's enabled flag and last_booked_period are F's", async () => {
     const run = await migrated();
-    const fh1 = await targetRows(run, "SELECT enabled, start_period, last_booked_period FROM finance_fixed_cost_plans WHERE household_id = ?", [financeTarget(run, "FH1")]);
+    const fh1 = await targetRows(
+      run,
+      "SELECT enabled, start_period, last_booked_period FROM finance_fixed_cost_plans WHERE household_id = ?",
+      [financeTarget(run, "FH1")],
+    );
     expect(fh1).toEqual([{ enabled: 1, start_period: "2026-07", last_booked_period: "2026-08" }]);
-    const fh3 = await targetRows(run, "SELECT enabled, last_booked_period FROM finance_fixed_cost_plans WHERE household_id = ?", [financeTarget(run, "FH3")]);
+    const fh3 = await targetRows(
+      run,
+      "SELECT enabled, last_booked_period FROM finance_fixed_cost_plans WHERE household_id = ?",
+      [financeTarget(run, "FH3")],
+    );
     expect(fh3).toEqual([{ enabled: 0, last_booked_period: null }]);
   });
 
@@ -233,7 +270,9 @@ describe("migrateFinance on the fixtures", () => {
     const warnings = run.ctx.report.warnings.length;
     await migrateFinance(run.ctx);
     expect(await countRows(run.target.client, "legacy_ids")).toBe(before);
-    const finance = run.ctx.report.counts.filter((count) => count.table.startsWith("finance_") && count.source === "finance");
+    const finance = run.ctx.report.counts.filter(
+      (count) => count.table.startsWith("finance_") && count.source === "finance",
+    );
     expect(finance.length).toBeGreaterThan(0);
     // counts are summed per table; the second pass added only "already migrated" / skipped rows
     expect(run.ctx.report.warnings.length).toBe(warnings);
@@ -268,7 +307,11 @@ describe("balance invariant", () => {
       if (!slot1Who) throw new Error("no slot 1");
       const slot1Legacy = FINANCE_USERS[slot1Who as keyof typeof FINANCE_USERS].id;
       // independent of balance.ts: F's rows straight from the fixture database
-      const legacy = await legacyRows(run, "SELECT payer_id, split_mode, amount_cents FROM transactions WHERE household_id = ?", [facts.id]);
+      const legacy = await legacyRows(
+        run,
+        "SELECT payer_id, split_mode, amount_cents FROM transactions WHERE household_id = ?",
+        [facts.id],
+      );
       const expected = computeBreakdown(
         legacy.map((row) => ({
           payerId: String(row.payer_id),
@@ -279,7 +322,11 @@ describe("balance invariant", () => {
       );
       const householdId = financeTarget(run, key);
       const slot1Target = userTarget(run, slot1Who as keyof typeof FINANCE_USERS);
-      const seat = await targetRows(run, "SELECT user_id FROM finance_participants WHERE household_id = ? AND member_slot = 1", [householdId]);
+      const seat = await targetRows(
+        run,
+        "SELECT user_id FROM finance_participants WHERE household_id = ? AND member_slot = 1",
+        [householdId],
+      );
       expect(seat).toEqual([{ user_id: slot1Target }]);
 
       const onTarget = await getBalance(run.target.db, householdId, slot1Target, 1, true);
@@ -309,7 +356,13 @@ describe("balance invariant", () => {
       [householdId],
     );
     const delta = computeBreakdown(
-      [{ payerId: String(tagged?.payer_id), splitMode: String(tagged?.split_mode) as "SPLIT_EQUAL", amountCents: Number(tagged?.amount_cents) }],
+      [
+        {
+          payerId: String(tagged?.payer_id),
+          splitMode: String(tagged?.split_mode) as "SPLIT_EQUAL",
+          amountCents: Number(tagged?.amount_cents),
+        },
+      ],
       slot1,
     ).balanceCents;
     expect(delta).not.toBe(0);
@@ -341,13 +394,23 @@ describe("balance invariant", () => {
     const run = await migrated();
     const householdId = financeTarget(run, "FH1");
     // swap the two seats (slot 1 <-> 2) the way a bad re-seat would (the unique index forbids an UPDATE swap)
-    const seats = await targetRows(run, "SELECT user_id, member_slot, display_name, joined_at FROM finance_participants WHERE household_id = ?", [householdId]);
+    const seats = await targetRows(
+      run,
+      "SELECT user_id, member_slot, display_name, joined_at FROM finance_participants WHERE household_id = ?",
+      [householdId],
+    );
     await run.target.client.batch(
       [
         { sql: "DELETE FROM finance_participants WHERE household_id = ?", args: [householdId] },
         ...seats.map((seat) => ({
           sql: "INSERT INTO finance_participants (household_id, user_id, member_slot, display_name, joined_at) VALUES (?, ?, ?, ?, ?)",
-          args: [householdId, String(seat.user_id), 3 - Number(seat.member_slot), String(seat.display_name), Number(seat.joined_at)],
+          args: [
+            householdId,
+            String(seat.user_id),
+            3 - Number(seat.member_slot),
+            String(seat.display_name),
+            Number(seat.joined_at),
+          ],
         })),
       ],
       "write",
@@ -363,28 +426,41 @@ describe("balance invariant", () => {
 describe("non-participants (decision 14, ADR 0005)", () => {
   test("FH4's plan payer is gina (F had fritz) and a warning names FH4", async () => {
     const run = await migrated();
-    const [plan] = await targetRows(run, "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?", [financeTarget(run, "FH4")]);
+    const [plan] = await targetRows(run, "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?", [
+      financeTarget(run, "FH4"),
+    ]);
     expect(plan?.payer_id).toBe(userTarget(run, "gina"));
     expect(plan?.payer_id).not.toBe(userTarget(run, "fritz"));
-    const [legacyPlan] = await legacyRows(run, "SELECT payer_id FROM fixed_cost_plans WHERE household_id = ?", [FINANCE_HOUSEHOLDS.FH4.id]);
+    const [legacyPlan] = await legacyRows(run, "SELECT payer_id FROM fixed_cost_plans WHERE household_id = ?", [
+      FINANCE_HOUSEHOLDS.FH4.id,
+    ]);
     expect(legacyPlan?.payer_id).toBe(FINANCE_USERS.fritz.id);
     expect(run.ctx.report.warnings).toContain(
       `finance household ${FINANCE_HOUSEHOLDS.FH4.id}: plan payer ${FINANCE_USERS.fritz.emailNormalized} is not a participant; payer set to ${FINANCE_USERS.gina.emailNormalized}`,
     );
     // participants' own plans are untouched
-    const [fh1] = await targetRows(run, "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?", [financeTarget(run, "FH1")]);
+    const [fh1] = await targetRows(run, "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?", [
+      financeTarget(run, "FH1"),
+    ]);
     expect(fh1?.payer_id).toBe(userTarget(run, "anna"));
   });
 
   test("the income naming fritz is copied unchanged, with a warning, and is no error", async () => {
     const run = await migrated();
     const householdId = financeTarget(run, "FH4");
-    const incomes = await targetRows(run, "SELECT person_id, amount_cents FROM finance_incomes WHERE household_id = ? ORDER BY amount_cents", [householdId]);
+    const incomes = await targetRows(
+      run,
+      "SELECT person_id, amount_cents FROM finance_incomes WHERE household_id = ? ORDER BY amount_cents",
+      [householdId],
+    );
     const fritzIncome = FH4_INCOMES.find((income) => income.user === "fritz");
     expect(incomes).toHaveLength(FH4_INCOMES.length);
     expect(incomes).toContainEqual({ person_id: userTarget(run, "fritz"), amount_cents: fritzIncome?.amountCents });
     expect(incomes).toContainEqual({ person_id: userTarget(run, "gina"), amount_cents: 250000 });
-    const [legacyIncome] = await legacyRows(run, "SELECT id FROM incomes WHERE household_id = ? AND person_id = ?", [FINANCE_HOUSEHOLDS.FH4.id, FINANCE_USERS.fritz.id]);
+    const [legacyIncome] = await legacyRows(run, "SELECT id FROM incomes WHERE household_id = ? AND person_id = ?", [
+      FINANCE_HOUSEHOLDS.FH4.id,
+      FINANCE_USERS.fritz.id,
+    ]);
     const warning = run.ctx.report.warnings.find((line) => line.startsWith(`income ${String(legacyIncome?.id)} `));
     expect(warning).toBe(
       `income ${String(legacyIncome?.id)} of finance household ${FINANCE_HOUSEHOLDS.FH4.id} names ${FINANCE_USERS.fritz.emailNormalized}, who is not a participant; the plan stays incomplete until an admin deletes or replaces it`,
@@ -416,14 +492,27 @@ describe("FH6: a placeholder payer (plan m3b decision 13, ADR 0006)", () => {
     const run = await migrated();
     const householdId = financeTarget(run, "FH6");
     const pia = userTarget(run, "pia");
-    const paidByPia = await targetRows(run, "SELECT amount_cents, created_by FROM finance_transactions WHERE household_id = ? AND payer_id = ?", [householdId, pia]);
+    const paidByPia = await targetRows(
+      run,
+      "SELECT amount_cents, created_by FROM finance_transactions WHERE household_id = ? AND payer_id = ?",
+      [householdId, pia],
+    );
     expect(paidByPia).toEqual([{ amount_cents: 1800, created_by: userTarget(run, "anna") }]);
     const [placeholder] = await targetRows(run, "SELECT email, password_hash FROM users WHERE id = ?", [pia]);
     expect(placeholder).toEqual({ email: null, password_hash: null });
-    const [plan] = await targetRows(run, "SELECT payer_id, enabled FROM finance_fixed_cost_plans WHERE household_id = ?", [householdId]);
+    const [plan] = await targetRows(
+      run,
+      "SELECT payer_id, enabled FROM finance_fixed_cost_plans WHERE household_id = ?",
+      [householdId],
+    );
     expect(plan).toEqual({ payer_id: userTarget(run, "anna"), enabled: 0 });
     const row = run.ctx.report.balances.find((item) => item.financeHouseholdId === FINANCE_HOUSEHOLDS.FH6.id);
-    expect(row).toMatchObject({ targetHouseholdId: householdId, slot1Email: "anna@example.test", slot1Matches: true, ok: true });
+    expect(row).toMatchObject({
+      targetHouseholdId: householdId,
+      slot1Email: "anna@example.test",
+      slot1Matches: true,
+      ok: true,
+    });
     expect(row?.legacyTransactionCount).toBe(EXPECTED.financeLedgers.FH6?.transactions ?? -1);
     expect(row?.legacyAmountSumCents).toBe(EXPECTED.financeLedgers.FH6?.sumCents ?? -1);
     expect(run.ctx.report.warnings.filter((line) => line.includes(FINANCE_HOUSEHOLDS.FH6.id))).toEqual([]);

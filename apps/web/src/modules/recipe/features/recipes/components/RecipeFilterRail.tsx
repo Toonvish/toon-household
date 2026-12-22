@@ -199,23 +199,13 @@ export function RecipeFilterFields({
         ) : tagsLayout === "wrap" ? (
           <div className="flex min-w-0 flex-wrap gap-1.5">
             {freeTags.map((tag) => (
-              <TagFilterButton
-                key={tag.id}
-                tag={tag}
-                active={selectedTagIds.includes(tag.id)}
-                onToggle={toggleTag}
-              />
+              <TagFilterButton key={tag.id} tag={tag} active={selectedTagIds.includes(tag.id)} onToggle={toggleTag} />
             ))}
           </div>
         ) : (
           <div className="scroll-x no-scrollbar -mx-1 flex min-w-0 gap-1.5 px-1 pb-1">
             {freeTags.map((tag) => (
-              <TagFilterButton
-                key={tag.id}
-                tag={tag}
-                active={selectedTagIds.includes(tag.id)}
-                onToggle={toggleTag}
-              />
+              <TagFilterButton key={tag.id} tag={tag} active={selectedTagIds.includes(tag.id)} onToggle={toggleTag} />
             ))}
           </div>
         )}
@@ -236,9 +226,7 @@ export function RecipeFilterFields({
             {t("recipe.recipes.filters.moreFilters")}
             {secondaryActive ? (
               <Badge size="sm" variant="brand">
-                {[filters.collectionId, filters.maxMinutes !== undefined, filters.difficulty].filter(
-                  Boolean,
-                ).length}
+                {[filters.collectionId, filters.maxMinutes !== undefined, filters.difficulty].filter(Boolean).length}
               </Badge>
             ) : null}
           </span>
@@ -253,9 +241,7 @@ export function RecipeFilterFields({
             label={t("recipe.recipes.filters.sort.label")}
             options={sortOptions}
             value={filters.sort ?? "newest"}
-            onChange={(event) =>
-              onFiltersChange({ ...filters, sort: event.target.value as RecipeSort })
-            }
+            onChange={(event) => onFiltersChange({ ...filters, sort: event.target.value as RecipeSort })}
           />
           <Select
             label={t("recipe.recipes.filters.collection.label")}
@@ -278,8 +264,7 @@ export function RecipeFilterFields({
             onChange={(event) =>
               onFiltersChange({
                 ...filters,
-                maxMinutes:
-                  event.target.value === "" ? undefined : Number.parseInt(event.target.value, 10),
+                maxMinutes: event.target.value === "" ? undefined : Number.parseInt(event.target.value, 10),
               })
             }
           />
@@ -290,8 +275,7 @@ export function RecipeFilterFields({
             onChange={(event) =>
               onFiltersChange({
                 ...filters,
-                difficulty:
-                  event.target.value === "" ? undefined : (event.target.value as Difficulty),
+                difficulty: event.target.value === "" ? undefined : (event.target.value as Difficulty),
               })
             }
           />

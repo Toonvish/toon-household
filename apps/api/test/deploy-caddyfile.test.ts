@@ -53,7 +53,9 @@ function topLevelBlock(lines: readonly string[], opener: string): string[] {
 }
 
 function sha256(lines: readonly string[]): string {
-  return createHash("sha256").update(`${lines.join("\n")}\n`).digest("hex");
+  return createHash("sha256")
+    .update(`${lines.join("\n")}\n`)
+    .digest("hex");
 }
 
 /** Lines that are not comments (a `#` first on the line); the snippets' comments mention what we forbid. */
@@ -67,7 +69,9 @@ function directives(lines: readonly string[]): string[] {
  * deploy gate greps for it). Undo the spelling before hashing.
  */
 function unhyphenated(lines: string[]): string[] {
-  return lines.map((line) => (line.trim().startsWith("#") ? line.replaceAll("trusted-proxies", "trusted_proxies") : line));
+  return lines.map((line) =>
+    line.trim().startsWith("#") ? line.replaceAll("trusted-proxies", "trusted_proxies") : line,
+  );
 }
 
 describe("the toon-edge snippets, verbatim (SPEC D11)", () => {
@@ -76,7 +80,6 @@ describe("the toon-edge snippets, verbatim (SPEC D11)", () => {
       expect(sha256(unhyphenated(topLevelBlock(LINES, `(${name})`)))).toBe(SNIPPET_SHA256[name]);
     });
   }
-
 });
 
 describe("global options", () => {

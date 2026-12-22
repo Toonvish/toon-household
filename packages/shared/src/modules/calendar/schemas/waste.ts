@@ -51,15 +51,21 @@ export const PutCalendarWasteSettingsRequestSchema = Schema.Struct({
   assigneeIds: Schema.Array(IdSchema).check(maxItems(CALENDAR_LIMITS.rotationMax)),
   today: CalendarDateSchema,
 }).check(
-  Schema.makeFilter((body: AssigneeRule) => {
-    const issues: Array<Schema.FilterIssue> = [];
-    const ids = body.assigneeIds;
-    if (new Set(ids).size !== ids.length) issues.push(keyedIssue("server.calendar.duplicateIds", ["assigneeIds"]));
-    if (body.assigneeMode === "none" && ids.length > 0) issues.push(keyedIssue("server.calendar.assigneesForNone", ["assigneeIds"]));
-    if (body.assigneeMode === "fixed" && ids.length !== 1) issues.push(keyedIssue("server.calendar.fixedNeedsOne", ["assigneeIds"]));
-    if (body.assigneeMode === "rotate" && ids.length < 2) issues.push(keyedIssue("server.calendar.rotateNeedsTwo", ["assigneeIds"]));
-    return issues.length === 0 ? undefined : issues;
-  }, { expected: "a consistent assignee rule" }),
+  Schema.makeFilter(
+    (body: AssigneeRule) => {
+      const issues: Array<Schema.FilterIssue> = [];
+      const ids = body.assigneeIds;
+      if (new Set(ids).size !== ids.length) issues.push(keyedIssue("server.calendar.duplicateIds", ["assigneeIds"]));
+      if (body.assigneeMode === "none" && ids.length > 0)
+        issues.push(keyedIssue("server.calendar.assigneesForNone", ["assigneeIds"]));
+      if (body.assigneeMode === "fixed" && ids.length !== 1)
+        issues.push(keyedIssue("server.calendar.fixedNeedsOne", ["assigneeIds"]));
+      if (body.assigneeMode === "rotate" && ids.length < 2)
+        issues.push(keyedIssue("server.calendar.rotateNeedsTwo", ["assigneeIds"]));
+      return issues.length === 0 ? undefined : issues;
+    },
+    { expected: "a consistent assignee rule" },
+  ),
 );
 export type PutCalendarWasteSettingsRequest = Types.DeepMutable<typeof PutCalendarWasteSettingsRequestSchema.Type>;
 

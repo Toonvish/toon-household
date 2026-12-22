@@ -33,10 +33,7 @@
  *
  * Endpoint contract: docs/API.md (section "Households").
  */
-import {
-  CreateHouseholdRequestSchema,
-  UpdateHouseholdRequestSchema,
-} from "@toon/shared";
+import { CreateHouseholdRequestSchema, UpdateHouseholdRequestSchema } from "@toon/shared";
 import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { CurrentMembership, CurrentUser } from "../../http/context.ts";

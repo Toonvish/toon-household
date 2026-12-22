@@ -40,7 +40,8 @@ export function PlanPeriodList({
   async function runNow() {
     try {
       const result = await runPlan.mutateAsync({});
-      if (result.bookedPeriods.length > 0) toast.success(t("finance.plan.toast.run", { count: result.bookedPeriods.length }));
+      if (result.bookedPeriods.length > 0)
+        toast.success(t("finance.plan.toast.run", { count: result.bookedPeriods.length }));
       else toast.toast({ title: t("finance.plan.toast.nothingToDo") });
     } catch (error) {
       toast.fromError(error);

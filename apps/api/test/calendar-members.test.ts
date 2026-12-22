@@ -74,11 +74,19 @@ beforeAll(async () => {
     startDate: "2027-03-01",
     attendeeIds: [robin.id, anna.id],
   });
-  ids.rotateThree = await create(householdId, c, { ...task, assigneeMode: "rotate", assigneeIds: [owner.id, robin.id, anna.id] });
+  ids.rotateThree = await create(householdId, c, {
+    ...task,
+    assigneeMode: "rotate",
+    assigneeIds: [owner.id, robin.id, anna.id],
+  });
   ids.rotateTwo = await create(householdId, c, { ...task, assigneeMode: "rotate", assigneeIds: [robin.id, kimId] });
   ids.fixed = await create(householdId, c, { ...task, assigneeMode: "fixed", assigneeIds: [robin.id] });
   ids.kimFixed = await create(householdId, c, { ...task, assigneeMode: "fixed", assigneeIds: [kimId] });
-  const car = await call(calendarPath(householdId, "/resources"), { method: "POST", cookie: c, body: { name: "Auto" } });
+  const car = await call(calendarPath(householdId, "/resources"), {
+    method: "POST",
+    cookie: c,
+    body: { name: "Auto" },
+  });
   const carId = (await body<{ id: string }>(car)).id;
   ids.car = await create(householdId, c, {
     kind: "car",
@@ -95,7 +103,9 @@ beforeAll(async () => {
   });
   expect(done.status).toBe(200);
 
-  await db.insert(calendarWasteSettings).values({ householdId, provider: "hattingen", tour: 4, assigneeMode: "rotate", updatedAt: 1 });
+  await db
+    .insert(calendarWasteSettings)
+    .values({ householdId, provider: "hattingen", tour: 4, assigneeMode: "rotate", updatedAt: 1 });
   await db.insert(calendarWasteAssignees).values([
     { householdId, userId: robin.id, position: 0 },
     { householdId, userId: owner.id, position: 1 },
@@ -116,7 +126,10 @@ beforeAll(async () => {
 
 describe("removing a member (P14)", () => {
   test("the route answers without a veto and every rule is cleaned up", async () => {
-    const response = await call(`/api/households/${householdId}/members/${robin.id}`, { method: "DELETE", cookie: owner.cookie });
+    const response = await call(`/api/households/${householdId}/members/${robin.id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(response.status).toBeLessThan(300);
 
     expect((await entry(ids.event!)).attendeeIds).toEqual([anna.id]);
@@ -137,14 +150,23 @@ describe("removing a member (P14)", () => {
       { userId: anna.id, position: 1 },
     ]);
     // `done_by` keeps the former member's id.
-    const states = await db.select().from(calendarOccurrenceStates).where(eq(calendarOccurrenceStates.entryId, ids.fixed!));
+    const states = await db
+      .select()
+      .from(calendarOccurrenceStates)
+      .where(eq(calendarOccurrenceStates.entryId, ids.fixed!));
     expect(states.map((state) => state.doneBy)).toEqual([robin.id]);
   });
 
   test("the waste rotation loses the member and degrades to fixed", async () => {
-    const assignees = await db.select().from(calendarWasteAssignees).where(eq(calendarWasteAssignees.householdId, householdId));
+    const assignees = await db
+      .select()
+      .from(calendarWasteAssignees)
+      .where(eq(calendarWasteAssignees.householdId, householdId));
     expect(assignees.map((row) => [row.userId, row.position])).toEqual([[owner.id, 0]]);
-    const settings = await db.select().from(calendarWasteSettings).where(eq(calendarWasteSettings.householdId, householdId));
+    const settings = await db
+      .select()
+      .from(calendarWasteSettings)
+      .where(eq(calendarWasteSettings.householdId, householdId));
     expect(settings[0]?.assigneeMode).toBe("fixed");
   });
 
@@ -154,7 +176,10 @@ describe("removing a member (P14)", () => {
   });
 
   test("a placeholder's removal is not vetoed; their fixed task falls back to nobody", async () => {
-    const response = await call(`/api/households/${householdId}/members/${kimId}`, { method: "DELETE", cookie: owner.cookie });
+    const response = await call(`/api/households/${householdId}/members/${kimId}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(response.status).toBeLessThan(300);
     expect(await entry(ids.kimFixed!)).toMatchObject({ assigneeMode: "none", assigneeIds: [] });
     expect(await entry(ids.rotateTwo!)).toMatchObject({ assigneeMode: "none", assigneeIds: [] });
@@ -166,12 +191,19 @@ describe("removing a member (P14)", () => {
     const leaver = await createUser("Geht");
     const home = await createCalendarHousehold(owner, "Muell");
     await addMember(owner, home, leaver);
-    await db.insert(calendarWasteSettings).values({ householdId: home, provider: "hattingen", tour: 2, assigneeMode: "fixed", updatedAt: 1 });
+    await db
+      .insert(calendarWasteSettings)
+      .values({ householdId: home, provider: "hattingen", tour: 2, assigneeMode: "fixed", updatedAt: 1 });
     await db.insert(calendarWasteAssignees).values({ householdId: home, userId: leaver.id, position: 0 });
-    const response = await call(`/api/households/${home}/members/${leaver.id}`, { method: "DELETE", cookie: leaver.cookie });
+    const response = await call(`/api/households/${home}/members/${leaver.id}`, {
+      method: "DELETE",
+      cookie: leaver.cookie,
+    });
     expect(response.status).toBeLessThan(300);
     const settings = await db.select().from(calendarWasteSettings).where(eq(calendarWasteSettings.householdId, home));
     expect(settings[0]?.assigneeMode).toBe("none");
-    expect(await db.select().from(calendarWasteAssignees).where(eq(calendarWasteAssignees.householdId, home))).toEqual([]);
+    expect(await db.select().from(calendarWasteAssignees).where(eq(calendarWasteAssignees.householdId, home))).toEqual(
+      [],
+    );
   });
 });

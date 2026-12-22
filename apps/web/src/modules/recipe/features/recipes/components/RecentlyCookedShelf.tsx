@@ -45,9 +45,7 @@ function ShelfCard({ recipe }: { recipe: RecipeListItem }) {
         ) : (
           <div className="aspect-4/3 w-full rounded-xl bg-surface-2" />
         )}
-        <span className="font-display text-[15px] leading-tight font-medium text-fg text-pretty">
-          {recipe.title}
-        </span>
+        <span className="font-display text-[15px] leading-tight font-medium text-fg text-pretty">{recipe.title}</span>
         <span className="text-xs text-fg-subtle">
           {t("recipe.recipes.list.cookedRelative", { relative: formatRelativeShort(recipe.lastCookedAt) })}
         </span>
@@ -58,9 +56,7 @@ function ShelfCard({ recipe }: { recipe: RecipeListItem }) {
 
 export function RecentlyCookedShelf({ householdId }: RecentlyCookedShelfProps) {
   const t = useT();
-  const query = useQuery(
-    recipesQuery(householdId, { sort: "lastCooked", hasCooked: true, limit: SHELF_LIMIT }),
-  );
+  const query = useQuery(recipesQuery(householdId, { sort: "lastCooked", hasCooked: true, limit: SHELF_LIMIT }));
 
   const recipes = query.data?.items ?? [];
 
@@ -71,10 +67,7 @@ export function RecentlyCookedShelf({ householdId }: RecentlyCookedShelfProps) {
   return (
     <section className="flex flex-col gap-2.5">
       <h2 className="font-display text-xl font-medium">{t("recipe.recipes.list.recentlyCooked")}</h2>
-      <ul
-        aria-label={t("recipe.recipes.list.recentlyCooked")}
-        className="scroll-x no-scrollbar flex gap-3 pb-1"
-      >
+      <ul aria-label={t("recipe.recipes.list.recentlyCooked")} className="scroll-x no-scrollbar flex gap-3 pb-1">
         {recipes.map((recipe) => (
           <ShelfCard key={recipe.id} recipe={recipe} />
         ))}

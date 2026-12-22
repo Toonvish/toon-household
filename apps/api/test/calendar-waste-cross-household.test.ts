@@ -12,7 +12,14 @@ import { eq } from "drizzle-orm";
 import { db } from "../src/db/client.ts";
 import { migrateDatabase } from "../src/db/migrate.ts";
 import { calendarEntries, calendarWasteImports } from "../src/db/schema.ts";
-import { type TestUser, body, calendarPath, call, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  type TestUser,
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 import { FLYER_PDF } from "./fixtures/calendar/record-items.ts";
 
@@ -59,7 +66,13 @@ async function side(label: string): Promise<Side> {
 /** Every by-id waste route, addressed with B's id (and A's household in the path). */
 function probes(): Probe[] {
   return [
-    { label: "DELETE imports/:importId", method: "DELETE", path: `/waste/imports/${b.importId}`, status: 404, code: "not_found" },
+    {
+      label: "DELETE imports/:importId",
+      method: "DELETE",
+      path: `/waste/imports/${b.importId}`,
+      status: 404,
+      code: "not_found",
+    },
   ];
 }
 
@@ -78,17 +91,24 @@ describe("calendar waste: another household's ids are 404 (D8)", () => {
         cookie: a.owner.cookie,
         ...(probe.body === undefined ? {} : { body: probe.body }),
       });
-      const payload = await body<{ error?: { code?: string } }>(response).catch(() => ({}) as { error?: { code?: string } });
+      const payload = await body<{ error?: { code?: string } }>(response).catch(
+        () => ({}) as { error?: { code?: string } },
+      );
       results.push({ route: probe.label, status: response.status, code: payload.error?.code });
     }
     expect(results).toEqual(probes().map((probe) => ({ route: probe.label, status: probe.status, code: probe.code })));
     const [row] = await db.select().from(calendarWasteImports).where(eq(calendarWasteImports.id, b.importId));
     expect(row?.householdId).toBe(b.householdId);
-    expect((await db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, b.importId))).length).toBe(94);
+    expect((await db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, b.importId))).length).toBe(
+      94,
+    );
   });
 
   test("B's import cannot be deleted through A's path even by B's owner (403 non-member)", async () => {
-    const response = await call(calendarPath(a.householdId, `/waste/imports/${b.importId}`), { method: "DELETE", cookie: b.owner.cookie });
+    const response = await call(calendarPath(a.householdId, `/waste/imports/${b.importId}`), {
+      method: "DELETE",
+      cookie: b.owner.cookie,
+    });
     expect(response.status).toBe(403);
   });
 
@@ -100,7 +120,10 @@ describe("calendar waste: another household's ids are 404 (D8)", () => {
     });
     expect(response.status).toBe(422);
     const error = (await body<{ error: { details: Array<{ path: string; i18n: { key: string } }> } }>(response)).error;
-    expect(error.details[0]).toMatchObject({ path: "assigneeIds.0", i18n: { key: "server.calendar.memberNotInHousehold" } });
+    expect(error.details[0]).toMatchObject({
+      path: "assigneeIds.0",
+      i18n: { key: "server.calendar.memberNotInHousehold" },
+    });
   });
 
   test("A's overview lists A's import only", async () => {

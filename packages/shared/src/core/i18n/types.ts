@@ -46,9 +46,7 @@ export type ValuesFor<E extends CatalogEntry> = E extends string
     };
 
 /** No placeholders -> no second argument; otherwise it is required. */
-export type TranslateArgs<E extends CatalogEntry> = [keyof ValuesFor<E>] extends [never]
-  ? []
-  : [values: ValuesFor<E>];
+export type TranslateArgs<E extends CatalogEntry> = [keyof ValuesFor<E>] extends [never] ? [] : [values: ValuesFor<E>];
 
 /** The shape of `t()` for one catalog. */
 export interface Translator<C extends Record<string, CatalogEntry>> {

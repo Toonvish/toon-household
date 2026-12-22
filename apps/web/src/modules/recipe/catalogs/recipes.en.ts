@@ -63,8 +63,7 @@ export const recipesEn: LocaleCatalog<RecipesCatalog> = {
   "recipe.recipes.edit.photoUploadFailedToast": "The photo could not be uploaded",
   "recipe.recipes.edit.savedToast": "Changes saved",
   "recipe.recipes.edit.forbidden.title": "Editing not allowed",
-  "recipe.recipes.edit.forbidden.description":
-    "Only the author or an admin may edit this recipe.",
+  "recipe.recipes.edit.forbidden.description": "Only the author or an admin may edit this recipe.",
 
   "recipe.recipes.action.backToList": "Back to recipes",
   "recipe.recipes.action.backToRecipe": "Back to recipe",
@@ -91,8 +90,7 @@ export const recipesEn: LocaleCatalog<RecipesCatalog> = {
   "recipe.recipes.detail.meta.prep": "Prep time",
   "recipe.recipes.detail.meta.cook": "Cook time",
   "recipe.recipes.detail.meta.total": "Total",
-  "recipe.recipes.detail.scaledNote":
-    "Amounts converted (factor {factor}). Pinches and dashes stay unchanged.",
+  "recipe.recipes.detail.scaledNote": "Amounts converted (factor {factor}). Pinches and dashes stay unchanged.",
   "recipe.recipes.detail.addToShoppingList": "Add to shopping list",
   "recipe.recipes.detail.resetChecked": "Reset ({count})",
   "recipe.recipes.detail.cookModeAction": "Cook mode",
@@ -105,8 +103,7 @@ export const recipesEn: LocaleCatalog<RecipesCatalog> = {
   },
   "recipe.recipes.detail.addToListFailedToast": "Could not be added",
   "recipe.recipes.detail.deleteConfirm.title": "Delete recipe?",
-  "recipe.recipes.detail.deleteConfirm.description":
-    "“{title}” will be permanently deleted. This cannot be undone.",
+  "recipe.recipes.detail.deleteConfirm.description": "“{title}” will be permanently deleted. This cannot be undone.",
   "recipe.recipes.detail.deleteConfirm.confirm": "Delete",
   "recipe.recipes.detail.deletedToast": "Recipe deleted",
   "recipe.recipes.detail.deleteFailedToast": "Deleting failed",

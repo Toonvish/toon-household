@@ -96,9 +96,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {...rest}
         />
         {rightSlot ? (
-          <span className="absolute inset-y-0 right-2 flex items-center text-fg-subtle">
-            {rightSlot}
-          </span>
+          <span className="absolute inset-y-0 right-2 flex items-center text-fg-subtle">{rightSlot}</span>
         ) : null}
       </div>
     </FieldShell>
@@ -108,32 +106,26 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 export type PasswordInputProps = Omit<InputProps, "type" | "rightSlot">;
 
 /** Password field with a show/hide toggle (44px target). */
-export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  function PasswordInput(props, ref) {
-    const t = useT();
-    const [visible, setVisible] = useState(false);
-    const toggleLabel = visible ? t("common.passwordInput.hide") : t("common.passwordInput.show");
-    return (
-      <Input
-        ref={ref}
-        type={visible ? "text" : "password"}
-        rightSlot={
-          <button
-            type="button"
-            onClick={() => setVisible((value) => !value)}
-            aria-label={toggleLabel}
-            title={toggleLabel}
-            className="flex size-9 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {visible ? (
-              <EyeOff className="size-5" aria-hidden="true" />
-            ) : (
-              <Eye className="size-5" aria-hidden="true" />
-            )}
-          </button>
-        }
-        {...props}
-      />
-    );
-  },
-);
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(props, ref) {
+  const t = useT();
+  const [visible, setVisible] = useState(false);
+  const toggleLabel = visible ? t("common.passwordInput.hide") : t("common.passwordInput.show");
+  return (
+    <Input
+      ref={ref}
+      type={visible ? "text" : "password"}
+      rightSlot={
+        <button
+          type="button"
+          onClick={() => setVisible((value) => !value)}
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          className="flex size-9 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+        </button>
+      }
+      {...props}
+    />
+  );
+});

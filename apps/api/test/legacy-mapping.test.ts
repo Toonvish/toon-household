@@ -172,7 +172,7 @@ describe("proposeHouseholdMapping", () => {
     ]);
   });
 
-  test("override \"new\": new, mapping, although a group qualifies", () => {
+  test('override "new": new, mapping, although a group qualifies', () => {
     const result = proposeHouseholdMapping(
       [group("G1", ["anna", "ben"], 3, 10)],
       [household("F1", ["anna", "ben"], 100)],
@@ -189,7 +189,12 @@ describe("proposeHouseholdMapping", () => {
       [household("F1", ["anna", "ben"], 100), household("F2", ["anna", "ben"], 200)],
       { override: { F2: "G1" } },
     );
-    expect(result[0]).toMatchObject({ financeHouseholdId: "F1", decision: "merge", groupId: "G2", reason: "only-group" });
+    expect(result[0]).toMatchObject({
+      financeHouseholdId: "F1",
+      decision: "merge",
+      groupId: "G2",
+      reason: "only-group",
+    });
     expect(result[1]).toMatchObject({ financeHouseholdId: "F2", decision: "merge", groupId: "G1", reason: "mapping" });
   });
 
@@ -295,7 +300,10 @@ describe("proposeHouseholdMapping", () => {
     for (const order of permutations(groups)) {
       expect(byId(proposeHouseholdMapping(order, finance))).toEqual(reference);
     }
-    for (const order of [[...finance].reverse(), [finance[3], finance[0], finance[5], finance[1], finance[4], finance[2]]]) {
+    for (const order of [
+      [...finance].reverse(),
+      [finance[3], finance[0], finance[5], finance[1], finance[4], finance[2]],
+    ]) {
       expect(byId(proposeHouseholdMapping(groups, order as FinanceHouseholdInfo[]))).toEqual(reference);
     }
   });
@@ -375,7 +383,7 @@ describe("validateMappingOverride", () => {
     });
   }
 
-  test("two \"new\" entries are accepted", () => {
+  test('two "new" entries are accepted', () => {
     expect(() => validateMappingOverride({ F1: "new", F2: "new" }, KNOWN)).not.toThrow();
   });
 

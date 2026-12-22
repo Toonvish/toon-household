@@ -140,7 +140,9 @@ const authPayload = Effect.fn("auth.authPayload")(function* (userId: string) {
 });
 
 /** Path param -> provider, 404 for anything else. */
-const readProvider = Effect.fnUntraced(function* (provider: string | undefined): Effect.fn.Return<OAuthProvider, NotFound> {
+const readProvider = Effect.fnUntraced(function* (
+  provider: string | undefined,
+): Effect.fn.Return<OAuthProvider, NotFound> {
   const parsed = decodeOption(OAuthProviderSchema, provider);
   if (Option.isNone(parsed)) return yield* new NotFound({ text: "server.auth.unknownOauthProvider" });
   return parsed.value;
@@ -183,7 +185,7 @@ const mailVerificationLink = Effect.fn("auth.mailVerificationLink")(function* (u
 const sendVerificationLinkQuietly = Effect.fn("auth.sendVerificationLinkQuietly")(
   function* (user: UserRow) {
     const verification = yield* EmailVerification;
-    const { token } = yield* verification.createEmailVerificationToken(user, { requestedIp: (yield* clientIp) });
+    const { token } = yield* verification.createEmailVerificationToken(user, { requestedIp: yield* clientIp });
     yield* mailVerificationLink(user, token);
   },
   Effect.catchCause((cause) =>
@@ -292,7 +294,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const passwords = yield* Passwords;
 
         const body = yield* readJson(RegisterRequestSchema);
-        yield* rateLimiter.enforce("register", (yield* clientIp), REGISTER_RULE);
+        yield* rateLimiter.enforce("register", yield* clientIp, REGISTER_RULE);
 
         // Validate the invite BEFORE creating anything, so a bad token cannot leave a
         // user without a household behind.
@@ -369,7 +371,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const passwords = yield* Passwords;
 
         const body = yield* readJson(LoginRequestSchema);
-        yield* rateLimiter.enforce("login", `${(yield* clientIp)}|${body.email}`, LOGIN_RULE);
+        yield* rateLimiter.enforce("login", `${yield* clientIp}|${body.email}`, LOGIN_RULE);
         // Second ceiling that no forwarding header can reset — see LOGIN_EMAIL_RULE.
         yield* rateLimiter.enforce("login-email", body.email, LOGIN_EMAIL_RULE);
 
@@ -431,7 +433,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
             .getMember(body.activeHouseholdId, user.id)
             .pipe(Effect.catchTag("NotFound", () => Effect.succeed(undefined)));
           if (!member) {
-            const locale = (yield* requestLocale);
+            const locale = yield* requestLocale;
             return yield* new ValidationFailed({
               text: "server.group.notAMember",
               details: [
@@ -525,7 +527,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const mailer = yield* MailerService;
 
         const body = yield* readJson(ForgotPasswordRequestSchema);
-        yield* rateLimiter.enforce("password-forgot", (yield* clientIp), FORGOT_PASSWORD_RULE);
+        yield* rateLimiter.enforce("password-forgot", yield* clientIp, FORGOT_PASSWORD_RULE);
         yield* rateLimiter.enforce("password-forgot-email", body.email, FORGOT_PASSWORD_EMAIL_RULE);
 
         const user = yield* users.findUserByEmail(body.email);
@@ -534,7 +536,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         if (user && user.email !== null) {
           // An OAuth-only account has no password to reset. Sending the link anyway
           // would be a dead end; not sending it keeps the answer uniform.
-          const { token } = yield* passwordReset.createPasswordResetToken(user.id, { requestedIp: (yield* clientIp) });
+          const { token } = yield* passwordReset.createPasswordResetToken(user.id, { requestedIp: yield* clientIp });
           yield* mailer.trySendMail(
             passwordResetMail({
               to: user.email,
@@ -566,7 +568,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const passwordReset = yield* PasswordReset;
 
         const body = yield* readJson(ResetPasswordRequestSchema);
-        yield* rateLimiter.enforce("password-reset", (yield* clientIp), PASSWORD_RESET_RULE);
+        yield* rateLimiter.enforce("password-reset", yield* clientIp, PASSWORD_RESET_RULE);
 
         yield* passwordReset.consumePasswordReset(body.token, body.password);
         // The caller had no session, and every existing one was just revoked, so there
@@ -606,7 +608,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const row = yield* users.findUserById(user.id);
         if (!row) return yield* new Unauthorized();
 
-        const { token } = yield* verification.createEmailVerificationToken(row, { requestedIp: (yield* clientIp) });
+        const { token } = yield* verification.createEmailVerificationToken(row, { requestedIp: yield* clientIp });
         // The token is stored either way — a failed mail must not invalidate a link the
         // operator can still fish out of the log.
         const mailDelivery = yield* mailVerificationLink(row, token);
@@ -636,7 +638,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         const bootstrap = yield* AuthBootstrap;
 
         const body = yield* readJson(VerifyEmailRequestSchema);
-        yield* rateLimiter.enforce("email-verify-confirm", (yield* clientIp), EMAIL_VERIFY_RULE);
+        yield* rateLimiter.enforce("email-verify-confirm", yield* clientIp, EMAIL_VERIFY_RULE);
 
         const { user } = yield* verification.confirmEmailVerification(body.token);
         const payload: UserResponse = { user: (yield* bootstrap.buildAuthSession(user)).user };
@@ -785,7 +787,7 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         // "Not configured" is a server-side problem, not a failed login: answer JSON
         // (400 oauth_not_configured) instead of bouncing the user to the web app.
         yield* providers.requireProviderConfigured(provider);
-        yield* rateLimiter.enforce("oauth", (yield* clientIp), OAUTH_RULE);
+        yield* rateLimiter.enforce("oauth", yield* clientIp, OAUTH_RULE);
 
         const cookies = yield* readOAuthCookies;
         yield* clearOAuthCookies;
@@ -797,5 +799,5 @@ export const authHandlers = HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
         );
       }),
       UNINTERRUPTIBLE,
-    )
+    ),
 );

@@ -46,12 +46,7 @@ export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwit
           className,
         )}
       >
-        <Avatar
-          name={household?.name}
-          shape="square"
-          tone="brand"
-          size={variant === "block" ? "xs" : "2xs"}
-        />
+        <Avatar name={household?.name} shape="square" tone="brand" size={variant === "block" ? "xs" : "2xs"} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-fg">{label}</span>
           {variant === "block" && household ? (
@@ -97,17 +92,13 @@ export function HouseholdSwitcher({ variant = "chip", className }: HouseholdSwit
                       {t("household.count.members", { count: entry.memberCount })}
                     </span>
                   </span>
-                  {active ? (
-                    <Check className="size-5 shrink-0 text-brand" aria-hidden="true" />
-                  ) : null}
+                  {active ? <Check className="size-5 shrink-0 text-brand" aria-hidden="true" /> : null}
                 </button>
               </li>
             );
           })}
           {households.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-fg-muted">
-              {t("household.switcher.empty")}
-            </li>
+            <li className="px-3 py-6 text-center text-sm text-fg-muted">{t("household.switcher.empty")}</li>
           ) : null}
         </ul>
 

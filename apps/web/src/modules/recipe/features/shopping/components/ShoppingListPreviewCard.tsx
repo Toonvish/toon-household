@@ -64,9 +64,7 @@ export function ShoppingListPreviewCard({
             <ShoppingBasket aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="font-display block truncate text-display-md font-medium">
-              {list.name}
-            </span>
+            <span className="font-display block truncate text-display-md font-medium">{list.name}</span>
             {isPrimary ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-soft-fg">
                 <Star aria-hidden="true" className="size-3.5 fill-current" />
@@ -102,10 +100,7 @@ export function ShoppingListPreviewCard({
             */}
             <ul className="hidden grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-fg lg:grid">
               {previewItems.map((item, index) => (
-                <li
-                  key={index}
-                  className="flex items-baseline gap-2 overflow-hidden text-ellipsis whitespace-nowrap"
-                >
+                <li key={index} className="flex items-baseline gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
                   <span className="min-w-9 shrink-0 tabular-nums text-fg-faint">
                     {formatShoppingAmount(item, formatQuantity)}
                   </span>
@@ -116,10 +111,7 @@ export function ShoppingListPreviewCard({
             <p className="text-sm text-fg-muted lg:hidden">
               {previewItems.map((item) => item.name).join(", ")}
               {overflow > 0 ? (
-                <span className="text-fg-faint">
-                  {" "}
-                  {t("recipe.shopping.lists.previewMore", { count: overflow })}
-                </span>
+                <span className="text-fg-faint"> {t("recipe.shopping.lists.previewMore", { count: overflow })}</span>
               ) : null}
             </p>
             {overflow > 0 ? (

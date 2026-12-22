@@ -65,11 +65,7 @@ export function HomePage() {
           ))}
         </div>
       ) : (
-        <EmptyState
-          icon={<LayoutGrid />}
-          title={t("home.empty.title")}
-          description={t("home.empty.body")}
-        />
+        <EmptyState icon={<LayoutGrid />} title={t("home.empty.title")} description={t("home.empty.body")} />
       )}
 
       <ModuleCards modules={modules} />

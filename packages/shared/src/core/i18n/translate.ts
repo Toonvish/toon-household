@@ -71,12 +71,8 @@ function renderEntry(
 }
 
 /** Builds a typed `t()` bound to one catalog + locale (§3). */
-export function createTranslator<C extends Record<string, CatalogEntry>>(
-  catalog: C,
-  locale: Locale,
-): Translator<C> {
-  return ((key: string, values?: MessageValues) =>
-    renderEntry(catalog, locale, key, values)) as Translator<C>;
+export function createTranslator<C extends Record<string, CatalogEntry>>(catalog: C, locale: Locale): Translator<C> {
+  return ((key: string, values?: MessageValues) => renderEntry(catalog, locale, key, values)) as Translator<C>;
 }
 
 /** Whether `key` exists in `catalog` — the guard a wire-key resolver needs. */

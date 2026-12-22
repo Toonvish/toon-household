@@ -25,12 +25,7 @@ import type { WebModule } from "@/modules/types";
  * A path that has no route still renders `NotFoundPage` — the router's job.
  */
 export type NavPath =
-  | "/"
-  | "/settings"
-  | "/households"
-  | `/households/${string}`
-  | `/${ModuleId}`
-  | `/${ModuleId}/${string}`;
+  "/" | "/settings" | "/households" | `/households/${string}` | `/${ModuleId}` | `/${ModuleId}/${string}`;
 
 export interface NavItem {
   to: NavPath;
@@ -112,13 +107,8 @@ export interface NavContext {
 }
 
 /** The module whose `basePath` prefixes `pathname`, if any — the active module (SPEC §5). */
-export function activeModule(
-  pathname: string,
-  modules: readonly WebModule[],
-): WebModule | undefined {
-  return modules.find(
-    (module) => pathname === module.basePath || pathname.startsWith(`${module.basePath}/`),
-  );
+export function activeModule(pathname: string, modules: readonly WebModule[]): WebModule | undefined {
+  return modules.find((module) => pathname === module.basePath || pathname.startsWith(`${module.basePath}/`));
 }
 
 /**
@@ -139,14 +129,12 @@ export function primaryNavItems({ pathname, modules, enabledModuleIds }: NavCont
   const moduleTabs = modules
     .filter((module) => enabledModuleIds.includes(module.id))
     .slice(0, MAX_MODULE_TABS)
-    .map(
-      (module): NavItem => ({
-        to: module.basePath,
-        labelKey: module.nameKey,
-        icon: module.icon,
-        exact: false,
-      }),
-    );
+    .map((module): NavItem => ({
+      to: module.basePath,
+      labelKey: module.nameKey,
+      icon: module.icon,
+      exact: false,
+    }));
   return [HOME_NAV_ITEM, ...moduleTabs, PROFILE_NAV_ITEM];
 }
 

@@ -567,11 +567,7 @@ export const shoppingListCatalog = sqliteTable(
   },
   (table) => [
     uniqueIndex("recipe_shopping_list_catalog_list_name_unique").on(table.listId, table.nameKey),
-    index("recipe_shopping_list_catalog_list_rank_idx").on(
-      table.listId,
-      table.useCount,
-      table.lastUsedAt,
-    ),
+    index("recipe_shopping_list_catalog_list_rank_idx").on(table.listId, table.useCount, table.lastUsedAt),
   ],
 );
 
@@ -732,7 +728,6 @@ export const cards = sqliteTable(
     index("recipe_cards_user_last_used_idx").on(table.userId, table.lastUsedAt),
   ],
 );
-
 
 /* -------------------------------------------------------------------------- */
 /* relations (for drizzle query API)                                          */

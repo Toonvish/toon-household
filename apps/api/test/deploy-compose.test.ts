@@ -77,7 +77,13 @@ describe("docker-compose.yml", () => {
 
   test("the caddy environment carries the hostname, TLS and the old-hostname defaults", () => {
     const env = caddy.environment as Record<string, string>;
-    for (const key of ["TOON_HOSTNAME", "TOON_TLS_ISSUER", "TOON_HSTS_MAX_AGE", "RECIPE_HOSTNAME", "FINANCE_HOSTNAME"]) {
+    for (const key of [
+      "TOON_HOSTNAME",
+      "TOON_TLS_ISSUER",
+      "TOON_HSTS_MAX_AGE",
+      "RECIPE_HOSTNAME",
+      "FINANCE_HOSTNAME",
+    ]) {
       expect(env).toHaveProperty(key);
     }
     expect(env.TOON_HOSTNAME).toStartWith("${TOON_HOSTNAME:?");

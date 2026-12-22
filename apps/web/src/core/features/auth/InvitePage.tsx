@@ -127,9 +127,7 @@ export function InvitePage() {
                 })}
               </p>
             ) : null}
-            <p className="text-fg-muted">
-              {t("auth.invite.validUntil", { date: formatDate(invite.expiresAt) })}
-            </p>
+            <p className="text-fg-muted">{t("auth.invite.validUntil", { date: formatDate(invite.expiresAt) })}</p>
           </div>
         </div>
 
@@ -152,43 +150,23 @@ export function InvitePage() {
         {mode === "claim-logged-in" ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-fg-muted">{t("auth.invite.claimLoggedIn")}</p>
-            <Button
-              size="lg"
-              fullWidth
-              variant="secondary"
-              loading={logout.isPending}
-              onClick={() => logout.mutate()}
-            >
+            <Button size="lg" fullWidth variant="secondary" loading={logout.isPending} onClick={() => logout.mutate()}>
               {t("auth.invite.claimLogout")}
             </Button>
           </div>
         ) : mode === "claim-register" ? (
           usable ? (
-            <Link
-              to="/register"
-              search={{ invite: token }}
-              className={buttonClasses({ size: "lg", fullWidth: true })}
-            >
+            <Link to="/register" search={{ invite: token }} className={buttonClasses({ size: "lg", fullWidth: true })}>
               {t("auth.invite.claimCreateAccount")}
             </Link>
           ) : null
         ) : mode === "join" ? (
-          <Button
-            size="lg"
-            fullWidth
-            disabled={!usable}
-            loading={join.isPending}
-            onClick={() => join.mutate()}
-          >
+          <Button size="lg" fullWidth disabled={!usable} loading={join.isPending} onClick={() => join.mutate()}>
             {t("auth.invite.join")}
           </Button>
         ) : (
           <div className="flex flex-col gap-2">
-            <Link
-              to="/register"
-              search={{ invite: token }}
-              className={buttonClasses({ size: "lg", fullWidth: true })}
-            >
+            <Link to="/register" search={{ invite: token }} className={buttonClasses({ size: "lg", fullWidth: true })}>
               {t("auth.invite.registerAndJoin")}
             </Link>
             <Link

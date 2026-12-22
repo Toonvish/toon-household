@@ -77,7 +77,10 @@ const extractPdfTextLayerWith = (isTest: boolean) =>
           // Expected for scanned/broken PDFs — the caller falls back to rasterizing.
           if (!isTest) {
             const error = Cause.squash(cause);
-            console.warn("[import] PDF text layer extraction failed:", Predicate.isError(error) ? error.message : error);
+            console.warn(
+              "[import] PDF text layer extraction failed:",
+              Predicate.isError(error) ? error.message : error,
+            );
           }
           return undefined;
         }),
@@ -130,17 +133,19 @@ function withPdfTextLock<T>(operation: () => Promise<T>): Promise<T> {
  * "Z u t a t e n" style artefacts and lost line breaks. Repair the worst of it.
  */
 export function normalizePdfText(input: string): string {
-  return input
-    .replace(/\r\n?/g, "\n")
-    .replace(/\u00ad/g, "")
-    // hyphenation across line breaks: "Kar-\ntoffeln" -> "Kartoffeln"
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
-    .replace(/[ \t]{2,}/g, " ")
-    .split("\n")
-    .map((line) => line.trim())
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return (
+    input
+      .replace(/\r\n?/g, "\n")
+      .replace(/\u00ad/g, "")
+      // hyphenation across line breaks: "Kar-\ntoffeln" -> "Kartoffeln"
+      .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+      .replace(/[ \t]{2,}/g, " ")
+      .split("\n")
+      .map((line) => line.trim())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
 }
 
 export interface RasterizedPage {
@@ -184,58 +189,59 @@ export function setPdfRasterizer(next: PdfRasterizer | null): void {
  * stays the spawn primitive so a missing binary reads as Bun reports it (it is the wire
  * `details.cause`).
  */
-const rasterizeWithPoppler = Effect.fnUntraced(
-  function* (bin: string, bytes: Uint8Array, maxPages: number): Effect.fn.Return<RasterizedPage[], ApiFailure, Scope.Scope> {
-    const directory = yield* Effect.acquireRelease(
-      Effect.promise(() => mkdtemp(join(tmpdir(), "toon-pdf-"))),
-      (created) => Effect.promise(() => rm(created, { recursive: true, force: true }).catch(() => undefined)),
-    );
-    const input = join(directory, "in.pdf");
-    yield* Effect.promise(() => writeFile(input, bytes));
-    const prefix = join(directory, "page");
+const rasterizeWithPoppler = Effect.fnUntraced(function* (
+  bin: string,
+  bytes: Uint8Array,
+  maxPages: number,
+): Effect.fn.Return<RasterizedPage[], ApiFailure, Scope.Scope> {
+  const directory = yield* Effect.acquireRelease(
+    Effect.promise(() => mkdtemp(join(tmpdir(), "toon-pdf-"))),
+    (created) => Effect.promise(() => rm(created, { recursive: true, force: true }).catch(() => undefined)),
+  );
+  const input = join(directory, "in.pdf");
+  yield* Effect.promise(() => writeFile(input, bytes));
+  const prefix = join(directory, "page");
 
-    const child = yield* Effect.acquireRelease(
-      Effect.try({
-        try: () =>
-          Bun.spawn([bin, "-png", "-r", String(RASTER_DPI), "-f", "1", "-l", String(maxPages), input, prefix], {
-            stdout: "ignore",
-            stderr: "pipe",
-          }),
-        // ENOENT: poppler is not installed on this host.
-        catch: (error) => noTextLayerError(error),
-      }),
-      // Kills a child that is still running: the hard timeout interrupts the run, which closes this scope.
-      (spawned) =>
-        Effect.sync(() => {
-          if (spawned.exitCode === null) spawned.kill();
+  const child = yield* Effect.acquireRelease(
+    Effect.try({
+      try: () =>
+        Bun.spawn([bin, "-png", "-r", String(RASTER_DPI), "-f", "1", "-l", String(maxPages), input, prefix], {
+          stdout: "ignore",
+          stderr: "pipe",
         }),
-    );
+      // ENOENT: poppler is not installed on this host.
+      catch: (error) => noTextLayerError(error),
+    }),
+    // Kills a child that is still running: the hard timeout interrupts the run, which closes this scope.
+    (spawned) =>
+      Effect.sync(() => {
+        if (spawned.exitCode === null) spawned.kill();
+      }),
+  );
 
-    const [exitCode, stderr] = yield* Effect.promise(() =>
-      Promise.all([child.exited, new Response(child.stderr as ReadableStream<Uint8Array>).text()]),
-    );
-    if (exitCode !== 0) {
-      return yield* noTextLayerError(new Error(stderr.trim() || `pdftoppm exited with ${exitCode}`));
+  const [exitCode, stderr] = yield* Effect.promise(() =>
+    Promise.all([child.exited, new Response(child.stderr as ReadableStream<Uint8Array>).text()]),
+  );
+  if (exitCode !== 0) {
+    return yield* noTextLayerError(new Error(stderr.trim() || `pdftoppm exited with ${exitCode}`));
+  }
+
+  const pages = yield* Effect.promise(async () => {
+    const read: RasterizedPage[] = [];
+    for (const name of await readdir(directory)) {
+      const match = /^page-(\d+)\.png$/.exec(name);
+      if (match === null) continue;
+      read.push({
+        pageNumber: Number(match[1]),
+        bytes: new Uint8Array(await readFile(join(directory, name))),
+      });
     }
+    return read.sort((left, right) => left.pageNumber - right.pageNumber);
+  });
 
-    const pages = yield* Effect.promise(async () => {
-      const read: RasterizedPage[] = [];
-      for (const name of await readdir(directory)) {
-        const match = /^page-(\d+)\.png$/.exec(name);
-        if (match === null) continue;
-        read.push({
-          pageNumber: Number(match[1]),
-          bytes: new Uint8Array(await readFile(join(directory, name))),
-        });
-      }
-      return read.sort((left, right) => left.pageNumber - right.pageNumber);
-    });
-
-    if (pages.length === 0) return yield* noTextLayerError(new Error("rasterizer produced no pages"));
-    return pages;
-  },
-  Effect.scoped,
-);
+  if (pages.length === 0) return yield* noTextLayerError(new Error("rasterizer produced no pages"));
+  return pages;
+}, Effect.scoped);
 
 function noTextLayerError(error: unknown): ApiFailure {
   return new ApiFailure({
@@ -338,7 +344,10 @@ export class PdfText extends Context.Service<
           langs = result.langs;
         }
 
-        const text = texts.filter((part) => part.length > 0).join("\n\n").trim();
+        const text = texts
+          .filter((part) => part.length > 0)
+          .join("\n\n")
+          .trim();
         if (text.length === 0) {
           return yield* new ApiFailure({
             status: 422,

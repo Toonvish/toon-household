@@ -61,7 +61,8 @@ export function occurrenceInterval(
   if (booking.allDay) return { start: startDay * MINUTES_PER_DAY, end: (endDay + 1) * MINUTES_PER_DAY };
   const start = startDay * MINUTES_PER_DAY + minutesOf(booking.startTime);
   // A timed car booking always has an end time (P6); a missing one is read as the end of its last day.
-  const end = booking.endTime === null ? (endDay + 1) * MINUTES_PER_DAY : endDay * MINUTES_PER_DAY + minutesOf(booking.endTime);
+  const end =
+    booking.endTime === null ? (endDay + 1) * MINUTES_PER_DAY : endDay * MINUTES_PER_DAY + minutesOf(booking.endTime);
   return { start, end: Math.max(end, start + 1) };
 }
 
@@ -105,14 +106,23 @@ export class CalendarCarConflicts extends Context.Service<
 
         let ownOccurrences = own;
         if (excludeEntryId !== null && own.length > 0) {
-          const ownStates = yield* loadStates(database, [excludeEntryId], eq(calendarOccurrenceStates.status, "skipped"));
+          const ownStates = yield* loadStates(
+            database,
+            [excludeEntryId],
+            eq(calendarOccurrenceStates.status, "skipped"),
+          );
           ownOccurrences = own.filter((occurrence) => !ownStates.has(`${excludeEntryId}:${occurrence.date}`));
         }
         if (ownOccurrences.length === 0) return [];
 
-        const intervals = ownOccurrences.map((occurrence) => occurrenceInterval(candidate, occurrence.date, occurrence.endDate));
+        const intervals = ownOccurrences.map((occurrence) =>
+          occurrenceInterval(candidate, occurrence.date, occurrence.endDate),
+        );
         const from = ownOccurrences[0]!.date;
-        const to = ownOccurrences.reduce((last, occurrence) => (occurrence.endDate > last ? occurrence.endDate : last), from);
+        const to = ownOccurrences.reduce(
+          (last, occurrence) => (occurrence.endDate > last ? occurrence.endDate : last),
+          from,
+        );
 
         const where =
           excludeEntryId === null

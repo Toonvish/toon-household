@@ -48,9 +48,7 @@ export function AgendaPage() {
   const overdue = overdueTasks(items, today, OVERDUE_DAYS);
   const days = groupByDay(items, addCalendarDays(today, 1), to);
 
-  const header = (
-    <CalendarPageHeader title={t("calendar.agenda.title")} actions={<NewEntryLink date={today} />} />
-  );
+  const header = <CalendarPageHeader title={t("calendar.agenda.title")} actions={<NewEntryLink date={today} />} />;
 
   if (query.isPending) {
     return (
@@ -93,11 +91,17 @@ export function AgendaPage() {
           <FeedLink />
         </aside>
 
-        <section aria-label={t("calendar.agenda.title")} className="flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-2">
+        <section
+          aria-label={t("calendar.agenda.title")}
+          className="flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-2"
+        >
           <MemberFilterChips members={query.data.members} value={memberId} onChange={setMemberId} />
 
           {overdue.length > 0 ? (
-            <section aria-labelledby="calendar-overdue" className="rounded-card border border-danger/30 bg-danger-soft px-3 py-2">
+            <section
+              aria-labelledby="calendar-overdue"
+              className="rounded-card border border-danger/30 bg-danger-soft px-3 py-2"
+            >
               <h3 id="calendar-overdue" className="eyebrow pt-1 text-danger-soft-fg">
                 {t("calendar.agenda.overdue")}
               </h3>

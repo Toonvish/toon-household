@@ -23,14 +23,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
 import { foldBackfill } from "../src/modules/recipe/migrate.ts";
-import {
-  householdModules,
-  households,
-  recipeIngredients,
-  recipes,
-  sessions,
-  users,
-} from "../src/db/schema.ts";
+import { householdModules, households, recipeIngredients, recipes, sessions, users } from "../src/db/schema.ts";
 import { app } from "../src/index.ts";
 import { runTest } from "./support/effect.ts";
 import { explain } from "./support/explain.ts";
@@ -48,13 +41,14 @@ async function createUser(): Promise<TestUser> {
     .insert(users)
     .values({ id, email: `search.${id.slice(0, 8)}@toon.test`, name: "Sucher", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
-async function call(path: string, options: { method?: string; cookie?: string; body?: unknown } = {}): Promise<Response> {
+async function call(
+  path: string,
+  options: { method?: string; cookie?: string; body?: unknown } = {},
+): Promise<Response> {
   const headers: Record<string, string> = {};
   if (options.cookie) headers.Cookie = options.cookie;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -96,10 +90,9 @@ async function createRecipe(user: TestUser, householdId: string, input: RecipeIn
 }
 
 async function search(user: TestUser, householdId: string, term: string): Promise<string[]> {
-  const response = await call(
-    `/api/households/${householdId}/recipe/recipes?q=${encodeURIComponent(term)}&limit=100`,
-    { cookie: user.cookie },
-  );
+  const response = await call(`/api/households/${householdId}/recipe/recipes?q=${encodeURIComponent(term)}&limit=100`, {
+    cookie: user.cookie,
+  });
   expect(response.status).toBe(200);
   const payload = (await response.json()) as { items: Array<{ title: string }>; total: number };
   // `total` comes from the count(*) half, which is a SEPARATE query with the same
@@ -172,10 +165,7 @@ describe("folded search columns", () => {
       expect(row?.titleFold).toBe(expected);
       expect(row?.descriptionFold).toBe(expected);
 
-      const [ingredient] = await db
-        .select()
-        .from(recipeIngredients)
-        .where(eq(recipeIngredients.recipeId, id));
+      const [ingredient] = await db.select().from(recipeIngredients).where(eq(recipeIngredients.recipeId, id));
       expect(ingredient?.nameFold).toBe(expected);
     }
   });
@@ -224,10 +214,7 @@ describe("folded search columns", () => {
     });
     await runTest(foldBackfill());
 
-    expect((await search(user, householdId, "creme brulee")).sort()).toEqual([
-      "CRÈME BRÛLÉE alt",
-      "CRÈME BRÛLÉE neu",
-    ]);
+    expect((await search(user, householdId, "creme brulee")).sort()).toEqual(["CRÈME BRÛLÉE alt", "CRÈME BRÛLÉE neu"]);
   });
 
   test("a created recipe stores folds that match foldText()", async () => {
@@ -245,10 +232,7 @@ describe("folded search columns", () => {
     expect(row?.titleFold).toBe(foldText(title));
     expect(row?.descriptionFold).toBe(foldText(description));
 
-    const ingredients = await db
-      .select()
-      .from(recipeIngredients)
-      .where(eq(recipeIngredients.recipeId, recipeId));
+    const ingredients = await db.select().from(recipeIngredients).where(eq(recipeIngredients.recipeId, recipeId));
     for (const ingredient of ingredients) {
       expect(ingredient.nameFold).toBe(foldText(ingredient.name));
     }
@@ -292,10 +276,7 @@ describe("folded search columns", () => {
     expect(row?.titleFold).toBe(foldText("Käsekuchen à la Öma"));
     expect(row?.descriptionFold).toBe(foldText("süße Füllung"));
 
-    const ingredients = await db
-      .select()
-      .from(recipeIngredients)
-      .where(eq(recipeIngredients.recipeId, recipeId));
+    const ingredients = await db.select().from(recipeIngredients).where(eq(recipeIngredients.recipeId, recipeId));
     expect(ingredients.map((row) => row.nameFold).sort()).toEqual(["quark", "zitronenschale"]);
 
     // ... and no longer under it, which is what proves the fold was REWRITTEN

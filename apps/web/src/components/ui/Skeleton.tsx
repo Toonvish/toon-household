@@ -28,12 +28,7 @@ export function Skeleton({ className, lines, rounded = "md" }: SkeletonProps) {
       </div>
     );
   }
-  return (
-    <div
-      aria-hidden="true"
-      className={cn("h-4 animate-skeleton bg-skeleton", radii[rounded], className)}
-    />
-  );
+  return <div aria-hidden="true" className={cn("h-4 animate-skeleton bg-skeleton", radii[rounded], className)} />;
 }
 
 /**
@@ -90,10 +85,7 @@ export function SkeletonList({
     // Matches `/plan`'s own grid — one full-width card per day on a phone, an
     // equal 7-up grid from `lg`.
     return (
-      <div
-        className="grid grid-cols-1 gap-3 lg:grid-cols-[repeat(7,minmax(0,1fr))] lg:gap-2"
-        {...common}
-      >
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[repeat(7,minmax(0,1fr))] lg:gap-2" {...common}>
         {Array.from({ length: 7 }, (_, index) => (
           <DayCardSkeleton key={index} className="min-w-0" />
         ))}
@@ -105,10 +97,7 @@ export function SkeletonList({
   // scroller of `w-daycard` cards below it — so the strip does not pop in narrower
   // or wider than the data it replaces.
   return (
-    <div
-      className="flex gap-2 overflow-x-hidden lg:grid lg:grid-cols-7 lg:overflow-x-visible"
-      {...common}
-    >
+    <div className="flex gap-2 overflow-x-hidden lg:grid lg:grid-cols-7 lg:overflow-x-visible" {...common}>
       {Array.from({ length: 7 }, (_, index) => (
         <DayCardSkeleton key={index} className="w-daycard shrink-0 lg:w-auto lg:min-w-0" />
       ))}
@@ -118,9 +107,7 @@ export function SkeletonList({
 
 function DayCardSkeleton({ className }: { className: string }) {
   return (
-    <div
-      className={cn("flex flex-col gap-2 rounded-card border border-line bg-surface p-3", className)}
-    >
+    <div className={cn("flex flex-col gap-2 rounded-card border border-line bg-surface p-3", className)}>
       <Skeleton className="h-3 w-1/2" />
       <Skeleton className="h-6 w-2/3" />
     </div>

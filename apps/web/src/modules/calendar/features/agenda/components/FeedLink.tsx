@@ -13,7 +13,10 @@ export function FeedLink() {
       to="/calendar/feed"
       className="flex min-h-11 min-w-0 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-fg transition-colors duration-150 hover:border-line-strong"
     >
-      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+      >
         <CalendarSync className="size-4" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

@@ -193,20 +193,14 @@ describe("addAmounts", () => {
 
 describe("mergeShoppingItems", () => {
   test("merges the same ingredient and keeps its position", () => {
-    const merged = mergeShoppingItems(
-      [draft("Mehl", 200, "g"), draft("Zucker", 100, "g")],
-      [draft("mehl", 200, "g")],
-    );
+    const merged = mergeShoppingItems([draft("Mehl", 200, "g"), draft("Zucker", 100, "g")], [draft("mehl", 200, "g")]);
     expect(merged).toHaveLength(2);
     expect(merged[0]).toMatchObject({ name: "Mehl", quantity: 400, unit: "g" });
     expect(merged[1]).toMatchObject({ name: "Zucker", quantity: 100 });
   });
 
   test("appends genuinely new lines in arrival order", () => {
-    const merged = mergeShoppingItems([draft("Mehl", 200, "g")], [
-      draft("Hefe", 1, "Pck."),
-      draft("Salz", null, null),
-    ]);
+    const merged = mergeShoppingItems([draft("Mehl", 200, "g")], [draft("Hefe", 1, "Pck."), draft("Salz", null, null)]);
     expect(merged.map((item) => item.name)).toEqual(["Mehl", "Hefe", "Salz"]);
   });
 
@@ -304,9 +298,7 @@ describe("ingredientToShoppingItem", () => {
   });
 
   test("a hand-typed item has no provenance", () => {
-    expect(ingredientToShoppingItem(parseIngredientLine("Klopapier"), null).sourceRecipeIds).toEqual(
-      [],
-    );
+    expect(ingredientToShoppingItem(parseIngredientLine("Klopapier"), null).sourceRecipeIds).toEqual([]);
   });
 });
 
@@ -315,7 +307,7 @@ describe("recipeToShoppingItems", () => {
     "250 g Mehl",
     "1 Prise Salz",
     "2 EL Öl",
-    "100 g Mehl",  // same ingredient twice in one recipe
+    "100 g Mehl", // same ingredient twice in one recipe
     "1 Zwiebel",
   ];
 
@@ -396,7 +388,11 @@ function entry(name: string, useCount: number, lastUsedAt: string): CatalogFixtu
 
 describe("sortEntriesByFoldedName", () => {
   test("orders by folded name, not raw codepoint order", () => {
-    const entries = [entry("Zwiebel", 1, "2026-01-01T00:00:00.000Z"), entry("Äpfel", 1, "2026-01-01T00:00:00.000Z"), entry("Brot", 1, "2026-01-01T00:00:00.000Z")];
+    const entries = [
+      entry("Zwiebel", 1, "2026-01-01T00:00:00.000Z"),
+      entry("Äpfel", 1, "2026-01-01T00:00:00.000Z"),
+      entry("Brot", 1, "2026-01-01T00:00:00.000Z"),
+    ];
     expect(sortEntriesByFoldedName(entries).map((e) => e.name)).toEqual(["Äpfel", "Brot", "Zwiebel"]);
   });
 });

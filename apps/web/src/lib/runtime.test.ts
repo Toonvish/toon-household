@@ -52,28 +52,32 @@ console.log(health.ok === true && health.modules.length === 2 ? "ok" : "bad " + 
 
 describe("each cycle file can be imported first in a fresh process (P16)", () => {
   for (const entry of ENTRY_FILES) {
-    test(entry, () => {
-      const dir = mkdtempSync(join(tmpdir(), "web-runtime-order-"));
-      try {
-        const script = join(dir, "child.ts");
-        writeFileSync(script, childScript(entry));
-        const child = Bun.spawnSync(["bun", script], {
-          cwd: WEB_ROOT,
-          env: { ...process.env, NODE_ENV: "test" },
-          stdout: "pipe",
-          stderr: "pipe",
-        });
-        const stdout = child.stdout.toString().trim();
-        const stderr = child.stderr.toString();
-        expect({ exitCode: child.exitCode, stdout, stderr: child.exitCode === 0 ? "" : stderr }).toEqual({
-          exitCode: 0,
-          stdout: "ok",
-          stderr: "",
-        });
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    }, 30_000);
+    test(
+      entry,
+      () => {
+        const dir = mkdtempSync(join(tmpdir(), "web-runtime-order-"));
+        try {
+          const script = join(dir, "child.ts");
+          writeFileSync(script, childScript(entry));
+          const child = Bun.spawnSync(["bun", script], {
+            cwd: WEB_ROOT,
+            env: { ...process.env, NODE_ENV: "test" },
+            stdout: "pipe",
+            stderr: "pipe",
+          });
+          const stdout = child.stdout.toString().trim();
+          const stderr = child.stderr.toString();
+          expect({ exitCode: child.exitCode, stdout, stderr: child.exitCode === 0 ? "" : stderr }).toEqual({
+            exitCode: 0,
+            stdout: "ok",
+            stderr: "",
+          });
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
+        }
+      },
+      30_000,
+    );
   }
 });
 

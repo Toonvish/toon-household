@@ -100,13 +100,22 @@ describe("finance contract: the routes the web client decodes", () => {
     const base = `/api/households/${householdId}/finance`;
 
     // participants
-    const participants = await check(owner, { name: "fetchFinanceParticipants", path: `${base}/participants`, schema: FinanceParticipantListResponseSchema });
+    const participants = await check(owner, {
+      name: "fetchFinanceParticipants",
+      path: `${base}/participants`,
+      schema: FinanceParticipantListResponseSchema,
+    });
     expect(participants.items).toHaveLength(2);
     await check(owner, {
       name: "updateFinanceParticipants",
       method: "PUT",
       path: `${base}/participants`,
-      body: { participants: [{ userId: owner.id, memberSlot: 1 }, { userId: partner.id, memberSlot: 2 }] },
+      body: {
+        participants: [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: partner.id, memberSlot: 2 },
+        ],
+      },
       schema: FinanceParticipantListResponseSchema,
     });
     await check(partner, {
@@ -118,7 +127,11 @@ describe("finance contract: the routes the web client decodes", () => {
     });
 
     // categories
-    const categories = await check(owner, { name: "fetchCategories", path: `${base}/categories`, schema: CategoryListResponseSchema });
+    const categories = await check(owner, {
+      name: "fetchCategories",
+      path: `${base}/categories`,
+      schema: CategoryListResponseSchema,
+    });
     expect(categories.items.length).toBeGreaterThan(0);
     const created = await check(owner, {
       name: "createCategory",
@@ -143,7 +156,11 @@ describe("finance contract: the routes the web client decodes", () => {
       body: { isHidden: true },
       schema: CategoryResponseSchema,
     });
-    const withHidden = await check(owner, { name: "fetchCategories (includeHidden)", path: `${base}/categories?includeHidden=true`, schema: CategoryListResponseSchema });
+    const withHidden = await check(owner, {
+      name: "fetchCategories (includeHidden)",
+      path: `${base}/categories?includeHidden=true`,
+      schema: CategoryListResponseSchema,
+    });
     expect(withHidden.items.length).toBeGreaterThan(categories.items.length - 1);
     await check(owner, {
       name: "updateCategory (unhide)",
@@ -159,7 +176,14 @@ describe("finance contract: the routes the web client decodes", () => {
       name: "createTransaction",
       method: "POST",
       path: `${base}/transactions`,
-      body: { kind: "MINE_SPLIT", amountCents: 12_345, description: "Wocheneinkauf", categoryId: system.id, tags: ["Wochenmarkt", "bio"], mutationId },
+      body: {
+        kind: "MINE_SPLIT",
+        amountCents: 12_345,
+        description: "Wocheneinkauf",
+        categoryId: system.id,
+        tags: ["Wochenmarkt", "bio"],
+        mutationId,
+      },
       status: 201,
       schema: TransactionResponseSchema,
     });
@@ -187,7 +211,11 @@ describe("finance contract: the routes the web client decodes", () => {
       status: 201,
       schema: TransactionResponseSchema,
     });
-    const list = await check(owner, { name: "fetchTransactions", path: `${base}/transactions`, schema: TransactionListResponseSchema });
+    const list = await check(owner, {
+      name: "fetchTransactions",
+      path: `${base}/transactions`,
+      schema: TransactionListResponseSchema,
+    });
     expect(list.items.length).toBeGreaterThanOrEqual(4);
     const listNoAgg = await check(owner, {
       name: "fetchTransactions (includeAggregates=false, filters)",
@@ -195,7 +223,11 @@ describe("finance contract: the routes the web client decodes", () => {
       schema: TransactionListResponseSchema,
     });
     expect(listNoAgg.items.length).toBeGreaterThan(0);
-    await check(owner, { name: "fetchTransaction", path: `${base}/transactions/${tx.id}`, schema: TransactionResponseSchema });
+    await check(owner, {
+      name: "fetchTransaction",
+      path: `${base}/transactions/${tx.id}`,
+      schema: TransactionResponseSchema,
+    });
     await check(owner, {
       name: "updateTransaction (mutationId)",
       method: "PATCH",
@@ -203,7 +235,11 @@ describe("finance contract: the routes the web client decodes", () => {
       body: { description: "Wocheneinkauf (geändert)", tags: ["bio"], mutationId: crypto.randomUUID() },
       schema: TransactionResponseSchema,
     });
-    await check(owner, { name: "fetchTransactionSummary", path: `${base}/transactions/summary`, schema: TransactionSummaryResponseSchema });
+    await check(owner, {
+      name: "fetchTransactionSummary",
+      path: `${base}/transactions/summary`,
+      schema: TransactionSummaryResponseSchema,
+    });
     await check(owner, {
       name: "fetchTransactionSummary (range, includeAggregates=false)",
       path: `${base}/transactions/summary?from=2026-01&to=2026-01&includeAggregates=false`,
@@ -213,7 +249,11 @@ describe("finance contract: the routes the web client decodes", () => {
     // tags
     const tags = await check(owner, { name: "fetchTags", path: `${base}/tags`, schema: FinanceTagListResponseSchema });
     expect(tags.items.length).toBeGreaterThan(0);
-    await check(owner, { name: "fetchTags (q, limit)", path: `${base}/tags?q=bi&limit=5`, schema: FinanceTagListResponseSchema });
+    await check(owner, {
+      name: "fetchTags (q, limit)",
+      path: `${base}/tags?q=bi&limit=5`,
+      schema: FinanceTagListResponseSchema,
+    });
     await check(owner, {
       name: "updateTag",
       method: "PATCH",
@@ -224,8 +264,16 @@ describe("finance contract: the routes the web client decodes", () => {
 
     // balance
     await check(owner, { name: "fetchBalance", path: `${base}/balance`, schema: BalanceResponseSchema });
-    const balance = await check(partner, { name: "fetchBalance (includeAggregates=false)", path: `${base}/balance?includeAggregates=false`, schema: BalanceResponseSchema });
-    await check(owner, { name: "fetchBalanceHistory", path: `${base}/balance/history`, schema: BalanceHistoryResponseSchema });
+    const balance = await check(partner, {
+      name: "fetchBalance (includeAggregates=false)",
+      path: `${base}/balance?includeAggregates=false`,
+      schema: BalanceResponseSchema,
+    });
+    await check(owner, {
+      name: "fetchBalanceHistory",
+      path: `${base}/balance/history`,
+      schema: BalanceHistoryResponseSchema,
+    });
     const history = await check(owner, {
       name: "fetchBalanceHistory (range)",
       path: `${base}/balance/history?from=2026-01&to=2026-03&includeAggregates=false`,
@@ -273,7 +321,11 @@ describe("finance contract: the routes the web client decodes", () => {
       body: { amountCents: 301_746 },
       schema: IncomeResponseSchema,
     });
-    await check(owner, { name: "fetchPlanPreview", path: `${base}/plan/preview?period=2026-01`, schema: PlanComputationResponseSchema });
+    await check(owner, {
+      name: "fetchPlanPreview",
+      path: `${base}/plan/preview?period=2026-01`,
+      schema: PlanComputationResponseSchema,
+    });
     await check(owner, {
       name: "updatePlan",
       method: "PATCH",
@@ -282,10 +334,26 @@ describe("finance contract: the routes the web client decodes", () => {
       schema: PlanResponseSchema,
     });
     await check(owner, { name: "fetchPlan (enabled)", path: `${base}/plan`, schema: PlanResponseSchema });
-    await check(owner, { name: "runPlan", method: "POST", path: `${base}/plan/run`, body: { through: "2026-01" }, schema: RunPlanResponseSchema });
-    await check(owner, { name: "runPlan (nothing pending)", method: "POST", path: `${base}/plan/run`, body: {}, schema: RunPlanResponseSchema });
+    await check(owner, {
+      name: "runPlan",
+      method: "POST",
+      path: `${base}/plan/run`,
+      body: { through: "2026-01" },
+      schema: RunPlanResponseSchema,
+    });
+    await check(owner, {
+      name: "runPlan (nothing pending)",
+      method: "POST",
+      path: `${base}/plan/run`,
+      body: {},
+      schema: RunPlanResponseSchema,
+    });
     await check(owner, { name: "fetchPlan (after run)", path: `${base}/plan`, schema: PlanResponseSchema });
-    await check(owner, { name: "fetchPlanRuns", path: `${base}/plan/runs?limit=10&offset=0`, schema: AccrualRunListResponseSchema });
+    await check(owner, {
+      name: "fetchPlanRuns",
+      path: `${base}/plan/runs?limit=10&offset=0`,
+      schema: AccrualRunListResponseSchema,
+    });
     await check(owner, {
       name: "updateFixedCostItem (amount)",
       method: "PATCH",
@@ -311,7 +379,11 @@ describe("finance contract: the routes the web client decodes", () => {
     expect(applied.adjustments.length).toBeGreaterThan(0);
 
     // settlements
-    const current = await check(owner, { name: "fetchBalance (pre-settlement)", path: `${base}/balance`, schema: BalanceResponseSchema });
+    const current = await check(owner, {
+      name: "fetchBalance (pre-settlement)",
+      path: `${base}/balance`,
+      schema: BalanceResponseSchema,
+    });
     expect(balance.viewerUserId).toBe(partner.id);
     const settlement = await check(owner, {
       name: "createSettlement",
@@ -322,7 +394,11 @@ describe("finance contract: the routes the web client decodes", () => {
       schema: SettlementResponseSchema,
     });
     expect(settlement.transaction.splitMode).toBe("SETTLEMENT");
-    const settlements = await check(owner, { name: "fetchSettlements", path: `${base}/settlements?limit=20&offset=0`, schema: TransactionListResponseSchema });
+    const settlements = await check(owner, {
+      name: "fetchSettlements",
+      path: `${base}/settlements?limit=20&offset=0`,
+      schema: TransactionListResponseSchema,
+    });
     expect(settlements.items.length).toBeGreaterThan(0);
   });
 
@@ -334,8 +410,14 @@ describe("finance contract: the routes the web client decodes", () => {
     const enabled = await enableFinance(owner, householdId, owner, { id: placeholderId } as TestUser);
     expect(enabled.status).toBe(200);
     const base = `/api/households/${householdId}/finance`;
-    const list = await check(owner, { name: "fetchFinanceParticipants (placeholder)", path: `${base}/participants`, schema: FinanceParticipantListResponseSchema });
-    expect(list.items.some((p: { hasAccount: boolean; email: unknown }) => !p.hasAccount && p.email === null)).toBe(true);
+    const list = await check(owner, {
+      name: "fetchFinanceParticipants (placeholder)",
+      path: `${base}/participants`,
+      schema: FinanceParticipantListResponseSchema,
+    });
+    expect(list.items.some((p: { hasAccount: boolean; email: unknown }) => !p.hasAccount && p.email === null)).toBe(
+      true,
+    );
     await check(owner, {
       name: "renameParticipant",
       method: "PATCH",
@@ -365,6 +447,8 @@ describe("finance contract: the routes the web client decodes", () => {
     for (const fn of jsonExports) {
       expect(covered, `no contract row for ${fn}`).toContain(fn);
     }
-    console.log(`[web-contract-finance] ${rows.length} rows, ${lenientRows.length} lenient${lenientRows.length ? `: ${lenientRows.join("; ")}` : ""}`);
+    console.log(
+      `[web-contract-finance] ${rows.length} rows, ${lenientRows.length} lenient${lenientRows.length ? `: ${lenientRows.join("; ")}` : ""}`,
+    );
   });
 });

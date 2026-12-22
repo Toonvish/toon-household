@@ -26,9 +26,9 @@ describe("isTypingTarget", () => {
     expect(isTypingTarget(element("TEXTAREA"))).toBe(true);
     expect(isTypingTarget(element("SELECT"))).toBe(true);
     expect(isTypingTarget(element("DIV", { isContentEditable: true }))).toBe(true);
-    expect(isTypingTarget(element("SPAN", { closest: (selector: string) => (selector === "[role='textbox']" ? {} : null) }))).toBe(
-      true,
-    );
+    expect(
+      isTypingTarget(element("SPAN", { closest: (selector: string) => (selector === "[role='textbox']" ? {} : null) })),
+    ).toBe(true);
   });
 
   test("a button, the body and null are not", () => {
@@ -105,8 +105,12 @@ describe("wiring pins", () => {
     const dialog = code("features/transactions/QuickAddDialog.tsx");
     expect(dialog).toContain("form={FORM_ID}");
     const gate = code("features/participants/FinanceGate.tsx");
-    expect(gate).toMatch(/import \{ QuickAddHost \} from "@\/modules\/finance\/features\/transactions\/QuickAddDialog";/);
-    expect(gate).toMatch(/<QuickAddProvider>\s*<PendingSyncNote \/>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/);
+    expect(gate).toMatch(
+      /import \{ QuickAddHost \} from "@\/modules\/finance\/features\/transactions\/QuickAddDialog";/,
+    );
+    expect(gate).toMatch(
+      /<QuickAddProvider>\s*<PendingSyncNote \/>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/,
+    );
   });
 
   test("the provider mounts in the participant branch only (after the non-participant return)", () => {
@@ -140,7 +144,11 @@ describe("wiring pins", () => {
   });
 
   test("the sheet and the page never import the shell (static manifest graph stays shell-free)", () => {
-    for (const rel of ["lib/quick-add.tsx", "features/transactions/QuickAddDialog.tsx", "features/transactions/lib/useCreateForm.ts"]) {
+    for (const rel of [
+      "lib/quick-add.tsx",
+      "features/transactions/QuickAddDialog.tsx",
+      "features/transactions/lib/useCreateForm.ts",
+    ]) {
       const source = code(rel);
       expect(source).not.toMatch(/from "@\/modules"/);
       expect(source).not.toContain("use-nav-items");

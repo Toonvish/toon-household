@@ -23,8 +23,6 @@ export function CourseEyebrow({ tags, className }: CourseEyebrowProps) {
   const { course, detail } = recipeEyebrow(tags);
   if (!course) return null;
   return (
-    <span className={cn("eyebrow text-accent-strong", className)}>
-      {detail ? `${course} · ${detail}` : course}
-    </span>
+    <span className={cn("eyebrow text-accent-strong", className)}>{detail ? `${course} · ${detail}` : course}</span>
   );
 }

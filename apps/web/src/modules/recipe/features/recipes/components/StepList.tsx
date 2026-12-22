@@ -36,9 +36,7 @@ export function StepList({ steps, checked, className }: StepListProps) {
       {groups.map((group, groupIndex) => (
         <section key={group.section ?? `group-${groupIndex}`} className="flex flex-col gap-3">
           {group.section ? (
-            <h3 className="text-sm font-semibold tracking-wide text-fg-muted uppercase">
-              {group.section}
-            </h3>
+            <h3 className="text-sm font-semibold tracking-wide text-fg-muted uppercase">{group.section}</h3>
           ) : null}
           <ol className="flex flex-col gap-[22px]">
             {group.items.map((step) => {

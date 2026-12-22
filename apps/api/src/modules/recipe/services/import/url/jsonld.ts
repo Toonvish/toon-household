@@ -163,7 +163,12 @@ export function typesOf(node: unknown): string[] {
   const values = Array.isArray(raw) ? raw : [raw];
   return values
     .filter((value): value is string => typeof value === "string")
-    .map((value) => value.replace(/^https?:\/\/schema\.org\//i, "").trim().toLowerCase());
+    .map((value) =>
+      value
+        .replace(/^https?:\/\/schema\.org\//i, "")
+        .trim()
+        .toLowerCase(),
+    );
 }
 
 /** True when the node declares (or contains as one of its types) `type`. */

@@ -24,19 +24,19 @@
  */
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
-import {
-  startOfPlanWeek,
-  type MealPlanEntry,
-  type PlanDate,
-  type RecipeListItem,
-} from "@toon/shared";
+import { startOfPlanWeek, type MealPlanEntry, type PlanDate, type RecipeListItem } from "@toon/shared";
 import { ActionMenu, Button, ConfirmDialog, Dialog, Input, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { thumbnailUrl } from "@/modules/recipe/lib/api";
 import { useSession } from "@/lib/session";
 import { useMediaQuery } from "@/lib/viewport";
-import { formatDayOfMonth, formatMinutes, formatShortWeekdayDate, formatWeekdayShort } from "@/modules/recipe/lib/format";
+import {
+  formatDayOfMonth,
+  formatMinutes,
+  formatShortWeekdayDate,
+  formatWeekdayShort,
+} from "@/modules/recipe/lib/format";
 import { AppLink } from "@/lib/nav";
 import { useRecipe } from "@/modules/recipe/features/recipes/lib/queries";
 import { AddRecipeToListDialog } from "@/modules/recipe/features/shopping/components/AddRecipeToListDialog";
@@ -237,8 +237,7 @@ function PlanDayEntry({ householdId, entry, isToday, isWide, compact, canMutate 
             {entry.cookedAt != null ? (
               <>
                 {" · "}
-                <Check aria-hidden="true" className="inline size-3 align-text-bottom" />{" "}
-                {t("recipe.plan.day.cooked")}
+                <Check aria-hidden="true" className="inline size-3 align-text-bottom" /> {t("recipe.plan.day.cooked")}
               </>
             ) : null}
           </p>
@@ -445,12 +444,7 @@ export function PlanDayCard({
   const hiddenCount = entries.length - visible.length;
 
   return (
-    <div
-      className={cn(
-        "flex min-h-[86px] min-w-0 flex-col gap-1.5 rounded-xl border p-2.5",
-        CARD_CLASSES[state],
-      )}
-    >
+    <div className={cn("flex min-h-[86px] min-w-0 flex-col gap-1.5 rounded-xl border p-2.5", CARD_CLASSES[state])}>
       <span className={cn("eyebrow", EYEBROW_CLASSES[state])}>{eyebrowText}</span>
 
       <div className="flex flex-col gap-2">

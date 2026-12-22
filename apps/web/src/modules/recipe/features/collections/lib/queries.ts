@@ -106,8 +106,7 @@ function invalidateMembership(
 export function useAddRecipeToCollection(householdId: string | null) {
   const client = useQueryClient();
   return useMutation<void, Error, CollectionRecipeInput>({
-    mutationFn: ({ collectionId, recipeId }) =>
-      addRecipeToCollection(householdId ?? "", collectionId, recipeId),
+    mutationFn: ({ collectionId, recipeId }) => addRecipeToCollection(householdId ?? "", collectionId, recipeId),
     onSuccess: async (_result, { collectionId, recipeId }) => {
       if (!householdId) return;
       await invalidateMembership(client, householdId, collectionId, recipeId);
@@ -118,8 +117,7 @@ export function useAddRecipeToCollection(householdId: string | null) {
 export function useRemoveRecipeFromCollection(householdId: string | null) {
   const client = useQueryClient();
   return useMutation<void, Error, CollectionRecipeInput>({
-    mutationFn: ({ collectionId, recipeId }) =>
-      removeRecipeFromCollection(householdId ?? "", collectionId, recipeId),
+    mutationFn: ({ collectionId, recipeId }) => removeRecipeFromCollection(householdId ?? "", collectionId, recipeId),
     onSuccess: async (_result, { collectionId, recipeId }) => {
       if (!householdId) return;
       await invalidateMembership(client, householdId, collectionId, recipeId);

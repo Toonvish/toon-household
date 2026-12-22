@@ -119,7 +119,9 @@ function fallbackMessage(status: number, raw: string): string {
     case 422:
       return translate("common.error.validationFailed");
     default:
-      return status >= 500 ? translate("common.error.serverError") : raw.slice(0, 200) || translate("common.error.requestFailed");
+      return status >= 500
+        ? translate("common.error.serverError")
+        : raw.slice(0, 200) || translate("common.error.requestFailed");
   }
 }
 

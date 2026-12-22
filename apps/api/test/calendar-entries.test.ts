@@ -166,11 +166,23 @@ describe("create (P6)", () => {
       [{ ...event, attendeeIds: [robin.id, robin.id] }, [["attendeeIds", "server.calendar.duplicateIds"]]],
       [{ ...task, endDate: "2027-01-06" }, [["endDate", "server.calendar.taskSingleDay"]]],
       [{ ...task, attendeeIds: [robin.id] }, [["attendeeIds", "server.calendar.attendeesNotOnTasks"]]],
-      [{ ...task, assigneeMode: "fixed", assigneeIds: [robin.id, kimId] }, [["assigneeIds", "server.calendar.fixedNeedsOne"]]],
-      [{ ...task, assigneeMode: "rotate", assigneeIds: [robin.id] }, [["assigneeIds", "server.calendar.rotateNeedsTwo"]]],
+      [
+        { ...task, assigneeMode: "fixed", assigneeIds: [robin.id, kimId] },
+        [["assigneeIds", "server.calendar.fixedNeedsOne"]],
+      ],
+      [
+        { ...task, assigneeMode: "rotate", assigneeIds: [robin.id] },
+        [["assigneeIds", "server.calendar.rotateNeedsTwo"]],
+      ],
       [{ ...task, assigneeIds: [robin.id] }, [["assigneeIds", "server.calendar.assigneesForNone"]]],
-      [{ ...task, repeat: { freq: "daily", until: "2027-01-01" } }, [["repeat.until", "server.calendar.untilBeforeStart"]]],
-      [{ ...task, repeat: { freq: "daily", weekdays: ["MO"] } }, [["repeat.weekdays", "server.calendar.weekdaysOnlyWeekly"]]],
+      [
+        { ...task, repeat: { freq: "daily", until: "2027-01-01" } },
+        [["repeat.until", "server.calendar.untilBeforeStart"]],
+      ],
+      [
+        { ...task, repeat: { freq: "daily", weekdays: ["MO"] } },
+        [["repeat.weekdays", "server.calendar.weekdaysOnlyWeekly"]],
+      ],
       [{ ...car(), resourceId: null }, [["resourceId", "server.calendar.carNeedsResource"]]],
       [{ ...car(), attendeeIds: [] }, [["attendeeIds", "server.calendar.carNeedsOnePerson"]]],
       [{ ...car(), endTime: null }, [["endTime", "server.calendar.timeRequired"]]],
@@ -216,15 +228,23 @@ describe("get, list (P9b), delete", () => {
     const home = await createCalendarHousehold(owner2, "Listen");
     const send = (payload: unknown) =>
       call(calendarPath(home, "/entries"), { method: "POST", cookie: owner2.cookie, body: payload });
-    const single = await body<Entry>(await send({ kind: "event", title: "Arzt", allDay: true, startDate: "2027-02-01" }));
+    const single = await body<Entry>(
+      await send({ kind: "event", title: "Arzt", allDay: true, startDate: "2027-02-01" }),
+    );
     const series = await body<Entry>(
-      await send({ kind: "task", title: "Bad putzen", allDay: true, startDate: "2027-02-06", repeat: { freq: "weekly" } }),
+      await send({
+        kind: "task",
+        title: "Bad putzen",
+        allDay: true,
+        startDate: "2027-02-06",
+        repeat: { freq: "weekly" },
+      }),
     );
     await insertWasteEntry(home, owner2.id);
     const list = async (query: string) =>
-      (await body<{ items: Entry[] }>(await call(calendarPath(home, `/entries${query}`), { cookie: owner2.cookie }))).items.map(
-        (item) => item.id,
-      );
+      (
+        await body<{ items: Entry[] }>(await call(calendarPath(home, `/entries${query}`), { cookie: owner2.cookie }))
+      ).items.map((item) => item.id);
     expect(await list("")).toEqual([single.id, series.id]);
     expect(await list("?kind=task")).toEqual([series.id]);
     expect(await list("?recurring=true")).toEqual([series.id]);
@@ -243,7 +263,9 @@ describe("get, list (P9b), delete", () => {
     const response = await call(calendarPath(householdId, `/entries/${entry.id}`), { method: "DELETE", ...as() });
     expect(response.status).toBe(204);
     expect((await call(calendarPath(householdId, `/entries/${entry.id}`), as())).status).toBe(404);
-    expect(await db.select().from(calendarOccurrenceStates).where(eq(calendarOccurrenceStates.entryId, entry.id))).toEqual([]);
+    expect(
+      await db.select().from(calendarOccurrenceStates).where(eq(calendarOccurrenceStates.entryId, entry.id)),
+    ).toEqual([]);
   });
 });
 
@@ -251,7 +273,12 @@ describe("update: merge-then-validate (P7)", () => {
   test("a partial body keeps every other field; an empty body changes nothing", async () => {
     const entry = await created({ ...event, location: "Schule", notes: "Zettel mitnehmen" });
     const renamed = await body<Entry>(await patch(`/entries/${entry.id}`, { title: "  Elternsprechtag " }));
-    expect(renamed).toMatchObject({ title: "Elternsprechtag", location: "Schule", notes: "Zettel mitnehmen", startTime: "19:30" });
+    expect(renamed).toMatchObject({
+      title: "Elternsprechtag",
+      location: "Schule",
+      notes: "Zettel mitnehmen",
+      startTime: "19:30",
+    });
     const same = await patch(`/entries/${entry.id}`, {});
     expect(same.status).toBe(200);
     expect((await body<Entry>(same)).title).toBe("Elternsprechtag");
@@ -279,7 +306,9 @@ describe("update: merge-then-validate (P7)", () => {
       await patch(`/entries/${entry.id}`, { assigneeMode: "rotate", assigneeIds: [kimId, robin.id], kind: "event" }),
     );
     expect(rotating).toMatchObject({ kind: "task", assigneeMode: "rotate", assigneeIds: [kimId, robin.id] });
-    const fixed = await body<Entry>(await patch(`/entries/${entry.id}`, { assigneeMode: "fixed", assigneeIds: [robin.id] }));
+    const fixed = await body<Entry>(
+      await patch(`/entries/${entry.id}`, { assigneeMode: "fixed", assigneeIds: [robin.id] }),
+    );
     expect(fixed).toMatchObject({ assigneeMode: "fixed", assigneeIds: [robin.id] });
   });
 
@@ -348,7 +377,9 @@ describe("imported waste entries are read-mostly (P8)", () => {
       expect([payload, response.status]).toEqual([payload, 409]);
       expect((await body<ErrorBody>(response)).error.code).toBe("calendar_entry_imported");
     }
-    const noted = await body<Entry>(await patch(path, { notes: "Tonne klemmt", assigneeMode: "fixed", assigneeIds: [robin.id] }));
+    const noted = await body<Entry>(
+      await patch(path, { notes: "Tonne klemmt", assigneeMode: "fixed", assigneeIds: [robin.id] }),
+    );
     expect(noted).toMatchObject({
       title: null,
       category: "waste_rest",

@@ -64,7 +64,8 @@ const server = Bun.serve({
       return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
     }
     if (url.pathname === "/hero.png") return new Response(png, { headers: { "content-type": "image/png" } });
-    if (url.pathname === "/to-metadata") return new Response(null, { status: 302, headers: { location: METADATA_URL } });
+    if (url.pathname === "/to-metadata")
+      return new Response(null, { status: 302, headers: { location: METADATA_URL } });
     return new Response("not found", { status: 404 });
   },
 });

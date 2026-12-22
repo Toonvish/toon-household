@@ -61,10 +61,7 @@ const BooleanQuery = OneOf([Bool, Str]).pipe(
 /** `.catchall(z.boolean())`: the rest record covers only the keys the struct does not declare. */
 const catchallDeclared = new Set(["s", "o"]);
 const CatchallStruct = Schema.StructWithRest(Schema.Struct({ s: Str, o: Schema.optional(Bool) }), [
-  Schema.Record(
-    Str.check(Schema.makeFilter((key: string) => !catchallDeclared.has(key))),
-    Bool,
-  ),
+  Schema.Record(Str.check(Schema.makeFilter((key: string) => !catchallDeclared.has(key))), Bool),
 ]);
 
 const PeriodRange = Schema.Struct({ from: Str, to: Str }).check(
@@ -171,7 +168,9 @@ const VOCABULARY: Record<string, Decodable> = {
   ).check(minLength(1), maxLength(80), keyed(noControlChars, "server.validation.noControlChars")),
   "z.string().regex(/^#[0-9a-fA-F]{6}$/)": Str.check(regex(/^#[0-9a-fA-F]{6}$/)),
   'z.object({ name: z.string().min(3), title: z.string() }).refine(() => false, refineKey("server.validation.noChanges"))':
-    Schema.Struct({ name: Str.check(minLength(3)), title: Str }).check(keyed(() => false, "server.validation.noChanges")),
+    Schema.Struct({ name: Str.check(minLength(3)), title: Str }).check(
+      keyed(() => false, "server.validation.noChanges"),
+    ),
   'z.object({ inner: z.object({ name: z.string().min(3) }).refine(() => false, refineKey("server.validation.noChanges")), title: z.string() })':
     Schema.Struct({
       inner: Schema.Struct({ name: Str.check(minLength(3)) }).check(keyed(() => false, "server.validation.noChanges")),
@@ -280,9 +279,7 @@ describe("non-finite numbers (zod: invalid_type expected number, nothing else)",
 
   test("a bound after the number rule does not report on a non-finite value", () => {
     const result = safeParse(Int.check(min(1), max(100)), Number.NaN);
-    expect(result.success ? [] : result.error.issues).toEqual([
-      { code: "invalid_type", expected: "number", path: [] },
-    ]);
+    expect(result.success ? [] : result.error.issues).toEqual([{ code: "invalid_type", expected: "number", path: [] }]);
   });
 
   test("Schema.Number alone would have accepted them (the reason Num exists)", () => {

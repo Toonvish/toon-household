@@ -45,17 +45,14 @@ export function VerifyEmailPage() {
   }
 
   if (confirm.isError) {
-    const dead =
-      isApiError(confirm.error) && confirm.error.code === "verification_token_invalid";
+    const dead = isApiError(confirm.error) && confirm.error.code === "verification_token_invalid";
     return (
       <AuthLayout title={t("auth.verifyEmail.failedTitle")}>
         <div className="flex flex-col gap-4">
           <ErrorState
             inline
             title={dead ? t("auth.common.linkExpiredTitle") : t("auth.common.somethingWentWrong")}
-            description={
-              dead ? t("auth.verifyEmail.expired.description") : t("auth.verifyEmail.tryLater")
-            }
+            description={dead ? t("auth.verifyEmail.expired.description") : t("auth.verifyEmail.tryLater")}
           />
           <Link to="/settings">
             <Button size="lg" fullWidth>
@@ -68,10 +65,7 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <AuthLayout
-      title={t("auth.verifyEmail.success.title")}
-      description={t("auth.verifyEmail.success.description")}
-    >
+    <AuthLayout title={t("auth.verifyEmail.success.title")} description={t("auth.verifyEmail.success.description")}>
       <div className="flex flex-col items-center gap-4 text-center">
         <CheckCircle2 aria-hidden className="size-10 text-success" />
         <p className="text-sm text-fg-muted">{t("auth.verifyEmail.success.hint")}</p>

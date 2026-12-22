@@ -17,14 +17,22 @@ import {
   typesOf,
 } from "../../src/modules/recipe/services/import/url/jsonld.ts";
 import { extractMicrodataItems, findMicrodataRecipe } from "../../src/modules/recipe/services/import/url/microdata.ts";
-import { flattenInstructions, imageUrls, mapSchemaRecipe, scalar } from "../../src/modules/recipe/services/import/url/schema-map.ts";
+import {
+  flattenInstructions,
+  imageUrls,
+  mapSchemaRecipe,
+  scalar,
+} from "../../src/modules/recipe/services/import/url/schema-map.ts";
 import { extractRecipeFromHtml } from "../../src/modules/recipe/services/import/url/index.ts";
-import { adapterForHost, adaptersFor, hostMatches } from "../../src/modules/recipe/services/import/url/adapters/index.ts";
+import {
+  adapterForHost,
+  adaptersFor,
+  hostMatches,
+} from "../../src/modules/recipe/services/import/url/adapters/index.ts";
 import { fixture } from "./helpers.ts";
 
 const CHEFKOCH_URL = "https://www.chefkoch.de/rezepte/1234567890/Klassische-Pfannkuchen.html";
-const CHEFKOCH_GRAPH_URL =
-  "https://www.chefkoch.de/rezepte/2133611343071438/Rote-Linsen-Curry-mit-Spaghetti.html";
+const CHEFKOCH_GRAPH_URL = "https://www.chefkoch.de/rezepte/2133611343071438/Rote-Linsen-Curry-mit-Spaghetti.html";
 const WPRM_URL = "https://biancazapatka.com/de/vegane-zimtschnecken/";
 const GRAPH_URL = "https://kochblog.example/lasagne/";
 const HOWTO_URL = "https://omas-kueche.example/kartoffelsuppe";
@@ -147,9 +155,17 @@ describe("@graph @id references", () => {
 
   test("leaves an unknown id alone and survives a reference cycle", () => {
     const index = buildIdIndex([
-      { "@graph": [{ "@type": "WebPage", "@id": "#page", isPartOf: { "@id": "#site" } }, { "@type": "WebSite", "@id": "#site", name: "Seite", mainEntity: { "@id": "#page" } }] },
+      {
+        "@graph": [
+          { "@type": "WebPage", "@id": "#page", isPartOf: { "@id": "#site" } },
+          { "@type": "WebSite", "@id": "#site", name: "Seite", mainEntity: { "@id": "#page" } },
+        ],
+      },
     ]);
-    const resolved = resolveNodeReferences({ "@type": "Recipe", isPartOf: { "@id": "#site" }, image: { "@id": "#nope" } }, index);
+    const resolved = resolveNodeReferences(
+      { "@type": "Recipe", isPartOf: { "@id": "#site" }, image: { "@id": "#nope" } },
+      index,
+    );
     expect((resolved.isPartOf as { name?: string }).name).toBe("Seite");
     expect(resolved.image).toEqual({ "@id": "#nope" });
   });

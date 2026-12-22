@@ -49,7 +49,10 @@ export class Households extends Context.Service<
     /** Members of a household incl. their public user record — ONE joined query. */
     readonly listMembers: (householdId: string) => Effect.Effect<HouseholdMember[], DatabaseError>;
     /** The membership row of one user, mapped to the contract shape (404 if none). */
-    readonly getMember: (householdId: string, userId: string) => Effect.Effect<HouseholdMember, NotFound | DatabaseError>;
+    readonly getMember: (
+      householdId: string,
+      userId: string,
+    ) => Effect.Effect<HouseholdMember, NotFound | DatabaseError>;
     /** Number of owners in a household — the guard behind the `last_owner` conflict. */
     readonly countOwners: (householdId: string) => Effect.Effect<number, DatabaseError>;
     /**
@@ -500,7 +503,9 @@ export class Households extends Context.Service<
             // and rolls the transaction back before anything below is written.
             for (const module of modules) {
               if (module.onMemberRemoving) {
-                yield* module.onMemberRemoving(householdId, targetUserId).pipe(Effect.provideService(Database, database));
+                yield* module
+                  .onMemberRemoving(householdId, targetUserId)
+                  .pipe(Effect.provideService(Database, database));
               }
             }
 
@@ -511,7 +516,9 @@ export class Households extends Context.Service<
             );
             if (placeholder) {
               yield* database.use((tx) =>
-                tx.delete(users).where(and(eq(users.id, targetUserId), isNull(users.email), isNull(users.passwordHash))),
+                tx
+                  .delete(users)
+                  .where(and(eq(users.id, targetUserId), isNull(users.email), isNull(users.passwordHash))),
               );
             }
           }),

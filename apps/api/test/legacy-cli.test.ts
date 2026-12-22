@@ -12,7 +12,17 @@
  * the real target).
  */
 import { afterEach, describe, expect, test } from "bun:test";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createClient } from "../src/db/sqlite.ts";
@@ -118,7 +128,9 @@ describe("runLegacyMigration (in-process)", () => {
       expect(report.decisions.find((d) => d.financeHouseholdId === FINANCE_HOUSEHOLDS.FH6.id)?.reason).toBe(
         "no-account-members",
       );
-      expect(report.errors.some((line) => line.includes(FINANCE_HOUSEHOLDS.FH6.id) && line.includes("no account members"))).toBe(true);
+      expect(
+        report.errors.some((line) => line.includes(FINANCE_HOUSEHOLDS.FH6.id) && line.includes("no account members")),
+      ).toBe(true);
       expect(exitCodeFor(report)).toBe(1);
     } finally {
       finance.client.close();
@@ -217,7 +229,11 @@ describe("migrate:legacy (subprocess)", () => {
     const dir = tempDir("toon-legacy-cli-");
     const target = join(dir, "target.db");
     const uploads = join(dir, "uploads");
-    const env = { DATABASE_URL: `file:${target}`, UPLOAD_DIR: uploads, WEB_ORIGIN: "https://toon.example/,http://localhost:5173" };
+    const env = {
+      DATABASE_URL: `file:${target}`,
+      UPLOAD_DIR: uploads,
+      WEB_ORIGIN: "https://toon.example/,http://localhost:5173",
+    };
     // pia's claim link (plan m3b decision 14): the fixture's pending legacy claim invite is reused
     const claimUrl = `https://toon.example/invite/${FH6_CLAIM_INVITE.token}`;
     const fixtureHashes = [RECIPE_DB, FINANCE_DB].map(sha256File);
@@ -235,17 +251,24 @@ describe("migrate:legacy (subprocess)", () => {
     expect(dry.stdout).toContain("== Finance balance per household ==");
     expect(dry.stdout.match(/ OK$/gm)).toHaveLength(EXPECTED.balances.ok);
     // the placeholder section sits between the balances and the warnings; a dry run shows no link
-    const headings = ["== Finance balance per household ==", "== Placeholders and claim invites ==", "== Warnings =="].map(
-      (heading) => dry.stdout.split("\n").indexOf(heading),
-    );
+    const headings = [
+      "== Finance balance per household ==",
+      "== Placeholders and claim invites ==",
+      "== Warnings ==",
+    ].map((heading) => dry.stdout.split("\n").indexOf(heading));
     expect(headings.every((index) => index > -1)).toBe(true);
     expect([...headings].sort((a, b) => a - b)).toEqual(headings);
-    const placeholderSection = dry.stdout.slice(dry.stdout.indexOf("== Placeholders and claim invites =="), dry.stdout.indexOf("== Warnings =="));
+    const placeholderSection = dry.stdout.slice(
+      dry.stdout.indexOf("== Placeholders and claim invites =="),
+      dry.stdout.indexOf("== Warnings =="),
+    );
     expect(placeholderSection).toContain(FINANCE_USERS.pia.id);
     expect(placeholderSection).toMatch(/ would-reuse$/m);
     expect(dry.stdout).not.toContain("/invite/");
     expect(dry.stdout).not.toContain(FH6_CLAIM_INVITE.token);
-    expect(dry.stdout).toMatch(/\[migrate:legacy\] dry run complete: \d+ rows would be written, \d+ files would be copied\. Nothing was written\.\n$/);
+    expect(dry.stdout).toMatch(
+      /\[migrate:legacy\] dry run complete: \d+ rows would be written, \d+ files would be copied\. Nothing was written\.\n$/,
+    );
     expect(existsSync(target)).toBe(false);
     expect(existsSync(`${target}-wal`)).toBe(false);
     expect(existsSync(uploads)).toBe(false);
@@ -275,7 +298,11 @@ describe("migrate:legacy (subprocess)", () => {
       placeholders: { financeUserId: string; claimInvite: string; inviteUrl?: string }[];
     };
     expect(againJson.placeholders).toEqual([
-      expect.objectContaining({ financeUserId: FINANCE_USERS.pia.id, claimInvite: "already-migrated", inviteUrl: claimUrl }),
+      expect.objectContaining({
+        financeUserId: FINANCE_USERS.pia.id,
+        claimInvite: "already-migrated",
+        inviteUrl: claimUrl,
+      }),
     ]);
     expect(await targetCounts(target)).toEqual(migrated);
 
@@ -297,7 +324,9 @@ describe("migrate:legacy (subprocess)", () => {
     const mapping = join(dir, "mapping.json");
     writeFileSync(
       mapping,
-      JSON.stringify({ finance: { [FINANCE_HOUSEHOLDS.FH1.id]: GROUPS.G1.id, [FINANCE_HOUSEHOLDS.FH2.id]: GROUPS.G1.id } }),
+      JSON.stringify({
+        finance: { [FINANCE_HOUSEHOLDS.FH1.id]: GROUPS.G1.id, [FINANCE_HOUSEHOLDS.FH2.id]: GROUPS.G1.id },
+      }),
     );
     const badMapping = cli([...INPUT_ARGS, "--mapping", mapping, "--apply"], env);
     expect(badMapping.code).toBe(2);
@@ -340,7 +369,9 @@ describe("migrate:legacy (subprocess)", () => {
     );
     expect(placeholderOnly.code).toBe(1);
     expect(placeholderOnly.stdout).toContain("no-account-members");
-    expect(placeholderOnly.stdout).toMatch(/\[migrate:legacy\] FAILED: \d+ error\(s\), see Errors above\. Nothing was written\.\n$/);
+    expect(placeholderOnly.stdout).toMatch(
+      /\[migrate:legacy\] FAILED: \d+ error\(s\), see Errors above\. Nothing was written\.\n$/,
+    );
     expect(existsSync(fresh)).toBe(false);
   }, 120_000);
 });
@@ -351,13 +382,21 @@ describe("resolveCliEnv", () => {
   test("a root .env supplies DATABASE_URL and UPLOAD_DIR, resolved against the repo root", () => {
     const root = tempDir("toon-cli-env-");
     writeFileSync(join(root, ".env"), "DATABASE_URL=file:./x.db\nUPLOAD_DIR=./up\n");
-    expect(resolveCliEnv({}, root)).toEqual({ databaseUrl: `file:${join(root, "x.db")}`, uploadDir: join(root, "up"), webOrigin: "http://localhost:5173" });
+    expect(resolveCliEnv({}, root)).toEqual({
+      databaseUrl: `file:${join(root, "x.db")}`,
+      uploadDir: join(root, "up"),
+      webOrigin: "http://localhost:5173",
+    });
   });
 
   test("the .env line syntax of the env module: export prefix, quotes, trailing comments", () => {
     const root = tempDir("toon-cli-env-");
     writeFileSync(join(root, ".env"), `export DATABASE_URL="file:./q.db"\nUPLOAD_DIR=./u # the uploads\n`);
-    expect(resolveCliEnv({}, root)).toEqual({ databaseUrl: `file:${join(root, "q.db")}`, uploadDir: join(root, "u"), webOrigin: "http://localhost:5173" });
+    expect(resolveCliEnv({}, root)).toEqual({
+      databaseUrl: `file:${join(root, "q.db")}`,
+      uploadDir: join(root, "u"),
+      webOrigin: "http://localhost:5173",
+    });
   });
 
   test("the upload directory defaults to ./data/uploads", () => {
@@ -373,9 +412,9 @@ describe("resolveCliEnv", () => {
     const root = tempDir("toon-cli-env-");
     writeFileSync(join(root, ".env"), "DATABASE_URL=file:./x.db\nWEB_ORIGIN=https://from-file.example\n");
     expect(resolveCliEnv({}, root).webOrigin).toBe("https://from-file.example");
-    expect(
-      resolveCliEnv({ WEB_ORIGIN: " https://toon.example/ , http://localhost:5173" }, root).webOrigin,
-    ).toBe("https://toon.example");
+    expect(resolveCliEnv({ WEB_ORIGIN: " https://toon.example/ , http://localhost:5173" }, root).webOrigin).toBe(
+      "https://toon.example",
+    );
     expect(resolveCliEnv({ DATABASE_URL: "file:/abs/t.db" }, tempDir("toon-cli-env-")).webOrigin).toBe(
       "http://localhost:5173",
     );

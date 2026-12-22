@@ -7,7 +7,12 @@ import { useActiveHousehold } from "@/lib/session";
 // The registry, read at RENDER time only (CLAUDE.md "No module-level constants over
 // WEB_MODULES"). `module-switcher-items.ts` stays pure and takes it as a parameter.
 import { WEB_MODULES } from "@/modules";
-import { activeSwitcherItem, moduleSwitcherItems, switcherColumns, type ModuleSwitcherItem } from "./module-switcher-items";
+import {
+  activeSwitcherItem,
+  moduleSwitcherItems,
+  switcherColumns,
+  type ModuleSwitcherItem,
+} from "./module-switcher-items";
 import { linkTo } from "./nav-items";
 
 export interface ModuleSwitcherProps {
@@ -94,16 +99,14 @@ function ModuleSwitcherChip({
   return (
     <ActionMenu
       title={title}
-      items={items.map(
-        (item): ActionMenuItem => ({
-          label: t(item.labelKey),
-          icon: <item.icon className="size-5" />,
-          current: item.to === active.to,
-          onSelect: () => {
-            void navigate({ to: linkTo(item.to) });
-          },
-        }),
-      )}
+      items={items.map((item): ActionMenuItem => ({
+        label: t(item.labelKey),
+        icon: <item.icon className="size-5" />,
+        current: item.to === active.to,
+        onSelect: () => {
+          void navigate({ to: linkTo(item.to) });
+        },
+      }))}
       renderTrigger={(trigger) => (
         <button
           type="button"

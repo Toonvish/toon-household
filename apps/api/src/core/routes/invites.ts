@@ -17,11 +17,7 @@
  *   ungated  DELETE /:householdId/invites/:inviteId — revoking is the UNDO for the
  *            gated create; blocking it could only strand a live invitation.
  */
-import {
-  AcceptInviteRequestSchema,
-  CreateInviteRequestSchema,
-  PaginationQuerySchema,
-} from "@toon/shared";
+import { AcceptInviteRequestSchema, CreateInviteRequestSchema, PaginationQuerySchema } from "@toon/shared";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { CurrentMembership, CurrentUser } from "../../http/context.ts";

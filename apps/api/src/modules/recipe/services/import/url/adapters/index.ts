@@ -21,7 +21,10 @@ export type { AdapterContext, SiteAdapter };
 
 /** Normalises a hostname for matching: lowercase, no trailing dot, no "www.". */
 export function normalizeHost(hostname: string): string {
-  return hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+  return hostname
+    .toLowerCase()
+    .replace(/\.$/, "")
+    .replace(/^www\./, "");
 }
 
 /** True when `host` is `pattern` or a subdomain of it. */

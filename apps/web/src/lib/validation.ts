@@ -3,13 +3,7 @@
  * in the browser and turn failures into `{ field: "message" }` maps that the
  * `<Input error>` prop understands.
  */
-import {
-  ALL_ISSUES,
-  flattenIssue,
-  resolveIssue,
-  resolveWireKey,
-  type FlatIssue,
-} from "@toon/shared";
+import { ALL_ISSUES, flattenIssue, resolveIssue, resolveWireKey, type FlatIssue } from "@toon/shared";
 import { Result, Schema, type Types } from "effect";
 import { isApiError } from "./api";
 import { getLocale, translate } from "./i18n/store.ts";
@@ -37,19 +31,14 @@ export function issueFieldErrors(issues: readonly FlatIssue[]): FieldErrors {
   return errors;
 }
 
-export type ValidationResult<T> =
-  | { ok: true; data: T; errors: null }
-  | { ok: false; data: null; errors: FieldErrors };
+export type ValidationResult<T> = { ok: true; data: T; errors: null } | { ok: false; data: null; errors: FieldErrors };
 
 /**
  * `const result = validate(LoginRequestSchema, values)` —
  * on success `result.data` is fully typed and normalised (e-mails are trimmed and
  * lower-cased by the shared schema).
  */
-export function validate<Schema extends Decodable>(
-  schema: Schema,
-  value: unknown,
-): ValidationResult<Decoded<Schema>> {
+export function validate<Schema extends Decodable>(schema: Schema, value: unknown): ValidationResult<Decoded<Schema>> {
   const decoded = Schema.decodeUnknownResult(schema as Schema.ConstraintDecoder<unknown>, ALL_ISSUES)(value);
   if (Result.isSuccess(decoded)) return { ok: true, data: decoded.success as Decoded<Schema>, errors: null };
   return { ok: false, data: null, errors: issueFieldErrors(flattenIssue(decoded.failure.issue)) };

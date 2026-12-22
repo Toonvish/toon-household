@@ -56,7 +56,10 @@ beforeEach(() => {
   chmodSync(join(bin, "docker"), 0o755);
   chmodSync(join(bin, "curl"), 0o755);
   writeFileSync(log, "");
-  writeFileSync(join(appDir, ".env"), "SESSION_SECRET=s3cret\nTOON_IMAGE=ghcr.io/toonvish/toon-household:old\nTOON_HOSTNAME=h.example\n");
+  writeFileSync(
+    join(appDir, ".env"),
+    "SESSION_SECRET=s3cret\nTOON_IMAGE=ghcr.io/toonvish/toon-household:old\nTOON_HOSTNAME=h.example\n",
+  );
   writeFileSync(join(appDir, "docker-compose.yml"), "old compose");
   writeFileSync(join(appDir, "docker/Caddyfile"), "old caddyfile");
 });
@@ -139,7 +142,15 @@ describe("deploy", () => {
   });
 
   test("injected and extra arguments are refused", () => {
-    for (const bad of ["deploy latest; id", "deploy latest extra", "deploy latest;id", "deploy $(id)", "deploy latest && id", "deploy ghcr.io/evil/image:latest", "deploy ../x"]) {
+    for (const bad of [
+      "deploy latest; id",
+      "deploy latest extra",
+      "deploy latest;id",
+      "deploy $(id)",
+      "deploy latest && id",
+      "deploy ghcr.io/evil/image:latest",
+      "deploy ../x",
+    ]) {
       const r = run(bad);
       expect(r.code).toBe(1);
       expect(r.calls).toEqual([]);
@@ -235,8 +246,16 @@ describe("sync-config", () => {
     expect(validate).toBeGreaterThan(-1);
     expect(restart).toBeGreaterThan(validate);
     // fetched from the pinned raw base, nothing from the client
-    expect(r.calls.some((c) => c.includes("https://raw.githubusercontent.com/Toonvish/toon-household/main/docker-compose.yml"))).toBe(true);
-    expect(r.calls.some((c) => c.includes("https://raw.githubusercontent.com/Toonvish/toon-household/main/docker/Caddyfile"))).toBe(true);
+    expect(
+      r.calls.some((c) =>
+        c.includes("https://raw.githubusercontent.com/Toonvish/toon-household/main/docker-compose.yml"),
+      ),
+    ).toBe(true);
+    expect(
+      r.calls.some((c) =>
+        c.includes("https://raw.githubusercontent.com/Toonvish/toon-household/main/docker/Caddyfile"),
+      ),
+    ).toBe(true);
   });
 
   test("an unchanged Caddyfile does not restart caddy even when compose changed", () => {
@@ -249,7 +268,11 @@ describe("sync-config", () => {
   });
 
   test("a failing Caddyfile validation restores both files byte for byte", () => {
-    const r = run("sync-config", { STUB_VALIDATE: "1", STUB_BODY_COMPOSE: "fresh compose", STUB_BODY_CADDY: "broken caddyfile" });
+    const r = run("sync-config", {
+      STUB_VALIDATE: "1",
+      STUB_BODY_COMPOSE: "fresh compose",
+      STUB_BODY_CADDY: "broken caddyfile",
+    });
     expect(r.code).toBe(1);
     expect(r.err).toContain("Caddyfile is invalid");
     expect(compose()).toBe("old compose");
@@ -258,7 +281,11 @@ describe("sync-config", () => {
   });
 
   test("a failing compose validation restores both files and skips the caddy check", () => {
-    const r = run("sync-config", { STUB_CONFIG: "1", STUB_BODY_COMPOSE: "broken compose", STUB_BODY_CADDY: "fresh caddyfile" });
+    const r = run("sync-config", {
+      STUB_CONFIG: "1",
+      STUB_BODY_COMPOSE: "broken compose",
+      STUB_BODY_CADDY: "fresh caddyfile",
+    });
     expect(r.code).toBe(1);
     expect(r.err).toContain("docker-compose.yml is invalid");
     expect(compose()).toBe("old compose");

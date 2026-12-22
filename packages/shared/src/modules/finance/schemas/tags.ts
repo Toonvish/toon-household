@@ -1,7 +1,17 @@
 import { Effect, Schema, type Types } from "effect";
 import { TAG_MAX_LENGTH } from "../tags.ts";
 import { IdSchema } from "../../../core/schemas/common.ts";
-import { CoercedInt, Int, Str, max, maxLength, min, minLength, nonnegative, trim } from "../../../core/schemas/checks.ts";
+import {
+  CoercedInt,
+  Int,
+  Str,
+  max,
+  maxLength,
+  min,
+  minLength,
+  nonnegative,
+  trim,
+} from "../../../core/schemas/checks.ts";
 
 export const TagNameSchema = Str.pipe(trim).check(minLength(1), maxLength(TAG_MAX_LENGTH));
 

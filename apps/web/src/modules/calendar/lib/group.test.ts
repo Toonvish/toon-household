@@ -51,7 +51,10 @@ describe("agendaRows", () => {
     ]);
     expect(rows.map((row) => row.type)).toEqual(["waste", "occurrence"]);
     const waste = rows[0];
-    expect(waste?.type === "waste" ? waste.occurrences.map((o) => o.category) : []).toEqual(["waste_rest", "waste_yellow"]);
+    expect(waste?.type === "waste" ? waste.occurrences.map((o) => o.category) : []).toEqual([
+      "waste_rest",
+      "waste_yellow",
+    ]);
   });
 });
 
@@ -78,7 +81,7 @@ describe("groupByDay", () => {
   });
 });
 
-describe("tonightPickups (\"Heute Abend rausstellen\")", () => {
+describe('tonightPickups ("Heute Abend rausstellen")', () => {
   test("tomorrow's types in display order, without skipped ones and without today's", () => {
     const items = [
       occ({ date: "2026-11-12", kind: "task", category: "waste_yellow", key: "y" }),
@@ -146,7 +149,16 @@ describe("car bookings", () => {
   const OTHER = "55555555-5555-4555-8555-555555555555";
   const ROBIN = "66666666-6666-4666-8666-666666666666";
   const booking = (date: string, fields: Partial<CalendarOccurrence> & { key?: string } = {}) =>
-    occ({ date, kind: "car", allDay: false, startTime: "08:00", endTime: "17:00", resourceId: CAR, memberIds: [ROBIN], ...fields });
+    occ({
+      date,
+      kind: "car",
+      allDay: false,
+      startTime: "08:00",
+      endTime: "17:00",
+      resourceId: CAR,
+      memberIds: [ROBIN],
+      ...fields,
+    });
 
   test("a skipped booking holds nothing: the car is free today (P11)", () => {
     const today = "2026-11-12";

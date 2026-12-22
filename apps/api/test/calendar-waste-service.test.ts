@@ -15,17 +15,38 @@ import { and, asc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { db } from "../src/db/client.ts";
 import { migrateDatabase } from "../src/db/migrate.ts";
-import { calendarEntries, calendarEntryMembers, calendarOccurrenceStates, calendarWasteImports } from "../src/db/schema.ts";
+import {
+  calendarEntries,
+  calendarEntryMembers,
+  calendarOccurrenceStates,
+  calendarWasteImports,
+} from "../src/db/schema.ts";
 import { makeTestWasteFlyerFetch, setWasteFlyerFetchForTests } from "../src/modules/calendar/services/waste/fetch.ts";
 import { CalendarEntries } from "../src/modules/calendar/services/entries/entries.service.ts";
-import { CalendarWaste, type WasteSource, assigneeForDay } from "../src/modules/calendar/services/waste/waste.service.ts";
-import { type TestUser, addMember, addPlaceholder, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  CalendarWaste,
+  type WasteSource,
+  assigneeForDay,
+} from "../src/modules/calendar/services/waste/waste.service.ts";
+import {
+  type TestUser,
+  addMember,
+  addPlaceholder,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 import { FLYER_PDF } from "./fixtures/calendar/record-items.ts";
 
 const SLOW = 60_000;
 const FLYER = new Uint8Array(readFileSync(FLYER_PDF));
-const upload = (tour = 4): WasteSource => ({ kind: "upload", provider: "hattingen", tour, bytes: FLYER, fileName: "AbfallFlyer 2027.pdf" });
+const upload = (tour = 4): WasteSource => ({
+  kind: "upload",
+  provider: "hattingen",
+  tour,
+  bytes: FLYER,
+  fileName: "AbfallFlyer 2027.pdf",
+});
 /** Tour 4 in 2027: 26 Restmüll, 26 Gelber Sack, 27 Biotonne, 14 Papier, 1 Tannenbaum. */
 const TOUR_4_ENTRIES = 94;
 
@@ -43,9 +64,18 @@ async function entriesOf(importId: string) {
 
 async function assigneesOf(importId: string): Promise<Map<string, string | null>> {
   const rows = await db
-    .select({ id: calendarEntries.id, date: calendarEntries.startDate, category: calendarEntries.category, mode: calendarEntries.assigneeMode, userId: calendarEntryMembers.userId })
+    .select({
+      id: calendarEntries.id,
+      date: calendarEntries.startDate,
+      category: calendarEntries.category,
+      mode: calendarEntries.assigneeMode,
+      userId: calendarEntryMembers.userId,
+    })
     .from(calendarEntries)
-    .leftJoin(calendarEntryMembers, and(eq(calendarEntryMembers.entryId, calendarEntries.id), eq(calendarEntryMembers.role, "assignee")))
+    .leftJoin(
+      calendarEntryMembers,
+      and(eq(calendarEntryMembers.entryId, calendarEntries.id), eq(calendarEntryMembers.role, "assignee")),
+    )
     .where(eq(calendarEntries.wasteImportId, importId));
   const out = new Map<string, string | null>();
   for (const row of rows) {
@@ -112,14 +142,23 @@ describe("CalendarWaste.importFlyer (P20)", () => {
         expect(row.endDate).toBe(row.startDate);
         expect(row.category).not.toBeNull();
       }
-      expect(rows.filter((row) => row.startDate === "2027-01-04").map((row) => row.category).sort()).toEqual([
-        "waste_bio",
-        "waste_paper",
-        "waste_tree",
-      ]);
-      expect(rows.find((row) => row.startDate === "2027-07-01" && row.category === "waste_bio")?.categoryDetail).toBe("bio_cleaning");
+      expect(
+        rows
+          .filter((row) => row.startDate === "2027-01-04")
+          .map((row) => row.category)
+          .sort(),
+      ).toEqual(["waste_bio", "waste_paper", "waste_tree"]);
+      expect(rows.find((row) => row.startDate === "2027-07-01" && row.category === "waste_bio")?.categoryDetail).toBe(
+        "bio_cleaning",
+      );
       const overview = await runTest(waste.use((service) => service.overview(householdId, "2027-01-01")));
-      expect(overview.settings).toMatchObject({ provider: "hattingen", tour: 4, sourceUrl: null, assigneeMode: "none", assigneeIds: [] });
+      expect(overview.settings).toMatchObject({
+        provider: "hattingen",
+        tour: 4,
+        sourceUrl: null,
+        assigneeMode: "none",
+        assigneeIds: [],
+      });
     },
     SLOW,
   );
@@ -138,12 +177,21 @@ describe("CalendarWaste.importFlyer (P20)", () => {
 
       const second = await importFlyer(householdId, robin.id);
       expect(second.import.id).not.toBe(first.import.id);
-      const imports = await db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, householdId));
+      const imports = await db
+        .select()
+        .from(calendarWasteImports)
+        .where(eq(calendarWasteImports.householdId, householdId));
       expect(imports.map((row) => row.id)).toEqual([second.import.id]);
       expect(await entriesOf(first.import.id)).toEqual([]);
 
       const states = await db
-        .select({ category: calendarEntries.category, date: calendarOccurrenceStates.occurrenceDate, status: calendarOccurrenceStates.status, doneBy: calendarOccurrenceStates.doneBy, importId: calendarEntries.wasteImportId })
+        .select({
+          category: calendarEntries.category,
+          date: calendarOccurrenceStates.occurrenceDate,
+          status: calendarOccurrenceStates.status,
+          doneBy: calendarOccurrenceStates.doneBy,
+          importId: calendarEntries.wasteImportId,
+        })
         .from(calendarOccurrenceStates)
         .innerJoin(calendarEntries, eq(calendarEntries.id, calendarOccurrenceStates.entryId))
         .where(eq(calendarEntries.householdId, householdId))
@@ -161,7 +209,13 @@ describe("CalendarWaste.importFlyer (P20)", () => {
     async () => {
       await runTest(
         waste.use((service) =>
-          service.putSettings(householdId, { provider: "hattingen", tour: 4, assigneeMode: "rotate", assigneeIds: [robin.id, kimId], today: "2027-01-01" }),
+          service.putSettings(householdId, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "rotate",
+            assigneeIds: [robin.id, kimId],
+            today: "2027-01-01",
+          }),
         ),
       );
       const result = await importFlyer(householdId, owner.id);
@@ -186,7 +240,13 @@ describe("CalendarWaste.importFlyer (P20)", () => {
       const before = await assigneesOf(result.import.id);
       const settings = await runTest(
         waste.use((service) =>
-          service.putSettings(householdId, { provider: "hattingen", tour: 4, assigneeMode: "fixed", assigneeIds: [owner.id], today: "2027-07-01" }),
+          service.putSettings(householdId, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "fixed",
+            assigneeIds: [owner.id],
+            today: "2027-07-01",
+          }),
         ),
       );
       expect(settings).toMatchObject({ assigneeMode: "fixed", assigneeIds: [owner.id], tour: 4 });
@@ -197,7 +257,13 @@ describe("CalendarWaste.importFlyer (P20)", () => {
       }
       await runTest(
         waste.use((service) =>
-          service.putSettings(householdId, { provider: "hattingen", tour: 4, assigneeMode: "none", assigneeIds: [], today: "2027-01-01" }),
+          service.putSettings(householdId, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "none",
+            assigneeIds: [],
+            today: "2027-01-01",
+          }),
         ),
       );
       expect([...(await assigneesOf(result.import.id)).values()].every((userId) => userId === null)).toBe(true);
@@ -210,7 +276,13 @@ describe("CalendarWaste.importFlyer (P20)", () => {
     const error = await runTest(
       Effect.flip(
         waste.use((service) =>
-          service.putSettings(householdId, { provider: "hattingen", tour: 4, assigneeMode: "rotate", assigneeIds: [robin.id, stranger.id], today: "2027-01-01" }),
+          service.putSettings(householdId, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "rotate",
+            assigneeIds: [robin.id, stranger.id],
+            today: "2027-01-01",
+          }),
         ),
       ),
     );
@@ -240,12 +312,21 @@ describe("CalendarWaste.overview and removeImport (P16)", () => {
       const fresh = await createCalendarHousehold(owner, "Waste next");
       const result = await importFlyer(fresh, owner.id);
       const first = await runTest(waste.use((service) => service.overview(fresh, "2027-01-05")));
-      expect(first.next.map((pickup) => pickup.category)).toEqual(["waste_rest", "waste_yellow", "waste_bio", "waste_paper"]);
+      expect(first.next.map((pickup) => pickup.category)).toEqual([
+        "waste_rest",
+        "waste_yellow",
+        "waste_bio",
+        "waste_paper",
+      ]);
       const rest = first.next[0]!;
       expect(rest).toEqual({ category: "waste_rest", date: "2027-01-08", detail: null });
 
-      const entry = (await entriesOf(result.import.id)).find((row) => row.category === "waste_rest" && row.startDate === rest.date)!;
-      await db.insert(calendarOccurrenceStates).values({ entryId: entry.id, occurrenceDate: entry.startDate, status: "skipped", doneBy: null, updatedAt: 3 });
+      const entry = (await entriesOf(result.import.id)).find(
+        (row) => row.category === "waste_rest" && row.startDate === rest.date,
+      )!;
+      await db
+        .insert(calendarOccurrenceStates)
+        .values({ entryId: entry.id, occurrenceDate: entry.startDate, status: "skipped", doneBy: null, updatedAt: 3 });
       const second = await runTest(waste.use((service) => service.overview(fresh, "2027-01-05")));
       expect(second.next[0]!.category).toBe("waste_rest");
       expect(second.next[0]!.date > rest.date).toBe(true);
@@ -262,7 +343,9 @@ describe("CalendarWaste.overview and removeImport (P16)", () => {
       const other = await createUser("waste-other");
       const otherHousehold = await createCalendarHousehold(other, "Other waste");
       const result = await importFlyer(householdId, owner.id);
-      const error = await runTest(Effect.flip(waste.use((service) => service.removeImport(otherHousehold, result.import.id))));
+      const error = await runTest(
+        Effect.flip(waste.use((service) => service.removeImport(otherHousehold, result.import.id))),
+      );
       expect(error).toMatchObject({ status: 404, code: "not_found" });
       expect((await entriesOf(result.import.id)).length).toBe(TOUR_4_ENTRIES);
       await runTest(waste.use((service) => service.removeImport(householdId, result.import.id)));
@@ -308,7 +391,8 @@ async function insertImport(home: string, userId: string, year: number, dates: R
   return importId;
 }
 
-const pickupDays = (assigned: Map<string, string | null>) => [...new Set([...assigned.keys()].map((key) => key.split("|")[1]!))].sort();
+const pickupDays = (assigned: Map<string, string | null>) =>
+  [...new Set([...assigned.keys()].map((key) => key.split("|")[1]!))].sort();
 
 describe("the rotation runs on across the household's imports (P15)", () => {
   test(
@@ -321,7 +405,13 @@ describe("the rotation runs on across the household's imports (P15)", () => {
       const next = await insertImport(home, owner.id, 2028, ["2028-01-04", "2028-01-07", "2028-01-11"]);
       await runTest(
         waste.use((service) =>
-          service.putSettings(home, { provider: "hattingen", tour: 4, assigneeMode: "rotate", assigneeIds: [robin.id, kim], today: "2026-12-01" }),
+          service.putSettings(home, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "rotate",
+            assigneeIds: [robin.id, kim],
+            today: "2026-12-01",
+          }),
         ),
       );
       const days2027 = pickupDays(await assigneesOf(result.import.id));
@@ -348,7 +438,13 @@ describe("the rotation runs on across the household's imports (P15)", () => {
       await insertImport(home, owner.id, 2026, ["2026-12-21", "2026-12-28", "2026-12-30"]);
       await runTest(
         waste.use((service) =>
-          service.putSettings(home, { provider: "hattingen", tour: 4, assigneeMode: "rotate", assigneeIds: [robin.id, kim], today: "2026-12-01" }),
+          service.putSettings(home, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "rotate",
+            assigneeIds: [robin.id, kim],
+            today: "2026-12-01",
+          }),
         ),
       );
       const result = await importFlyer(home, owner.id);
@@ -372,7 +468,13 @@ describe("a re-import keeps what the members wrote on a pickup (P8, P20)", () =>
       const kim = await addPlaceholder(owner, home, "Kim");
       await runTest(
         waste.use((service) =>
-          service.putSettings(home, { provider: "hattingen", tour: 4, assigneeMode: "fixed", assigneeIds: [robin.id], today: "2026-12-01" }),
+          service.putSettings(home, {
+            provider: "hattingen",
+            tour: 4,
+            assigneeMode: "fixed",
+            assigneeIds: [robin.id],
+            today: "2026-12-01",
+          }),
         ),
       );
       const first = await importFlyer(home, owner.id);
@@ -390,7 +492,9 @@ describe("a re-import keeps what the members wrote on a pickup (P8, P20)", () =>
 
       const second = await importFlyer(home, owner.id);
       const after = await entriesOf(second.import.id);
-      const notes = new Map(after.filter((row) => row.notes !== null).map((row) => [`${row.category}|${row.startDate}`, row.notes]));
+      const notes = new Map(
+        after.filter((row) => row.notes !== null).map((row) => [`${row.category}|${row.startDate}`, row.notes]),
+      );
       expect(notes).toEqual(
         new Map([
           ["waste_rest|2027-01-08", "Tonne steht beim Nachbarn"],

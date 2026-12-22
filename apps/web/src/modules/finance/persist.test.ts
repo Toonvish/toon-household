@@ -134,9 +134,9 @@ describe("finance mutations — the ledger outbox (F gotchas 7–10)", () => {
    * mutationId, but this is the first line of defence.
    */
   test("a mutation that is NOT paused is never persisted", () => {
-    expect(
-      policy.shouldDehydrateMutation(mutation(["toon", "finance", "tx", "create"], { isPaused: false })),
-    ).toBe(false);
+    expect(policy.shouldDehydrateMutation(mutation(["toon", "finance", "tx", "create"], { isPaused: false }))).toBe(
+      false,
+    );
     expect(
       policy.shouldDehydrateMutation(
         mutation(["toon", "finance", "tx", "create"], { isPaused: false, status: "success" }),

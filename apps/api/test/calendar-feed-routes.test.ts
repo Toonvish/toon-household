@@ -67,7 +67,11 @@ async function home(label: string): Promise<{ owner: TestUser; householdId: stri
 }
 
 async function createLink(householdId: string, user: TestUser, scope: "all" | "mine" = "all"): Promise<Created> {
-  const response = await call(calendarPath(householdId, "/feed"), { method: "POST", cookie: user.cookie, body: { scope } });
+  const response = await call(calendarPath(householdId, "/feed"), {
+    method: "POST",
+    cookie: user.cookie,
+    body: { scope },
+  });
   if (response.status !== 201) throw new Error(`create link failed: ${response.status} ${await response.text()}`);
   return body<Created>(response);
 }
@@ -94,7 +98,11 @@ describe("management: …/calendar/feed (P13)", () => {
     expect(text).not.toContain(token);
     expect(text).not.toContain("url");
 
-    const patched = await call(calendarPath(householdId, "/feed"), { method: "PATCH", cookie: owner.cookie, body: { scope: "all" } });
+    const patched = await call(calendarPath(householdId, "/feed"), {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { scope: "all" },
+    });
     expect(patched.status).toBe(200);
     const patchedText = await patched.text();
     expect(JSON.parse(patchedText)).toEqual({ feed: { scope: "all", createdAt: created.createdAt, lastUsedAt: null } });
@@ -114,7 +122,11 @@ describe("management: …/calendar/feed (P13)", () => {
 
   test("PATCH without a link is 404; DELETE is 204 twice and ends the link; a bad scope is 422", async () => {
     const { owner, householdId } = await home("Ende");
-    const missing = await call(calendarPath(householdId, "/feed"), { method: "PATCH", cookie: owner.cookie, body: { scope: "all" } });
+    const missing = await call(calendarPath(householdId, "/feed"), {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { scope: "all" },
+    });
     expect(missing.status).toBe(404);
     expect((await body<ErrorBody>(missing)).error.code).toBe("not_found");
     const created = await createLink(householdId, owner);
@@ -124,8 +136,14 @@ describe("management: …/calendar/feed (P13)", () => {
       expect(await removed.text()).toBe("");
     }
     expect((await fetchFeed(created.url)).status).toBe(404);
-    expect(await body<unknown>(await call(calendarPath(householdId, "/feed"), { cookie: owner.cookie }))).toEqual({ feed: null });
-    const invalid = await call(calendarPath(householdId, "/feed"), { method: "POST", cookie: owner.cookie, body: { scope: "everything" } });
+    expect(await body<unknown>(await call(calendarPath(householdId, "/feed"), { cookie: owner.cookie }))).toEqual({
+      feed: null,
+    });
+    const invalid = await call(calendarPath(householdId, "/feed"), {
+      method: "POST",
+      cookie: owner.cookie,
+      body: { scope: "everything" },
+    });
     expect(invalid.status).toBe(422);
     expect((await body<ErrorBody>(invalid)).error.code).toBe("validation_failed");
   });
@@ -145,7 +163,10 @@ describe("management: …/calendar/feed (P13)", () => {
     const { owner, householdId } = await home("Kette");
     const stranger = await createUser("Fremd");
     for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
-      const anonymous = await call(calendarPath(householdId, "/feed"), { method, body: method === "GET" || method === "DELETE" ? undefined : { scope: "all" } });
+      const anonymous = await call(calendarPath(householdId, "/feed"), {
+        method,
+        body: method === "GET" || method === "DELETE" ? undefined : { scope: "all" },
+      });
       expect(anonymous.status).toBe(401);
       const foreign = await call(calendarPath(householdId, "/feed"), {
         method,
@@ -154,7 +175,10 @@ describe("management: …/calendar/feed (P13)", () => {
       });
       expect(foreign.status).toBe(403);
     }
-    const off = await call(`/api/households/${householdId}/modules/calendar`, { method: "DELETE", cookie: owner.cookie });
+    const off = await call(`/api/households/${householdId}/modules/calendar`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(off.status).toBe(204);
     const disabled = await call(calendarPath(householdId, "/feed"), { cookie: owner.cookie });
     expect(disabled.status).toBe(404);
@@ -192,7 +216,13 @@ describe("the feed: GET /api/calendar/feed/:file (P2-P7)", () => {
     await call(calendarPath(householdId, "/entries"), {
       method: "POST",
       cookie: owner.cookie,
-      body: { kind: "event", title: "Elternabend, Raum 3", allDay: false, startDate: addCalendarDays(today, 2), startTime: "19:30" },
+      body: {
+        kind: "event",
+        title: "Elternabend, Raum 3",
+        allDay: false,
+        startDate: addCalendarDays(today, 2),
+        startTime: "19:30",
+      },
     });
     const { url } = await createLink(householdId, owner);
 
@@ -212,10 +242,14 @@ describe("the feed: GET /api/calendar/feed/:file (P2-P7)", () => {
     expect(calendarNameOf(text)).toMatch(/^Haushalt · Feed \w+$/);
     const events = parseIcsEvents(text);
     expect(events.map((item) => item.summary)).toEqual(["Elternabend, Raum 3"]);
-    expect(events[0]!.raw.get("DTSTART;TZID=Europe/Berlin")).toBe(`${addCalendarDays(today, 2).replace(/-/g, "")}T193000`);
+    expect(events[0]!.raw.get("DTSTART;TZID=Europe/Berlin")).toBe(
+      `${addCalendarDays(today, 2).replace(/-/g, "")}T193000`,
+    );
     expect(events[0]!.description).toBe("Für: Alle");
 
-    const link = await body<{ feed: { lastUsedAt: string | null } }>(await call(calendarPath(householdId, "/feed"), { cookie: owner.cookie }));
+    const link = await body<{ feed: { lastUsedAt: string | null } }>(
+      await call(calendarPath(householdId, "/feed"), { cookie: owner.cookie }),
+    );
     expect(link.feed.lastUsedAt).not.toBeNull();
   });
 
@@ -238,16 +272,27 @@ describe("the feed: GET /api/calendar/feed/:file (P2-P7)", () => {
     const rotated = await createLink(householdId, owner);
     await createLink(householdId, owner);
     const revoked = await createLink(householdId, robin);
-    const robinsSecond = (await call(calendarPath(householdId, "/feed"), { method: "DELETE", cookie: robin.cookie })).status;
+    const robinsSecond = (await call(calendarPath(householdId, "/feed"), { method: "DELETE", cookie: robin.cookie }))
+      .status;
     expect(robinsSecond).toBe(204);
     const leaver = await createUser("Geht");
     await addMember(owner, householdId, leaver);
     const leaverLink = await createLink(householdId, leaver);
-    expect((await call(`/api/households/${householdId}/members/${leaver.id}`, { method: "DELETE", cookie: owner.cookie })).status).toBe(204);
+    expect(
+      (await call(`/api/households/${householdId}/members/${leaver.id}`, { method: "DELETE", cookie: owner.cookie }))
+        .status,
+    ).toBe(204);
 
     const other = await home("Aus");
     const offLink = await createLink(other.householdId, other.owner);
-    expect((await call(`/api/households/${other.householdId}/modules/calendar`, { method: "DELETE", cookie: other.owner.cookie })).status).toBe(204);
+    expect(
+      (
+        await call(`/api/households/${other.householdId}/modules/calendar`, {
+          method: "DELETE",
+          cookie: other.owner.cookie,
+        })
+      ).status,
+    ).toBe(204);
 
     const paths = [
       "/api/calendar/feed/kurz.ics",
@@ -344,7 +389,10 @@ describe("the feed: GET /api/calendar/feed/:file (P2-P7)", () => {
   test("a stored link of a household with the calendar off is 404 on every fetch, never 429 (M9-fix: never say which)", async () => {
     const { owner, householdId } = await home("AusLimit");
     const { url } = await createLink(householdId, owner);
-    expect((await call(`/api/households/${householdId}/modules/calendar`, { method: "DELETE", cookie: owner.cookie })).status).toBe(204);
+    expect(
+      (await call(`/api/households/${householdId}/modules/calendar`, { method: "DELETE", cookie: owner.cookie }))
+        .status,
+    ).toBe(204);
     for (let fetch = 1; fetch <= 61; fetch += 1) {
       const response = await fetchFeed(url);
       expect([fetch, response.status]).toEqual([fetch, 404]);

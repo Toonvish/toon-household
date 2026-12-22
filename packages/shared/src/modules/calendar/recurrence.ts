@@ -151,7 +151,10 @@ function* occurrencesFrom(series: CalendarSeries, fromDay: number): Generator<Hi
 }
 
 /** The day number of the start's day of month `months` months after the start, or null when that month lacks it. */
-function stepDay(start: { readonly year: number; readonly month: number; readonly day: number }, months: number): number | null {
+function stepDay(
+  start: { readonly year: number; readonly month: number; readonly day: number },
+  months: number,
+): number | null {
   const index = start.month - 1 + months;
   const year = start.year + Math.floor(index / 12);
   const month = (index % 12) + 1;

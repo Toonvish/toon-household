@@ -67,10 +67,7 @@ const SERVINGS_UNIT = String.raw`portionen?|personen|st(?:ü|u)cke?|gl(?:ä|a)se
 const SERVINGS_AMOUNT = String.raw`\d{1,3}(?:\s*(?:-|–|—|bis|to)\s*\d{1,3})?`;
 
 /** "4 Portionen", "für 6 Personen", "12 Stück" anywhere in the text. */
-const SERVINGS_INLINE_RE = new RegExp(
-  String.raw`(?:f(?:ü|u)r\s+)?(${SERVINGS_AMOUNT})\s*(${SERVINGS_UNIT})\b`,
-  "iu",
-);
+const SERVINGS_INLINE_RE = new RegExp(String.raw`(?:f(?:ü|u)r\s+)?(${SERVINGS_AMOUNT})\s*(${SERVINGS_UNIT})\b`, "iu");
 /** "Portionen: 4", "Ergibt 12", "Menge: 4 Gläser". */
 const SERVINGS_LABEL_RE = new RegExp(
   String.raw`(?:portionen|ergibt|menge|ausbeute|reicht\s+f(?:ü|u)r|yield|serves)\s*:?\s*(${SERVINGS_AMOUNT})\s*(${SERVINGS_UNIT})?`,

@@ -31,11 +31,7 @@ export interface ControlAria {
  * `useId` is called unconditionally (hook rules) and only used when the caller
  * passed no `id`.
  */
-export function useControlAria(
-  idProp: string | undefined,
-  error: string | undefined,
-  hint: ReactNode,
-): ControlAria {
+export function useControlAria(idProp: string | undefined, error: string | undefined, hint: ReactNode): ControlAria {
   const generatedId = useId();
   const id = idProp ?? generatedId;
   return {
@@ -67,16 +63,7 @@ export interface FieldShellProps {
  * `components/ui/index.ts`: it is the shared body of the primitives, not a
  * primitive itself.
  */
-export function FieldShell({
-  id,
-  label,
-  hint,
-  error,
-  required,
-  optional,
-  className,
-  children,
-}: FieldShellProps) {
+export function FieldShell({ id, label, hint, error, required, optional, className, children }: FieldShellProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (

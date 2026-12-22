@@ -222,14 +222,9 @@ describe("parseIngredientLine — German basics", () => {
 
 describe("parseIngredientBlock", () => {
   test("assigns positions and sections", () => {
-    const block = [
-      "Für den Teig:",
-      "300 g Mehl",
-      "1 Pck. Trockenhefe",
-      "",
-      "Für den Belag:",
-      "200 g Tomaten",
-    ].join("\n");
+    const block = ["Für den Teig:", "300 g Mehl", "1 Pck. Trockenhefe", "", "Für den Belag:", "200 g Tomaten"].join(
+      "\n",
+    );
     const result = parseIngredientBlock(block);
     expect(result).toHaveLength(3);
     expect(result[0]).toMatchObject({ position: 0, section: "Für den Teig", name: "Mehl" });

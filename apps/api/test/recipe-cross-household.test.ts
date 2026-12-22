@@ -69,9 +69,7 @@ async function createUser(name: string): Promise<TestUser> {
     emailVerifiedAt: Date.now(),
   });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
@@ -309,15 +307,50 @@ function householdProbes(): Probe[] {
     { label: "tag DELETE", method: "DELETE", path: `${base}/tags/${b.tagId}` },
     // collections
     { label: "collection GET", method: "GET", path: `${base}/collections/${b.collectionId}` },
-    { label: "collection PATCH", method: "PATCH", path: `${base}/collections/${b.collectionId}`, body: { name: "Geklaut" } },
+    {
+      label: "collection PATCH",
+      method: "PATCH",
+      path: `${base}/collections/${b.collectionId}`,
+      body: { name: "Geklaut" },
+    },
     { label: "collection DELETE", method: "DELETE", path: `${base}/collections/${b.collectionId}` },
-    { label: "collection create with B's recipe", method: "POST", path: `${base}/collections`, body: { name: "Mix", recipeIds: [b.recipeId] } },
-    { label: "collection (B) + recipe (B) PUT", method: "PUT", path: `${base}/collections/${b.collectionId}/recipes/${b.recipeId}` },
-    { label: "collection (B) + recipe (B) DELETE", method: "DELETE", path: `${base}/collections/${b.collectionId}/recipes/${b.recipeId}` },
-    { label: "collection (A) + recipe (B) PUT", method: "PUT", path: `${base}/collections/${a.collectionId}/recipes/${b.recipeId}` },
-    { label: "collection (B) + recipe (A) PUT", method: "PUT", path: `${base}/collections/${b.collectionId}/recipes/${a.recipeId}` },
-    { label: "collection (B) + recipe (A) DELETE", method: "DELETE", path: `${base}/collections/${b.collectionId}/recipes/${a.recipeId}` },
-    { label: "recipe PATCH with B's collection", method: "PATCH", path: `${base}/recipes/${a.recipeId}`, body: { collectionIds: [b.collectionId] } },
+    {
+      label: "collection create with B's recipe",
+      method: "POST",
+      path: `${base}/collections`,
+      body: { name: "Mix", recipeIds: [b.recipeId] },
+    },
+    {
+      label: "collection (B) + recipe (B) PUT",
+      method: "PUT",
+      path: `${base}/collections/${b.collectionId}/recipes/${b.recipeId}`,
+    },
+    {
+      label: "collection (B) + recipe (B) DELETE",
+      method: "DELETE",
+      path: `${base}/collections/${b.collectionId}/recipes/${b.recipeId}`,
+    },
+    {
+      label: "collection (A) + recipe (B) PUT",
+      method: "PUT",
+      path: `${base}/collections/${a.collectionId}/recipes/${b.recipeId}`,
+    },
+    {
+      label: "collection (B) + recipe (A) PUT",
+      method: "PUT",
+      path: `${base}/collections/${b.collectionId}/recipes/${a.recipeId}`,
+    },
+    {
+      label: "collection (B) + recipe (A) DELETE",
+      method: "DELETE",
+      path: `${base}/collections/${b.collectionId}/recipes/${a.recipeId}`,
+    },
+    {
+      label: "recipe PATCH with B's collection",
+      method: "PATCH",
+      path: `${base}/recipes/${a.recipeId}`,
+      body: { collectionIds: [b.collectionId] },
+    },
     // import drafts
     { label: "import draft GET", method: "GET", path: `${base}/imports/${b.draftId}` },
     { label: "import draft source GET", method: "GET", path: `${base}/imports/${b.draftId}/source` },
@@ -342,27 +375,59 @@ function householdProbes(): Probe[] {
     { label: "list item check POST", method: "POST", path: `${foreignList}/items/${b.itemId}/check`, body: {} },
     { label: "list bought clear POST", method: "POST", path: `${foreignList}/bought/clear` },
     { label: "list bought undo POST", method: "POST", path: `${foreignList}/bought/${b.boughtId}/undo`, body: {} },
-    { label: "list recipes POST (B recipe)", method: "POST", path: `${foreignList}/recipes`, body: { recipeId: b.recipeId } },
+    {
+      label: "list recipes POST (B recipe)",
+      method: "POST",
+      path: `${foreignList}/recipes`,
+      body: { recipeId: b.recipeId },
+    },
     { label: "list recipes DELETE", method: "DELETE", path: `${foreignList}/recipes/${b.recipeId}` },
     { label: "list from-plan GET", method: "GET", path: `${foreignList}/from-plan?from=${PLAN_DAY}&to=${PLAN_DAY}` },
     { label: "list catalog GET", method: "GET", path: `${foreignList}/catalog` },
-    { label: "list catalog PATCH", method: "PATCH", path: `${foreignList}/catalog/${b.catalogId}`, body: { hidden: true } },
+    {
+      label: "list catalog PATCH",
+      method: "PATCH",
+      path: `${foreignList}/catalog/${b.catalogId}`,
+      body: { hidden: true },
+    },
     { label: "list catalog POST", method: "POST", path: `${foreignList}/catalog/${b.catalogId}`, body: {} },
     { label: "list catalog DELETE", method: "DELETE", path: `${foreignList}/catalog/${b.catalogId}` },
     // shopping lists, the parent is U's own and only the child id is B's
     { label: "own list + B recipe POST", method: "POST", path: `${ownList}/recipes`, body: { recipeId: b.recipeId } },
     { label: "own list + B item PATCH", method: "PATCH", path: `${ownList}/items/${b.itemId}`, body: { name: "Spam" } },
     { label: "own list + B item DELETE", method: "DELETE", path: `${ownList}/items/${b.itemId}`, noOp: 200 },
-    { label: "own list + B item check POST", method: "POST", path: `${ownList}/items/${b.itemId}/check`, body: {}, noOp: 200 },
-    { label: "own list + B bought undo POST", method: "POST", path: `${ownList}/bought/${b.boughtId}/undo`, body: {}, noOp: 200 },
+    {
+      label: "own list + B item check POST",
+      method: "POST",
+      path: `${ownList}/items/${b.itemId}/check`,
+      body: {},
+      noOp: 200,
+    },
+    {
+      label: "own list + B bought undo POST",
+      method: "POST",
+      path: `${ownList}/bought/${b.boughtId}/undo`,
+      body: {},
+      noOp: 200,
+    },
     { label: "own list + B recipe DELETE", method: "DELETE", path: `${ownList}/recipes/${b.recipeId}`, noOp: 200 },
-    { label: "own list + B catalog PATCH", method: "PATCH", path: `${ownList}/catalog/${b.catalogId}`, body: { hidden: true } },
+    {
+      label: "own list + B catalog PATCH",
+      method: "PATCH",
+      path: `${ownList}/catalog/${b.catalogId}`,
+      body: { hidden: true },
+    },
     { label: "own list + B catalog POST", method: "POST", path: `${ownList}/catalog/${b.catalogId}`, body: {} },
     { label: "own list + B catalog DELETE", method: "DELETE", path: `${ownList}/catalog/${b.catalogId}`, noOp: 204 },
     // plan
     { label: "plan entry PATCH", method: "PATCH", path: `${base}/plan/${b.planEntryId}`, body: { servings: 9 } },
     { label: "plan entry DELETE", method: "DELETE", path: `${base}/plan/${b.planEntryId}` },
-    { label: "plan create with B's recipe", method: "POST", path: `${base}/plan`, body: { recipeId: b.recipeId, plannedOn: PLAN_DAY } },
+    {
+      label: "plan create with B's recipe",
+      method: "POST",
+      path: `${base}/plan`,
+      body: { recipeId: b.recipeId, plannedOn: PLAN_DAY },
+    },
   ];
 }
 
@@ -439,9 +504,7 @@ describe("every by-id recipe route refuses another household's id", () => {
     expect(probes.length).toBeGreaterThanOrEqual(45);
     const results = [];
     for (const probe of probes) results.push(await outcome(probe, a.owner.cookie));
-    expect(results).toEqual(
-      results.map(({ route }) => ({ route, status: 404, code: "not_found" })),
-    );
+    expect(results).toEqual(results.map(({ route }) => ({ route, status: 404, code: "not_found" })));
   });
 
   test("the idempotent child routes are no-ops for a foreign child id and leak nothing", async () => {
@@ -484,9 +547,7 @@ describe("every by-id recipe route refuses another household's id", () => {
     const probes = householdProbes();
     const swept = (route: string): boolean => {
       const [method, pattern] = route.split(" ") as [string, string];
-      const shape = new RegExp(
-        `^${pattern.replace(/:[A-Za-z]+/g, "[^/?]+").replace(/\//g, "\\/")}$`,
-      );
+      const shape = new RegExp(`^${pattern.replace(/:[A-Za-z]+/g, "[^/?]+").replace(/\//g, "\\/")}$`);
       return probes.some((probe) => {
         if (probe.method !== method) return false;
         // Strip the household prefix and the router mount (recipes/tags/collections
@@ -544,10 +605,7 @@ describe("every by-id recipe route refuses another household's id", () => {
     expect(plan.items.map((item) => item.recipeId)).toEqual([a.recipeId]);
     const shelves = await json<{ items: { name: string }[] }>(await call(`${base}/collections`, as), 200);
     expect(shelves.items.map((item) => item.name)).toEqual(["Sammlung A"]);
-    const detail = await json<{ recipes: unknown[] }>(
-      await call(`${base}/shopping-lists/${a.listId}`, as),
-      200,
-    );
+    const detail = await json<{ recipes: unknown[] }>(await call(`${base}/shopping-lists/${a.listId}`, as), 200);
     expect(detail.recipes).toEqual([]);
   });
 });

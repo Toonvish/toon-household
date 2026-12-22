@@ -51,7 +51,8 @@ export const calendarFeedDe = {
   "calendar.feed.setup.google.title": "Google Kalender im Browser",
   "calendar.feed.setup.google.steps":
     "Öffne calendar.google.com, klicke links bei „Weitere Kalender“ auf + und dann auf „Per URL“. Füge den Link ein.",
-  "calendar.feed.setup.google.slow": "Google holt Änderungen nur alle paar Stunden ab. Auf dem Handy ist ICSx⁵ schneller.",
+  "calendar.feed.setup.google.slow":
+    "Google holt Änderungen nur alle paar Stunden ab. Auf dem Handy ist ICSx⁵ schneller.",
   "calendar.feed.setup.desktop.title": "Outlook und Mac",
   "calendar.feed.setup.desktop.steps":
     "Outlook: Kalender hinzufügen > Aus dem Internet abonnieren. Mac: In der App Kalender Ablage > Neues Kalenderabonnement. Jeweils den Link einfügen.",

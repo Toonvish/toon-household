@@ -56,7 +56,8 @@ export const calendarFeedEn: LocaleCatalog<CalendarFeedCatalog> = {
   "calendar.feed.manage.created": "Created on {date}",
   "calendar.feed.manage.lastUsed": "Last fetched: {date}",
   "calendar.feed.manage.neverUsed": "Not fetched yet",
-  "calendar.feed.manage.neverUsedHint": "As soon as your calendar loads the feed for the first time, you'll see when here.",
+  "calendar.feed.manage.neverUsedHint":
+    "As soon as your calendar loads the feed for the first time, you'll see when here.",
   "calendar.feed.manage.linkHidden":
     "The link is shown only when it is created. If you need it again, create a new one and set up the feed again with it.",
   "calendar.feed.manage.scopeSaved": "Saved. Your calendar picks it up on its next fetch.",

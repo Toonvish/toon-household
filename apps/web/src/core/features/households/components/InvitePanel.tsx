@@ -22,15 +22,7 @@ import {
   InvitableRoleSchema,
   type MailDelivery,
 } from "@toon/shared";
-import {
-  Badge,
-  Button,
-  Card,
-  ErrorState,
-  Input,
-  Select,
-  Skeleton,
-} from "@/components/ui";
+import { Badge, Button, Card, ErrorState, Input, Select, Skeleton } from "@/components/ui";
 import { useToast } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { useT, type MessageKey } from "@/lib/i18n";
@@ -181,9 +173,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
           t("household.invite.sentDescription", { email: result.data.email }),
         );
       } else {
-        const fallback = copied
-          ? t("household.invite.copiedHint")
-          : t("household.invite.copyHint");
+        const fallback = copied ? t("household.invite.copiedHint") : t("household.invite.copyHint");
         toast.toast({
           title:
             outcome === "failed"
@@ -267,20 +257,14 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
         </form>
 
         {lastUrl ? (
-          <div
-            className={`mt-3 flex flex-col gap-2 rounded-xl border p-3 ${MAIL_OUTCOMES[lastOutcome].box}`}
-          >
+          <div className={`mt-3 flex flex-col gap-2 rounded-xl border p-3 ${MAIL_OUTCOMES[lastOutcome].box}`}>
             <p className={`text-sm font-medium ${MAIL_OUTCOMES[lastOutcome].fg}`}>
               {t(MAIL_OUTCOMES[lastOutcome].titleKey)}
             </p>
             {MAIL_OUTCOMES[lastOutcome].hintKey === null ? null : (
-              <p className={`text-xs ${MAIL_OUTCOMES[lastOutcome].hintFg}`}>
-                {t(MAIL_OUTCOMES[lastOutcome].hintKey)}
-              </p>
+              <p className={`text-xs ${MAIL_OUTCOMES[lastOutcome].hintFg}`}>{t(MAIL_OUTCOMES[lastOutcome].hintKey)}</p>
             )}
-            <code className="block overflow-x-auto rounded-lg bg-surface p-2 text-xs text-fg">
-              {lastUrl}
-            </code>
+            <code className="block overflow-x-auto rounded-lg bg-surface p-2 text-xs text-fg">{lastUrl}</code>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="secondary"
@@ -379,9 +363,7 @@ export function InvitePanel({ householdId, householdName, enabled }: InvitePanel
           <ul className="mt-2 flex flex-col divide-y divide-line">
             {past.map((invite) => (
               <li key={invite.id} className="flex items-center gap-3 py-2">
-                <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">
-                  {inviteTitle(invite)}
-                </span>
+                <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">{inviteTitle(invite)}</span>
                 <Badge variant={invite.status === "accepted" ? "success" : "neutral"} size="sm">
                   {(() => {
                     const statusKey = INVITE_STATUS_LABELS[invite.status];

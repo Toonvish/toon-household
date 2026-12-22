@@ -46,7 +46,13 @@ import { Clock, Context, Effect, Layer } from "effect";
 import type { RateLimitRule } from "../../../../core/services/auth/rateLimit.ts";
 import { RateLimiter } from "../../../../core/services/auth/rateLimit.ts";
 import { Database } from "../../../../db/database.ts";
-import { type ApiFailure, type DatabaseError, NotFound, type RateLimited, type ValidationFailed } from "../../../../lib/errors.ts";
+import {
+  type ApiFailure,
+  type DatabaseError,
+  NotFound,
+  type RateLimited,
+  type ValidationFailed,
+} from "../../../../lib/errors.ts";
 import { toIso } from "../../../../lib/http.ts";
 import {
   calendarEntries,
@@ -132,7 +138,10 @@ export class CalendarWaste extends Context.Service<
   CalendarWaste,
   {
     /** P16. */
-    readonly overview: (householdId: string, from: string) => Effect.Effect<CalendarWasteOverviewResponse, DatabaseError>;
+    readonly overview: (
+      householdId: string,
+      from: string,
+    ) => Effect.Effect<CalendarWasteOverviewResponse, DatabaseError>;
     /** P15. */
     readonly putSettings: (
       householdId: string,
@@ -191,7 +200,11 @@ export class CalendarWaste extends Context.Service<
       const householdPickupDays = Effect.fnUntraced(function* (householdId: string) {
         const rows = yield* database.use((db) =>
           db
-            .select({ id: calendarEntries.id, importId: calendarEntries.wasteImportId, date: calendarEntries.startDate })
+            .select({
+              id: calendarEntries.id,
+              importId: calendarEntries.wasteImportId,
+              date: calendarEntries.startDate,
+            })
             .from(calendarEntries)
             .where(and(eq(calendarEntries.householdId, householdId), isNotNull(calendarEntries.wasteImportId))),
         );
@@ -231,13 +244,19 @@ export class CalendarWaste extends Context.Service<
         }
         for (const part of chunks(unassigned)) {
           yield* database.use((db) =>
-            db.update(calendarEntries).set({ assigneeMode: "none", updatedAt: now }).where(inArray(calendarEntries.id, part)),
+            db
+              .update(calendarEntries)
+              .set({ assigneeMode: "none", updatedAt: now })
+              .where(inArray(calendarEntries.id, part)),
           );
         }
         for (const [userId, entryIds] of assigned) {
           for (const part of chunks(entryIds)) {
             yield* database.use((db) =>
-              db.update(calendarEntries).set({ assigneeMode: "fixed", updatedAt: now }).where(inArray(calendarEntries.id, part)),
+              db
+                .update(calendarEntries)
+                .set({ assigneeMode: "fixed", updatedAt: now })
+                .where(inArray(calendarEntries.id, part)),
             );
             yield* database.use((db) =>
               db
@@ -297,7 +316,11 @@ export class CalendarWaste extends Context.Service<
             .select()
             .from(calendarWasteImports)
             .where(eq(calendarWasteImports.householdId, householdId))
-            .orderBy(desc(calendarWasteImports.year), desc(calendarWasteImports.importedAt), asc(calendarWasteImports.id)),
+            .orderBy(
+              desc(calendarWasteImports.year),
+              desc(calendarWasteImports.importedAt),
+              asc(calendarWasteImports.id),
+            ),
         );
         const upcoming = yield* database.use((db) =>
           db
@@ -381,7 +404,11 @@ export class CalendarWaste extends Context.Service<
           year: flyer.year,
           tour: flyer.tour,
           counts,
-          dates: flyer.pickups.map((pickup) => ({ category: pickup.category, date: pickup.date, detail: pickup.detail })),
+          dates: flyer.pickups.map((pickup) => ({
+            category: pickup.category,
+            date: pickup.date,
+            detail: pickup.detail,
+          })),
           warnings: flyer.warnings.map((warning) => ({ code: warning.code, date: warning.date })),
         } satisfies CalendarWastePreview;
       });
@@ -455,7 +482,10 @@ export class CalendarWaste extends Context.Service<
                   .from(calendarEntries)
                   .leftJoin(
                     calendarEntryMembers,
-                    and(eq(calendarEntryMembers.entryId, calendarEntries.id), eq(calendarEntryMembers.role, "assignee")),
+                    and(
+                      eq(calendarEntryMembers.entryId, calendarEntries.id),
+                      eq(calendarEntryMembers.role, "assignee"),
+                    ),
                   )
                   .where(eq(calendarEntries.wasteImportId, previous.id))
                   .orderBy(asc(calendarEntries.id), asc(calendarEntryMembers.position)),
@@ -464,7 +494,11 @@ export class CalendarWaste extends Context.Service<
                 const key = `${row.category}|${row.date}`;
                 if (row.notes !== null) carriedNotes.set(key, row.notes);
                 if (row.userId === null || carriedAssignees.has(key)) continue;
-                const rulePick = assigneeForDay(settings.assigneeMode, settings.assigneeIds, oldIndex.get(row.date) ?? 0);
+                const rulePick = assigneeForDay(
+                  settings.assigneeMode,
+                  settings.assigneeIds,
+                  oldIndex.get(row.date) ?? 0,
+                );
                 // The first assignee row is the person (a pickup stored with a rotation before P15's refusal: its first).
                 if (row.position === 0 && row.userId !== rulePick) carriedAssignees.set(key, row.userId);
               }
@@ -489,7 +523,9 @@ export class CalendarWaste extends Context.Service<
                 });
               }
               // 3. The replaced import goes, its entries (and their members and states) with it.
-              yield* database.use((db) => db.delete(calendarWasteImports).where(eq(calendarWasteImports.id, previous.id)));
+              yield* database.use((db) =>
+                db.delete(calendarWasteImports).where(eq(calendarWasteImports.id, previous.id)),
+              );
             }
 
             // 4. The new import and its entries, the assignee per pickup day (P15).
@@ -547,13 +583,17 @@ export class CalendarWaste extends Context.Service<
               yield* database.use((db) =>
                 db
                   .delete(calendarEntryMembers)
-                  .where(and(eq(calendarEntryMembers.entryId, entry.row.id), eq(calendarEntryMembers.role, "assignee"))),
+                  .where(
+                    and(eq(calendarEntryMembers.entryId, entry.row.id), eq(calendarEntryMembers.role, "assignee")),
+                  ),
               );
               yield* database.use((db) =>
                 db.update(calendarEntries).set({ assigneeMode: "fixed" }).where(eq(calendarEntries.id, entry.row.id)),
               );
               yield* database.use((db) =>
-                db.insert(calendarEntryMembers).values({ entryId: entry.row.id, userId, role: "assignee", position: 0 }),
+                db
+                  .insert(calendarEntryMembers)
+                  .values({ entryId: entry.row.id, userId, role: "assignee", position: 0 }),
               );
             }
 

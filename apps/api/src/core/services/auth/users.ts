@@ -162,11 +162,7 @@ export class Users extends Context.Service<
 
       const findUserByEmail = Effect.fn("Users.findUserByEmail")(function* (email: string) {
         const rows = yield* database.use((db) =>
-          db
-            .select()
-            .from(users)
-            .where(eq(users.email, email.trim().toLowerCase()))
-            .limit(1),
+          db.select().from(users).where(eq(users.email, email.trim().toLowerCase())).limit(1),
         );
         return rows[0];
       });

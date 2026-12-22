@@ -296,7 +296,14 @@ function timeZoneOffsetMs(utcMs: number, timeZone: string): number {
     second: "2-digit",
   }).formatToParts(new Date(utcMs));
   const value = (type: string): number => Number(parts.find((p) => p.type === type)?.value ?? 0);
-  const asUtc = Date.UTC(value("year"), value("month") - 1, value("day"), value("hour"), value("minute"), value("second"));
+  const asUtc = Date.UTC(
+    value("year"),
+    value("month") - 1,
+    value("day"),
+    value("hour"),
+    value("minute"),
+    value("second"),
+  );
   return asUtc - utcMs;
 }
 

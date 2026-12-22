@@ -26,7 +26,9 @@ export function activeItemsIn<T extends Pick<FixedCostItem, "activeFrom" | "acti
   period: Period,
 ): T[] {
   return items.filter(
-    (item) => comparePeriods(item.activeFrom, period) <= 0 && (item.activeTo === null || comparePeriods(period, item.activeTo) <= 0),
+    (item) =>
+      comparePeriods(item.activeFrom, period) <= 0 &&
+      (item.activeTo === null || comparePeriods(period, item.activeTo) <= 0),
   );
 }
 

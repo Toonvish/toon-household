@@ -39,7 +39,10 @@ export function FinanceHomeCard(): ReactElement {
 
   const period = currentPeriod(Date.now());
   const balance = useQuery({ ...balanceQuery(id), enabled: known && isParticipant });
-  const summary = useQuery({ ...transactionSummaryQuery(id, { from: period, to: period }), enabled: known && isParticipant });
+  const summary = useQuery({
+    ...transactionSummaryQuery(id, { from: period, to: period }),
+    enabled: known && isParticipant,
+  });
 
   const other = items.find((item) => item.memberSlot !== viewerSlot)?.displayName ?? "";
   const first = items.find((item) => item.memberSlot === 1)?.displayName ?? "";

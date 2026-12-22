@@ -16,4 +16,7 @@ export const FinanceBalanceGroup = HttpApiGroup.make("finance.balance")
   .prefix("/balance")
   .pipe(chain(RequireVerifiedEmail, RequireFinanceParticipant));
 
-export const FinanceBalanceApi = householdModuleApi("finance", HttpApi.make("finance.balance").add(FinanceBalanceGroup));
+export const FinanceBalanceApi = householdModuleApi(
+  "finance",
+  HttpApi.make("finance.balance").add(FinanceBalanceGroup),
+);

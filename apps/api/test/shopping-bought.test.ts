@@ -42,9 +42,7 @@ async function createUser(name: string): Promise<TestUser> {
     emailVerified: true,
   });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, name, cookie: `toon_session=${sessionId}` };
 }
 
@@ -143,9 +141,7 @@ async function setup(): Promise<Fixture> {
   });
   expect(created.status).toBe(201);
   const householdId = (await body<{ household: { id: string } }>(created)).household.id;
-  await db
-    .insert(householdMembers)
-    .values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
+  await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
 
   const list = await call(`/api/households/${householdId}/recipe/shopping-lists`, {
     method: "POST",
@@ -220,17 +216,13 @@ async function createRecipe(
 describe("the bought log", () => {
   test("check-off appends exactly one row, with the buyer, the amount and provenance", async () => {
     const fixture = await setup();
-    const recipeId = await createRecipe(fixture, "Auflauf", 4, [
-      { name: "Mehl", quantity: 250, unit: "g" },
-    ]);
+    const recipeId = await createRecipe(fixture, "Auflauf", 4, [{ name: "Mehl", quantity: 250, unit: "g" }]);
     await call(`${base(fixture)}/recipes`, {
       method: "POST",
       cookie: fixture.owner.cookie,
       body: { recipeId, servings: 4 },
     });
-    const detail = await body<DetailPayload>(
-      await call(`${base(fixture)}`, { cookie: fixture.owner.cookie }),
-    );
+    const detail = await body<DetailPayload>(await call(`${base(fixture)}`, { cookie: fixture.owner.cookie }));
     const item = findItem(detail, "Mehl")!;
 
     const checked = await body<DetailPayload>(
@@ -242,10 +234,7 @@ describe("the bought log", () => {
     );
     expect(findItem(checked, "Mehl")).toBeUndefined();
 
-    const rows = await db
-      .select()
-      .from(shoppingBoughtItems)
-      .where(eq(shoppingBoughtItems.listId, fixture.listId));
+    const rows = await db.select().from(shoppingBoughtItems).where(eq(shoppingBoughtItems.listId, fixture.listId));
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       name: "Mehl",
@@ -274,10 +263,7 @@ describe("the bought log", () => {
     const replay = await call(url, { method: "POST", cookie: fixture.owner.cookie, body: { mutationId } });
     expect(replay.status).toBe(200);
 
-    const rows = await db
-      .select()
-      .from(shoppingBoughtItems)
-      .where(eq(shoppingBoughtItems.listId, fixture.listId));
+    const rows = await db.select().from(shoppingBoughtItems).where(eq(shoppingBoughtItems.listId, fixture.listId));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.quantity).toBe(1);
   });
@@ -292,10 +278,7 @@ describe("the bought log", () => {
     const replay = await call(url, { method: "POST", cookie: fixture.owner.cookie, body: {} });
     expect(replay.status).toBe(200);
 
-    const rows = await db
-      .select()
-      .from(shoppingBoughtItems)
-      .where(eq(shoppingBoughtItems.listId, fixture.listId));
+    const rows = await db.select().from(shoppingBoughtItems).where(eq(shoppingBoughtItems.listId, fixture.listId));
     expect(rows).toHaveLength(1);
   });
 });
@@ -314,14 +297,13 @@ describe("Clear bought", () => {
     );
     expect(cleared.bought).toHaveLength(0);
 
-    const rows = await db
-      .select()
-      .from(shoppingBoughtItems)
-      .where(eq(shoppingBoughtItems.listId, fixture.listId));
+    const rows = await db.select().from(shoppingBoughtItems).where(eq(shoppingBoughtItems.listId, fixture.listId));
     expect(rows).toHaveLength(1);
 
     const archive = await body<{ items: BoughtPayload[]; total: number }>(
-      await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/bought`, { cookie: fixture.owner.cookie }),
+      await call(`/api/households/${fixture.householdId}/recipe/shopping-lists/bought`, {
+        cookie: fixture.owner.cookie,
+      }),
     );
     expect(archive.items.map((row) => row.name)).toContain("Milch");
   });
@@ -355,10 +337,7 @@ describe("undo", () => {
     expect(findItem(undone, "Käse")).toMatchObject({ quantity: 200, unit: "g" });
     expect(undone.bought.find((row) => row.name === "Käse")).toBeUndefined();
 
-    const rows = await db
-      .select()
-      .from(shoppingBoughtItems)
-      .where(eq(shoppingBoughtItems.id, boughtRow.id));
+    const rows = await db.select().from(shoppingBoughtItems).where(eq(shoppingBoughtItems.id, boughtRow.id));
     expect(rows).toHaveLength(0);
 
     const catalogEntry = (
@@ -488,10 +467,7 @@ describe("catalog hiding", () => {
     );
     expect(hidden.catalog.map((e) => e.name)).not.toContain("Kapern");
 
-    const [row] = await db
-      .select()
-      .from(shoppingListCatalog)
-      .where(eq(shoppingListCatalog.id, entry.id));
+    const [row] = await db.select().from(shoppingListCatalog).where(eq(shoppingListCatalog.id, entry.id));
     expect(row?.useCount).toBe(1);
     expect(row?.hiddenAt).not.toBeNull();
 
@@ -539,9 +515,7 @@ describe("removing a recipe from the list", () => {
       { name: "Möhren", quantity: 300, unit: "g" },
       { name: "Zwiebeln", quantity: 100, unit: "g" },
     ]);
-    const eintopf = await createRecipe(fixture, "Eintopf", 4, [
-      { name: "Möhren", quantity: 200, unit: "g" },
-    ]);
+    const eintopf = await createRecipe(fixture, "Eintopf", 4, [{ name: "Möhren", quantity: 200, unit: "g" }]);
 
     await call(`${base(fixture)}/recipes`, {
       method: "POST",
@@ -571,10 +545,7 @@ describe("removing a recipe from the list", () => {
     expect(findItem(afterRemove, "Zwiebeln")).toMatchObject({ quantity: 100, unit: "g" });
     expect(afterRemove.recipes.map((r) => r.recipeId)).toEqual([suppe]);
 
-    const joinRows = await db
-      .select()
-      .from(shoppingListRecipes)
-      .where(eq(shoppingListRecipes.listId, fixture.listId));
+    const joinRows = await db.select().from(shoppingListRecipes).where(eq(shoppingListRecipes.listId, fixture.listId));
     expect(joinRows.map((r) => r.recipeId)).toEqual([suppe]);
 
     // Idempotent: removing again is a 200 no-op, not a 404.

@@ -71,8 +71,7 @@ export function snapshotDatabase(sourcePath: string, destPath: string): { wal: b
 function schemaMessage(source: LegacySource, applied: number, lastCreatedAt: number | null): string {
   const expected = LEGACY_SCHEMAS[source];
   const head = `legacy ${source} database is at migration ${applied} of ${expected.migrations}`;
-  const newer =
-    applied > expected.migrations || (lastCreatedAt !== null && lastCreatedAt > expected.lastCreatedAt);
+  const newer = applied > expected.migrations || (lastCreatedAt !== null && lastCreatedAt > expected.lastCreatedAt);
   if (newer) {
     return `${head}; it is newer than ${expected.lastTag} (${expected.lastCreatedAt}), which this migration tool was written for`;
   }
@@ -95,7 +94,8 @@ export const openLegacyEffect = Effect.fn("legacy.openLegacy")(function* (
   const snapshotPath = resolve(scratchDir, `${source}.db`);
   yield* liftTagged(["LegacyInputError"], () => snapshotDatabase(originalPath, snapshotPath)).pipe(
     Effect.mapError(
-      (error) => new LegacyInputError({ message: error.message.replace("legacy database", `legacy ${source} database`) }),
+      (error) =>
+        new LegacyInputError({ message: error.message.replace("legacy database", `legacy ${source} database`) }),
     ),
   );
   const client = createClient({ url: `file:${snapshotPath}` });

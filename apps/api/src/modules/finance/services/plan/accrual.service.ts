@@ -16,7 +16,14 @@
  * (`apps/api/test/support/bridges/finance-bridge.ts`, plan e5 P11, plan e8 P1).
  */
 import type { RecalculatePlanResponse, RunPlanResponse, TransactionResponse } from "@toon/shared";
-import { comparePeriods, computePlanForPeriod, currentPeriod, periodStartMs, periodsInclusive, serverText } from "@toon/shared";
+import {
+  comparePeriods,
+  computePlanForPeriod,
+  currentPeriod,
+  periodStartMs,
+  periodsInclusive,
+  serverText,
+} from "@toon/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { Cause, Context, Effect, Layer, Predicate } from "effect";
 import { Database } from "../../../../db/database.ts";
@@ -78,7 +85,10 @@ export class FinanceAccrual extends Context.Service<
      * actually happened. A genuinely unexpected failure inside the transaction still gets an audit row (`error` set to
      * the error's name only, never its message) before it is raised again.
      */
-    readonly runCatchUp: (householdId: string, options: RunCatchUpOptions) => Effect.Effect<RunCatchUpResult, AccrualError>;
+    readonly runCatchUp: (
+      householdId: string,
+      options: RunCatchUpOptions,
+    ) => Effect.Effect<RunCatchUpResult, AccrualError>;
     /** `POST …/plan/run`. */
     readonly runPlanNow: (householdId: string, through?: string) => Effect.Effect<RunPlanResponse, AccrualError>;
     /** `POST …/plan/recalculate` (ledger-spec.md §4.6). */
@@ -144,7 +154,10 @@ export class FinanceAccrual extends Context.Service<
         return run;
       });
 
-      const runCatchUp = Effect.fn("FinanceAccrual.runCatchUp")(function* (householdId: string, options: RunCatchUpOptions) {
+      const runCatchUp = Effect.fn("FinanceAccrual.runCatchUp")(function* (
+        householdId: string,
+        options: RunCatchUpOptions,
+      ) {
         const startedAt = yield* financeTimeMillis;
         const plan = yield* plans.loadPlanRow(householdId);
 
@@ -226,7 +239,13 @@ export class FinanceAccrual extends Context.Service<
                 }
                 anyResolved = true;
 
-                const computation = computePlanForPeriod({ period, items, incomes: incomeRows, payerId: plan.payerId, otherId });
+                const computation = computePlanForPeriod({
+                  period,
+                  items,
+                  incomes: incomeRows,
+                  payerId: plan.payerId,
+                  otherId,
+                });
                 if (computation.bookableCents === 0) {
                   skippedPeriods.push(period);
                   if (!dataGapSeen) lastBooked = period;
@@ -279,10 +298,18 @@ export class FinanceAccrual extends Context.Service<
 
               const updatedAt = yield* financeTimeMillis;
               yield* database.use((db) =>
-                db.update(fixedCostPlans).set({ lastBookedPeriod: lastBooked, updatedAt }).where(eq(fixedCostPlans.householdId, householdId)),
+                db
+                  .update(fixedCostPlans)
+                  .set({ lastBookedPeriod: lastBooked, updatedAt })
+                  .where(eq(fixedCostPlans.householdId, householdId)),
               );
 
-              return { bookedPeriods, skippedPeriods, bookedCents, allIncomplete: !anyResolved && candidatePeriods.length > 0 };
+              return {
+                bookedPeriods,
+                skippedPeriods,
+                bookedCents,
+                allIncomplete: !anyResolved && candidatePeriods.length > 0,
+              };
             }),
           )
           .pipe(
@@ -295,8 +322,12 @@ export class FinanceAccrual extends Context.Service<
                 // row; the full text goes to the log (toon-finance 1715207, gotcha 73).
                 const squashed = Cause.squash(cause);
                 const original = isDatabaseError(squashed) ? squashed.cause : squashed;
-                yield* Effect.sync(() => console.error(`[plan] catch-up failed for household ${householdId}:`, original));
-                const marker = Predicate.isError(original) ? `${original.name}: see server log` : "unknown error: see server log";
+                yield* Effect.sync(() =>
+                  console.error(`[plan] catch-up failed for household ${householdId}:`, original),
+                );
+                const marker = Predicate.isError(original)
+                  ? `${original.name}: see server log`
+                  : "unknown error: see server log";
                 yield* recordRun(householdId, options.trigger, from, to, 0, 0, 0, marker, startedAt);
                 return yield* Effect.failCause(cause);
               }),
@@ -329,7 +360,12 @@ export class FinanceAccrual extends Context.Service<
       });
 
       const runPlanNow = Effect.fn("FinanceAccrual.runPlanNow")(function* (householdId: string, through?: string) {
-        const result = yield* runCatchUp(householdId, { trigger: "manual", through, requireEnabled: true, throwOnIncomplete: true });
+        const result = yield* runCatchUp(householdId, {
+          trigger: "manual",
+          through,
+          requireEnabled: true,
+          throwOnIncomplete: true,
+        });
         const response: RunPlanResponse = {
           bookedPeriods: result.bookedPeriods,
           skippedPeriods: result.skippedPeriods,
@@ -429,7 +465,8 @@ export class FinanceAccrual extends Context.Service<
         const otherIdByPayer = new Map<string, string | null>();
         const membersForPeriod = Effect.fnUntraced(function* (period: string) {
           const payerId = payerByPeriod.get(period) ?? plan.payerId;
-          if (!otherIdByPayer.has(payerId)) otherIdByPayer.set(payerId, yield* participants.otherMemberId(householdId, payerId));
+          if (!otherIdByPayer.has(payerId))
+            otherIdByPayer.set(payerId, yield* participants.otherMemberId(householdId, payerId));
           return { payerId, otherId: otherIdByPayer.get(payerId) ?? null };
         });
 
@@ -450,7 +487,12 @@ export class FinanceAccrual extends Context.Service<
           const computation = computePlanForPeriod({ period, items, incomes: incomeRows, payerId, otherId });
           const delta = computation.bookableCents - effectiveBookedCents;
           if (delta !== 0) {
-            lines.push({ period, bookedCents: effectiveBookedCents, recomputedCents: computation.bookableCents, deltaCents: delta });
+            lines.push({
+              period,
+              bookedCents: effectiveBookedCents,
+              recomputedCents: computation.bookableCents,
+              deltaCents: delta,
+            });
           }
         }
         lines.sort((a, b) => (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
@@ -506,7 +548,9 @@ export class FinanceAccrual extends Context.Service<
 
               if (inserted.length === 0) continue; // re-run against unchanged data: already applied
               yield* tags.syncTransactionTags(householdId, id, ["fixkosten", "korrektur"]);
-              const rows = yield* database.use((db) => db.select().from(transactions).where(eq(transactions.id, id)).limit(1));
+              const rows = yield* database.use((db) =>
+                db.select().from(transactions).where(eq(transactions.id, id)).limit(1),
+              );
               created.push(yield* ledger.toTransactionResponse(rows[0]!, person1Id));
             }
             return created;

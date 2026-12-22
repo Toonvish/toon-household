@@ -80,7 +80,10 @@ export class CalendarOccurrences extends Context.Service<
       const database = yield* Database;
       const members = yield* CalendarMembers;
 
-      const expand = Effect.fn("CalendarOccurrences.expand")(function* (householdId: string, query: CalendarOccurrenceQuery) {
+      const expand = Effect.fn("CalendarOccurrences.expand")(function* (
+        householdId: string,
+        query: CalendarOccurrenceQuery,
+      ) {
         const { from, to } = query;
         if (calendarDaysBetween(from, to) + 1 > CALENDAR_LIMITS.maxRangeDays) {
           return yield* rangeTooLarge("server.calendar.rangeTooLarge");
@@ -109,16 +112,17 @@ export class CalendarOccurrences extends Context.Service<
             : yield* loadStates(
                 database,
                 entryIds,
-                and(gte(calendarOccurrenceStates.occurrenceDate, earliest), lte(calendarOccurrenceStates.occurrenceDate, to)),
+                and(
+                  gte(calendarOccurrenceStates.occurrenceDate, earliest),
+                  lte(calendarOccurrenceStates.occurrenceDate, to),
+                ),
               );
 
         const items = expanded
-          .map(
-            (item): ExpandedOccurrence => ({
-              occurrence: toOccurrenceDto(item.record, item, states.get(`${item.record.row.id}:${item.date}`)),
-              entry: item.record,
-            }),
-          )
+          .map((item): ExpandedOccurrence => ({
+            occurrence: toOccurrenceDto(item.record, item, states.get(`${item.record.row.id}:${item.date}`)),
+            entry: item.record,
+          }))
           .filter(({ occurrence }) => {
             if (query.memberId === undefined) return true;
             if (occurrence.memberIds.length === 0 && occurrence.assigneeId === null) return true;
@@ -128,7 +132,10 @@ export class CalendarOccurrences extends Context.Service<
         return { items, members: yield* members.list(householdId) };
       });
 
-      const list = Effect.fn("CalendarOccurrences.list")(function* (householdId: string, query: CalendarOccurrenceQuery) {
+      const list = Effect.fn("CalendarOccurrences.list")(function* (
+        householdId: string,
+        query: CalendarOccurrenceQuery,
+      ) {
         const { items, members: householdMembers } = yield* expand(householdId, query);
         return { items: items.map((item) => item.occurrence), members: householdMembers };
       });
@@ -147,7 +154,10 @@ export class CalendarOccurrences extends Context.Service<
         if (status === "done" && record.row.kind !== "task") {
           return yield* new ApiFailure({ status: 409, code: "calendar_not_a_task", text: "server.calendar.notATask" });
         }
-        const key = and(eq(calendarOccurrenceStates.entryId, entryId), eq(calendarOccurrenceStates.occurrenceDate, date));
+        const key = and(
+          eq(calendarOccurrenceStates.entryId, entryId),
+          eq(calendarOccurrenceStates.occurrenceDate, date),
+        );
         if (status === null) {
           yield* database.use((db) => db.delete(calendarOccurrenceStates).where(key));
           return toOccurrenceDto(record, { date, ordinal }, undefined);

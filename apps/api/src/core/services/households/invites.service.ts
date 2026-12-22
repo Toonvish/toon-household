@@ -242,7 +242,12 @@ export class HouseholdInvites extends Context.Service<
         // all it promises), so it cannot be `emailSent` on its own — that is what made
         // the invite panel announce a mail on an install with no MAIL_TRANSPORT.
         const mailDelivery = mailDeliveryOf(sent);
-        return { invite, inviteUrl, emailSent: mailDelivery === "sent", mailDelivery } satisfies HouseholdInviteResponse;
+        return {
+          invite,
+          inviteUrl,
+          emailSent: mailDelivery === "sent",
+          mailDelivery,
+        } satisfies HouseholdInviteResponse;
       });
 
       const listInvites = Effect.fn("HouseholdInvites.listInvites")(function* (
@@ -273,7 +278,10 @@ export class HouseholdInvites extends Context.Service<
         } satisfies HouseholdInviteListResponse;
       });
 
-      const revokeInvite = Effect.fn("HouseholdInvites.revokeInvite")(function* (householdId: string, inviteId: string) {
+      const revokeInvite = Effect.fn("HouseholdInvites.revokeInvite")(function* (
+        householdId: string,
+        inviteId: string,
+      ) {
         const [row] = yield* database.use((db) =>
           db
             .select({ id: householdInvites.id, status: householdInvites.status })

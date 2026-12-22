@@ -13,23 +13,13 @@ import { filenameOf, UploadReferences } from "../src/core/services/media/referen
 import { createDatabase } from "../src/db/client.ts";
 import { Database } from "../src/db/database.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import {
-  collections,
-  households,
-  importDrafts,
-  recipeIngredients,
-  recipes,
-  users,
-} from "../src/db/schema.ts";
+import { collections, households, importDrafts, recipeIngredients, recipes, users } from "../src/db/schema.ts";
 import { signUploadUrl } from "../src/lib/uploadUrls.ts";
 import { API_MODULES } from "../src/modules/index.ts";
 import { recipeModule } from "../src/modules/recipe/index.ts";
 import { foldBackfill } from "../src/modules/recipe/migrate.ts";
 import { recipeTables } from "../src/modules/recipe/schema.ts";
-import {
-  setOcrImportEnabled,
-  setPdfImportEnabled,
-} from "../src/modules/recipe/services/import/capabilities.ts";
+import { setOcrImportEnabled, setPdfImportEnabled } from "../src/modules/recipe/services/import/capabilities.ts";
 import type { ApiModule } from "../src/modules/types.ts";
 import { runTest } from "./support/effect.ts";
 
@@ -140,9 +130,7 @@ describe("(a) migration", () => {
   test("the fold columns are NOT NULL without a SQL default (decision 5)", async () => {
     const recipeColumns = await client.execute("PRAGMA table_info(recipe_recipes)");
     const ingredientColumns = await client.execute("PRAGMA table_info(recipe_recipe_ingredients)");
-    const byName = new Map(
-      [...recipeColumns.rows, ...ingredientColumns.rows].map((row) => [String(row.name), row]),
-    );
+    const byName = new Map([...recipeColumns.rows, ...ingredientColumns.rows].map((row) => [String(row.name), row]));
     for (const column of ["title_fold", "description_fold", "name_fold"]) {
       expect(byName.get(column)?.notnull).toBe(1);
       expect(byName.get(column)?.dflt_value).toBeNull();
@@ -190,10 +178,7 @@ describe("(c) afterMigrate fold backfill", () => {
     const [folded] = await db.select().from(recipes).where(eq(recipes.id, recipeId));
     expect(folded?.titleFold).toBe("kasespatzle");
     expect(folded?.descriptionFold).toBe("mit rostzwiebeln");
-    const [ingredient] = await db
-      .select()
-      .from(recipeIngredients)
-      .where(eq(recipeIngredients.id, ingredientId));
+    const [ingredient] = await db.select().from(recipeIngredients).where(eq(recipeIngredients.id, ingredientId));
     expect(ingredient?.nameFold).toBe("bergkase");
 
     await runMigrations(db);
@@ -240,19 +225,14 @@ describe("(d) household cascade", () => {
     await client.execute({ sql: "delete from households where id = ?", args: [householdId] });
 
     expect(await db.select().from(recipes).where(eq(recipes.householdId, householdId))).toHaveLength(0);
-    expect(
-      await db.select().from(recipes).where(eq(recipes.householdId, other.householdId)),
-    ).toHaveLength(1);
+    expect(await db.select().from(recipes).where(eq(recipes.householdId, other.householdId))).toHaveLength(1);
   });
 });
 
 describe("(e) collectUploadReferences", () => {
   test("reduces every core and recipe reference to its bare filename", async () => {
     const { userId, householdId } = await createHousehold("uploads");
-    await db
-      .update(users)
-      .set({ avatarUrl: "/uploads/avatar.webp" })
-      .where(eq(users.id, userId));
+    await db.update(users).set({ avatarUrl: "/uploads/avatar.webp" }).where(eq(users.id, userId));
     await db
       .update(households)
       .set({ imageUrl: "https://api.example.test/uploads/household.jpg" })
@@ -302,19 +282,10 @@ describe("(e) collectUploadReferences", () => {
     });
 
     const referenced = await collectUploadReferences();
-    for (const filename of [
-      "avatar.webp",
-      "household.jpg",
-      "recipe.jpg",
-      "cover.png",
-      "parsed.jpg",
-      "scan.pdf",
-    ]) {
+    for (const filename of ["avatar.webp", "household.jpg", "recipe.jpg", "cover.png", "parsed.jpg", "scan.pdf"]) {
       expect(referenced.has(filename)).toBe(true);
     }
-    expect([...referenced].some((name) => name.includes("chefkoch") || name.includes("/"))).toBe(
-      false,
-    );
+    expect([...referenced].some((name) => name.includes("chefkoch") || name.includes("/"))).toBe(false);
 
     // Without the module, only the core's two columns are collected.
     const coreOnly = await collectUploadReferences([]);

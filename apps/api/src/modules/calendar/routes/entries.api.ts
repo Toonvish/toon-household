@@ -22,4 +22,7 @@ export const CalendarEntriesGroup = HttpApiGroup.make("calendar.entries")
   .prefix("/entries")
   .pipe(chain(RequireVerifiedEmail));
 
-export const CalendarEntriesApi = householdModuleApi("calendar", HttpApi.make("calendar.entries").add(CalendarEntriesGroup));
+export const CalendarEntriesApi = householdModuleApi(
+  "calendar",
+  HttpApi.make("calendar.entries").add(CalendarEntriesGroup),
+);

@@ -48,23 +48,14 @@ export interface BoughtSectionProps {
   onToggleCollapse?: () => void;
 }
 
-function rowMeta(
-  entry: ShoppingBoughtItem,
-  t: ReturnType<typeof useT>,
-): string {
+function rowMeta(entry: ShoppingBoughtItem, t: ReturnType<typeof useT>): string {
   const who = isPendingItemId(entry.id)
     ? t("recipe.shopping.bought.you")
     : (entry.boughtByName ?? t("recipe.shopping.bought.unknownBuyer"));
   return t("recipe.shopping.bought.rowMeta", { who, when: formatRelativeShort(entry.boughtAt) });
 }
 
-function BoughtRow({
-  entry,
-  onOpen,
-}: {
-  entry: ShoppingBoughtItem;
-  onOpen: (entry: ShoppingBoughtItem) => void;
-}) {
+function BoughtRow({ entry, onOpen }: { entry: ShoppingBoughtItem; onOpen: (entry: ShoppingBoughtItem) => void }) {
   const t = useT();
   const pending = isPendingItemId(entry.id);
   const amount = formatShoppingAmount(entry, formatQuantity);
@@ -88,13 +79,7 @@ function BoughtRow({
   );
 }
 
-function BoughtTile({
-  entry,
-  onOpen,
-}: {
-  entry: ShoppingBoughtItem;
-  onOpen: (entry: ShoppingBoughtItem) => void;
-}) {
+function BoughtTile({ entry, onOpen }: { entry: ShoppingBoughtItem; onOpen: (entry: ShoppingBoughtItem) => void }) {
   const t = useT();
   const pending = isPendingItemId(entry.id);
   const amount = formatShoppingAmount(entry, formatQuantity);
@@ -176,9 +161,7 @@ export function BoughtSection({
               size="sm"
               aria-expanded={!collapsed}
               onClick={onToggleCollapse}
-              icon={
-                <ChevronDown className={collapsed ? "" : "rotate-180 transition-transform"} />
-              }
+              icon={<ChevronDown className={collapsed ? "" : "rotate-180 transition-transform"} />}
             />
           )
         }

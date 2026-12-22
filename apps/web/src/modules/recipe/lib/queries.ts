@@ -13,17 +13,8 @@
  */
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { ImportDraftListQuery, MealPlanRangeQuery, RecipeListQuery } from "@toon/shared";
-import {
-  filterKey,
-  invalidate as coreInvalidate,
-  queryKeys as coreQueryKeys,
-  STALE_TIME,
-} from "@/lib/queries";
-import {
-  RecipeApi,
-  type ShoppingBoughtHistoryQuery,
-  type ShoppingCatalogPageQuery,
-} from "./api";
+import { filterKey, invalidate as coreInvalidate, queryKeys as coreQueryKeys, STALE_TIME } from "@/lib/queries";
+import { RecipeApi, type ShoppingBoughtHistoryQuery, type ShoppingCatalogPageQuery } from "./api";
 import { runPromise } from "@/lib/runtime";
 import { startOfLocalDayIso } from "@/modules/recipe/lib/bought-today";
 
@@ -153,10 +144,7 @@ export const collectionQuery = (householdId: string, collectionId: string) =>
     staleTime: STALE_TIME.detail,
   });
 
-export const importDraftsQuery = (
-  householdId: string,
-  query: Partial<ImportDraftListQuery> = {},
-) =>
+export const importDraftsQuery = (householdId: string, query: Partial<ImportDraftListQuery> = {}) =>
   queryOptions({
     queryKey: queryKeys.importDrafts(householdId, query),
     queryFn: ({ signal }) => runPromise(RecipeApi.fetchImportDrafts(householdId, query), { signal }),
@@ -258,11 +246,7 @@ export const boughtHistoryQuery = (householdId: string, query: ShoppingBoughtHis
   });
 
 /** The full "Häufig gekauft" sheet (`Show all`). */
-export const catalogPageQuery = (
-  householdId: string,
-  listId: string,
-  query: ShoppingCatalogPageQuery = {},
-) =>
+export const catalogPageQuery = (householdId: string, listId: string, query: ShoppingCatalogPageQuery = {}) =>
   queryOptions({
     queryKey: queryKeys.catalogPage(householdId, listId, query),
     queryFn: ({ signal }) => runPromise(RecipeApi.fetchShoppingCatalogPage(householdId, listId, query), { signal }),
@@ -279,8 +263,7 @@ export const invalidate = {
     qc.invalidateQueries({ queryKey: queryKeys.recipesRoot(householdId) }),
   recipe: (qc: QueryClient, householdId: string, recipeId: string) =>
     qc.invalidateQueries({ queryKey: queryKeys.recipe(householdId, recipeId) }),
-  tags: (qc: QueryClient, householdId: string) =>
-    qc.invalidateQueries({ queryKey: queryKeys.tags(householdId) }),
+  tags: (qc: QueryClient, householdId: string) => qc.invalidateQueries({ queryKey: queryKeys.tags(householdId) }),
   collections: (qc: QueryClient, householdId: string) =>
     qc.invalidateQueries({ queryKey: queryKeys.collections(householdId) }),
   collection: (qc: QueryClient, householdId: string, collectionId: string) =>

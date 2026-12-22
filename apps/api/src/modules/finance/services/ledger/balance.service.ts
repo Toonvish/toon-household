@@ -81,7 +81,9 @@ export class FinanceBalance extends Context.Service<
       const loadLedgerRows = Effect.fnUntraced(function* (householdId: string, includeAggregates: boolean) {
         const conditions = [eq(transactions.householdId, householdId)];
         if (!includeAggregates) {
-          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(Effect.provideService(Database, database));
+          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(
+            Effect.provideService(Database, database),
+          );
           if (excluded.length > 0) conditions.push(notInArray(transactions.id, excluded));
         }
         const rows: LedgerRow[] = yield* database.use((db) =>

@@ -235,9 +235,7 @@ async function startRelay(options: RelayOptions = {}): Promise<Relay> {
   // state machine, minus the greeting, exactly like the upgraded connection does.
   let tlsServer: TlsServer | null = null;
   if (mode === "starttls" && options.tls) {
-    tlsServer = createTlsServer({ key: options.tls.key, cert: options.tls.cert }, (secure) =>
-      serve(secure, false),
-    );
+    tlsServer = createTlsServer({ key: options.tls.key, cert: options.tls.cert }, (secure) => serve(secure, false));
     await new Promise<void>((resolve) => tlsServer?.listen(0, "127.0.0.1", resolve));
     tlsPort = portOf(tlsServer);
   }
@@ -301,10 +299,22 @@ beforeAll(async () => {
   const certPath = join(certDir, "cert.pem");
   const openssl = Bun.spawn(
     [
-      "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-      "-keyout", keyPath, "-out", certPath,
-      "-days", "1", "-subj", "/CN=127.0.0.1",
-      "-addext", "subjectAltName=IP:127.0.0.1",
+      "openssl",
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      keyPath,
+      "-out",
+      certPath,
+      "-days",
+      "1",
+      "-subj",
+      "/CN=127.0.0.1",
+      "-addext",
+      "subjectAltName=IP:127.0.0.1",
     ],
     { stdout: "ignore", stderr: "ignore" },
   );
@@ -456,9 +466,7 @@ describe("SmtpMailer authentication", () => {
 
       const auth = relay.transcript.find((line) => line.startsWith("AUTH PLAIN "));
       expect(auth).toBeDefined();
-      const decoded = Buffer.from((auth ?? "").slice("AUTH PLAIN ".length), "base64").toString(
-        "utf8",
-      );
+      const decoded = Buffer.from((auth ?? "").slice("AUTH PLAIN ".length), "base64").toString("utf8");
       // authzid NUL authcid NUL passwd, with an empty authzid (RFC 4616). A space
       // here instead of a NUL is the classic silent "535 auth failed".
       expect(decoded.split("\u0000")).toEqual(["", "postmaster@rezepte.test", "geheim"]);
@@ -732,9 +740,7 @@ describe("message construction", () => {
     expect(encodeAddressHeader("Rezepte Küche <no-reply@rezepte.test>")).toBe(
       `${encodeHeaderValue("Rezepte Küche")} <no-reply@rezepte.test>`,
     );
-    expect(encodeAddressHeader("Rezepte <no-reply@rezepte.test>")).toBe(
-      "Rezepte <no-reply@rezepte.test>",
-    );
+    expect(encodeAddressHeader("Rezepte <no-reply@rezepte.test>")).toBe("Rezepte <no-reply@rezepte.test>");
     expect(encodeAddressHeader("no-reply@rezepte.test")).toBe("no-reply@rezepte.test");
   });
 

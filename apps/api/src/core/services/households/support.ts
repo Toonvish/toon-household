@@ -39,10 +39,7 @@ export type DbLike = Database | Tx;
 export const transactionsSupported: boolean = !env.databaseUrl.includes(":memory:");
 
 /** Runs `work` inside a transaction wherever the database supports one (see above). */
-export async function withTransaction<T>(
-  db: Database,
-  work: (tx: DbLike) => Promise<T>,
-): Promise<T> {
+export async function withTransaction<T>(db: Database, work: (tx: DbLike) => Promise<T>): Promise<T> {
   if (!transactionsSupported) return work(db);
   return db.transaction(async (tx) => work(tx));
 }

@@ -136,9 +136,12 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
       .prefix("/api/calendar")
       .pipe(chain(ApiErrorBoundary, RequireSession));
     const handlers = HttpApiBuilder.group(Api, "test.sessionFeed", (h) =>
-      h.handle("feed", Effect.fn("test.sessionFeed.feed")(function* () {
-        return json({});
-      })),
+      h.handle(
+        "feed",
+        Effect.fn("test.sessionFeed.feed")(function* () {
+          return json({});
+        }),
+      ),
     );
     const message = await buildFailure(publicModule({ apis: [Api], handlers }), "/api/calendar/feed/x.ics");
     expect(message).toContain('module "calendar"');
@@ -153,9 +156,12 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
       .pipe(chain(RequireVerifiedEmail));
     const Api = publicModuleApi("calendar", HttpApi.make("test.gatedFeed").add(Group));
     const handlers = HttpApiBuilder.group(Api, "test.gatedFeed", (h) =>
-      h.handle("feed", Effect.fn("test.gatedFeed.feed")(function* () {
-        return json({});
-      })),
+      h.handle(
+        "feed",
+        Effect.fn("test.gatedFeed.feed")(function* () {
+          return json({});
+        }),
+      ),
     );
     const message = await buildFailure(publicModule({ apis: [Api], handlers }), "/api/calendar/feed/x.ics");
     expect(message).toContain("test.gatedFeed.feed");
@@ -168,9 +174,12 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
     );
     const Api = publicModuleApi("calendar", HttpApi.make("test.strayFeed").add(Group));
     const handlers = HttpApiBuilder.group(Api, "test.strayFeed", (h) =>
-      h.handle("feed", Effect.fn("test.strayFeed.feed")(function* () {
-        return json({});
-      })),
+      h.handle(
+        "feed",
+        Effect.fn("test.strayFeed.feed")(function* () {
+          return json({});
+        }),
+      ),
     );
     const message = await buildFailure(publicModule({ apis: [Api], handlers }), "/api/calendar/export/x.ics");
     expect(message).toContain("GET /api/calendar/export/:file");
@@ -183,9 +192,12 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
     );
     const Api = publicModuleApi("calendar", HttpApi.make("test.postFeed").add(Group));
     const handlers = HttpApiBuilder.group(Api, "test.postFeed", (h) =>
-      h.handle("feed", Effect.fn("test.postFeed.feed")(function* () {
-        return json({});
-      })),
+      h.handle(
+        "feed",
+        Effect.fn("test.postFeed.feed")(function* () {
+          return json({});
+        }),
+      ),
     );
     const message = await buildFailure(publicModule({ apis: [Api], handlers }), "/api/calendar/feed/x.ics");
     expect(message).toContain("POST /api/calendar/feed/:file");
@@ -196,9 +208,12 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
     const Group = HttpApiGroup.make("test.userFeed").add(HttpApiEndpoint.get("list", "/feed/mine"));
     const Api = userModuleApi("calendar", HttpApi.make("test.userFeed").add(Group));
     const handlers = HttpApiBuilder.group(Api, "test.userFeed", (h) =>
-      h.handle("list", Effect.fn("test.userFeed.list")(function* () {
-        return json({});
-      })),
+      h.handle(
+        "list",
+        Effect.fn("test.userFeed.list")(function* () {
+          return json({});
+        }),
+      ),
     );
     const module: ApiModule = { id: "calendar", schema: {}, userApi: { apis: [Api], handlers } };
     const message = await buildFailure(module, "/api/calendar/feed/mine");

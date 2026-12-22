@@ -38,11 +38,11 @@ describe("(a) runLegacy", () => {
   });
 
   test("a MappingError rejects unchanged (exitCode 2, instanceof)", async () => {
-    const mapping = new MappingError({ message: "--mapping: unknown finance household id \"x\"" });
+    const mapping = new MappingError({ message: '--mapping: unknown finance household id "x"' });
     const error = await rejection(runLegacy(Effect.fail(mapping)));
     expect(error).toBe(mapping);
     expect(error).toBeInstanceOf(MappingError);
-    expect(error).toMatchObject({ exitCode: 2, message: "--mapping: unknown finance household id \"x\"" });
+    expect(error).toMatchObject({ exitCode: 2, message: '--mapping: unknown finance household id "x"' });
   });
 
   test("a defect rejects with the thrown value", async () => {
@@ -112,7 +112,9 @@ describe("(c) liftTagged", () => {
   });
 
   test("a thrown LegacyInputError is a typed failure", async () => {
-    const lifted = liftTagged(["LegacyInputError"], () => snapshotDatabase("/nonexistent/legacy.db", "/nonexistent/copy.db"));
+    const lifted = liftTagged(["LegacyInputError"], () =>
+      snapshotDatabase("/nonexistent/legacy.db", "/nonexistent/copy.db"),
+    );
     const message = await Effect.runPromise(
       lifted.pipe(
         Effect.as("no error"),
@@ -148,7 +150,15 @@ describe("(c) liftTagged", () => {
       expect(Cause.hasFails(exit.cause)).toBe(false);
       expect(Cause.squash(exit.cause)).toBe(foreign);
     }
-    expect(await rejection(runLegacy(liftTagged(["MappingError"], () => { throw foreign; })))).toBe(foreign);
+    expect(
+      await rejection(
+        runLegacy(
+          liftTagged(["MappingError"], () => {
+            throw foreign;
+          }),
+        ),
+      ),
+    ).toBe(foreign);
   });
 
   test("the thunk runs when the effect runs, not when it is built", async () => {
@@ -183,7 +193,9 @@ describe("(d) the library's tagged errors", () => {
   });
 
   test("CopyProgrammingError: tag, message, instanceof", () => {
-    const error = new CopyProgrammingError({ message: "programming error: the row for users does not match its columns" });
+    const error = new CopyProgrammingError({
+      message: "programming error: the row for users does not match its columns",
+    });
     expect(error._tag).toBe("CopyProgrammingError");
     expect(error.message).toBe("programming error: the row for users does not match its columns");
     expect(error).toBeInstanceOf(CopyProgrammingError);

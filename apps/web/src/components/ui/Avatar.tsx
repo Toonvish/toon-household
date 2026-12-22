@@ -41,11 +41,7 @@ export function Avatar({ name, src, size = "md", shape = "circle", tone = "brand
       )}
       aria-hidden="true"
     >
-      {resolved ? (
-        <img src={resolved} alt="" className="size-full object-cover" loading="lazy" />
-      ) : (
-        initials(name)
-      )}
+      {resolved ? <img src={resolved} alt="" className="size-full object-cover" loading="lazy" /> : initials(name)}
     </span>
   );
 }

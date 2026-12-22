@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -113,10 +105,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const api = useMemo<ToastApi>(
     () => ({
       toast,
-      success: (title, description) =>
-        toast({ title, variant: "success", ...(description ? { description } : {}) }),
-      error: (title, description) =>
-        toast({ title, variant: "error", ...(description ? { description } : {}) }),
+      success: (title, description) => toast({ title, variant: "success", ...(description ? { description } : {}) }),
+      error: (title, description) => toast({ title, variant: "error", ...(description ? { description } : {}) }),
       fromError: (error, title = t("common.toast.defaultErrorTitle")) =>
         toast({ title, description: errorMessage(error), variant: "error" }),
       dismiss,
@@ -139,13 +129,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function ToastViewport({
-  entries,
-  onDismiss,
-}: {
-  entries: readonly ToastEntry[];
-  onDismiss: (id: number) => void;
-}) {
+function ToastViewport({ entries, onDismiss }: { entries: readonly ToastEntry[]; onDismiss: (id: number) => void }) {
   const t = useT();
   return (
     <div
@@ -169,9 +153,7 @@ function ToastViewport({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{entry.title}</p>
-              {entry.description ? (
-                <p className="mt-0.5 text-sm break-words opacity-90">{entry.description}</p>
-              ) : null}
+              {entry.description ? <p className="mt-0.5 text-sm break-words opacity-90">{entry.description}</p> : null}
               {entry.action ? (
                 <div className="mt-1.5">
                   {/*

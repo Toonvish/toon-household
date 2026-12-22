@@ -45,7 +45,11 @@ export function useEntryEditor({
   /** The toast after a save. */
   successMessage: string;
   /** Where a saved entry goes. */
-  destination: (entry: CalendarEntry) => { to: string; params?: Record<string, string>; search?: Record<string, string | undefined> };
+  destination: (entry: CalendarEntry) => {
+    to: string;
+    params?: Record<string, string>;
+    search?: Record<string, string | undefined>;
+  };
 }): EntryEditor {
   const toast = useToast();
   const navigate = useAppNavigate();
@@ -79,26 +83,29 @@ export function useEntryEditor({
       }
     }
     setErrors({});
-    send({ state, allowConflict }, {
-      onSuccess: (entry) => {
-        toast.success(successMessage);
-        setConflicts(null);
-        setDirty(false);
-        setSaved(entry);
+    send(
+      { state, allowConflict },
+      {
+        onSuccess: (entry) => {
+          toast.success(successMessage);
+          setConflicts(null);
+          setDirty(false);
+          setSaved(entry);
+        },
+        onError: (error) => {
+          const found = carConflicts(error);
+          if (found !== null) {
+            setConflicts(found);
+            return;
+          }
+          if (isApiError(error) && error.code === "validation_failed") {
+            setErrors(apiFieldErrors(error));
+            return;
+          }
+          toast.fromError(error);
+        },
       },
-      onError: (error) => {
-        const found = carConflicts(error);
-        if (found !== null) {
-          setConflicts(found);
-          return;
-        }
-        if (isApiError(error) && error.code === "validation_failed") {
-          setErrors(apiFieldErrors(error));
-          return;
-        }
-        toast.fromError(error);
-      },
-    });
+    );
   }
 
   return { state, setState, initialise: setRawState, errors, conflicts, guard, submit };

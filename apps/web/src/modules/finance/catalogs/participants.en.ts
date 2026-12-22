@@ -12,12 +12,10 @@ export const financeParticipantsEn: LocaleCatalog<FinanceParticipantsCatalog> = 
   "finance.participants.saved": "Participants saved",
   "finance.participants.sameMember": "Please choose two different people.",
   "finance.participants.adminOnly": "Only owners and admins can change the participants.",
-  "finance.participants.needsTwoMembers":
-    "The household budget needs at least two members. Invite someone first.",
+  "finance.participants.needsTwoMembers": "The household budget needs at least two members. Invite someone first.",
   "finance.participants.enableTitle": "Enable finances",
   "finance.participants.notParticipantTitle": "You are not part of the household budget",
   "finance.participants.notParticipantBody": "{first} and {second} keep this household's budget.",
-  "finance.participants.notParticipantAdminHint":
-    "Owners and admins can change the participants in Settings.",
+  "finance.participants.notParticipantAdminHint": "Owners and admins can change the participants in Settings.",
   "finance.participants.toSettings": "Go to Settings",
 };

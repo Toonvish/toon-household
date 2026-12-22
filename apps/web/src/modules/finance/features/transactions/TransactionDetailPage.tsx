@@ -76,7 +76,8 @@ export function TransactionDetailPage() {
                 {
                   label: t("finance.common.edit"),
                   icon: <Pencil />,
-                  onSelect: () => navigate({ to: "/finance/transactions/$transactionId/edit", params: { transactionId } }),
+                  onSelect: () =>
+                    navigate({ to: "/finance/transactions/$transactionId/edit", params: { transactionId } }),
                 },
                 {
                   label: t("finance.common.delete"),
@@ -114,7 +115,9 @@ export function TransactionDetailPage() {
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div>
             <dt className="text-fg-muted">{t("finance.common.category")}</dt>
-            <dd className="mt-0.5 font-medium text-fg">{category?.label ?? t("finance.transactions.form.categoryNone")}</dd>
+            <dd className="mt-0.5 font-medium text-fg">
+              {category?.label ?? t("finance.transactions.form.categoryNone")}
+            </dd>
           </div>
           <div>
             <dt className="text-fg-muted">{t("finance.transactions.form.kind")}</dt>
@@ -131,7 +134,9 @@ export function TransactionDetailPage() {
         </dl>
 
         <ul className="flex flex-col gap-1 text-sm text-fg-muted">
-          <li>{paidByViewer ? t("finance.transactions.paidByYou") : t("finance.transactions.paidBy", { name: otherName })}</li>
+          <li>
+            {paidByViewer ? t("finance.transactions.paidByYou") : t("finance.transactions.paidBy", { name: otherName })}
+          </li>
           <li>{t("finance.transactions.yourShare", { amount: formatCurrency(ownShareCents) })}</li>
           <li>{t("finance.transactions.theirShare", { name: otherName, amount: formatCurrency(theirShareCents) })}</li>
         </ul>
@@ -155,7 +160,10 @@ export function TransactionDetailPage() {
       {!isManual ? (
         <Card>
           <p className="text-sm text-fg-muted">{t("finance.transactions.generatedHint")}</p>
-          <AppLink to="/finance/plan" className="mt-3 inline-block text-sm font-medium text-brand underline-offset-2 hover:underline">
+          <AppLink
+            to="/finance/plan"
+            className="mt-3 inline-block text-sm font-medium text-brand underline-offset-2 hover:underline"
+          >
             {t("finance.nav.plan")}
           </AppLink>
         </Card>

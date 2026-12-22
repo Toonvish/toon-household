@@ -9,7 +9,15 @@ import { migrateDatabase } from "../src/db/migrate.ts";
 import { calendarModule } from "../src/modules/calendar/index.ts";
 import { calendarTables } from "../src/modules/calendar/schema.ts";
 import { API_MODULES } from "../src/modules/index.ts";
-import { body, calendarPath, call, createCalendarHousehold, createPlainHousehold, createUser, enableCalendar } from "./support/calendar-harness.ts";
+import {
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createPlainHousehold,
+  createUser,
+  enableCalendar,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 
 interface ErrorBody {
@@ -24,7 +32,9 @@ describe("the calendar manifest", () => {
   test("id calendar, registered third, every table prefixed calendar_", () => {
     expect(calendarModule.id).toBe("calendar");
     expect(API_MODULES.map((module) => module.id)).toEqual(["recipe", "finance", "calendar"]);
-    const names = Object.values(calendarTables).map((table) => getTableName(table)).sort();
+    const names = Object.values(calendarTables)
+      .map((table) => getTableName(table))
+      .sort();
     expect(names).toEqual([
       "calendar_entries",
       "calendar_entry_members",
@@ -72,12 +82,20 @@ describe("the calendar in the app", () => {
   test("a new household does not have it; enabling needs no settings and answers 200", async () => {
     const owner = await createUser("Owner");
     const householdId = await createPlainHousehold(owner, "Familie");
-    const me = await body<{ households: Array<{ id: string; modules: string[] }> }>(await call("/api/auth/me", { cookie: owner.cookie }));
+    const me = await body<{ households: Array<{ id: string; modules: string[] }> }>(
+      await call("/api/auth/me", { cookie: owner.cookie }),
+    );
     expect(me.households.find((household) => household.id === householdId)?.modules).toEqual(["recipe"]);
 
-    const enabled = await call(`/api/households/${householdId}/modules/calendar`, { method: "POST", cookie: owner.cookie });
+    const enabled = await call(`/api/households/${householdId}/modules/calendar`, {
+      method: "POST",
+      cookie: owner.cookie,
+    });
     expect(enabled.status).toBe(200);
-    expect((await body<{ household: { modules: string[] } }>(enabled)).household.modules).toEqual(["recipe", "calendar"]);
+    expect((await body<{ household: { modules: string[] } }>(enabled)).household.modules).toEqual([
+      "recipe",
+      "calendar",
+    ]);
   });
 
   test("an unknown calendar path: 401 without a cookie, 403 for a non-member, 404 module_disabled while off, 404 not_found while on", async () => {
@@ -108,7 +126,10 @@ describe("the calendar in the app", () => {
   test("the harness builds a household with the calendar on", async () => {
     const owner = await createUser("Owner");
     const householdId = await createCalendarHousehold(owner, "WG");
-    const off = await call(`/api/households/${householdId}/modules/calendar`, { method: "DELETE", cookie: owner.cookie });
+    const off = await call(`/api/households/${householdId}/modules/calendar`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(off.status).toBe(204);
     const response = await call(calendarPath(householdId, "/nope"), { cookie: owner.cookie });
     expect((await body<ErrorBody>(response)).error.code).toBe("module_disabled");

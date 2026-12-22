@@ -95,7 +95,10 @@ async function balanceOf(run: LegacyRun, householdId: string): Promise<number> {
  * The `fixed_plan` rows from `2026-09` on. FH1's migrated ledger already holds the plan rows of `2026-07` and `2026-08`
  * (its `lastBookedPeriod`), which are not the scheduler's.
  */
-async function planRows(run: LegacyRun, householdId: string): Promise<{ description: string; amount_cents: number; booked_at: number; plan_period: string }[]> {
+async function planRows(
+  run: LegacyRun,
+  householdId: string,
+): Promise<{ description: string; amount_cents: number; booked_at: number; plan_period: string }[]> {
   const result = await run.target.client.execute({
     sql: "SELECT description, amount_cents, booked_at, plan_period FROM finance_transactions WHERE household_id = ? AND origin = 'fixed_plan' AND plan_period >= '2026-09' ORDER BY plan_period",
     args: [householdId],
@@ -117,7 +120,9 @@ async function runCount(run: LegacyRun, trigger: string): Promise<number> {
 }
 
 async function financeHouseholdCount(run: LegacyRun): Promise<number> {
-  const result = await run.target.client.execute("SELECT count(*) AS n FROM household_modules WHERE module_id = 'finance'");
+  const result = await run.target.client.execute(
+    "SELECT count(*) AS n FROM household_modules WHERE module_id = 'finance'",
+  );
   return Number(result.rows[0]?.n);
 }
 
@@ -211,20 +216,26 @@ describe("the accrual scheduler under the TestClock", () => {
     SCHEDULER_TEST_TIMEOUT_MS,
   );
 
-  test("stopAccrualSchedule is idempotent and a second start never forks a second tick", async () => {
-    const run = await migrated();
-    await runTest(
-      Effect.gen(function* () {
-        yield* TestClock.setTime(Date.UTC(2026, 9, 15, 8, 59, 36));
-        yield* startAccrualSchedule();
-        yield* startAccrualSchedule();
-        yield* stopAccrualSchedule();
-        yield* stopAccrualSchedule();
-      }).pipe(Effect.ensuring(stopAccrualSchedule()), Database.withExecutor(run.target.db)),
-      { clock: "test" },
-    );
-    // two boot passes over the same data: the second books nothing new
-    expect((await planRows(run, financeTarget(run, "FH1"))).map((row) => row.plan_period)).toEqual(["2026-09", "2026-10"]);
-  }, SCHEDULER_TEST_TIMEOUT_MS);
+  test(
+    "stopAccrualSchedule is idempotent and a second start never forks a second tick",
+    async () => {
+      const run = await migrated();
+      await runTest(
+        Effect.gen(function* () {
+          yield* TestClock.setTime(Date.UTC(2026, 9, 15, 8, 59, 36));
+          yield* startAccrualSchedule();
+          yield* startAccrualSchedule();
+          yield* stopAccrualSchedule();
+          yield* stopAccrualSchedule();
+        }).pipe(Effect.ensuring(stopAccrualSchedule()), Database.withExecutor(run.target.db)),
+        { clock: "test" },
+      );
+      // two boot passes over the same data: the second books nothing new
+      expect((await planRows(run, financeTarget(run, "FH1"))).map((row) => row.plan_period)).toEqual([
+        "2026-09",
+        "2026-10",
+      ]);
+    },
+    SCHEDULER_TEST_TIMEOUT_MS,
+  );
 });
-

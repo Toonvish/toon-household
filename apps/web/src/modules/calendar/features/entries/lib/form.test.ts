@@ -25,7 +25,12 @@ const CAR = "44444444-4444-4444-8444-444444444444";
 describe("drafts", () => {
   test("a fresh draft per kind, the date from the URL when it is real", () => {
     expect(emptyFormState("task", "2026-11-20", TODAY)).toMatchObject({ allDay: true, startDate: "2026-11-20" });
-    expect(emptyFormState("car", "2026-02-30", TODAY)).toMatchObject({ allDay: false, startTime: "08:00", endTime: "17:00", startDate: TODAY });
+    expect(emptyFormState("car", "2026-02-30", TODAY)).toMatchObject({
+      allDay: false,
+      startTime: "08:00",
+      endTime: "17:00",
+      startDate: TODAY,
+    });
     const switched = withKind({ ...emptyFormState("event", undefined, TODAY), title: "X", attendeeIds: [A] }, "task");
     expect(switched).toMatchObject({ kind: "task", title: "X", allDay: true, attendeeIds: [] });
   });
@@ -33,7 +38,13 @@ describe("drafts", () => {
 
 describe("toCreateBody passes the shared schema for every kind", () => {
   test("an event for everybody, timed, weekly on Mo and Th", () => {
-    const state = { ...emptyFormState("event", TODAY, TODAY), title: " Elternabend ", startTime: "19:30", freq: "weekly" as const, weekdays: ["MO" as const, "TH" as const] };
+    const state = {
+      ...emptyFormState("event", TODAY, TODAY),
+      title: " Elternabend ",
+      startTime: "19:30",
+      freq: "weekly" as const,
+      weekdays: ["MO" as const, "TH" as const],
+    };
     const result = validate(CreateCalendarEntryRequestSchema, toCreateBody(state));
     expect(result.ok).toBe(true);
     expect(result.data?.title).toBe("Elternabend");
@@ -41,19 +52,35 @@ describe("toCreateBody passes the shared schema for every kind", () => {
   });
 
   test("a task rotating over two people, all-day, every 3 days", () => {
-    const state = { ...emptyFormState("task", TODAY, TODAY), title: "Blumen gießen", freq: "daily" as const, interval: "3", assigneeMode: "rotate" as const, assigneeIds: [A, B] };
+    const state = {
+      ...emptyFormState("task", TODAY, TODAY),
+      title: "Blumen gießen",
+      freq: "daily" as const,
+      interval: "3",
+      assigneeMode: "rotate" as const,
+      assigneeIds: [A, B],
+    };
     expect(validate(CreateCalendarEntryRequestSchema, toCreateBody(state)).ok).toBe(true);
   });
 
   test("a car booking with its car and driver", () => {
     const state = { ...emptyFormState("car", TODAY, TODAY), title: "Einkauf", resourceId: CAR, attendeeIds: [A] };
     const body = toCreateBody(state);
-    expect(body).toMatchObject({ kind: "car", resourceId: CAR, attendeeIds: [A], assigneeMode: "none", assigneeIds: [] });
+    expect(body).toMatchObject({
+      kind: "car",
+      resourceId: CAR,
+      attendeeIds: [A],
+      assigneeMode: "none",
+      assigneeIds: [],
+    });
     expect(validate(CreateCalendarEntryRequestSchema, body).ok).toBe(true);
   });
 
   test("the schema's refusals land on the form's fields", () => {
-    const noCar = validate(CreateCalendarEntryRequestSchema, toCreateBody({ ...emptyFormState("car", TODAY, TODAY), title: "X" }));
+    const noCar = validate(
+      CreateCalendarEntryRequestSchema,
+      toCreateBody({ ...emptyFormState("car", TODAY, TODAY), title: "X" }),
+    );
     expect(noCar.ok).toBe(false);
     expect(errorAt(noCar.errors ?? {}, "resourceId")).toBeDefined();
     expect(errorAt(noCar.errors ?? {}, "attendeeIds")).toBeDefined();
@@ -103,22 +130,37 @@ describe("edit", () => {
     expect(state).toMatchObject({ assigneeMode: "fixed", assigneeIds: [B] });
     expect(toUpdateBody(state, true)).toMatchObject({ assigneeMode: "fixed", assigneeIds: [B] });
     // A regular task keeps its rotation.
-    const task = formStateFromEntry({ ...entry, wasteImportId: null, category: null, assigneeMode: "rotate", assigneeIds: [B, A] });
+    const task = formStateFromEntry({
+      ...entry,
+      wasteImportId: null,
+      category: null,
+      assigneeMode: "rotate",
+      assigneeIds: [B, A],
+    });
     expect(task).toMatchObject({ assigneeMode: "rotate", assigneeIds: [B, A] });
   });
 
   test("a regular entry sends every field but kind", () => {
-    const body = toUpdateBody({ ...formStateFromEntry({ ...entry, title: "Bad", category: null, wasteImportId: null }) }, false);
+    const body = toUpdateBody(
+      { ...formStateFromEntry({ ...entry, title: "Bad", category: null, wasteImportId: null }) },
+      false,
+    );
     expect("kind" in body).toBe(false);
     expect(body.title).toBe("Bad");
   });
 
   test("a car booking carries the client's today for its conflict check; other kinds do not (P11)", () => {
     expect(withSaveContext({ title: "Fahrt" }, "car", TODAY, false)).toEqual({ title: "Fahrt", today: TODAY });
-    expect(withSaveContext({ title: "Fahrt" }, "car", TODAY, true)).toEqual({ title: "Fahrt", today: TODAY, allowConflict: true });
+    expect(withSaveContext({ title: "Fahrt" }, "car", TODAY, true)).toEqual({
+      title: "Fahrt",
+      today: TODAY,
+      allowConflict: true,
+    });
     expect(withSaveContext({ notes: "x" }, "task", TODAY, false)).toEqual({ notes: "x" });
     const car = { ...emptyFormState("car", TODAY, TODAY), title: "Fahrt", attendeeIds: [A], resourceId: CAR };
-    expect(validate(CreateCalendarEntryRequestSchema, withSaveContext(toCreateBody(car), "car", TODAY, false)).ok).toBe(true);
+    expect(validate(CreateCalendarEntryRequestSchema, withSaveContext(toCreateBody(car), "car", TODAY, false)).ok).toBe(
+      true,
+    );
   });
 
   test("an occurrence keeps the series' length", () => {
@@ -137,7 +179,9 @@ describe("the preview and the conflicts", () => {
   });
 
   test("a 409 calendar_car_conflict yields its details, anything else null", () => {
-    const details = [{ entryId: "x", date: "2026-11-12", startTime: "08:00", endTime: "17:00", title: null, memberIds: [A] }];
+    const details = [
+      { entryId: "x", date: "2026-11-12", startTime: "08:00", endTime: "17:00", title: null, memberIds: [A] },
+    ];
     const conflict = new ApiError({ code: "calendar_car_conflict", status: 409, message: "busy", details });
     expect(carConflicts(conflict)).toEqual(details);
     expect(carConflicts(new ApiError({ code: "not_found", status: 404, message: "x" }))).toBeNull();

@@ -75,7 +75,10 @@ export function textAfterHeading(doc: ElementNode, pattern: RegExp): string {
   }
   const parts: string[] = [];
   for (const node of nodes) parts.push(blockTextOf(node));
-  return parts.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return parts
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /**
@@ -108,7 +111,9 @@ export function itemsOfList(list: ElementNode): string[] {
   if (list.tag === "table") {
     return queryAll(list, "tr")
       .map((row) => {
-        const cells = queryAll(row, "td, th").map(textOf).filter((text) => text.length > 0);
+        const cells = queryAll(row, "td, th")
+          .map(textOf)
+          .filter((text) => text.length > 0);
         return cells.join(" ").trim();
       })
       .filter((text) => text.length > 0);

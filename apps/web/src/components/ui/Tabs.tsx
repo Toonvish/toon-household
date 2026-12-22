@@ -92,9 +92,7 @@ export function Tabs<Value extends string = string>({
           >
             {item.icon}
             {item.label}
-            {item.badge !== undefined ? (
-              <span className="text-fg-subtle">· {item.badge}</span>
-            ) : null}
+            {item.badge !== undefined ? <span className="text-fg-subtle">· {item.badge}</span> : null}
           </button>
         );
       })}

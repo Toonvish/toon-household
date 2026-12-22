@@ -81,114 +81,110 @@ export class ShoppingFromPlan extends Context.Service<
         listId: string,
         range: { from: string; to: string },
       ) {
-      const list = yield* lists.loadShoppingListRow(householdId, listId);
+        const list = yield* lists.loadShoppingListRow(householdId, listId);
 
-      const itemRows = yield* database.use((db) =>
-        db
-          .select({ mergeKey: shoppingListItems.mergeKey })
-          .from(shoppingListItems)
-          .where(eq(shoppingListItems.listId, listId)),
-      );
-      const onList = new Set(itemRows.map((row) => row.mergeKey));
+        const itemRows = yield* database.use((db) =>
+          db
+            .select({ mergeKey: shoppingListItems.mergeKey })
+            .from(shoppingListItems)
+            .where(eq(shoppingListItems.listId, listId)),
+        );
+        const onList = new Set(itemRows.map((row) => row.mergeKey));
 
-      const entries = (yield* plan.listPlanEntries(householdId, range.from, range.to)).slice(
-        0,
-        PLAN_LIMITS.fromPlanEntries,
-      );
+        const entries = (yield* plan.listPlanEntries(householdId, range.from, range.to)).slice(
+          0,
+          PLAN_LIMITS.fromPlanEntries,
+        );
 
-      // De-duplicate by recipe, keeping the first (= earliest `plannedOn`, since
-      // `listPlanEntries` is already sorted ascending) occurrence.
-      const byRecipe = new Map<string, (typeof entries)[number]>();
-      for (const entry of entries) {
-        if (!byRecipe.has(entry.recipeId)) byRecipe.set(entry.recipeId, entry);
-      }
+        // De-duplicate by recipe, keeping the first (= earliest `plannedOn`, since
+        // `listPlanEntries` is already sorted ascending) occurrence.
+        const byRecipe = new Map<string, (typeof entries)[number]>();
+        for (const entry of entries) {
+          if (!byRecipe.has(entry.recipeId)) byRecipe.set(entry.recipeId, entry);
+        }
 
-      const recipeIds = [...byRecipe.keys()];
-      // Order by (recipeId, position) — the SAME two columns the leading
-      // `recipe_recipe_ingredients_recipe_position_idx` covers, so SQLite serves this
-      // straight off the index instead of a temp sort over the IN's combined rows
-      // (verified by `shopping-from-plan.test.ts`'s `explain query plan` assertion).
-      const ingredientRows =
-        recipeIds.length === 0
-          ? []
-          : yield* database.use((db) =>
-              db
-                .select()
-                .from(recipeIngredients)
-                .where(inArray(recipeIngredients.recipeId, recipeIds))
-                .orderBy(asc(recipeIngredients.recipeId), asc(recipeIngredients.position)),
-            );
-      const ingredientsByRecipe = new Map<string, typeof ingredientRows>();
-      for (const row of ingredientRows) {
-        const bucket = ingredientsByRecipe.get(row.recipeId);
-        if (bucket) bucket.push(row);
-        else ingredientsByRecipe.set(row.recipeId, [row]);
-      }
+        const recipeIds = [...byRecipe.keys()];
+        // Order by (recipeId, position) — the SAME two columns the leading
+        // `recipe_recipe_ingredients_recipe_position_idx` covers, so SQLite serves this
+        // straight off the index instead of a temp sort over the IN's combined rows
+        // (verified by `shopping-from-plan.test.ts`'s `explain query plan` assertion).
+        const ingredientRows =
+          recipeIds.length === 0
+            ? []
+            : yield* database.use((db) =>
+                db
+                  .select()
+                  .from(recipeIngredients)
+                  .where(inArray(recipeIngredients.recipeId, recipeIds))
+                  .orderBy(asc(recipeIngredients.recipeId), asc(recipeIngredients.position)),
+              );
+        const ingredientsByRecipe = new Map<string, typeof ingredientRows>();
+        for (const row of ingredientRows) {
+          const bucket = ingredientsByRecipe.get(row.recipeId);
+          if (bucket) bucket.push(row);
+          else ingredientsByRecipe.set(row.recipeId, [row]);
+        }
 
-      const recipes: PlanShoppingPreviewResponse["recipes"] = [];
-      let totalMissingCount = 0;
+        const recipes: PlanShoppingPreviewResponse["recipes"] = [];
+        let totalMissingCount = 0;
 
-      for (const entry of byRecipe.values()) {
-        const rows = ingredientsByRecipe.get(entry.recipeId) ?? [];
-        const ingredientTotal = rows.length;
+        for (const entry of byRecipe.values()) {
+          const rows = ingredientsByRecipe.get(entry.recipeId) ?? [];
+          const ingredientTotal = rows.length;
 
-        const base = entry.recipe.servingsAmount;
-        const target = entry.servings;
-        const factor =
-          typeof base === "number" && base > 0 && typeof target === "number" && target > 0
-            ? target / base
-            : 1;
-        const records = rows.map(toIngredientRecord);
-        const scaled =
-          factor === 1 ? records : scaleIngredients(records, factor, { keepNonScalingUnits: true });
+          const base = entry.recipe.servingsAmount;
+          const target = entry.servings;
+          const factor =
+            typeof base === "number" && base > 0 && typeof target === "number" && target > 0 ? target / base : 1;
+          const records = rows.map(toIngredientRecord);
+          const scaled = factor === 1 ? records : scaleIngredients(records, factor, { keepNonScalingUnits: true });
 
-        const missingIdsByKey = new Map<string, string[]>();
-        const missingIngredients: PlanShoppingPreviewResponse["recipes"][number]["missingIngredients"] =
-          [];
-        for (const ingredient of scaled) {
-          if (ingredient.name.trim().length === 0) continue;
-          const item = ingredientToShoppingItem(ingredient, entry.recipeId);
-          const key = shoppingItemKey(item.name, item.unit);
-          if (onList.has(key)) continue;
-          const ids = missingIdsByKey.get(key);
-          if (ids) ids.push(ingredient.id);
-          else missingIdsByKey.set(key, [ingredient.id]);
-          // The SCALED line, as the picker should show it: what will land on the list.
-          missingIngredients.push({
-            id: ingredient.id,
-            name: ingredient.name,
-            quantity: ingredient.quantity ?? null,
-            unit: ingredient.unit ?? null,
+          const missingIdsByKey = new Map<string, string[]>();
+          const missingIngredients: PlanShoppingPreviewResponse["recipes"][number]["missingIngredients"] = [];
+          for (const ingredient of scaled) {
+            if (ingredient.name.trim().length === 0) continue;
+            const item = ingredientToShoppingItem(ingredient, entry.recipeId);
+            const key = shoppingItemKey(item.name, item.unit);
+            if (onList.has(key)) continue;
+            const ids = missingIdsByKey.get(key);
+            if (ids) ids.push(ingredient.id);
+            else missingIdsByKey.set(key, [ingredient.id]);
+            // The SCALED line, as the picker should show it: what will land on the list.
+            missingIngredients.push({
+              id: ingredient.id,
+              name: ingredient.name,
+              quantity: ingredient.quantity ?? null,
+              unit: ingredient.unit ?? null,
+            });
+          }
+
+          if (missingIdsByKey.size === 0) continue;
+          const missingIngredientIds = [...missingIdsByKey.values()].flat();
+          totalMissingCount += missingIdsByKey.size;
+
+          recipes.push({
+            recipeId: entry.recipeId,
+            title: entry.recipe.title,
+            // Already the signed, derived thumbnail (`toPlanRecipe`) — a panel row is a
+            // list image, never the full-size `imageUrl`.
+            thumbnailUrl: entry.recipe.thumbnailUrl ?? null,
+            plannedOn: entry.plannedOn,
+            servings: entry.servings ?? null,
+            ingredientTotal,
+            missingCount: missingIdsByKey.size,
+            missingIngredientIds,
+            missingIngredients,
           });
         }
 
-        if (missingIdsByKey.size === 0) continue;
-        const missingIngredientIds = [...missingIdsByKey.values()].flat();
-        totalMissingCount += missingIdsByKey.size;
-
-        recipes.push({
-          recipeId: entry.recipeId,
-          title: entry.recipe.title,
-          // Already the signed, derived thumbnail (`toPlanRecipe`) — a panel row is a
-          // list image, never the full-size `imageUrl`.
-          thumbnailUrl: entry.recipe.thumbnailUrl ?? null,
-          plannedOn: entry.plannedOn,
-          servings: entry.servings ?? null,
-          ingredientTotal,
-          missingCount: missingIdsByKey.size,
-          missingIngredientIds,
-          missingIngredients,
-        });
-      }
-
-      return {
-        listId: list.id,
-        listName: list.name,
-        from: range.from,
-        to: range.to,
-        totalMissingCount,
-        recipes,
-      };
+        return {
+          listId: list.id,
+          listName: list.name,
+          from: range.from,
+          to: range.to,
+          totalMissingCount,
+          recipes,
+        };
       });
 
       return ShoppingFromPlan.of({ planShoppingPreview });

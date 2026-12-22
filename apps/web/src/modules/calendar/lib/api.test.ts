@@ -102,7 +102,13 @@ describe("every endpoint: method and path (ids stay inside one segment)", () => 
 
   test("waste: overview, settings, JSON source, delete", async () => {
     await fetchWaste(H, "2026-11-11").catch(() => undefined);
-    await putWasteSettings(H, { provider: "hattingen", tour: 4, assigneeMode: "none", assigneeIds: [], today: "2026-11-11" });
+    await putWasteSettings(H, {
+      provider: "hattingen",
+      tour: 4,
+      assigneeMode: "none",
+      assigneeIds: [],
+      today: "2026-11-11",
+    });
     await previewWasteFromUrl(H, { tour: 4, url: "https://www.hattingen.de/x.pdf" });
     await importWasteFromUrl(H, { tour: 4, url: "https://www.hattingen.de/x.pdf" });
     await deleteWasteImport(H, "i/1");
@@ -167,7 +173,9 @@ describe("the subscription feed (plan m9 P17)", () => {
     stub(feed, 200);
     expect(await fetchFeed(H)).toEqual(feed);
     stub({ feed: { ...feed.feed, lastUsedAt: null } }, 200);
-    expect(await fetchFeed(H)).toEqual({ feed: { scope: "mine", createdAt: "2026-11-09T10:15:00.000Z", lastUsedAt: null } });
+    expect(await fetchFeed(H)).toEqual({
+      feed: { scope: "mine", createdAt: "2026-11-09T10:15:00.000Z", lastUsedAt: null },
+    });
   });
 
   test("fetchFeed refuses a body that is not the contract (an unknown scope)", async () => {
@@ -249,11 +257,20 @@ describe("decoding (plan e6 P7, P7a)", () => {
   });
 
   test("a 409 car conflict arrives as the tagged ApiError with its details", async () => {
-    const details = [{ entryId: "e", date: "2026-11-12", startTime: "08:00", endTime: "17:00", title: null, memberIds: ["r"] }];
+    const details = [
+      { entryId: "e", date: "2026-11-12", startTime: "08:00", endTime: "17:00", title: null, memberIds: ["r"] },
+    ];
     stub({ error: { code: "calendar_car_conflict", message: "Das Auto ist schon gebucht.", details } }, 409);
     let failure: unknown;
     try {
-      await createEntry("h", { kind: "car", title: "Einkauf", allDay: false, startDate: "2026-11-12", startTime: "09:00", endTime: "10:00" });
+      await createEntry("h", {
+        kind: "car",
+        title: "Einkauf",
+        allDay: false,
+        startDate: "2026-11-12",
+        startTime: "09:00",
+        endTime: "10:00",
+      });
     } catch (error) {
       failure = error;
     }

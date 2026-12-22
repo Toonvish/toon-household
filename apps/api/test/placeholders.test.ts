@@ -73,7 +73,14 @@ interface Member {
   user: { id: string; name: string; email: string | null };
 }
 interface InviteResponse {
-  invite: { id: string; token: string; email: string | null; role: string; status: string; claimsUserId: string | null };
+  invite: {
+    id: string;
+    token: string;
+    email: string | null;
+    role: string;
+    status: string;
+    claimsUserId: string | null;
+  };
   inviteUrl: string;
   emailSent?: boolean;
   mailDelivery?: string;
@@ -99,7 +106,11 @@ async function addMember(householdId: string, user: TestUser, role: "admin" | "m
 }
 
 async function addPlaceholder(cookie: string, householdId: string, displayName = "Sandy"): Promise<Member> {
-  const response = await call(`/api/households/${householdId}/members`, { method: "POST", cookie, body: { displayName } });
+  const response = await call(`/api/households/${householdId}/members`, {
+    method: "POST",
+    cookie,
+    body: { displayName },
+  });
   expect(response.status).toBe(201);
   return (await body<{ member: Member }>(response)).member;
 }
@@ -389,7 +400,8 @@ describe("claim invites", () => {
     expect((await userRow(placeholder.userId))?.email).toBe(email.toLowerCase());
 
     // The claimed account replaying the accept is the one caller let through (idempotent).
-    const cookie = (registered.headers.getSetCookie().find((c) => c.startsWith("toon_session=")) ?? "").split(";")[0] ?? "";
+    const cookie =
+      (registered.headers.getSetCookie().find((c) => c.startsWith("toon_session=")) ?? "").split(";")[0] ?? "";
     const replay = await call("/api/households/invites/accept", {
       method: "POST",
       cookie,
@@ -436,7 +448,11 @@ describe("claim invites", () => {
   test("a claim invite needs an e-mail or claimsUserId (422)", async () => {
     const owner = await createUser("Owner");
     const householdId = await createHousehold(owner, "Leer");
-    const response = await call(`/api/households/${householdId}/invites`, { method: "POST", cookie: owner.cookie, body: {} });
+    const response = await call(`/api/households/${householdId}/invites`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: {},
+    });
     expect(response.status).toBe(422);
     expect((await body<ErrorPayload>(response)).error.code).toBe("validation_failed");
   });
@@ -537,7 +553,9 @@ describe("claim invites", () => {
 
     const emails = [freshEmail("a"), freshEmail("b")];
     const results = await Promise.allSettled(
-      emails.map((email) => claimPlaceholderUser(db, placeholder.userId, { email, name: "Sandy", passwordHash: `$argon2id$${email}` })),
+      emails.map((email) =>
+        claimPlaceholderUser(db, placeholder.userId, { email, name: "Sandy", passwordHash: `$argon2id$${email}` }),
+      ),
     );
     const winners = results.filter((result) => result.status === "fulfilled");
     const losers = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");

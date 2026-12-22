@@ -133,10 +133,7 @@ export function FrequentlyUsed({
   return (
     <section aria-labelledby="frequently-used-heading" className="flex flex-col gap-3">
       <div className="flex items-baseline gap-2">
-        <span
-          id="frequently-used-heading"
-          className="font-display text-display-sm font-medium text-fg"
-        >
+        <span id="frequently-used-heading" className="font-display text-display-sm font-medium text-fg">
           {t("recipe.shopping.frequentlyUsed.heading")}
         </span>
         <button
@@ -160,9 +157,7 @@ export function FrequentlyUsed({
           </li>
         ))}
       </ul>
-      {canHide ? (
-        <p className="text-xs text-fg-faint">{t("recipe.shopping.frequentlyUsed.hideHint")}</p>
-      ) : null}
+      {canHide ? <p className="text-xs text-fg-faint">{t("recipe.shopping.frequentlyUsed.hideHint")}</p> : null}
 
       <Dialog
         open={showAllOpen}

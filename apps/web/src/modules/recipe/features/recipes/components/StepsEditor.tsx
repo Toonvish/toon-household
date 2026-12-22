@@ -89,10 +89,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
           const isFirstOfSection = index === 0 || rows[index - 1]?.section !== row.section;
           const sectionAbove = joinableSectionAbove(rows, index);
           return (
-            <li
-              key={row.key}
-              className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3"
-            >
+            <li key={row.key} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
               {isFirstOfSection || row.section.length > 0 ? (
                 <Input
                   label={t("recipe.recipes.ingredientsEditor.section.label")}

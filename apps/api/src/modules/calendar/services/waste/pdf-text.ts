@@ -50,8 +50,7 @@ export interface WastePdfTextOptions {
 
 /** What the extraction itself reports besides the items (mapped to the refusals by the service). */
 type ExtractOutcome =
-  | { readonly ok: true; readonly items: ReadonlyArray<WasteTextItem> }
-  | { readonly ok: false; readonly check: "pages" };
+  { readonly ok: true; readonly items: ReadonlyArray<WasteTextItem> } | { readonly ok: false; readonly check: "pages" };
 
 /** pdf.js's text content item: a text run, or a marked-content marker when `includeMarkedContent` is set. */
 interface PdfJsTextItem {
@@ -66,7 +65,14 @@ const round = (value: number): number => Math.round(value * 10) / 10 + 0;
 
 /** True when the bytes start with the PDF header (no leading junk is accepted for a waste flyer). */
 export function hasPdfHeader(bytes: Uint8Array): boolean {
-  return bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d;
+  return (
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
 }
 
 /** The deterministic order of the items (page, section, top to bottom, left to right, text). */

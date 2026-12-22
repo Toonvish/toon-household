@@ -154,9 +154,7 @@ export function ActionMenu({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-control">{item.label}</span>
                   {item.description ? (
-                    <span className="mt-0.5 block truncate text-xs text-fg-muted">
-                      {item.description}
-                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-fg-muted">{item.description}</span>
                   ) : null}
                 </span>
                 {item.current ? <Check className="size-5 shrink-0" aria-hidden="true" /> : null}

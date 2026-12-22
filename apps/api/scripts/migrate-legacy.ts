@@ -24,7 +24,16 @@
  * scratch client, the legacy snapshots, the real target) is released by the program's scope, in
  * the reverse order of acquisition.
  */
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -183,7 +192,8 @@ export function parseCliArgs(argv: string[], repoRoot: string): CliOptions {
   } catch (error) {
     throw new CliUsageError({ message: Predicate.isError(error) ? error.message : String(error) });
   }
-  const path = (value: string | undefined): string | undefined => (value === undefined ? undefined : resolve(repoRoot, value));
+  const path = (value: string | undefined): string | undefined =>
+    value === undefined ? undefined : resolve(repoRoot, value);
   const options: CliOptions = { apply: values.apply === true, help: values.help === true };
   const recipeDb = path(values["recipe-db"]);
   const recipeUploads = path(values["recipe-uploads"]);
@@ -199,7 +209,8 @@ export function parseCliArgs(argv: string[], repoRoot: string): CliOptions {
   if (!options.recipeDb && !options.financeDb) {
     throw new CliUsageError({ message: "give at least one of --recipe-db and --finance-db" });
   }
-  if (options.recipeUploads && !options.recipeDb) throw new CliUsageError({ message: "--recipe-uploads needs --recipe-db" });
+  if (options.recipeUploads && !options.recipeDb)
+    throw new CliUsageError({ message: "--recipe-uploads needs --recipe-db" });
   if (options.mapping && !options.financeDb) throw new CliUsageError({ message: "--mapping needs --finance-db" });
   return options;
 }
@@ -216,7 +227,11 @@ function snapshotTarget(source: string, dest: string): void {
 type ExitTwoError = CliUsageError | MappingError | LegacyInputError;
 
 function isExitTwoError(u: unknown): u is ExitTwoError {
-  return Predicate.isTagged(u, "CliUsageError") || Predicate.isTagged(u, "MappingError") || Predicate.isTagged(u, "LegacyInputError");
+  return (
+    Predicate.isTagged(u, "CliUsageError") ||
+    Predicate.isTagged(u, "MappingError") ||
+    Predicate.isTagged(u, "LegacyInputError")
+  );
 }
 
 /**
@@ -285,7 +300,12 @@ export const main = Effect.fn("migrate-legacy.main")(
     });
 
     // d. the library, loaded only now: the client first, then the migrator, then the legacy files
-    const { client: scratchClient, db: scratchDb, dbReady, createDatabase } = yield* Effect.promise(() => import("../src/db/client.ts"));
+    const {
+      client: scratchClient,
+      db: scratchDb,
+      dbReady,
+      createDatabase,
+    } = yield* Effect.promise(() => import("../src/db/client.ts"));
     const { migrateDatabase } = yield* Effect.promise(() => import("../src/db/migrate.ts"));
     yield* Effect.promise(() => import("./legacy/sources.ts")); // loaded for its place in the order only
     const { Database } = yield* Effect.promise(() => import("../src/db/database.ts"));
@@ -328,7 +348,11 @@ export const main = Effect.fn("migrate-legacy.main")(
         ...common,
         mode: "dry-run",
         target: dryTarget,
-        uploads: { ...(options.recipeUploads ? { sourceDir: options.recipeUploads } : {}), targetDir: uploadDir, copy: false },
+        uploads: {
+          ...(options.recipeUploads ? { sourceDir: options.recipeUploads } : {}),
+          targetDir: uploadDir,
+          copy: false,
+        },
       });
       let last = dryReport;
       let code: number = exitCodeFor(dryReport);
@@ -350,7 +374,11 @@ export const main = Effect.fn("migrate-legacy.main")(
           mode: "apply",
           webOrigin,
           target: { db: real.db, client: real.client, url: databaseUrl },
-          uploads: { ...(options.recipeUploads ? { sourceDir: options.recipeUploads } : {}), targetDir: uploadDir, copy: true },
+          uploads: {
+            ...(options.recipeUploads ? { sourceDir: options.recipeUploads } : {}),
+            targetDir: uploadDir,
+            copy: true,
+          },
         });
         // the rows sit in the WAL until a checkpoint: leave one self-contained file behind (the
         // operator copies the target to the server)

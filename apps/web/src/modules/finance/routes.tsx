@@ -97,28 +97,19 @@ const transactionsRoute = createRoute({
 const transactionDetailRoute = createRoute({
   getParentRoute: () => financeGateRoute,
   path: "transactions/$transactionId",
-  component: lazyRouteComponent(
-    () => import("./features/transactions/TransactionDetailPage"),
-    "TransactionDetailPage",
-  ),
+  component: lazyRouteComponent(() => import("./features/transactions/TransactionDetailPage"), "TransactionDetailPage"),
 });
 
 const transactionEditRoute = createRoute({
   getParentRoute: () => financeGateRoute,
   path: "transactions/$transactionId/edit",
-  component: lazyRouteComponent(
-    () => import("./features/transactions/EditTransactionPage"),
-    "EditTransactionPage",
-  ),
+  component: lazyRouteComponent(() => import("./features/transactions/EditTransactionPage"), "EditTransactionPage"),
 });
 
 const newTransactionRoute = createRoute({
   getParentRoute: () => financeGateRoute,
   path: "new",
-  component: lazyRouteComponent(
-    () => import("./features/transactions/NewTransactionPage"),
-    "NewTransactionPage",
-  ),
+  component: lazyRouteComponent(() => import("./features/transactions/NewTransactionPage"), "NewTransactionPage"),
 });
 
 const planRoute = createRoute({

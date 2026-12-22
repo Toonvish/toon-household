@@ -144,8 +144,15 @@ describe("line preparation", () => {
   });
 
   test("recognises numbered steps and headings", () => {
-    const lines = prepareLines(["Zutaten", "Zubereitung", "1. Mehl sieben und Eier zugeben.", "Für den Teig:"].join("\n"));
-    expect(lines.map((line) => line.kind)).toEqual(["ingredientsHeading", "stepsHeading", "numbered", "sectionHeading"]);
+    const lines = prepareLines(
+      ["Zutaten", "Zubereitung", "1. Mehl sieben und Eier zugeben.", "Für den Teig:"].join("\n"),
+    );
+    expect(lines.map((line) => line.kind)).toEqual([
+      "ingredientsHeading",
+      "stepsHeading",
+      "numbered",
+      "sectionHeading",
+    ]);
   });
 });
 
@@ -659,9 +666,7 @@ describe("withOcrSlot", () => {
   });
 
   test("releases the slot when the operation throws", async () => {
-    await expect(
-      withOcrSlot(() => Promise.reject(new Error("boom"))),
-    ).rejects.toThrow("boom");
+    await expect(withOcrSlot(() => Promise.reject(new Error("boom")))).rejects.toThrow("boom");
     expect(ocrInFlight()).toBe(0);
   });
 });

@@ -18,7 +18,11 @@ import { Database } from "../../../../db/database.ts";
 import { BadRequest, Conflict, NotFound } from "../../../../lib/errors.ts";
 import type { DatabaseError } from "../../../../lib/errors.ts";
 import { financeTimeMillis } from "../../lib/clock.ts";
-import { type FinanceCategoryRow as CategoryRow, financeCategories as categories, financeTransactions as transactions } from "../../schema.ts";
+import {
+  type FinanceCategoryRow as CategoryRow,
+  financeCategories as categories,
+  financeTransactions as transactions,
+} from "../../schema.ts";
 
 /** `categories.name.<slug>`'s mirror in the server catalog (packages/shared/src/i18n/catalogs/server.de.ts). */
 function categoryNameKey(slug: string): ServerKey {

@@ -77,48 +77,68 @@ function expectExitTwo(run: Spawned, message: string, usageHint = true): void {
 }
 
 describe("migrate:legacy usage and input errors (subprocess)", () => {
-  test("--help prints the usage on stdout and exits 0", () => {
-    const box = sandbox();
-    const run = cli(["--help"], box.env);
-    expect(run.code).toBe(0);
-    expect(run.stdout).toBe(`${USAGE}\n`);
-    expect(run.stderr).toBe("");
-    expectNoTarget(box);
-  }, TIMEOUT_MS);
+  test(
+    "--help prints the usage on stdout and exits 0",
+    () => {
+      const box = sandbox();
+      const run = cli(["--help"], box.env);
+      expect(run.code).toBe(0);
+      expect(run.stdout).toBe(`${USAGE}\n`);
+      expect(run.stderr).toBe("");
+      expectNoTarget(box);
+    },
+    TIMEOUT_MS,
+  );
 
-  test("an unknown option is a usage error: exit 2, the three stderr lines, nothing on stdout", () => {
-    const box = sandbox();
-    const run = cli(["--bogus"], box.env);
-    expectExitTwo(run, "Unknown option '--bogus'");
-    expect(run.stdout).toBe("");
-    expectNoTarget(box);
-  }, TIMEOUT_MS);
+  test(
+    "an unknown option is a usage error: exit 2, the three stderr lines, nothing on stdout",
+    () => {
+      const box = sandbox();
+      const run = cli(["--bogus"], box.env);
+      expectExitTwo(run, "Unknown option '--bogus'");
+      expect(run.stdout).toBe("");
+      expectNoTarget(box);
+    },
+    TIMEOUT_MS,
+  );
 
-  test("--recipe-uploads without --recipe-db is a usage error", () => {
-    const box = sandbox();
-    const run = cli(["--recipe-uploads", "/x", "--finance-db", FINANCE_DB], box.env);
-    expectExitTwo(run, "--recipe-uploads needs --recipe-db");
-    expect(run.stdout).toBe("");
-    expectNoTarget(box);
-  }, TIMEOUT_MS);
+  test(
+    "--recipe-uploads without --recipe-db is a usage error",
+    () => {
+      const box = sandbox();
+      const run = cli(["--recipe-uploads", "/x", "--finance-db", FINANCE_DB], box.env);
+      expectExitTwo(run, "--recipe-uploads needs --recipe-db");
+      expect(run.stdout).toBe("");
+      expectNoTarget(box);
+    },
+    TIMEOUT_MS,
+  );
 
-  test("a --mapping naming a missing file is a usage error before anything is written", () => {
-    const box = sandbox();
-    const mapping = join(box.dir, "nope.json");
-    const run = cli(["--finance-db", FINANCE_DB, "--mapping", mapping], box.env);
-    expectExitTwo(run, `--mapping: file not found: ${mapping}`);
-    expect(run.stdout).toBe(dryRunHeader(box.target, box));
-    expectNoTarget(box);
-  }, TIMEOUT_MS);
+  test(
+    "a --mapping naming a missing file is a usage error before anything is written",
+    () => {
+      const box = sandbox();
+      const mapping = join(box.dir, "nope.json");
+      const run = cli(["--finance-db", FINANCE_DB, "--mapping", mapping], box.env);
+      expectExitTwo(run, `--mapping: file not found: ${mapping}`);
+      expect(run.stdout).toBe(dryRunHeader(box.target, box));
+      expectNoTarget(box);
+    },
+    TIMEOUT_MS,
+  );
 
-  test("a DATABASE_URL naming a directory is refused with exit 2; the directory is unchanged", () => {
-    const box = sandbox();
-    const adir = join(box.dir, "adir");
-    mkdirSync(adir);
-    const run = cli(["--finance-db", FINANCE_DB], { ...box.env, DATABASE_URL: `file:${adir}` });
-    expectExitTwo(run, `the target is not a file: ${adir}`);
-    expect(run.stdout).toBe(dryRunHeader(adir, box));
-    expect(readdirSync(adir)).toEqual([]);
-    expectNoTarget(box);
-  }, TIMEOUT_MS);
+  test(
+    "a DATABASE_URL naming a directory is refused with exit 2; the directory is unchanged",
+    () => {
+      const box = sandbox();
+      const adir = join(box.dir, "adir");
+      mkdirSync(adir);
+      const run = cli(["--finance-db", FINANCE_DB], { ...box.env, DATABASE_URL: `file:${adir}` });
+      expectExitTwo(run, `the target is not a file: ${adir}`);
+      expect(run.stdout).toBe(dryRunHeader(adir, box));
+      expect(readdirSync(adir)).toEqual([]);
+      expectNoTarget(box);
+    },
+    TIMEOUT_MS,
+  );
 });

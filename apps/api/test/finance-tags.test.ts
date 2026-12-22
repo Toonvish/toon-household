@@ -47,7 +47,9 @@ describe("tags as a side effect of tagging a transaction", () => {
     const secondPayload = await body<TransactionResponse>(second);
     expect(secondPayload.tags.map((t) => t.name).sort()).toEqual(["Katzen", "amazon"]);
 
-    const list = await body<TagListResponse>(await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }));
+    const list = await body<TagListResponse>(
+      await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }),
+    );
     const amazon = list.items.find((t) => t.name.toLowerCase() === "amazon")!;
     expect(amazon.usageCount).toBe(2);
     expect(list.items.find((t) => t.name === "Katzen")?.usageCount).toBe(1);
@@ -62,10 +64,14 @@ describe("tags as a side effect of tagging a transaction", () => {
       body: { kind: "MINE_SPLIT", amountCents: 100, description: "x", tags: ["Urlaub2024"] },
     });
 
-    const found = await body<TagListResponse>(await call(`/api/households/${householdId}/finance/tags?q=urla`, { cookie: owner.cookie }));
+    const found = await body<TagListResponse>(
+      await call(`/api/households/${householdId}/finance/tags?q=urla`, { cookie: owner.cookie }),
+    );
     expect(found.items.map((t) => t.name)).toEqual(["Urlaub2024"]);
 
-    const notFound = await body<TagListResponse>(await call(`/api/households/${householdId}/finance/tags?q=zzz`, { cookie: owner.cookie }));
+    const notFound = await body<TagListResponse>(
+      await call(`/api/households/${householdId}/finance/tags?q=zzz`, { cookie: owner.cookie }),
+    );
     expect(notFound.items).toHaveLength(0);
   });
 });
@@ -84,15 +90,25 @@ describe("PATCH /api/households/:householdId/finance/tags/:tagId", () => {
       cookie: owner.cookie,
       body: { kind: "MINE_SPLIT", amountCents: 100, description: "b", tags: ["zwei"] },
     });
-    const list = await body<TagListResponse>(await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }));
+    const list = await body<TagListResponse>(
+      await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }),
+    );
     const eins = list.items.find((t) => t.name === "eins")!;
     const zwei = list.items.find((t) => t.name === "zwei")!;
 
-    const renamed = await call(`/api/households/${householdId}/finance/tags/${eins.id}`, { method: "PATCH", cookie: owner.cookie, body: { name: "drei" } });
+    const renamed = await call(`/api/households/${householdId}/finance/tags/${eins.id}`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { name: "drei" },
+    });
     expect(renamed.status).toBe(200);
     expect((await body<TagResponse>(renamed)).name).toBe("drei");
 
-    const clash = await call(`/api/households/${householdId}/finance/tags/${zwei.id}`, { method: "PATCH", cookie: owner.cookie, body: { name: "drei" } });
+    const clash = await call(`/api/households/${householdId}/finance/tags/${zwei.id}`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { name: "drei" },
+    });
     expect(clash.status).toBe(409);
     expect((await body<ErrorPayload>(clash)).error.code).toBe("tag_name_taken");
   });
@@ -108,10 +124,15 @@ describe("DELETE /api/households/:householdId/finance/tags/:tagId", () => {
       body: { kind: "MINE_SPLIT", amountCents: 100, description: "a", tags: ["weg"] },
     });
     const transaction = await body<TransactionResponse>(created);
-    const list = await body<TagListResponse>(await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }));
+    const list = await body<TagListResponse>(
+      await call(`/api/households/${householdId}/finance/tags`, { cookie: owner.cookie }),
+    );
     const tag = list.items.find((t) => t.name === "weg")!;
 
-    const deleted = await call(`/api/households/${householdId}/finance/tags/${tag.id}`, { method: "DELETE", cookie: owner.cookie });
+    const deleted = await call(`/api/households/${householdId}/finance/tags/${tag.id}`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(deleted.status).toBe(204);
 
     const after = await body<TransactionResponse>(

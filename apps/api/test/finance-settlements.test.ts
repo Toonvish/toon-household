@@ -6,7 +6,14 @@
 import { describe, expect, test } from "bun:test";
 import { db } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { body, call, createHousehold, createUser, joinAsSecondMember, type TestUser } from "./support/finance-harness.ts";
+import {
+  body,
+  call,
+  createHousehold,
+  createUser,
+  joinAsSecondMember,
+  type TestUser,
+} from "./support/finance-harness.ts";
 
 await runMigrations(db);
 
@@ -22,7 +29,9 @@ interface SettlementResponse {
 }
 
 async function currentBalance(owner: TestUser, householdId: string): Promise<number> {
-  const payload = await body<BalanceResponse>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+  const payload = await body<BalanceResponse>(
+    await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+  );
   return payload.balanceCents;
 }
 
@@ -123,9 +132,13 @@ describe("POST /api/households/:householdId/finance/settlements", () => {
       body: { expectedBalanceCents: 1_000, mutationId },
     });
     expect(second.status).toBe(200);
-    expect((await body<SettlementResponse>(second)).transaction.id).toBe((await body<SettlementResponse>(first)).transaction.id);
+    expect((await body<SettlementResponse>(second)).transaction.id).toBe(
+      (await body<SettlementResponse>(first)).transaction.id,
+    );
 
-    const list = await body<{ total: number }>(await call(`/api/households/${householdId}/finance/settlements`, { cookie: owner.cookie }));
+    const list = await body<{ total: number }>(
+      await call(`/api/households/${householdId}/finance/settlements`, { cookie: owner.cookie }),
+    );
     expect(list.total).toBe(1);
   });
 

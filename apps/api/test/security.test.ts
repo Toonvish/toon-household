@@ -152,12 +152,12 @@ describe("originGuard", () => {
     // A trusted origin is compared as an origin (scheme + host + port), trailing slash or case aside.
     const vite = (name: string) =>
       name === "origin" ? "http://LOCALHOST:5173" : name === "sec-fetch-site" ? "same-site" : undefined;
-    expect(isForeignOrigin({ method: "POST", url: "http://localhost:3001/api/x", header: vite }, ["http://localhost:5173/"])).toBe(
-      false,
-    );
-    expect(isForeignOrigin({ method: "POST", url: "http://localhost:3001/api/x", header: vite }, ["https://localhost:5173"])).toBe(
-      true,
-    );
+    expect(
+      isForeignOrigin({ method: "POST", url: "http://localhost:3001/api/x", header: vite }, ["http://localhost:5173/"]),
+    ).toBe(false);
+    expect(
+      isForeignOrigin({ method: "POST", url: "http://localhost:3001/api/x", header: vite }, ["https://localhost:5173"]),
+    ).toBe(true);
   });
 
   test("a CORS preflight is not refused and still carries its CORS headers", async () => {
@@ -292,7 +292,9 @@ describe("security headers", () => {
 /* -------------------------------------------------------------------------- */
 
 const ClientIpApi = coreApi(
-  HttpApi.make("security.clientIp").add(HttpApiGroup.make("security.clientIp").add(HttpApiEndpoint.get("getIp", "/ip"))),
+  HttpApi.make("security.clientIp").add(
+    HttpApiGroup.make("security.clientIp").add(HttpApiEndpoint.get("getIp", "/ip")),
+  ),
 );
 const clientIpHandlers = HttpApiBuilder.group(ClientIpApi, "security.clientIp", (handlers) =>
   handlers.handle(
@@ -412,40 +414,32 @@ describe("scripts/seed.ts in production", () => {
     }
   });
 
-  test(
-    "ALLOW_SEED=1 with an own SEED_PASSWORD: every demo login of every module uses it, none demo1234",
-    async () => {
-      const dir = mkdtempSync(join(scratch, "seed-allowed-"));
-      const seedPassword = "operator-chosen-pass-42";
-      const result = await run(["scripts/seed.ts"], {
-        ...productionEnv(dir),
-        ALLOW_SEED: "1",
-        SEED_PASSWORD: seedPassword,
-      });
-      if (result.code !== 0) throw new Error(`seed failed (${result.code}):\n${result.stderr}`);
-      // Production never prints the password.
-      expect(result.stdout).not.toContain(seedPassword);
-      expect(result.stdout).not.toContain("demo1234");
+  test("ALLOW_SEED=1 with an own SEED_PASSWORD: every demo login of every module uses it, none demo1234", async () => {
+    const dir = mkdtempSync(join(scratch, "seed-allowed-"));
+    const seedPassword = "operator-chosen-pass-42";
+    const result = await run(["scripts/seed.ts"], {
+      ...productionEnv(dir),
+      ALLOW_SEED: "1",
+      SEED_PASSWORD: seedPassword,
+    });
+    if (result.code !== 0) throw new Error(`seed failed (${result.code}):\n${result.stderr}`);
+    // Production never prints the password.
+    expect(result.stdout).not.toContain(seedPassword);
+    expect(result.stdout).not.toContain("demo1234");
 
-      const client = createClient({ url: `file:${join(dir, "data", "seed.db")}` });
-      try {
-        const rows = await client.execute(
-          "SELECT email, password_hash FROM users WHERE password_hash IS NOT NULL ORDER BY email",
-        );
-        const logins = rows.rows.map((row) => ({ email: String(row.email), hash: String(row.password_hash) }));
-        expect(logins.map((login) => login.email)).toEqual([
-          "demo@toon.local",
-          "kim@toon.local",
-          "robin@toon.local",
-        ]);
-        for (const login of logins) {
-          expect(await Bun.password.verify(seedPassword, login.hash)).toBe(true);
-          expect(await Bun.password.verify("demo1234", login.hash)).toBe(false);
-        }
-      } finally {
-        client.close();
+    const client = createClient({ url: `file:${join(dir, "data", "seed.db")}` });
+    try {
+      const rows = await client.execute(
+        "SELECT email, password_hash FROM users WHERE password_hash IS NOT NULL ORDER BY email",
+      );
+      const logins = rows.rows.map((row) => ({ email: String(row.email), hash: String(row.password_hash) }));
+      expect(logins.map((login) => login.email)).toEqual(["demo@toon.local", "kim@toon.local", "robin@toon.local"]);
+      for (const login of logins) {
+        expect(await Bun.password.verify(seedPassword, login.hash)).toBe(true);
+        expect(await Bun.password.verify("demo1234", login.hash)).toBe(false);
       }
-    },
-    60_000,
-  );
+    } finally {
+      client.close();
+    }
+  }, 60_000);
 });

@@ -46,18 +46,9 @@ export function BottomTabBar() {
                       isActive && "bg-brand-soft",
                     )}
                   >
-                    <item.icon
-                      className="size-5"
-                      strokeWidth={isActive ? 2.4 : 1.9}
-                      aria-hidden="true"
-                    />
+                    <item.icon className="size-5" strokeWidth={isActive ? 2.4 : 1.9} aria-hidden="true" />
                   </span>
-                  <span
-                    className={cn(
-                      "max-w-full truncate text-[0.68rem] leading-none",
-                      isActive && "font-semibold",
-                    )}
-                  >
+                  <span className={cn("max-w-full truncate text-[0.68rem] leading-none", isActive && "font-semibold")}>
                     {t(item.labelKey)}
                   </span>
                 </>

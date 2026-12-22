@@ -40,7 +40,8 @@ export function isWasteSourceHost(provider: WasteProviderId, url: string): boole
   } catch {
     return false;
   }
-  if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "" || parsed.port !== "") return false;
+  if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "" || parsed.port !== "")
+    return false;
   const hosts: ReadonlyArray<string> = WASTE_PROVIDERS[provider].hosts;
   return hosts.includes(parsed.hostname);
 }

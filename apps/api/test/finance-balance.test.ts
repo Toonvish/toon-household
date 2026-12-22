@@ -6,7 +6,14 @@
 import { describe, expect, test } from "bun:test";
 import { db } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { body, call, createHousehold, createUser, joinAsSecondMember, type TestUser } from "./support/finance-harness.ts";
+import {
+  body,
+  call,
+  createHousehold,
+  createUser,
+  joinAsSecondMember,
+  type TestUser,
+} from "./support/finance-harness.ts";
 
 await runMigrations(db);
 
@@ -52,7 +59,9 @@ describe("GET /api/households/:householdId/finance/balance", () => {
 
     const expected = 5_000 - 5_000 + 2_000 - 1_000; // = 1 000
 
-    const asOwner = await body<BalanceResponse>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+    const asOwner = await body<BalanceResponse>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+    );
     expect(asOwner.balanceCents).toBe(expected);
     expect(asOwner.viewerBalanceCents).toBe(expected);
     expect(asOwner.perspectiveUserId).toBe(owner.id);
@@ -61,7 +70,9 @@ describe("GET /api/households/:householdId/finance/balance", () => {
     expect(asOwner.breakdown.forOtherCents).toBe(2_000);
     expect(asOwner.breakdown.settledCents).toBe(-1_000);
 
-    const asPartner = await body<BalanceResponse>(await call(`/api/households/${householdId}/finance/balance`, { cookie: partner.cookie }));
+    const asPartner = await body<BalanceResponse>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: partner.cookie }),
+    );
     expect(asPartner.balanceCents).toBe(expected); // slot-1-perspective figure is unchanged
     expect(asPartner.viewerBalanceCents).toBe(-expected); // negated for the slot-2 viewer
   });
@@ -81,7 +92,9 @@ describe("GET /api/households/:householdId/finance/balance", () => {
       body: { kind: "FOR_THEM", amountCents: 500, description: "Normal" },
     });
 
-    const withAggregates = await body<BalanceResponse>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+    const withAggregates = await body<BalanceResponse>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+    );
     expect(withAggregates.balanceCents).toBe(4_128_099 + 500);
 
     const without = await body<BalanceResponse>(

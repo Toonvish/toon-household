@@ -131,27 +131,43 @@ beforeAll(async () => {
   b = await seedSide("B");
   const base = `/api/households/${a.householdId}/finance`;
   const as = { cookie: a.owner.cookie };
-  ownCategoryId = (await expectOk<{ id: string }>(
-    await call(`${base}/categories`, { method: "POST", ...as, body: { label: "Eigene A zwei" } }),
-    201,
-  )).id;
-  ownTransactionId = (await expectOk<{ id: string }>(
-    await call(`${base}/transactions`, {
-      method: "POST",
-      ...as,
-      body: { kind: "MINE_SPLIT", amountCents: 1_000, description: "Eigener Einkauf", categoryId: ownCategoryId },
-    }),
-    201,
-  )).id;
+  ownCategoryId = (
+    await expectOk<{ id: string }>(
+      await call(`${base}/categories`, { method: "POST", ...as, body: { label: "Eigene A zwei" } }),
+      201,
+    )
+  ).id;
+  ownTransactionId = (
+    await expectOk<{ id: string }>(
+      await call(`${base}/transactions`, {
+        method: "POST",
+        ...as,
+        body: { kind: "MINE_SPLIT", amountCents: 1_000, description: "Eigener Einkauf", categoryId: ownCategoryId },
+      }),
+      201,
+    )
+  ).id;
 });
 
 function probes(): Probe[] {
   const notFound = { status: 404, code: "not_found" } as const;
   return [
     { label: "GET transaction", method: "GET", path: `/transactions/${b.transactionId}`, ...notFound },
-    { label: "PATCH transaction", method: "PATCH", path: `/transactions/${b.transactionId}`, body: { description: "gehackt" }, ...notFound },
+    {
+      label: "PATCH transaction",
+      method: "PATCH",
+      path: `/transactions/${b.transactionId}`,
+      body: { description: "gehackt" },
+      ...notFound,
+    },
     { label: "DELETE transaction", method: "DELETE", path: `/transactions/${b.transactionId}`, ...notFound },
-    { label: "PATCH category", method: "PATCH", path: `/categories/${b.categoryId}`, body: { label: "gehackt" }, ...notFound },
+    {
+      label: "PATCH category",
+      method: "PATCH",
+      path: `/categories/${b.categoryId}`,
+      body: { label: "gehackt" },
+      ...notFound,
+    },
     { label: "DELETE category", method: "DELETE", path: `/categories/${b.categoryId}`, ...notFound },
     {
       label: "DELETE own category reassigning to B's category",
@@ -163,7 +179,13 @@ function probes(): Probe[] {
     { label: "DELETE tag", method: "DELETE", path: `/tags/${b.tagId}`, ...notFound },
     { label: "PATCH item", method: "PATCH", path: `/plan/items/${b.itemId}`, body: { label: "gehackt" }, ...notFound },
     { label: "DELETE item", method: "DELETE", path: `/plan/items/${b.itemId}`, ...notFound },
-    { label: "PATCH income", method: "PATCH", path: `/plan/incomes/${b.incomeId}`, body: { amountCents: 1 }, ...notFound },
+    {
+      label: "PATCH income",
+      method: "PATCH",
+      path: `/plan/incomes/${b.incomeId}`,
+      body: { amountCents: 1 },
+      ...notFound,
+    },
     { label: "DELETE income", method: "DELETE", path: `/plan/incomes/${b.incomeId}`, ...notFound },
     {
       label: "POST transaction with B's categoryId",
@@ -257,10 +279,9 @@ describe("finance cross-household sweep (SPEC D8)", () => {
   });
 
   test("a foreign cookie gets the same answer from the other side (B addressing A's ids)", async () => {
-    const response = await call(
-      `/api/households/${b.householdId}/finance/transactions/${a.transactionId}`,
-      { cookie: b.owner.cookie },
-    );
+    const response = await call(`/api/households/${b.householdId}/finance/transactions/${a.transactionId}`, {
+      cookie: b.owner.cookie,
+    });
     expect(response.status).toBe(404);
     expect((await body<{ error: { code: string } }>(response)).error.code).toBe("not_found");
   });

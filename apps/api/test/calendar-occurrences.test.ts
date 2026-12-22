@@ -61,7 +61,12 @@ function client(home: string, cookie: string) {
       if (response.status !== 201) throw new Error(`create failed: ${response.status} ${await response.text()}`);
       return (await body<{ id: string }>(response)).id;
     },
-    occurrences: async (query: string): Promise<{ items: Occurrence[]; members: Array<{ userId: string; colorIndex: number; hasAccount: boolean }> }> => {
+    occurrences: async (
+      query: string,
+    ): Promise<{
+      items: Occurrence[];
+      members: Array<{ userId: string; colorIndex: number; hasAccount: boolean }>;
+    }> => {
       const response = await call(calendarPath(home, `/occurrences?${query}`), { cookie });
       if (response.status !== 200) throw new Error(`list failed: ${response.status} ${await response.text()}`);
       return body(response);
@@ -89,8 +94,20 @@ describe("expansion over the range", () => {
       startTime: "17:00",
       repeat: { freq: "weekly" },
     });
-    trip = await api.create({ kind: "event", title: "Urlaub", allDay: true, startDate: "2027-01-28", endDate: "2027-02-03" });
-    past = await api.create({ kind: "event", title: "Vorbei", allDay: true, startDate: "2027-01-01", endDate: "2027-01-02" });
+    trip = await api.create({
+      kind: "event",
+      title: "Urlaub",
+      allDay: true,
+      startDate: "2027-01-28",
+      endDate: "2027-02-03",
+    });
+    past = await api.create({
+      kind: "event",
+      title: "Vorbei",
+      allDay: true,
+      startDate: "2027-01-01",
+      endDate: "2027-01-02",
+    });
   });
 
   test("an occurrence on either edge is in, a multi-day entry overlapping the start is in with its own dates", async () => {
@@ -165,7 +182,11 @@ describe("filters and order (P10), members (P9a)", () => {
   beforeAll(async () => {
     h = await household();
     api = client(h.id, h.owner.cookie);
-    const car = await call(calendarPath(h.id, "/resources"), { method: "POST", cookie: h.owner.cookie, body: { name: "Auto" } });
+    const car = await call(calendarPath(h.id, "/resources"), {
+      method: "POST",
+      cookie: h.owner.cookie,
+      body: { name: "Auto" },
+    });
     const carId = (await body<{ id: string }>(car)).id;
     const day = "2027-05-10";
     ids.everyone = await api.create({ kind: "event", title: "Zoo", allDay: false, startDate: day, startTime: "09:00" });
@@ -208,7 +229,10 @@ describe("filters and order (P10), members (P9a)", () => {
       entryCount: 2,
       importedAt: 1,
     });
-    for (const [key, category] of [["bio", "waste_bio"], ["rest", "waste_rest"]] as const) {
+    for (const [key, category] of [
+      ["bio", "waste_bio"],
+      ["rest", "waste_rest"],
+    ] as const) {
       const id = crypto.randomUUID();
       ids[key] = id;
       await db.insert(calendarEntries).values({
@@ -242,9 +266,13 @@ describe("filters and order (P10), members (P9a)", () => {
   });
 
   test("memberId keeps what names the member and what names nobody; kind filters by kind", async () => {
-    const robin = (await api.occurrences(`from=2027-05-10&to=2027-05-10&memberId=${h.robin.id}`)).items.map((i) => i.entryId);
+    const robin = (await api.occurrences(`from=2027-05-10&to=2027-05-10&memberId=${h.robin.id}`)).items.map(
+      (i) => i.entryId,
+    );
     expect(robin.sort()).toEqual([ids.rest!, ids.bio!, ids.openTask!, ids.robinEvent!, ids.car!, ids.everyone!].sort());
-    const kim = (await api.occurrences(`from=2027-05-10&to=2027-05-10&memberId=${h.kimId}`)).items.map((i) => i.entryId);
+    const kim = (await api.occurrences(`from=2027-05-10&to=2027-05-10&memberId=${h.kimId}`)).items.map(
+      (i) => i.entryId,
+    );
     expect(kim.sort()).toEqual([ids.rest!, ids.bio!, ids.openTask!, ids.kimTask!, ids.everyone!].sort());
     const tasks = (await api.occurrences("from=2027-05-10&to=2027-05-10&kind=task")).items.map((i) => i.entryId);
     expect(tasks.sort()).toEqual([ids.rest!, ids.bio!, ids.openTask!, ids.kimTask!].sort());
@@ -276,14 +304,28 @@ describe("states (P12)", () => {
       startDate: "2027-06-01",
       repeat: { freq: "daily", interval: 2 },
     });
-    event = await api.create({ kind: "event", title: "Kino", allDay: true, startDate: "2027-06-01", repeat: { freq: "weekly" } });
+    event = await api.create({
+      kind: "event",
+      title: "Kino",
+      allDay: true,
+      startDate: "2027-06-01",
+      repeat: { freq: "weekly" },
+    });
   });
 
   test("done stamps the caller, skipped stamps nobody, null resets; the list shows each", async () => {
     const done = await api.put(task, "2027-06-03", "done");
     expect(done.status).toBe(200);
-    expect(await body<Occurrence>(done)).toMatchObject({ id: `${task}:2027-06-03`, status: "done", doneBy: h.owner.id, date: "2027-06-03" });
-    expect(await body<Occurrence>(await api.put(task, "2027-06-05", "skipped"))).toMatchObject({ status: "skipped", doneBy: null });
+    expect(await body<Occurrence>(done)).toMatchObject({
+      id: `${task}:2027-06-03`,
+      status: "done",
+      doneBy: h.owner.id,
+      date: "2027-06-03",
+    });
+    expect(await body<Occurrence>(await api.put(task, "2027-06-05", "skipped"))).toMatchObject({
+      status: "skipped",
+      doneBy: null,
+    });
     const listed = (await api.occurrences("from=2027-06-01&to=2027-06-05&kind=task")).items;
     expect(listed.map((item) => [item.date, item.status, item.doneBy])).toEqual([
       ["2027-06-01", "open", null],
@@ -292,7 +334,10 @@ describe("states (P12)", () => {
     ]);
     // Done over skipped, then reset.
     expect((await body<Occurrence>(await api.put(task, "2027-06-05", "done"))).status).toBe("done");
-    expect(await body<Occurrence>(await api.put(task, "2027-06-05", null))).toMatchObject({ status: "open", doneBy: null });
+    expect(await body<Occurrence>(await api.put(task, "2027-06-05", null))).toMatchObject({
+      status: "open",
+      doneBy: null,
+    });
     expect((await api.occurrences("from=2027-06-05&to=2027-06-05&kind=task")).items[0]?.status).toBe("open");
   });
 
@@ -336,7 +381,9 @@ describe("caps (P4)", () => {
     expect(refused.status).toBe(422);
     const payload = await body<ErrorBody>(refused);
     expect(payload.error.code).toBe("calendar_range_too_large");
-    expect(payload.error.details?.map((item) => [item.path, item.i18n.key])).toEqual([["to", "server.calendar.rangeTooLarge"]]);
+    expect(payload.error.details?.map((item) => [item.path, item.i18n.key])).toEqual([
+      ["to", "server.calendar.rangeTooLarge"],
+    ]);
   });
 
   test("`to` before `from` and a malformed date are 422 validation_failed", async () => {
@@ -344,7 +391,9 @@ describe("caps (P4)", () => {
     expect(reversed.status).toBe(422);
     const payload = await body<ErrorBody>(reversed);
     expect(payload.error.code).toBe("validation_failed");
-    expect(payload.error.details?.map((item) => [item.path, item.i18n.key])).toEqual([["to", "server.calendar.rangeOrder"]]);
+    expect(payload.error.details?.map((item) => [item.path, item.i18n.key])).toEqual([
+      ["to", "server.calendar.rangeOrder"],
+    ]);
     expect((await api.raw("from=2027-02-30&to=2027-03-01")).status).toBe(422);
     expect((await api.raw("to=2027-03-01")).status).toBe(422);
   });

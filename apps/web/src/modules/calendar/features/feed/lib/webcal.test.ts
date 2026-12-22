@@ -6,10 +6,16 @@ const TOKEN = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE";
 
 describe("webcalUrl", () => {
   test.each([
-    [`https://haushalt.example.de/api/calendar/feed/${TOKEN}.ics`, `webcal://haushalt.example.de/api/calendar/feed/${TOKEN}.ics`],
+    [
+      `https://haushalt.example.de/api/calendar/feed/${TOKEN}.ics`,
+      `webcal://haushalt.example.de/api/calendar/feed/${TOKEN}.ics`,
+    ],
     [`http://localhost/api/calendar/feed/${TOKEN}.ics`, `webcal://localhost/api/calendar/feed/${TOKEN}.ics`],
     [`http://127.0.0.1:3001/api/calendar/feed/${TOKEN}.ics`, `webcal://127.0.0.1:3001/api/calendar/feed/${TOKEN}.ics`],
-    [`https://haushalt.test/api/calendar/feed/${TOKEN}.ics?x=1`, `webcal://haushalt.test/api/calendar/feed/${TOKEN}.ics?x=1`],
+    [
+      `https://haushalt.test/api/calendar/feed/${TOKEN}.ics?x=1`,
+      `webcal://haushalt.test/api/calendar/feed/${TOKEN}.ics?x=1`,
+    ],
     [`HTTPS://Haushalt.Test/api/calendar/feed/${TOKEN}.ics`, `webcal://Haushalt.Test/api/calendar/feed/${TOKEN}.ics`],
   ])("%s", (url, expected) => {
     expect(webcalUrl(url)).toBe(expected);

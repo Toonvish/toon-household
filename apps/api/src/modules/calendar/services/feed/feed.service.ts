@@ -68,7 +68,9 @@ export class CalendarFeed extends Context.Service<
 
       const render = Effect.fn("CalendarFeed.render")(function* (feed: ResolvedFeed) {
         const now = yield* DateTime.now;
-        const today = DateTime.formatIsoDate(DateTime.makeZonedUnsafe(now, { timeZone: CALENDAR_FEED_LIMITS.timeZone }));
+        const today = DateTime.formatIsoDate(
+          DateTime.makeZonedUnsafe(now, { timeZone: CALENDAR_FEED_LIMITS.timeZone }),
+        );
         const { from, to } = feedWindow(today);
 
         const expanded = yield* Effect.orDie(

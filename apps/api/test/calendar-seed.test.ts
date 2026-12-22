@@ -56,10 +56,13 @@ async function counts(home: string) {
   const entries = await created.db.select().from(calendarEntries).where(eq(calendarEntries.householdId, home));
   return {
     entries: entries.length,
-    resources: (await created.db.select().from(calendarResources).where(eq(calendarResources.householdId, home))).length,
-    imports: (await created.db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, home))).length,
-    members: (await created.db.select().from(calendarEntryMembers)).filter((row) => entries.some((entry) => entry.id === row.entryId))
+    resources: (await created.db.select().from(calendarResources).where(eq(calendarResources.householdId, home)))
       .length,
+    imports: (await created.db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, home)))
+      .length,
+    members: (await created.db.select().from(calendarEntryMembers)).filter((row) =>
+      entries.some((entry) => entry.id === row.entryId),
+    ).length,
   };
 }
 
@@ -81,10 +84,14 @@ beforeAll(async () => {
     { id: realImportHousehold, name: "Echter Import", createdBy: demo },
   ]);
   for (const userId of [demo, robin, kim]) {
-    await created.db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId, role: "member", createdAt: 1 });
+    await created.db
+      .insert(householdMembers)
+      .values({ id: crypto.randomUUID(), householdId, userId, role: "member", createdAt: 1 });
   }
   for (const home of [lonelyHousehold, decemberHousehold, realImportHousehold]) {
-    await created.db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId: home, userId: demo, role: "owner", createdAt: 1 });
+    await created.db
+      .insert(householdMembers)
+      .values({ id: crypto.randomUUID(), householdId: home, userId: demo, role: "owner", createdAt: 1 });
   }
 });
 
@@ -116,7 +123,9 @@ describe("seedCalendarDemo", () => {
         .sort((a, b) => a.position - b.position)
         .map((row) => row.userId);
 
-    const car = (await created.db.select().from(calendarResources).where(eq(calendarResources.householdId, householdId)))[0]!;
+    const car = (
+      await created.db.select().from(calendarResources).where(eq(calendarResources.householdId, householdId))
+    )[0]!;
     expect(car.name).toBe("Familienauto");
     expect(car.createdAt).toBe(PINNED);
 
@@ -132,7 +141,12 @@ describe("seedCalendarDemo", () => {
     });
     expect(of(booking.id, "attendee")).toEqual([robin]);
 
-    expect(byTitle("Elternabend")).toMatchObject({ kind: "event", startDate: "2027-01-12", startTime: "19:30", repeatFreq: "none" });
+    expect(byTitle("Elternabend")).toMatchObject({
+      kind: "event",
+      startDate: "2027-01-12",
+      startTime: "19:30",
+      repeatFreq: "none",
+    });
     expect(of(byTitle("Elternabend").id, "attendee")).toEqual([]);
     expect(byTitle("Zahnarzt")).toMatchObject({ kind: "event", startDate: "2027-01-09", startTime: "10:30" });
     expect(of(byTitle("Zahnarzt").id, "attendee")).toEqual([robin]);
@@ -151,18 +165,30 @@ describe("seedCalendarDemo", () => {
       assigneeMode: "rotate",
     });
     expect(of(byTitle("Blumen gießen").id, "assignee")).toEqual([demo, robin, kim]);
-    expect(byTitle("Bad putzen")).toMatchObject({ startDate: "2027-01-09", repeatWeekdays: "SA", assigneeMode: "fixed" });
+    expect(byTitle("Bad putzen")).toMatchObject({
+      startDate: "2027-01-09",
+      repeatWeekdays: "SA",
+      assigneeMode: "fixed",
+    });
     expect(of(byTitle("Bad putzen").id, "assignee")).toEqual([kim]);
   });
 
   test("the synthetic waste schedule: tour 4, the current and the next 8 weeks", async () => {
-    const imports = await created.db.select().from(calendarWasteImports).where(eq(calendarWasteImports.householdId, householdId));
-    expect(imports.map((row) => [row.provider, row.year, row.tour, row.source, row.sourceName, row.entryCount])).toEqual([
-      ["hattingen", 2027, 4, "upload", "demo-seed", 21],
-    ]);
-    const settings = await created.db.select().from(calendarWasteSettings).where(eq(calendarWasteSettings.householdId, householdId));
+    const imports = await created.db
+      .select()
+      .from(calendarWasteImports)
+      .where(eq(calendarWasteImports.householdId, householdId));
+    expect(
+      imports.map((row) => [row.provider, row.year, row.tour, row.source, row.sourceName, row.entryCount]),
+    ).toEqual([["hattingen", 2027, 4, "upload", "demo-seed", 21]]);
+    const settings = await created.db
+      .select()
+      .from(calendarWasteSettings)
+      .where(eq(calendarWasteSettings.householdId, householdId));
     expect(settings.map((row) => [row.provider, row.tour, row.assigneeMode])).toEqual([["hattingen", 4, "none"]]);
-    const waste = (await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, imports[0]!.id)))
+    const waste = (
+      await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, imports[0]!.id))
+    )
       .map((row) => `${row.startDate} ${row.category}`)
       .sort();
     const rest = waste.filter((row) => row.endsWith("waste_rest")).map((row) => row.slice(0, 10));
@@ -171,18 +197,30 @@ describe("seedCalendarDemo", () => {
     const bio = waste.filter((row) => row.endsWith("waste_bio")).map((row) => row.slice(0, 10));
     expect(bio.length).toBe(9);
     expect(bio[0]).toBe("2027-01-07");
-    expect(waste.filter((row) => row.endsWith("waste_paper")).map((row) => row.slice(0, 10))).toEqual(["2027-01-15", "2027-02-12"]);
-    const rows = await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, imports[0]!.id));
-    for (const row of rows) expect(row).toMatchObject({ kind: "task", title: null, allDay: true, endDate: row.startDate });
+    expect(waste.filter((row) => row.endsWith("waste_paper")).map((row) => row.slice(0, 10))).toEqual([
+      "2027-01-15",
+      "2027-02-12",
+    ]);
+    const rows = await created.db
+      .select()
+      .from(calendarEntries)
+      .where(eq(calendarEntries.wasteImportId, imports[0]!.id));
+    for (const row of rows)
+      expect(row).toMatchObject({ kind: "task", title: null, allDay: true, endDate: row.startDate });
   });
 
   test("without Robin and Kim in the household everything goes to the demo user", async () => {
     await seed(lonelyHousehold);
-    const rows = await created.db.select().from(calendarEntries).where(eq(calendarEntries.householdId, lonelyHousehold));
+    const rows = await created.db
+      .select()
+      .from(calendarEntries)
+      .where(eq(calendarEntries.householdId, lonelyHousehold));
     const flowers = rows.find((row) => row.title === "Blumen gießen")!;
     expect(flowers.assigneeMode).toBe("fixed");
     const members = await created.db.select().from(calendarEntryMembers);
-    const named = new Set(members.filter((row) => rows.some((entry) => entry.id === row.entryId)).map((row) => row.userId));
+    const named = new Set(
+      members.filter((row) => rows.some((entry) => entry.id === row.entryId)).map((row) => row.userId),
+    );
     expect([...named]).toEqual([demo]);
   });
 
@@ -199,9 +237,9 @@ describe("seedCalendarDemo", () => {
     ]);
     let total = 0;
     for (const item of imports) {
-      const dates = (await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, item.id))).map(
-        (row) => row.startDate,
-      );
+      const dates = (
+        await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, item.id))
+      ).map((row) => row.startDate);
       expect(dates.length).toBe(item.entryCount);
       expect(dates.every((date) => date.startsWith(`${item.year}-`))).toBe(true);
       total += dates.length;
@@ -233,6 +271,8 @@ describe("seedCalendarDemo", () => {
       [2026, "demo-seed"],
       [2027, "AbfallFlyer 2027.pdf"],
     ]);
-    expect((await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, real))).length).toBe(0);
+    expect(
+      (await created.db.select().from(calendarEntries).where(eq(calendarEntries.wasteImportId, real))).length,
+    ).toBe(0);
   });
 });

@@ -50,7 +50,9 @@ function str(value: unknown): string {
 }
 
 /** The target's participants per household id, with their e-mails (for warning texts). */
-const loadSeats = Effect.fnUntraced(function* (ctx: MigrationContext): Effect.fn.Return<Map<string, Seat[]>, DatabaseError> {
+const loadSeats = Effect.fnUntraced(function* (
+  ctx: MigrationContext,
+): Effect.fn.Return<Map<string, Seat[]>, DatabaseError> {
   const result = yield* legacyTry(() =>
     ctx.target.client.execute(
       `SELECT p.household_id AS household_id, p.user_id AS user_id, p.member_slot AS slot, u.email AS email
@@ -68,7 +70,9 @@ const loadSeats = Effect.fnUntraced(function* (ctx: MigrationContext): Effect.fn
 });
 
 /** Target user id -> e-mail (a household's own users only matter for warning texts). */
-const loadEmails = Effect.fnUntraced(function* (ctx: MigrationContext): Effect.fn.Return<Map<string, string>, DatabaseError> {
+const loadEmails = Effect.fnUntraced(function* (
+  ctx: MigrationContext,
+): Effect.fn.Return<Map<string, string>, DatabaseError> {
   const result = yield* legacyTry(() => ctx.target.client.execute("SELECT id, email FROM users"));
   return new Map(result.rows.map((row) => [str(row.id), str(row.email)]));
 });

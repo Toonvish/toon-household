@@ -10,7 +10,8 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.page.title": "Import recipe",
   "recipe.import.page.subtitle.ocr":
     "From the web, a cookbook photo, or a PDF. You can check and correct everything before saving.",
-  "recipe.import.page.subtitle.noOcr": "From the web or as pasted text. You can check and correct everything before saving.",
+  "recipe.import.page.subtitle.noOcr":
+    "From the web or as pasted text. You can check and correct everything before saving.",
   "recipe.import.page.offline.ocr":
     "Offline — importing needs a connection because text recognition runs on the server. You can still view and cook saved recipes.",
   "recipe.import.page.offline.url":
@@ -25,8 +26,10 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.page.url.placeholder": "https://www.chefkoch.de/rezepte/…",
   "recipe.import.page.url.ariaLabel": "Recipe URL",
   "recipe.import.page.url.pasteLabel": "Paste from clipboard",
-  "recipe.import.page.url.invalid": "That doesn't look like a full address yet — it must start with http:// or https://.",
-  "recipe.import.page.url.hint": "Tested with {first} and {second}. Other sites work too, as long as they ship recipe data in the standard format.",
+  "recipe.import.page.url.invalid":
+    "That doesn't look like a full address yet — it must start with http:// or https://.",
+  "recipe.import.page.url.hint":
+    "Tested with {first} and {second}. Other sites work too, as long as they ship recipe data in the standard format.",
   "recipe.import.page.url.submit": "Load recipe",
   "recipe.import.page.url.retryPhoto": "Import as a photo instead",
   "recipe.import.page.url.retryText": "Paste the text by hand",
@@ -168,7 +171,8 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.ocrProgress.text.body":
     "The PDF's text layer is read first. If it's missing, the pages are converted into images and read with text recognition – that can then take up to a minute.",
   "recipe.import.ocrProgress.url.title": "Loading page…",
-  "recipe.import.ocrProgress.url.body": "The page is fetched and searched for recipe data. This usually takes only a few seconds.",
+  "recipe.import.ocrProgress.url.body":
+    "The page is fetched and searched for recipe data. This usually takes only a few seconds.",
   "recipe.import.ocrProgress.preparing": "Preparing photo…",
   "recipe.import.ocrProgress.uploading": "Uploading file…",
   "recipe.import.ocrProgress.longWait":
@@ -309,8 +313,7 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.editor.steps.paste.placeholder":
     "Paste the instructions – “1.”, “2.” or blank lines separate the steps.",
   "recipe.import.editor.steps.paste.submit": "Add steps",
-  "recipe.import.editor.steps.empty":
-    "No steps yet. Add a step, or take lines from the raw text on the left.",
+  "recipe.import.editor.steps.empty": "No steps yet. Add a step, or take lines from the raw text on the left.",
   "recipe.import.editor.steps.text.ariaLabel": "Step {index}",
   "recipe.import.editor.steps.text.placeholder": "What needs doing?",
   "recipe.import.editor.steps.section.ariaLabel": "Section, step {index}",
@@ -355,8 +358,7 @@ export const importEn: LocaleCatalog<ImportCatalog> = {
   "recipe.import.error.fetchFailed.hint":
     "The server couldn't fetch the URL (offline, sign-in required, or bot protection). Check the address, or import the page as a photo.",
   "recipe.import.error.ocrTimeout.title": "Text recognition took too long",
-  "recipe.import.error.ocrTimeout.hint":
-    "The server gave up. Try again with a smaller crop, or one photo per page.",
+  "recipe.import.error.ocrTimeout.hint": "The server gave up. Try again with a smaller crop, or one photo per page.",
   "recipe.import.error.ocrTimeoutClient.hint":
     "The server didn't answer in time. Try again with one photo per page, or a smaller image.",
   "recipe.import.error.rateLimited.title": "Too many requests",

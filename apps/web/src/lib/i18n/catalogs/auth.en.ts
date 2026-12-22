@@ -63,8 +63,7 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
   "auth.invite.missingToken.description": "This link is missing the invite code.",
   "auth.invite.checking": "Checking invite …",
   "auth.invite.invalid.title": "Invite not valid",
-  "auth.invite.invalid.description":
-    "This link has expired or been withdrawn. Please ask for a new invite.",
+  "auth.invite.invalid.description": "This link has expired or been withdrawn. Please ask for a new invite.",
   "auth.invite.readyTitle": "You've been invited",
   "auth.invite.invitedBy": "{name} is inviting you to “{groupName}”.",
   "auth.invite.roleAndEmail": "Role: {role} · Invite for {email}",
@@ -85,8 +84,7 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
   "auth.oauthCallback.incomplete": "The provider did not complete the sign-in. Please try again.",
   "auth.oauthCallback.slowTitle": "Sign-in is taking a while",
   "auth.oauthCallback.noSession.title": "No session found",
-  "auth.oauthCallback.noSession.description":
-    "Cookies may have been blocked. Please sign in again.",
+  "auth.oauthCallback.noSession.description": "Cookies may have been blocked. Please sign in again.",
   "auth.oauthCallback.inProgress.title": "Signing in",
   "auth.oauthCallback.inProgress.description": "One moment, we're setting everything up …",
   "auth.oauthCallback.checkingSession": "Checking session …",
@@ -162,8 +160,7 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
   "auth.settings.email.notSentToast.title": "No e-mail sent",
   "auth.settings.email.notConfigured":
     "No mail sending is set up on this server. The confirmation link is in the server log.",
-  "auth.settings.email.deliveryFailed":
-    "Delivery failed. Please try again later — details are in the server log.",
+  "auth.settings.email.deliveryFailed": "Delivery failed. Please try again later — details are in the server log.",
   "auth.settings.email.sendFailedTitle": "Couldn't be sent",
   "auth.settings.email.sendFailedFallback": "Please try again later.",
 
@@ -175,8 +172,7 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
 
   /* The language names are autonyms — identical in every catalog. See auth.de.ts. */
   "auth.settings.language.title": "Language",
-  "auth.settings.language.description":
-    "Affects the interface only. Recipes keep the language they were saved in.",
+  "auth.settings.language.description": "Affects the interface only. Recipes keep the language they were saved in.",
   "auth.settings.language.system": "System",
   "auth.settings.language.systemHint": "Follows your browser ({locale}).",
   "auth.settings.language.de": "Deutsch",
@@ -190,8 +186,7 @@ export const authEn: LocaleCatalog<AuthCatalog> = {
   "auth.settings.password.current.label": "Current password",
 
   "auth.settings.oauth.linkedToast": "{provider} linked",
-  "auth.settings.oauth.error.alreadyLinked":
-    "This provider account is already linked to another user.",
+  "auth.settings.oauth.error.alreadyLinked": "This provider account is already linked to another user.",
   "auth.settings.oauth.error.notConfigured": "This provider is not configured on the server.",
   "auth.settings.oauth.error.generic": "Linking failed. Please try again.",
   "auth.settings.oauth.unlinked": "Link removed",

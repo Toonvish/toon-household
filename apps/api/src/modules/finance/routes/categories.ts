@@ -49,7 +49,12 @@ export const categoriesHandlers = HttpApiBuilder.group(FinanceCategoriesApi, "fi
         const body = yield* jsonBody(UpdateCategoryRequestSchema);
         const categoriesService = yield* FinanceCategories;
         const household = yield* CurrentFinanceParticipant;
-        const category = yield* categoriesService.updateCategory(household.householdId, yield* requestLocale, params.categoryId, body);
+        const category = yield* categoriesService.updateCategory(
+          household.householdId,
+          yield* requestLocale,
+          params.categoryId,
+          body,
+        );
         return json(category);
       }),
       UNINTERRUPTIBLE,
@@ -61,7 +66,11 @@ export const categoriesHandlers = HttpApiBuilder.group(FinanceCategoriesApi, "fi
         const categoriesService = yield* FinanceCategories;
         const household = yield* CurrentFinanceParticipant;
         const reassignTo = yield* queryParam("reassignTo");
-        yield* categoriesService.deleteCategory(household.householdId, params.categoryId, reassignTo && reassignTo.length > 0 ? reassignTo : undefined);
+        yield* categoriesService.deleteCategory(
+          household.householdId,
+          params.categoryId,
+          reassignTo && reassignTo.length > 0 ? reassignTo : undefined,
+        );
         return noContent();
       }),
       UNINTERRUPTIBLE,

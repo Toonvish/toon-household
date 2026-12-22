@@ -107,9 +107,7 @@ export function renderProposal(decisions: readonly HouseholdDecision[]): string 
     decision.memberEmails.join(", ") || "-",
     decision.decision,
     withId(decision.targetName, decision.targetHouseholdId),
-    decision.addMembers.length > 0
-      ? `${decision.reason} (adds ${decision.addMembers.join(", ")})`
-      : decision.reason,
+    decision.addMembers.length > 0 ? `${decision.reason} (adds ${decision.addMembers.join(", ")})` : decision.reason,
   ]);
   return renderTable(["Finance household", "Members", "Decision", "Target household", "Reason"], rows).join("\n");
 }
@@ -146,7 +144,14 @@ function renderUsers(report: Report): string[] {
     ...lines,
     ...renderTable(
       ["E-mail", "Recipe id", "Finance id", "Target id", "Password", "Note"],
-      users.collisions.map((c) => [c.email, c.recipeUserId, c.financeUserId, c.targetUserId, c.passwordFrom, c.note ?? ""]),
+      users.collisions.map((c) => [
+        c.email,
+        c.recipeUserId,
+        c.financeUserId,
+        c.targetUserId,
+        c.passwordFrom,
+        c.note ?? "",
+      ]),
     ),
   ];
 }

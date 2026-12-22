@@ -34,7 +34,9 @@ export const calendarResources = sqliteTable(
   "calendar_resources",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     kind: text("kind").notNull().default("car"),
     name: text("name").notNull(),
     archivedAt: integer("archived_at"),
@@ -58,7 +60,9 @@ export const calendarWasteImports = sqliteTable(
   "calendar_waste_imports",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
     year: integer("year").notNull(),
     tour: integer("tour").notNull(),
@@ -93,7 +97,9 @@ export const calendarEntries = sqliteTable(
   "calendar_entries",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     // 'event' | 'task' | 'car'
     kind: text("kind").notNull(),
     title: text("title"),
@@ -132,14 +138,23 @@ export const calendarEntries = sqliteTable(
       "calendar_entries_category",
       sql`${t.category} is null or ${t.category} in ('waste_rest', 'waste_yellow', 'waste_bio', 'waste_paper', 'waste_tree')`,
     ),
-    check("calendar_entries_category_detail", sql`${t.categoryDetail} is null or ${t.categoryDetail} in ('bio_cleaning')`),
+    check(
+      "calendar_entries_category_detail",
+      sql`${t.categoryDetail} is null or ${t.categoryDetail} in ('bio_cleaning')`,
+    ),
     check("calendar_entries_title_or_category", sql`${t.title} is not null or ${t.category} is not null`),
     check("calendar_entries_start_date_format", sql`${t.startDate} glob '${sql.raw(DATE_GLOB)}'`),
     check("calendar_entries_end_date_format", sql`${t.endDate} glob '${sql.raw(DATE_GLOB)}'`),
     check("calendar_entries_date_order", sql`${t.endDate} >= ${t.startDate}`),
-    check("calendar_entries_start_time_format", sql`${t.startTime} is null or ${t.startTime} glob '${sql.raw(TIME_GLOB)}'`),
+    check(
+      "calendar_entries_start_time_format",
+      sql`${t.startTime} is null or ${t.startTime} glob '${sql.raw(TIME_GLOB)}'`,
+    ),
     check("calendar_entries_end_time_format", sql`${t.endTime} is null or ${t.endTime} glob '${sql.raw(TIME_GLOB)}'`),
-    check("calendar_entries_until_format", sql`${t.repeatUntil} is null or ${t.repeatUntil} glob '${sql.raw(DATE_GLOB)}'`),
+    check(
+      "calendar_entries_until_format",
+      sql`${t.repeatUntil} is null or ${t.repeatUntil} glob '${sql.raw(DATE_GLOB)}'`,
+    ),
   ],
 );
 
@@ -154,8 +169,12 @@ export type NewCalendarEntryRow = typeof calendarEntries.$inferInsert;
 export const calendarEntryMembers = sqliteTable(
   "calendar_entry_members",
   {
-    entryId: text("entry_id").notNull().references(() => calendarEntries.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => calendarEntries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
     // 'attendee' | 'assignee'
     role: text("role").notNull(),
     position: integer("position").notNull().default(0),
@@ -178,7 +197,9 @@ export type NewCalendarEntryMemberRow = typeof calendarEntryMembers.$inferInsert
 export const calendarOccurrenceStates = sqliteTable(
   "calendar_occurrence_states",
   {
-    entryId: text("entry_id").notNull().references(() => calendarEntries.id, { onDelete: "cascade" }),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => calendarEntries.id, { onDelete: "cascade" }),
     occurrenceDate: text("occurrence_date").notNull(),
     // 'done' | 'skipped'
     status: text("status").notNull(),
@@ -203,7 +224,9 @@ export type NewCalendarOccurrenceStateRow = typeof calendarOccurrenceStates.$inf
 export const calendarWasteSettings = sqliteTable(
   "calendar_waste_settings",
   {
-    householdId: text("household_id").primaryKey().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .primaryKey()
+      .references(() => households.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
     tour: integer("tour").notNull(),
     // The last URL an import fetched.
@@ -228,7 +251,9 @@ export const calendarWasteAssignees = sqliteTable(
     householdId: text("household_id")
       .notNull()
       .references(() => calendarWasteSettings.householdId, { onDelete: "cascade" }),
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
   },
   (t) => [primaryKey({ columns: [t.householdId, t.userId] }), index("calendar_waste_assignees_user_idx").on(t.userId)],
@@ -253,8 +278,12 @@ export const calendarFeedTokens = sqliteTable(
   "calendar_feed_tokens",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull(),
     // 'all' | 'mine'
     scope: text("scope").notNull(),

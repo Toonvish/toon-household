@@ -1,21 +1,8 @@
 /**
  * Row -> contract mappers for recipes, ingredients, steps, tags, collections.
  */
-import type {
-  Collection,
-  Difficulty,
-  Recipe,
-  RecipeIngredientRecord,
-  RecipeStepRecord,
-  Tag,
-} from "@toon/shared";
-import type {
-  CollectionRow,
-  RecipeIngredientRow,
-  RecipeRow,
-  RecipeStepRow,
-  TagRow,
-} from "../../../../db/schema.ts";
+import type { Collection, Difficulty, Recipe, RecipeIngredientRecord, RecipeStepRecord, Tag } from "@toon/shared";
+import type { CollectionRow, RecipeIngredientRow, RecipeRow, RecipeStepRow, TagRow } from "../../../../db/schema.ts";
 import { toIso, toIsoOrNull } from "../../../../lib/http.ts";
 import { signUploadUrl } from "../../../../lib/uploadUrls.ts";
 import { thumbnailUrlFor } from "../../../../core/services/media/thumbnails.ts";

@@ -30,11 +30,38 @@ export interface OccurrenceRowProps {
   onToggle: (change: OccurrenceStatusChange) => void;
 }
 
-export function OccurrenceRow({ row, members, cars, today, showDate = false, canToggle, onToggle }: OccurrenceRowProps) {
+export function OccurrenceRow({
+  row,
+  members,
+  cars,
+  today,
+  showDate = false,
+  canToggle,
+  onToggle,
+}: OccurrenceRowProps) {
   if (row.type === "waste") {
-    return <WasteRow occurrences={row.occurrences} members={members} today={today} showDate={showDate} canToggle={canToggle} onToggle={onToggle} />;
+    return (
+      <WasteRow
+        occurrences={row.occurrences}
+        members={members}
+        today={today}
+        showDate={showDate}
+        canToggle={canToggle}
+        onToggle={onToggle}
+      />
+    );
   }
-  return <SingleRow occurrence={row.occurrence} members={members} cars={cars} today={today} showDate={showDate} canToggle={canToggle} onToggle={onToggle} />;
+  return (
+    <SingleRow
+      occurrence={row.occurrence}
+      members={members}
+      cars={cars}
+      today={today}
+      showDate={showDate}
+      canToggle={canToggle}
+      onToggle={onToggle}
+    />
+  );
 }
 
 function detailSearch(occurrence: CalendarOccurrence) {
@@ -81,7 +108,9 @@ function SingleRow({
           checked={done}
           disabled={!canToggle || skipped}
           label={done ? t("calendar.common.markOpen", { title }) : t("calendar.common.markDone", { title })}
-          onChange={() => onToggle({ entryId: occurrence.entryId, date: occurrence.date, status: done ? null : "done" })}
+          onChange={() =>
+            onToggle({ entryId: occurrence.entryId, date: occurrence.date, status: done ? null : "done" })
+          }
         />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1">
@@ -152,7 +181,9 @@ function WasteRow({
       occurrence.category === null ? [] : [{ category: occurrence.category, detail: occurrence.categoryDetail }],
     ),
   );
-  const assignees = [...new Set(occurrences.flatMap((occurrence) => (occurrence.assigneeId === null ? [] : [occurrence.assigneeId])))];
+  const assignees = [
+    ...new Set(occurrences.flatMap((occurrence) => (occurrence.assigneeId === null ? [] : [occurrence.assigneeId]))),
+  ];
 
   function toggle() {
     for (const occurrence of active) {
@@ -183,7 +214,10 @@ function WasteRow({
             to="/calendar/entries/$entryId"
             params={{ entryId: first.entryId }}
             search={detailSearch(first)}
-            className={cn("min-w-0 font-medium break-words hover:underline", done ? "text-fg-muted line-through" : "text-fg")}
+            className={cn(
+              "min-w-0 font-medium break-words hover:underline",
+              done ? "text-fg-muted line-through" : "text-fg",
+            )}
           >
             {label}
           </AppLink>
@@ -209,7 +243,15 @@ function WasteRow({
 const TITLE_LINE = "flex min-w-0 items-start gap-2";
 const FIRST_LINE = "flex h-lh shrink-0 items-center gap-2";
 
-function TimeColumn({ occurrence, today, showDate }: { occurrence: CalendarOccurrence; today: string; showDate: boolean }) {
+function TimeColumn({
+  occurrence,
+  today,
+  showDate,
+}: {
+  occurrence: CalendarOccurrence;
+  today: string;
+  showDate: boolean;
+}) {
   const t = useT();
   return (
     <span className="w-18 shrink-0 pt-1.5 text-sm leading-snug text-fg-muted tabular-nums">

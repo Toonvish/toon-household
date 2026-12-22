@@ -16,17 +16,17 @@
  * the layer's client and the configuration.
  */
 import { Context, Effect, Layer, Predicate, Stream } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest, type HttpClientError, type HttpClientResponse } from "effect/http";
+import {
+  FetchHttpClient,
+  HttpClient,
+  HttpClientRequest,
+  type HttpClientError,
+  type HttpClientResponse,
+} from "effect/http";
 import { AppConfig } from "../../../../../config.ts";
 import { env } from "../../../../../env.ts";
 import { ApiFailure, type ErrorText } from "../../../../../lib/errors.ts";
-import {
-  type AssertPublicUrlOptions,
-  type Resolver,
-  type SsrfError,
-  type SsrfGuard,
-  checkPublicUrl,
-} from "./ssrf.ts";
+import { type AssertPublicUrlOptions, type Resolver, type SsrfError, type SsrfGuard, checkPublicUrl } from "./ssrf.ts";
 
 /** A real, current desktop Chrome UA — anything exotic gets 403 on chefkoch. */
 export const IMPORT_USER_AGENT =
@@ -164,11 +164,17 @@ function loadFailed(error: HttpClientError.HttpClientError): ApiFailure {
 /* ---------------------------------- requests -------------------------------- */
 
 /** One request through `client`: the fetch option `redirect`, and no trace headers on the wire. */
-function send(client: HttpClient.HttpClient, request: HttpClientRequest.HttpClientRequest, redirect: "manual" | "follow") {
-  return client.execute(request).pipe(
-    Effect.provideService(FetchHttpClient.RequestInit, { redirect }),
-    Effect.provideService(HttpClient.TracerPropagationEnabled, false),
-  );
+function send(
+  client: HttpClient.HttpClient,
+  request: HttpClientRequest.HttpClientRequest,
+  redirect: "manual" | "follow",
+) {
+  return client
+    .execute(request)
+    .pipe(
+      Effect.provideService(FetchHttpClient.RequestInit, { redirect }),
+      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+    );
 }
 
 const pageRequest = (url: string): HttpClientRequest.HttpClientRequest =>
@@ -320,13 +326,7 @@ export function fetchHtmlWith(
   rawUrl: string,
   limits: FetchLimits = {},
 ): Effect.Effect<FetchedHtml, ApiFailure> {
-  return fetchPage(
-    client,
-    guard,
-    rawUrl,
-    limits.maxBytes ?? MAX_HTML_BYTES,
-    limits.maxRedirects ?? MAX_REDIRECTS,
-  ).pipe(
+  return fetchPage(client, guard, rawUrl, limits.maxBytes ?? MAX_HTML_BYTES, limits.maxRedirects ?? MAX_REDIRECTS).pipe(
     // The interruption aborts the request through the client's signal.
     Effect.timeoutOrElse({
       duration: limits.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS,

@@ -21,15 +21,7 @@
  */
 import { useState } from "react";
 import { ChefHat, Plus, ScanText, Search } from "lucide-react";
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  SkeletonList,
-  Spinner,
-  buttonClasses,
-  Input,
-} from "@/components/ui";
+import { Button, EmptyState, ErrorState, SkeletonList, Spinner, buttonClasses, Input } from "@/components/ui";
 import { PhoneHeaderRow } from "@/components/layout";
 import { useT } from "@/lib/i18n";
 import { useActiveHousehold, useEmailVerificationBlock, useRequiredHouseholdId } from "@/lib/session";
@@ -70,9 +62,7 @@ export default function RecipeListPage() {
   const activeFilterCount = countActiveFilters(filters);
   // Never "0 Rezepte durchsuchen" nor "undefined Rezepte durchsuchen" while the first
   // page is still in flight — the field simply carries no placeholder until then.
-  const searchPlaceholder = list.isSuccess
-    ? t("recipe.recipes.list.searchPlaceholder", { count: total })
-    : undefined;
+  const searchPlaceholder = list.isSuccess ? t("recipe.recipes.list.searchPlaceholder", { count: total }) : undefined;
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
@@ -169,9 +159,7 @@ export default function RecipeListPage() {
           <section className="flex flex-col gap-2.5">
             <header className="flex items-baseline gap-2.5">
               <h2 className="font-display text-xl font-medium">{t("recipe.recipes.list.allRecipes")}</h2>
-              {list.isSuccess ? (
-                <span className="text-[12.5px] text-fg-subtle">{total}</span>
-              ) : null}
+              {list.isSuccess ? <span className="text-[12.5px] text-fg-subtle">{total}</span> : null}
             </header>
 
             {list.isPending ? (

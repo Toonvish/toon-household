@@ -168,7 +168,8 @@ const readUpload = Effect.fn("ImportFiles.readUploadedFile")(function* (
     });
   }
 
-  const originalName = Predicate.isString(file.name) && file.name.length > 0 ? basename(file.name).slice(0, 300) : undefined;
+  const originalName =
+    Predicate.isString(file.name) && file.name.length > 0 ? basename(file.name).slice(0, 300) : undefined;
   return {
     bytes,
     mimeType,
@@ -200,7 +201,10 @@ export interface StoredUpload {
  * Absolute path of a stored upload under `uploadDir`; `400 bad_request` (`server.import.invalidFilename`) on traversal
  * attempts. Service-free: the directory is a parameter.
  */
-const resolveIn = Effect.fnUntraced(function* (uploadDir: string, filename: string): Effect.fn.Return<string, BadRequest> {
+const resolveIn = Effect.fnUntraced(function* (
+  uploadDir: string,
+  filename: string,
+): Effect.fn.Return<string, BadRequest> {
   const bare = basename(filename);
   if (bare.length === 0 || bare !== filename || bare.startsWith(".")) {
     return yield* new BadRequest({ text: "server.import.invalidFilename" });
@@ -249,7 +253,13 @@ export class ImportFiles extends Context.Service<
           await mkdir(config.uploadDir, { recursive: true });
           await Bun.write(absolutePath, bytes);
         });
-        const stored: StoredUpload = { filename, absolutePath, url: `/uploads/${filename}`, mimeType, size: bytes.byteLength };
+        const stored: StoredUpload = {
+          filename,
+          absolutePath,
+          url: `/uploads/${filename}`,
+          mimeType,
+          size: bytes.byteLength,
+        };
         return stored;
       });
 
@@ -265,7 +275,9 @@ export class ImportFiles extends Context.Service<
         for (const name of [filename, `${filename}${THUMBNAIL_SUFFIX}`]) {
           // already gone / never existed / outside the upload dir — nothing to do
           yield* resolveUploadPath(name).pipe(
-            Effect.flatMap((absolute) => Effect.tryPromise({ try: () => unlink(absolute), catch: (cause): unknown => cause })),
+            Effect.flatMap((absolute) =>
+              Effect.tryPromise({ try: () => unlink(absolute), catch: (cause): unknown => cause }),
+            ),
             Effect.ignoreCause,
           );
         }

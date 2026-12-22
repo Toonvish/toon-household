@@ -12,10 +12,7 @@ import { formatMinutes, formatServingsLabel } from "@/modules/recipe/lib/format"
 import { translate, type MessageKey } from "@/lib/i18n";
 
 /** "1½" / "2–3" / "" — the amount column of an ingredient row. */
-export function formatAmount(
-  quantity: number | null | undefined,
-  quantityMax?: number | null,
-): string {
+export function formatAmount(quantity: number | null | undefined, quantityMax?: number | null): string {
   if (typeof quantity !== "number" || !Number.isFinite(quantity)) return "";
   const low = formatQuantity(quantity);
   if (typeof quantityMax === "number" && Number.isFinite(quantityMax) && quantityMax > quantity) {
@@ -48,10 +45,7 @@ export function optionalMinutes(minutes: number | null | undefined): string {
 }
 
 /** "4 Portionen" / "" for missing values. */
-export function optionalServings(
-  amount: number | null | undefined,
-  unit?: string | null,
-): string {
+export function optionalServings(amount: number | null | undefined, unit?: string | null): string {
   if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return "";
   return formatServingsLabel(amount, unit ?? null);
 }
@@ -79,13 +73,10 @@ export interface Sectioned<T> {
  * Groups ingredients/steps by their `section`, preserving array order and keeping
  * unlabelled rows in a leading `section: null` bucket.
  */
-export function groupBySection<T extends { section?: string | null }>(
-  rows: readonly T[],
-): Sectioned<T>[] {
+export function groupBySection<T extends { section?: string | null }>(rows: readonly T[]): Sectioned<T>[] {
   const out: Sectioned<T>[] = [];
   for (const row of rows) {
-    const section =
-      typeof row.section === "string" && row.section.trim().length > 0 ? row.section.trim() : null;
+    const section = typeof row.section === "string" && row.section.trim().length > 0 ? row.section.trim() : null;
     const last = out[out.length - 1];
     if (last && last.section === section) last.items.push(row);
     else out.push({ section, items: [row] });
@@ -107,10 +98,7 @@ export function sectionNames(rows: readonly { section?: string | null }[]): stri
  * The section a row could join: the previous row's non-empty section, offered only while the row
  * itself has no section (a row joins a section by carrying the same name, which nobody guesses).
  */
-export function joinableSectionAbove(
-  rows: readonly { section?: string | null }[],
-  index: number,
-): string | undefined {
+export function joinableSectionAbove(rows: readonly { section?: string | null }[], index: number): string | undefined {
   if (index <= 0) return undefined;
   const own = rows[index]?.section?.trim() ?? "";
   if (own.length > 0) return undefined;

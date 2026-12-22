@@ -102,12 +102,20 @@ describe("isCalendarDate / isCalendarTime", () => {
     expect(isCalendarDate(value)).toBe(true);
   });
 
-  test.each(["2027-02-29", "2027-04-31", "2027-13-01", "2027-00-10", "2027-01-00", "27-01-01", "2027-1-1", "2027-01-01T00:00", "", "0000-01-01"])(
-    "%s is not",
-    (value) => {
-      expect(isCalendarDate(value)).toBe(false);
-    },
-  );
+  test.each([
+    "2027-02-29",
+    "2027-04-31",
+    "2027-13-01",
+    "2027-00-10",
+    "2027-01-00",
+    "27-01-01",
+    "2027-1-1",
+    "2027-01-01T00:00",
+    "",
+    "0000-01-01",
+  ])("%s is not", (value) => {
+    expect(isCalendarDate(value)).toBe(false);
+  });
 
   test.each(["00:00", "08:05", "23:59", "12:30"])("%s is a time", (value) => {
     expect(isCalendarTime(value)).toBe(true);

@@ -35,7 +35,12 @@ export function FeedView(props: FeedViewProps) {
     return (
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-          <FeedSetupCard onCreate={props.onCreate} creating={props.creating} canMutate={props.canMutate} reason={props.reason} />
+          <FeedSetupCard
+            onCreate={props.onCreate}
+            creating={props.creating}
+            canMutate={props.canMutate}
+            reason={props.reason}
+          />
         </div>
         <FeedPrivacyNote />
       </div>

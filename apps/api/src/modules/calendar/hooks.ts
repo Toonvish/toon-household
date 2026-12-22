@@ -28,7 +28,10 @@ function degradedMode(mode: string, count: number): string {
   return mode;
 }
 
-export const calendarOnMemberRemoving = Effect.fn("calendar.onMemberRemoving")(function* (householdId: string, userId: string) {
+export const calendarOnMemberRemoving = Effect.fn("calendar.onMemberRemoving")(function* (
+  householdId: string,
+  userId: string,
+) {
   const database = yield* Database;
   const now = yield* Clock.currentTimeMillis;
 
@@ -79,14 +82,21 @@ export const calendarOnMemberRemoving = Effect.fn("calendar.onMemberRemoving")(f
       }
     }
     const entry = (yield* database.use((db) =>
-      db.select({ assigneeMode: calendarEntries.assigneeMode }).from(calendarEntries).where(eq(calendarEntries.id, entryId)),
+      db
+        .select({ assigneeMode: calendarEntries.assigneeMode })
+        .from(calendarEntries)
+        .where(eq(calendarEntries.id, entryId)),
     ))[0];
     const assignees = rest.filter((member) => member.role === "assignee").length;
     const mode = entry === undefined ? "none" : degradedMode(entry.assigneeMode, assignees);
     yield* database.use((db) =>
       db
         .update(calendarEntries)
-        .set(entry !== undefined && mode !== entry.assigneeMode ? { assigneeMode: mode, updatedAt: now } : { updatedAt: now })
+        .set(
+          entry !== undefined && mode !== entry.assigneeMode
+            ? { assigneeMode: mode, updatedAt: now }
+            : { updatedAt: now },
+        )
         .where(eq(calendarEntries.id, entryId)),
     );
   }

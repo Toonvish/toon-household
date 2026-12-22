@@ -114,7 +114,9 @@ interface FinanceHousehold {
 /** Reads the R group ids and F household ids the mapping may name (step a). */
 const knownIds = Effect.fnUntraced(function* (ctx: MigrationContext): Effect.fn.Return<KnownIds, DatabaseError> {
   const groupIds = ctx.recipe ? (yield* readAll(ctx.recipe, "SELECT id FROM groups")).map((r) => str(r.id)) : [];
-  const financeIds = ctx.finance ? (yield* readAll(ctx.finance, "SELECT id FROM households")).map((r) => str(r.id)) : [];
+  const financeIds = ctx.finance
+    ? (yield* readAll(ctx.finance, "SELECT id FROM households")).map((r) => str(r.id))
+    : [];
   return { groupIds: new Set(groupIds), financeIds: new Set(financeIds) };
 });
 
@@ -137,7 +139,9 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
 
   // b. The proposal: snapshots and the ledger only.
   const groupRows = ctx.recipe ? yield* readAll(ctx.recipe, "SELECT * FROM groups ORDER BY rowid") : [];
-  const groupMemberRows = ctx.recipe ? yield* readAll(ctx.recipe, "SELECT group_id, user_id FROM group_members ORDER BY rowid") : [];
+  const groupMemberRows = ctx.recipe
+    ? yield* readAll(ctx.recipe, "SELECT group_id, user_id FROM group_members ORDER BY rowid")
+    : [];
   const recipeCounts = new Map<string, number>();
   if (ctx.recipe) {
     const countRows = yield* readAll(ctx.recipe, "SELECT group_id, count(*) AS n FROM recipes GROUP BY group_id");
@@ -152,7 +156,13 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
       .filter((member) => str(member.group_id) === id)
       .map((member) => ctx.ids.users.recipe.get(str(member.user_id)))
       .filter((userId): userId is string => userId !== undefined);
-    return { id, name: str(row.name), createdAt: num(row.created_at), memberIds, recipeCount: recipeCounts.get(id) ?? 0 };
+    return {
+      id,
+      name: str(row.name),
+      createdAt: num(row.created_at),
+      memberIds,
+      recipeCount: recipeCounts.get(id) ?? 0,
+    };
   });
 
   const financeEmails = new Map<string, string>(); // F user id -> normalised e-mail
@@ -168,12 +178,19 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
         financePlaceholders.add(str(row.id));
         continue;
       }
-      financeEmails.set(str(row.id), str(row.email_normalized ?? row.email).trim().toLowerCase());
+      financeEmails.set(
+        str(row.id),
+        str(row.email_normalized ?? row.email)
+          .trim()
+          .toLowerCase(),
+      );
     }
   }
   /** The address column of the report; a placeholder has none, so its F id stands there. */
   const labelOf = (legacyUserId: string): string =>
-    financePlaceholders.has(legacyUserId) ? `placeholder ${legacyUserId}` : (financeEmails.get(legacyUserId) ?? legacyUserId);
+    financePlaceholders.has(legacyUserId)
+      ? `placeholder ${legacyUserId}`
+      : (financeEmails.get(legacyUserId) ?? legacyUserId);
   const financeHouseholds: FinanceHousehold[] = financeRows.map((row) => {
     const id = str(row.id);
     const members: FinanceMember[] = financeMemberRows
@@ -228,7 +245,8 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
   for (const [legacy, targetId] of groupLedger) groupOfTarget.set(targetId, legacy);
   const financeLedger = yield* loadAll(target.client, "households", "finance"); // F household -> target
   const alreadyMapped = new Map<string, string>();
-  for (const [financeId, targetId] of financeLedger) alreadyMapped.set(financeId, groupOfTarget.get(targetId) ?? targetId);
+  for (const [financeId, targetId] of financeLedger)
+    alreadyMapped.set(financeId, groupOfTarget.get(targetId) ?? targetId);
   const proposal: ProposalEntry[] = yield* liftTagged(["MappingError"], () =>
     proposeHouseholdMapping(groupInfos, financeInfos, {
       ...(mapping ? { override: mapping } : {}),
@@ -241,9 +259,9 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
   const idTaken = (id: string): Effect.Effect<boolean, DatabaseError> =>
     claimed.has(id)
       ? Effect.succeed(true)
-      : legacyTry(() => target.client.execute({ sql: "SELECT 1 FROM households WHERE id = ? LIMIT 1", args: [id] })).pipe(
-          Effect.map((result) => result.rows.length > 0),
-        );
+      : legacyTry(() =>
+          target.client.execute({ sql: "SELECT 1 FROM households WHERE id = ? LIMIT 1", args: [id] }),
+        ).pipe(Effect.map((result) => result.rows.length > 0));
   /** The legacy id unless claimed (in this run or by a target row): then a fresh UUID and a warning. */
   const pickHouseholdId = Effect.fnUntraced(function* (
     preferred: string,
@@ -329,14 +347,25 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
         }
         const { group_id: _group, ...rest } = row;
         // R's invites are plain e-mail invites: never a claim invite (ADR 0006, migration 0003).
-        return { ...rest, household_id: householdId, invited_by: invitedBy, accepted_by: acceptedBy, claims_user_id: null };
+        return {
+          ...rest,
+          household_id: householdId,
+          invited_by: invitedBy,
+          accepted_by: acceptedBy,
+          claims_user_id: null,
+        };
       },
     });
 
     // The `recipe` module row per group household (Table M row 9): ledger key `<G.id>`.
     const modulesRecipe = newCount("household_modules", "recipe");
     modulesRecipe.read = groupRows.length;
-    const existing = yield* lookupMany(target.client, "household_modules", "recipe", groupRows.map((row) => str(row.id)));
+    const existing = yield* lookupMany(
+      target.client,
+      "household_modules",
+      "recipe",
+      groupRows.map((row) => str(row.id)),
+    );
     const moduleEntries: WriteEntry[] = [];
     for (const row of groupRows) {
       const legacyId = str(row.id);
@@ -409,14 +438,15 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
       memberEmails: household.members.map((member) => labelOf(member.legacyUserId)),
       decision: entry.decision,
       reason: entry.reason,
-      addMembers: entry.addMembers.map(
-        (userId) => labelOf(household.members.find((member) => member.userId === userId)?.legacyUserId ?? userId),
+      addMembers: entry.addMembers.map((userId) =>
+        labelOf(household.members.find((member) => member.userId === userId)?.legacyUserId ?? userId),
       ),
     };
     decisions.push(decision);
 
     if (entry.reason === "already-migrated") {
-      const targetId = entry.groupId !== undefined ? ctx.ids.households.recipe.get(entry.groupId) : entry.targetHouseholdId;
+      const targetId =
+        entry.groupId !== undefined ? ctx.ids.households.recipe.get(entry.groupId) : entry.targetHouseholdId;
       const override = ctx.mapping?.[household.id];
       if (override !== undefined) {
         const agrees = override === "new" ? entry.decision === "new" : entry.groupId === override;
@@ -448,7 +478,13 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
     }
 
     if (entry.decision === "skip" && entry.reason === "no-account-members") {
-      recordSkip(ctx, householdsFinance, household.id, `finance household ${household.id} (${household.name}): ${NO_ACCOUNT_MEMBERS_NOTE}`, true);
+      recordSkip(
+        ctx,
+        householdsFinance,
+        household.id,
+        `finance household ${household.id} (${household.name}): ${NO_ACCOUNT_MEMBERS_NOTE}`,
+        true,
+      );
       continue;
     }
     if (entry.decision === "skip") {
@@ -471,11 +507,17 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
       decision.targetName = entry.groupId !== undefined ? groupNames.get(entry.groupId) : undefined;
       householdEntries.push({
         household,
-        entry: { values: null, ledger: [{ source: "finance", legacyId: household.id }], newId: targetId, label: `households ${household.id}` },
+        entry: {
+          values: null,
+          ledger: [{ source: "finance", legacyId: household.id }],
+          newId: targetId,
+          label: `households ${household.id}`,
+        },
       });
       const added = new Set(entry.addMembers);
       for (const member of household.members) {
-        if (member.userId !== undefined && added.has(member.userId)) plannedMembers.push({ household, member, role: "member" });
+        if (member.userId !== undefined && added.has(member.userId))
+          plannedMembers.push({ household, member, role: "member" });
       }
       continue;
     }
@@ -510,7 +552,12 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
   report.decisions = decisions;
 
   const writtenHouseholds = new Set(
-    yield* writeEntries(ctx, households, householdEntries.map((item) => item.entry), householdsFinance),
+    yield* writeEntries(
+      ctx,
+      households,
+      householdEntries.map((item) => item.entry),
+      householdsFinance,
+    ),
   );
   for (const { household, entry } of householdEntries) {
     if (!writtenHouseholds.has(entry)) continue;
@@ -560,7 +607,9 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
   const settings = newCount("finance_settings", "finance");
   const modulesFinance = newCount("household_modules", "finance");
   const landedHouseholds = financeHouseholds.filter((household) => landed.has(household.id));
-  const seatKeys = landedHouseholds.flatMap((household) => household.members.map((member) => memberKey(household, member)));
+  const seatKeys = landedHouseholds.flatMap((household) =>
+    household.members.map((member) => memberKey(household, member)),
+  );
   const existingSeats = yield* lookupMany(target.client, "finance_participants", "finance", seatKeys);
   const landedIds = landedHouseholds.map((household) => household.id);
   const existingSettings = yield* lookupMany(target.client, "finance_settings", "finance", landedIds);
@@ -573,7 +622,9 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
     const solo = household.members.length === 1;
     if (solo) {
       const email = household.members[0] ? labelOf(household.members[0].legacyUserId) : "?";
-      report.warnings.push(`finance household ${household.id} (${household.name}): ${SOLO_SEAT_NOTE} (${email} is the only participant)`);
+      report.warnings.push(
+        `finance household ${household.id} (${household.name}): ${SOLO_SEAT_NOTE} (${email} is the only participant)`,
+      );
     }
     for (const member of household.members) {
       participants.read += 1;
@@ -649,7 +700,9 @@ export const migrateHouseholdsEffect = Effect.fn("legacy.migrateHouseholds")(fun
     const activeCount = newCount("users (active_household_id)", "finance");
     const recipeTargets = new Set(ctx.ids.users.recipe.values());
     const done = new Set<string>();
-    const byJoin = [...financeMemberRows].sort((a, b) => num(a.joined_at) - num(b.joined_at) || str(a.household_id).localeCompare(str(b.household_id)));
+    const byJoin = [...financeMemberRows].sort(
+      (a, b) => num(a.joined_at) - num(b.joined_at) || str(a.household_id).localeCompare(str(b.household_id)),
+    );
     for (const member of byJoin) {
       const userId = ctx.ids.users.finance.get(str(member.user_id));
       if (userId === undefined || recipeTargets.has(userId) || done.has(userId)) continue;

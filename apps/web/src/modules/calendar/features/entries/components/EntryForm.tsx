@@ -92,7 +92,13 @@ export function EntryForm({
           <Switch
             label={t("calendar.entries.field.allDay")}
             checked={state.allDay}
-            onChange={(allDay) => patch({ allDay, startTime: allDay ? "" : state.startTime || "09:00", endTime: allDay ? "" : state.endTime })}
+            onChange={(allDay) =>
+              patch({
+                allDay,
+                startTime: allDay ? "" : state.startTime || "09:00",
+                endTime: allDay ? "" : state.endTime,
+              })
+            }
           />
 
           <div className="grid gap-3 sm:grid-cols-2">

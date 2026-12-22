@@ -115,7 +115,8 @@ const COLUMN_CATEGORY: Readonly<Record<string, WasteCategory>> = {
 };
 
 /** `1. Januar - 31. März 2027`: the first month of each quarter, then the year. */
-const QUARTER_TITLE = /^1\.\s*(Januar|April|Juli|Oktober)\s*-\s*\d{1,2}\.\s*(?:März|Juni|September|Dezember)\s+(\d{4})$/;
+const QUARTER_TITLE =
+  /^1\.\s*(Januar|April|Juli|Oktober)\s*-\s*\d{1,2}\.\s*(?:März|Juni|September|Dezember)\s+(\d{4})$/;
 /** `08.03.-19.03.2027` inside a "Reinigungstermine der Biotonnen" footer. */
 const CLEANING_RANGE = /(\d{1,2})\.(\d{1,2})\.?\s*-\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/g;
 const DAY_NUMBER = /^\d\d$/;
@@ -186,22 +187,26 @@ function bySection(items: ReadonlyArray<WasteTextItem>): Map<number, WasteTextIt
 /** The header row of a month name: `R` nearest below it, then every column letter of that row (sorted by x). */
 function headersOf(name: WasteTextItem, section: ReadonlyArray<WasteTextItem>): WasteTextItem[] | undefined {
   const inWindow = (item: WasteTextItem): boolean =>
-    item.str in COLUMN_CATEGORY && item.y < name.y && name.y - item.y <= 25 && item.x >= name.x - 25 && item.x <= name.x + 70;
-  const rs = section.filter((item) => item.str === "R" && inWindow(item)).sort((a, b) => b.y - a.y || compareWasteItems(a, b));
+    item.str in COLUMN_CATEGORY &&
+    item.y < name.y &&
+    name.y - item.y <= 25 &&
+    item.x >= name.x - 25 &&
+    item.x <= name.x + 70;
+  const rs = section
+    .filter((item) => item.str === "R" && inWindow(item))
+    .sort((a, b) => b.y - a.y || compareWasteItems(a, b));
   const r = rs[0];
   if (r === undefined) return undefined;
-  const row = section.filter((item) => inWindow(item) && Math.abs(item.y - r.y) <= 3).sort((a, b) => a.x - b.x || compareWasteItems(a, b));
+  const row = section
+    .filter((item) => inWindow(item) && Math.abs(item.y - r.y) <= 3)
+    .sort((a, b) => a.x - b.x || compareWasteItems(a, b));
   const letters = row.map((item) => item.str);
   if (new Set(letters).size !== letters.length) return undefined;
   return row;
 }
 
 /** Reads one month block of a section; `undefined` when it is not a valid block of `month` in `year`. */
-function readBlock(
-  name: WasteTextItem,
-  section: ReadonlyArray<WasteTextItem>,
-  year: number,
-): ValidBlock | undefined {
+function readBlock(name: WasteTextItem, section: ReadonlyArray<WasteTextItem>, year: number): ValidBlock | undefined {
   const month = MONTHS.indexOf(name.str as (typeof MONTHS)[number]) + 1;
   const headers = headersOf(name, section);
   if (headers === undefined) return undefined;
@@ -231,7 +236,8 @@ function readBlock(
   // The calendar check: each row's weekday item is the real weekday of that date.
   for (const [day, item] of days) {
     const weekdays = section.filter(
-      (other) => WEEKDAY_TOKEN.test(other.str) && Math.abs(other.y - item.y) < half && other.x > item.x && other.x < r.x,
+      (other) =>
+        WEEKDAY_TOKEN.test(other.str) && Math.abs(other.y - item.y) < half && other.x > item.x && other.x < r.x,
     );
     if (weekdays.length !== 1) return undefined;
     const real = calendarWeekday(formatCalendarDate(year, month, day));
@@ -344,7 +350,8 @@ export function parseHattingenFlyer(items: ReadonlyArray<WasteTextItem>): Hattin
   }
   const dates: string[] = [];
   for (let month = 1; month <= 12; month += 1) {
-    for (let day = 1; day <= daysInCalendarMonth(year, month); day += 1) dates.push(formatCalendarDate(year, month, day));
+    for (let day = 1; day <= daysInCalendarMonth(year, month); day += 1)
+      dates.push(formatCalendarDate(year, month, day));
   }
   const days = new Map<string, HattingenDay>();
   const holidays = new Set<string>();

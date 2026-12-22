@@ -60,7 +60,9 @@ beforeAll(async () => {
   await runMigrations(db);
   const opened = await runtime.runPromise(Scope.make());
   scope = opened;
-  const server = appServer(Layer.merge(appRoutesLayer(), clientIpEcho)).pipe(Layer.provideMerge(BunHttpServer.layerTest));
+  const server = appServer(Layer.merge(appRoutesLayer(), clientIpEcho)).pipe(
+    Layer.provideMerge(BunHttpServer.layerTest),
+  );
   const context = await runtime.runPromise(Layer.buildWithScope(server, opened));
   const address = Context.get(context, HttpServer.HttpServer).address;
   if (address._tag === "UnixPathAddress") throw new Error("expected a TCP address");

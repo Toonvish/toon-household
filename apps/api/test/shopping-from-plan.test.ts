@@ -35,9 +35,7 @@ async function createUser(): Promise<TestUser> {
     .insert(users)
     .values({ id, email: `fromplan.${id.slice(0, 8)}@toon.test`, name: "Planer", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
@@ -238,9 +236,7 @@ describe("GET /:listId/from-plan", () => {
 
     expect((await call(`${url}?from=2026-09-07`, { cookie: user.cookie })).status).toBe(422);
     expect((await call(`${url}?to=2026-09-13`, { cookie: user.cookie })).status).toBe(422);
-    expect(
-      (await call(`${url}?from=2026-09-13&to=2026-09-07`, { cookie: user.cookie })).status,
-    ).toBe(422);
+    expect((await call(`${url}?from=2026-09-13&to=2026-09-07`, { cookie: user.cookie })).status).toBe(422);
   });
 
   test("an outsider gets 403", async () => {

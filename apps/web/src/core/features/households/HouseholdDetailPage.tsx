@@ -88,9 +88,7 @@ export default function HouseholdDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{household.name}</h1>
           <Badge variant={isOwner ? "brand" : "neutral"}>{t(ROLE_LABEL_KEYS[household.role])}</Badge>
-          {household.id === activeHouseholdId ? (
-            <Badge variant="success">{t("household.badge.active")}</Badge>
-          ) : null}
+          {household.id === activeHouseholdId ? <Badge variant="success">{t("household.badge.active")}</Badge> : null}
         </div>
         {household.description ? <p className="text-fg-muted">{household.description}</p> : null}
         <p className="text-sm text-fg-subtle">
@@ -100,24 +98,13 @@ export default function HouseholdDetailPage() {
           })}
         </p>
         {household.id !== activeHouseholdId ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="self-start"
-            onClick={() => setActiveHousehold(household.id)}
-          >
+          <Button variant="outline" size="sm" className="self-start" onClick={() => setActiveHousehold(household.id)}>
             {t("household.detail.activate")}
           </Button>
         ) : null}
       </header>
 
-      <Tabs
-        items={tabs}
-        value={tab}
-        onChange={setTab}
-        aria-label={t("household.detail.tabsAriaLabel")}
-        scrollable
-      />
+      <Tabs items={tabs} value={tab} onChange={setTab} aria-label={t("household.detail.tabsAriaLabel")} scrollable />
 
       {tab === "members" ? (
         <Card padding="md">
@@ -145,11 +132,7 @@ export default function HouseholdDetailPage() {
             canEdit={isAdmin}
           />
           {isOwner ? (
-            <DangerZone
-              householdId={household.id}
-              householdName={household.name}
-              onDeleted={afterLeaveOrDelete}
-            />
+            <DangerZone householdId={household.id} householdName={household.name} onDeleted={afterLeaveOrDelete} />
           ) : null}
         </div>
       ) : null}
@@ -205,9 +188,7 @@ function HouseholdSettingsForm({
     <Card padding="md">
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         <h2 className="font-display text-display-md font-medium">{t("household.settings.heading")}</h2>
-        {!canEdit ? (
-          <p className="text-sm text-fg-muted">{t("household.settings.readonlyHint")}</p>
-        ) : null}
+        {!canEdit ? <p className="text-sm text-fg-muted">{t("household.settings.readonlyHint")}</p> : null}
         {errors._form ? (
           <p role="alert" className="text-sm font-medium text-danger">
             {errors._form}
@@ -279,9 +260,7 @@ function DangerZone({
         <TriangleAlert aria-hidden="true" className="size-5" />
         {t("household.danger.heading")}
       </h2>
-      <p className="mt-1 text-sm text-fg-muted">
-        {t("household.danger.warning")}
-      </p>
+      <p className="mt-1 text-sm text-fg-muted">{t("household.danger.warning")}</p>
       <Button
         variant="danger"
         className="mt-3"
@@ -303,12 +282,7 @@ function DangerZone({
         size="sm"
         footer={
           <>
-            <Button
-              variant="secondary"
-              onClick={() => setOpen(false)}
-              disabled={deleteHousehold.isPending}
-              fullWidth
-            >
+            <Button variant="secondary" onClick={() => setOpen(false)} disabled={deleteHousehold.isPending} fullWidth>
               {t("household.common.cancel")}
             </Button>
             <Button
@@ -331,9 +305,7 @@ function DangerZone({
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          error={
-            confirmText.length > 0 && !matches ? t("household.danger.nameMismatch") : undefined
-          }
+          error={confirmText.length > 0 && !matches ? t("household.danger.nameMismatch") : undefined}
           disabled={deleteHousehold.isPending}
         />
       </Dialog>

@@ -308,8 +308,8 @@ Run from the repo root. Bun 1.5.0 (`.bun-version`); `bun install --frozen-lockfi
 - `bun run start`: the API without watch (production); with `WEB_DIST_DIR=./apps/web/dist` it also serves the
   built shell (needs `bun run build` first).
 - `bun run typecheck`: `bun check` over packages/shared, apps/api and the four apps/web projects (browser, tests, build scripts, service worker).
-- `bun run lint`: `bun lint` with its default rules; errors fail CI, the about 35 warnings are a to-do list. `bun run fmt <files>`: formats
-  the files you touched; the tree as a whole was never formatted, so never run it without paths in a feature commit.
+- `bun run lint`: `bun lint` with its default rules; errors fail CI, the about 35 warnings are a to-do list. `bun run fmt`: formats the
+  tree (120 columns; not Markdown, fixtures, `docs/` or the migrations: `bunfig.toml`). The tree is formatted, so run it before a commit.
 - `bun test`: all unit and API tests, on a fresh temp file DB per process (ADR 0009; `TEST_DATABASE_URL`
   overrides it). `bunfig.toml` keeps the vendored `repos/` out of discovery.
 - `bun run build`: `apps/web/build.ts` (`Bun.build` plus the service worker `apps/web/sw/sw.ts`) into `apps/web/dist`.
@@ -1133,7 +1133,7 @@ is a credential in a URL."; "Every feed refusal is the same 404."; "The feed's b
 ## Open work
 
 What is deliberately not done lives in `docs/open-work.md`: owner actions (A1 to A11, among them the cutover, the first
-`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-9: "Gruppe" vs
+`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-8: "Gruppe" vs
 "Haushalt", the pinned design exceptions, finance print styles, a per-household PWA name or icon, `@effect/sql-libsql`,
 `@effect/atom-react`), items deferred by design (X-1 to X-14: the N-person ledger, D3; the member-leaves veto beyond finance; the
 declared HttpApi schemas, a typed `HttpApiClient`, the request log format; the calendar's per-occurrence edits, reminders, ICS import,

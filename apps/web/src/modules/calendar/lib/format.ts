@@ -67,7 +67,11 @@ export function formatDayMonth(date: string): string {
 /** `Mittwoch, 11. November`. */
 export function formatLongDate(date: string): string {
   const { month, day } = calendarDateParts(date);
-  return translate("calendar.format.longDate", { weekday: weekdayLong(date), day: String(day), month: monthName(month) });
+  return translate("calendar.format.longDate", {
+    weekday: weekdayLong(date),
+    day: String(day),
+    month: monthName(month),
+  });
 }
 
 /**
@@ -92,7 +96,10 @@ export function formatDayHeading(date: string, today: string): string {
 
 /** `November 2026` for `2026-11`. */
 export function formatMonthTitle(month: string): string {
-  return translate("calendar.format.monthTitle", { month: monthName(Number(month.slice(5, 7))), year: month.slice(0, 4) });
+  return translate("calendar.format.monthTitle", {
+    month: monthName(Number(month.slice(5, 7))),
+    year: month.slice(0, 4),
+  });
 }
 
 /** `08:00–17:00`, or `08:00` without an end. */
@@ -119,8 +126,14 @@ export function formatWhen(when: WhenLike, today?: string): string {
   const endDate = when.endDate ?? when.date;
   const allDay = when.allDay ?? when.startTime === null;
   if (endDate !== when.date) {
-    const from = allDay || when.startTime === null ? formatShortDate(when.date, today) : `${formatShortDate(when.date, today)} ${when.startTime}`;
-    const to = allDay || when.endTime === null ? formatShortDate(endDate, today) : `${formatShortDate(endDate, today)} ${when.endTime}`;
+    const from =
+      allDay || when.startTime === null
+        ? formatShortDate(when.date, today)
+        : `${formatShortDate(when.date, today)} ${when.startTime}`;
+    const to =
+      allDay || when.endTime === null
+        ? formatShortDate(endDate, today)
+        : `${formatShortDate(endDate, today)} ${when.endTime}`;
     return translate("calendar.common.dateRange", { from, to });
   }
   if (allDay || when.startTime === null) return translate("calendar.common.allDay");

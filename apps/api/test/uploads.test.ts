@@ -64,9 +64,7 @@ function uniqueEmail(prefix = "upload"): string {
 }
 
 function sessionCookie(response: Response): string {
-  const header = response.headers
-    .getSetCookie()
-    .find((value) => value.startsWith(`${SESSION_COOKIE}=`));
+  const header = response.headers.getSetCookie().find((value) => value.startsWith(`${SESSION_COOKIE}=`));
   if (!header) throw new Error(`no ${SESSION_COOKIE} cookie`);
   return header.split(";")[0] ?? "";
 }
@@ -107,10 +105,11 @@ async function createRecipeWithImage(
 
   const form = new FormData();
   form.append("file", new File([PNG], "foto.png", { type: "image/png" }));
-  const uploaded = await app.request(
-    `/api/households/${account.householdId}/recipe/recipes/${recipeId}/image`,
-    { method: "POST", headers: { Cookie: account.cookie }, body: form },
-  );
+  const uploaded = await app.request(`/api/households/${account.householdId}/recipe/recipes/${recipeId}/image`, {
+    method: "POST",
+    headers: { Cookie: account.cookie },
+    body: form,
+  });
   expect(uploaded.status).toBe(200);
   const upload = (await uploaded.json()) as { url: string; filename: string };
   return { recipeId, filename: upload.filename, signedUrl: upload.url };
@@ -200,9 +199,7 @@ describe("normalizeStoredUploadUrl", () => {
     const absolute: string = "https://api.test/uploads/a.jpg?exp=1&sig=2";
     expect(normalizeStoredUploadUrl(relative)).toBe("/uploads/a.jpg");
     expect(normalizeStoredUploadUrl(absolute)).toBe("/uploads/a.jpg");
-    expect(normalizeStoredUploadUrl(signUploadUrl("/uploads/a.jpg") as string)).toBe(
-      "/uploads/a.jpg",
-    );
+    expect(normalizeStoredUploadUrl(signUploadUrl("/uploads/a.jpg") as string)).toBe("/uploads/a.jpg");
   });
 
   test("leaves external URLs and nullish values alone", () => {
@@ -234,24 +231,18 @@ describe("verifyUploadSignature", () => {
 
   test("rejects a signature minted for a DIFFERENT file", () => {
     const exp = currentExpiry();
-    expect(verifyUploadSignature(filename, String(exp), uploadSignature("other.jpg", exp))).toBe(
-      "invalid",
-    );
+    expect(verifyUploadSignature(filename, String(exp), uploadSignature("other.jpg", exp))).toBe("invalid");
   });
 
   test("exp is part of the signed payload, so it cannot be extended", () => {
     const exp = currentExpiry();
     const signature = uploadSignature(filename, exp);
-    expect(verifyUploadSignature(filename, String(exp + SIGNED_URL_WINDOW_MS), signature)).toBe(
-      "invalid",
-    );
+    expect(verifyUploadSignature(filename, String(exp + SIGNED_URL_WINDOW_MS), signature)).toBe("invalid");
   });
 
   test("reports an expired but authentic signature", () => {
     const past = Date.now() - 1000;
-    expect(verifyUploadSignature(filename, String(past), uploadSignature(filename, past))).toBe(
-      "expired",
-    );
+    expect(verifyUploadSignature(filename, String(past), uploadSignature(filename, past))).toBe("expired");
   });
 
   test("rejects a non-numeric or padded exp", () => {
@@ -295,9 +286,7 @@ describe("GET /uploads/:filename", () => {
     expect(forged.status).toBe(404);
 
     const past = Date.now() - 1000;
-    const stale = await app.request(
-      `/uploads/${filename}?exp=${past}&sig=${uploadSignature(filename, past)}`,
-    );
+    const stale = await app.request(`/uploads/${filename}?exp=${past}&sig=${uploadSignature(filename, past)}`);
     expect(stale.status).toBe(404);
 
     await removeUpload(filename);
@@ -318,9 +307,7 @@ describe("GET /uploads/:filename", () => {
   test("404 for an unknown file even when the signature is valid", async () => {
     const filename = `${crypto.randomUUID()}.jpg`;
     const exp = currentExpiry();
-    const response = await app.request(
-      `/uploads/${filename}?exp=${exp}&sig=${uploadSignature(filename, exp)}`,
-    );
+    const response = await app.request(`/uploads/${filename}?exp=${exp}&sig=${uploadSignature(filename, exp)}`);
     expect(response.status).toBe(404);
   });
 
@@ -346,10 +333,7 @@ describe("GET /uploads/:filename", () => {
     });
     expect(patched.status).toBe(200);
 
-    const rows = await db
-      .select({ imageUrl: recipes.imageUrl })
-      .from(recipes)
-      .where(eq(recipes.id, recipeId));
+    const rows = await db.select({ imageUrl: recipes.imageUrl }).from(recipes).where(eq(recipes.id, recipeId));
     expect(rows[0]?.imageUrl).toBe(`/uploads/${filename}`);
 
     await removeUpload(filename);
@@ -362,9 +346,7 @@ describe("GET /uploads/:filename", () => {
 
 describe("import source scans", () => {
   /** Creates a draft whose sourceMeta points at a real file on disk. */
-  async function createDraftWithSource(
-    account: Account,
-  ): Promise<{ draftId: string; filename: string }> {
+  async function createDraftWithSource(account: Account): Promise<{ draftId: string; filename: string }> {
     const filename = `${crypto.randomUUID()}.png`;
     await mkdir(env.uploadDir, { recursive: true });
     await writeFile(join(env.uploadDir, filename), PNG);
@@ -403,10 +385,9 @@ describe("import source scans", () => {
     expect((await app.request(`/uploads/${filename}`)).status).toBe(404);
 
     // The checked endpoint serves it to a member.
-    const allowed = await app.request(
-      `/api/households/${account.householdId}/recipe/imports/${draftId}/source`,
-      { headers: { Cookie: account.cookie } },
-    );
+    const allowed = await app.request(`/api/households/${account.householdId}/recipe/imports/${draftId}/source`, {
+      headers: { Cookie: account.cookie },
+    });
     expect(allowed.status).toBe(200);
     expect(allowed.headers.get("cache-control")).toContain("private");
 
@@ -437,10 +418,9 @@ describe("import source scans", () => {
     const stranger = await register();
     const { draftId, filename } = await createDraftWithSource(owner);
 
-    const response = await app.request(
-      `/api/households/${owner.householdId}/recipe/imports/${draftId}/source`,
-      { headers: { Cookie: stranger.cookie } },
-    );
+    const response = await app.request(`/api/households/${owner.householdId}/recipe/imports/${draftId}/source`, {
+      headers: { Cookie: stranger.cookie },
+    });
     expect(response.status).toBe(403);
 
     await removeUpload(filename);
@@ -459,20 +439,18 @@ describe("import source scans", () => {
       createdAt: Date.now(),
     });
 
-    const asMember = await app.request(
-      `/api/households/${owner.householdId}/recipe/imports/${draftId}/source`,
-      { headers: { Cookie: guest.cookie } },
-    );
+    const asMember = await app.request(`/api/households/${owner.householdId}/recipe/imports/${draftId}/source`, {
+      headers: { Cookie: guest.cookie },
+    });
     expect(asMember.status).toBe(200);
 
     await db
       .delete(householdMembers)
       .where(and(eq(householdMembers.householdId, owner.householdId), eq(householdMembers.userId, guest.userId)));
 
-    const afterRemoval = await app.request(
-      `/api/households/${owner.householdId}/recipe/imports/${draftId}/source`,
-      { headers: { Cookie: guest.cookie } },
-    );
+    const afterRemoval = await app.request(`/api/households/${owner.householdId}/recipe/imports/${draftId}/source`, {
+      headers: { Cookie: guest.cookie },
+    });
     expect(afterRemoval.status).toBe(403);
 
     await removeUpload(filename);

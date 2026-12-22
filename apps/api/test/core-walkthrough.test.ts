@@ -40,10 +40,7 @@ function cookieOf(response: Response): string {
   return (response.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
 }
 
-async function call(
-  path: string,
-  init: { method?: string; body?: unknown; cookie?: string } = {},
-): Promise<Response> {
+async function call(path: string, init: { method?: string; body?: unknown; cookie?: string } = {}): Promise<Response> {
   return app.request(path, {
     method: init.method ?? "GET",
     headers: {

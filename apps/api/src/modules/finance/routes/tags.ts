@@ -3,7 +3,11 @@
  * rename + delete only — there is no `POST /tags` (docs/spec.md §3.10): a tag
  * is created solely as a side effect of attaching it to a transaction.
  */
-import { type FinanceTagListResponse as TagListResponse, FinanceUpdateTagRequestSchema as UpdateTagRequestSchema, TagQuerySchema } from "@toon/shared";
+import {
+  type FinanceTagListResponse as TagListResponse,
+  FinanceUpdateTagRequestSchema as UpdateTagRequestSchema,
+  TagQuerySchema,
+} from "@toon/shared";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { UNINTERRUPTIBLE } from "../../../http/middleware.ts";
@@ -22,7 +26,9 @@ export const financeTagsHandlers = HttpApiBuilder.group(FinanceTagsApi, "finance
         const query = yield* queryParams(TagQuerySchema);
         const tagsService = yield* FinanceTags;
         const household = yield* CurrentFinanceParticipant;
-        const payload: TagListResponse = { items: yield* tagsService.listTags(household.householdId, query.q, query.limit) };
+        const payload: TagListResponse = {
+          items: yield* tagsService.listTags(household.householdId, query.q, query.limit),
+        };
         return json(payload);
       }),
       UNINTERRUPTIBLE,

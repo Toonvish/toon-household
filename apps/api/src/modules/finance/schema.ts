@@ -55,8 +55,12 @@ const PERIOD_GLOB = "[0-9][0-9][0-9][0-9]-[0-9][0-9]";
 export const financeParticipants = sqliteTable(
   "finance_participants",
   {
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
     // 1 or 2 — slot 1 anchors the balance sign convention (F docs/spec.md §2.4).
     memberSlot: integer("member_slot").notNull(),
     // "Alex", "Robin" — the name visible inside this household's budget.
@@ -87,7 +91,9 @@ export const financeSettings = sqliteTable("finance_settings", {
   householdId: text("household_id")
     .primaryKey()
     .references(() => households.id, { onDelete: "cascade" }),
-  defaultLocale: text("default_locale", { enum: ["de", "en"] }).notNull().default("de"),
+  defaultLocale: text("default_locale", { enum: ["de", "en"] })
+    .notNull()
+    .default("de"),
   createdAt: integer("created_at").notNull().$defaultFn(now),
   updatedAt: integer("updated_at").notNull().$defaultFn(now),
 });
@@ -103,7 +109,9 @@ export const financeCategories = sqliteTable(
   "finance_categories",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     // "tiere", "fixkosten", … or "custom-<uuid8>" — the code-facing key.
     slug: text("slug").notNull(),
     // null = label is rendered from the i18n catalog on every read; set once
@@ -132,7 +140,9 @@ export const financeTags = sqliteTable(
   "finance_tags",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     // normalizeTagName(name) — lower(trim(collapse whitespace)).
     nameKey: text("name_key").notNull(),
@@ -154,12 +164,11 @@ export const financeTransactionTags = sqliteTable(
     transactionId: text("transaction_id")
       .notNull()
       .references(() => financeTransactions.id, { onDelete: "cascade" }),
-    tagId: text("tag_id").notNull().references(() => financeTags.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => financeTags.id, { onDelete: "cascade" }),
   },
-  (t) => [
-    primaryKey({ columns: [t.transactionId, t.tagId] }),
-    index("finance_transaction_tags_tag_idx").on(t.tagId),
-  ],
+  (t) => [primaryKey({ columns: [t.transactionId, t.tagId] }), index("finance_transaction_tags_tag_idx").on(t.tagId)],
 );
 
 export type FinanceTransactionTagRow = typeof financeTransactionTags.$inferSelect;
@@ -173,8 +182,12 @@ export const financeTransactions = sqliteTable(
   "finance_transactions",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
-    payerId: text("payer_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    payerId: text("payer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
     splitMode: text("split_mode", { enum: ["SPLIT_EQUAL", "OTHER_ONLY", "SETTLEMENT"] }).notNull(),
     // signed, NEVER 0 (the check below) — negative amounts are meaningful
     // (refunds, corrections) and must keep their sign.
@@ -226,7 +239,9 @@ export const financeMutationClaims = sqliteTable(
     // the client-minted mutationId — claimMutation() is an INSERT on THIS
     // primary key with onConflictDoNothing(), never a select-then-write.
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     transactionId: text("transaction_id").references(() => financeTransactions.id, { onDelete: "set null" }),
     appliedAt: integer("applied_at").notNull().$defaultFn(now),
   },
@@ -244,7 +259,9 @@ export const financeFixedCostItems = sqliteTable(
   "finance_fixed_cost_items",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     // "Miete", "Strom" — user content, never translated.
     label: text("label").notNull(),
     amountCents: integer("amount_cents").notNull(),
@@ -277,8 +294,12 @@ export const financeIncomes = sqliteTable(
   "finance_incomes",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
-    personId: text("person_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    personId: text("person_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
     amountCents: integer("amount_cents").notNull(),
     validFrom: text("valid_from").notNull(),
     validTo: text("valid_to"),
@@ -309,7 +330,9 @@ export const financeFixedCostPlans = sqliteTable(
       .primaryKey()
       .references(() => households.id, { onDelete: "cascade" }),
     enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
-    payerId: text("payer_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    payerId: text("payer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
     startPeriod: text("start_period").notNull(),
     // CACHE for the scan start, NOT the source of truth — see the
     // finance_transactions_household_external_key_uidx comment.
@@ -337,7 +360,9 @@ export const financeAccrualRuns = sqliteTable(
   "finance_accrual_runs",
   {
     id: text("id").primaryKey(),
-    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
     trigger: text("trigger", { enum: ["boot", "interval", "manual", "import"] }).notNull(),
     fromPeriod: text("from_period"),
     toPeriod: text("to_period"),

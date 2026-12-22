@@ -183,7 +183,10 @@ export function draftSeries(state: EntryFormState) {
   if (state.freq === "none" || !isCalendarDate(state.startDate)) return null;
   const interval = intervalOf(state.interval);
   if (!Number.isInteger(interval) || interval < 1 || interval > 99) return null;
-  const endDate = state.kind !== "task" && isCalendarDate(state.endDate) && state.endDate >= state.startDate ? state.endDate : state.startDate;
+  const endDate =
+    state.kind !== "task" && isCalendarDate(state.endDate) && state.endDate >= state.startDate
+      ? state.endDate
+      : state.startDate;
   const until = isCalendarDate(state.until) && state.until >= state.startDate ? state.until : null;
   return {
     startDate: state.startDate,
@@ -213,7 +216,9 @@ export function carConflicts(error: unknown): CalendarCarConflict[] | null {
         startTime: text(record.startTime),
         endTime: text(record.endTime),
         title: text(record.title),
-        memberIds: Array.isArray(record.memberIds) ? record.memberIds.filter((id): id is string => typeof id === "string") : [],
+        memberIds: Array.isArray(record.memberIds)
+          ? record.memberIds.filter((id): id is string => typeof id === "string")
+          : [],
       },
     ];
   });

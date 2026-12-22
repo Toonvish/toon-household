@@ -57,9 +57,7 @@ export function ForgotPasswordPage() {
       >
         <div className="flex flex-col items-center gap-3 text-center">
           <CheckCircle2 aria-hidden className="size-10 text-success" />
-          <p className="text-sm text-fg">
-            {t("auth.forgotPassword.sent.lead", { email: submittedTo })}
-          </p>
+          <p className="text-sm text-fg">{t("auth.forgotPassword.sent.lead", { email: submittedTo })}</p>
           <p className="text-sm text-fg-muted">{t("auth.forgotPassword.sent.hint")}</p>
           <Button
             variant="ghost"

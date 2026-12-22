@@ -44,8 +44,12 @@ describe("finance phone header row", () => {
     // The only wrapper is the context provider (`QuickAddProvider`, no DOM box; the sheet host is a
     // portal), so the Buchen bar's flex chain from the layout to the page root stays unbroken.
     const gate = read("features/participants/FinanceGate.tsx");
-    expect(gate).toMatch(/<QuickAddProvider>\s*<PendingSyncNote \/>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/);
-    expect(read("lib/quick-add.tsx")).toContain("<QuickAddContext.Provider value={value}>{children}</QuickAddContext.Provider>");
+    expect(gate).toMatch(
+      /<QuickAddProvider>\s*<PendingSyncNote \/>\s*<Outlet \/>\s*<QuickAddHost \/>\s*<\/QuickAddProvider>/,
+    );
+    expect(read("lib/quick-add.tsx")).toContain(
+      "<QuickAddContext.Provider value={value}>{children}</QuickAddContext.Provider>",
+    );
   });
 
   test("PageHeader renders the row", () => {

@@ -113,15 +113,8 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const listService = yield* ShoppingLists;
         const membership = yield* CurrentMembership;
         const user = yield* CurrentUser;
-        const list = yield* listService.createShoppingList(
-          membership.householdId,
-          user.id,
-          body,
-        );
-        return created(
-          { list },
-          `/api/households/${membership.householdId}/recipe/shopping-lists/${list.id}`,
-        );
+        const list = yield* listService.createShoppingList(membership.householdId, user.id, body);
+        return created({ list }, `/api/households/${membership.householdId}/recipe/shopping-lists/${list.id}`);
       }),
       UNINTERRUPTIBLE,
     )
@@ -144,11 +137,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const body = yield* jsonBody(UpdateShoppingListRequestSchema);
         const listService = yield* ShoppingLists;
         const membership = yield* CurrentMembership;
-        const list = yield* listService.updateShoppingList(
-          membership.householdId,
-          params.listId,
-          body,
-        );
+        const list = yield* listService.updateShoppingList(membership.householdId, params.listId, body);
         return json({ list });
       }),
       UNINTERRUPTIBLE,
@@ -205,13 +194,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const body = yield* jsonBody(AddShoppingItemsRequestSchema);
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
-        return json(
-          yield* itemService.addShoppingItems(
-            membership.householdId,
-            params.listId,
-            body,
-          ),
-        );
+        return json(yield* itemService.addShoppingItems(membership.householdId, params.listId, body));
       }),
       UNINTERRUPTIBLE,
     )
@@ -234,14 +217,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const body = yield* jsonBody(UpdateShoppingItemRequestSchema);
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
-        return json(
-          yield* itemService.updateShoppingItem(
-            membership.householdId,
-            params.listId,
-            params.itemId,
-            body,
-          ),
-        );
+        return json(yield* itemService.updateShoppingItem(membership.householdId, params.listId, params.itemId, body));
       }),
       UNINTERRUPTIBLE,
     )
@@ -252,13 +228,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
       Effect.fn("recipe.shopping.deleteByListIdItemsByItemId")(function* ({ params }) {
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
-        return json(
-          yield* itemService.deleteShoppingItem(
-            membership.householdId,
-            params.listId,
-            params.itemId,
-          ),
-        );
+        return json(yield* itemService.deleteShoppingItem(membership.householdId, params.listId, params.itemId));
       }),
       UNINTERRUPTIBLE,
     )
@@ -327,12 +297,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const boughtService = yield* ShoppingBought;
         const membership = yield* CurrentMembership;
         return json(
-          yield* boughtService.undoBoughtItem(
-            membership.householdId,
-            params.listId,
-            params.boughtId,
-            body?.mutationId,
-          ),
+          yield* boughtService.undoBoughtItem(membership.householdId, params.listId, params.boughtId, body?.mutationId),
         );
       }),
       UNINTERRUPTIBLE,
@@ -357,14 +322,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
         const user = yield* CurrentUser;
-        return json(
-          yield* itemService.addRecipeToShoppingList(
-            membership.householdId,
-            params.listId,
-            user.id,
-            body,
-          ),
-        );
+        return json(yield* itemService.addRecipeToShoppingList(membership.householdId, params.listId, user.id, body));
       }),
       UNINTERRUPTIBLE,
     )
@@ -383,13 +341,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
       Effect.fn("recipe.shopping.deleteByListIdRecipesByRecipeId")(function* ({ params }) {
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
-        return json(
-          yield* itemService.removeRecipeFromList(
-            membership.householdId,
-            params.listId,
-            params.recipeId,
-          ),
-        );
+        return json(yield* itemService.removeRecipeFromList(membership.householdId, params.listId, params.recipeId));
       }),
       UNINTERRUPTIBLE,
     )
@@ -454,12 +406,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
         return json(
-          yield* itemService.setCatalogEntryHidden(
-            membership.householdId,
-            params.listId,
-            params.entryId,
-            body.hidden,
-          ),
+          yield* itemService.setCatalogEntryHidden(membership.householdId, params.listId, params.entryId, body.hidden),
         );
       }),
       UNINTERRUPTIBLE,
@@ -490,11 +437,7 @@ export const shoppingHandlers = HttpApiBuilder.group(RecipeShoppingApi, "recipe.
       Effect.fn("recipe.shopping.deleteByListIdCatalogByEntryId")(function* ({ params }) {
         const itemService = yield* ShoppingItems;
         const membership = yield* CurrentMembership;
-        yield* itemService.deleteCatalogEntry(
-          membership.householdId,
-          params.listId,
-          params.entryId,
-        );
+        yield* itemService.deleteCatalogEntry(membership.householdId, params.listId, params.entryId);
         return noContent();
       }),
       UNINTERRUPTIBLE,

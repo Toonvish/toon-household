@@ -18,12 +18,14 @@ export const homeDe = {
   "home.modules.enable": "Aktivieren",
   "home.modules.memberHint": "Nur Administrator:innen und Besitzer:innen können Module aktivieren.",
   "home.modules.manage": "Module verwalten",
-  "home.modules.manageDescription": "Module gelten für den ganzen Haushalt. Die Daten eines deaktivierten Moduls bleiben erhalten.",
+  "home.modules.manageDescription":
+    "Module gelten für den ganzen Haushalt. Die Daten eines deaktivierten Moduls bleiben erhalten.",
   "home.modules.disable": "Deaktivieren",
   "home.modules.enabledToast": "Modul aktiviert",
   "home.modules.disabledToast": "Modul deaktiviert",
   "home.modules.disableConfirmTitle": "Modul deaktivieren?",
-  "home.modules.disableConfirmDescription": "„{name}“ verschwindet für alle Mitglieder dieses Haushalts. Die Daten bleiben erhalten.",
+  "home.modules.disableConfirmDescription":
+    "„{name}“ verschwindet für alle Mitglieder dieses Haushalts. Die Daten bleiben erhalten.",
   "home.moduleSwitcher.title": "Modul wechseln",
   "home.moduleSwitcher.label": "Module",
   "home.moduleDisabled.toast": "Dieses Modul ist für diesen Haushalt nicht aktiviert.",

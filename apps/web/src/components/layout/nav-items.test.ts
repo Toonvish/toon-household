@@ -215,7 +215,11 @@ describe("primaryNavItems — the build's modules (SPEC §5)", () => {
     const { tabs, translate } = await setup();
     expect(tabs("/finance/transactions", ["recipe", "finance"])).toEqual([
       { to: "/finance", labelKey: "finance.nav.overview", label: translate("finance.nav.overview") },
-      { to: "/finance/transactions", labelKey: "finance.nav.transactions", label: translate("finance.nav.transactions") },
+      {
+        to: "/finance/transactions",
+        labelKey: "finance.nav.transactions",
+        label: translate("finance.nav.transactions"),
+      },
       { to: "/finance/new", labelKey: "finance.nav.create", label: translate("finance.nav.create") },
       { to: "/settings", labelKey: "common.nav.profile", label: "Profil" },
     ]);

@@ -36,13 +36,9 @@ interface TestUser {
 
 async function createUser(): Promise<TestUser> {
   const id = crypto.randomUUID();
-  await db
-    .insert(users)
-    .values({ id, email: `plan.${id.slice(0, 8)}@toon.test`, name: "Planer", emailVerified: true });
+  await db.insert(users).values({ id, email: `plan.${id.slice(0, 8)}@toon.test`, name: "Planer", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
@@ -111,12 +107,7 @@ async function planEntry(
   return call(`/api/households/${householdId}/recipe/plan`, { method: "POST", cookie: user.cookie, body: input });
 }
 
-async function planRange(
-  user: TestUser,
-  householdId: string,
-  from: string,
-  to: string,
-): Promise<Response> {
+async function planRange(user: TestUser, householdId: string, from: string, to: string): Promise<Response> {
   return call(`/api/households/${householdId}/recipe/plan?from=${from}&to=${to}`, { cookie: user.cookie });
 }
 
@@ -248,9 +239,7 @@ describe("POST /plan", () => {
       plannedOn: "2026-09-13",
     });
     expect(response.status).toBe(404);
-    const payload = await body<{ error: { code: string; message: string; details?: unknown } }>(
-      response,
-    );
+    const payload = await body<{ error: { code: string; message: string; details?: unknown } }>(response);
     expect(payload.error.code).toBe("not_found");
     const serialised = JSON.stringify(payload);
     expect(serialised).not.toContain(otherGroupId);
@@ -326,9 +315,7 @@ describe("GET /plan/last-planned", () => {
       cookie: user.cookie,
     });
     expect(response.status).toBe(200);
-    const payload = await body<{ before: string; items: Array<{ recipeId: string; plannedOn: string }> }>(
-      response,
-    );
+    const payload = await body<{ before: string; items: Array<{ recipeId: string; plannedOn: string }> }>(response);
     expect(payload.before).toBe("2026-09-16");
     expect(payload.items).toEqual([{ recipeId: often, plannedOn: "2026-09-02" }]);
   });
@@ -350,7 +337,9 @@ describe("GET /plan/last-planned", () => {
     const user = await createUser();
     const householdId = await createGroup(user, "WG Kaputt");
     for (const query of ["?before=2026-02-31", ""]) {
-      const response = await call(`/api/households/${householdId}/recipe/plan/last-planned${query}`, { cookie: user.cookie });
+      const response = await call(`/api/households/${householdId}/recipe/plan/last-planned${query}`, {
+        cookie: user.cookie,
+      });
       expect(response.status).toBe(422);
     }
   });

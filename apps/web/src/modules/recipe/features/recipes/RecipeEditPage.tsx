@@ -116,7 +116,9 @@ export default function RecipeEditPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <PhoneHeaderRow />
       <div>
-        <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{t("recipe.recipes.edit.title")}</h1>
+        <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
+          {t("recipe.recipes.edit.title")}
+        </h1>
         <p className="truncate text-sm text-fg-muted">{recipe.title}</p>
       </div>
       <RecipeForm
@@ -125,9 +127,7 @@ export default function RecipeEditPage() {
         availableTags={tags.data ?? []}
         availableCollections={collections.data ?? []}
         onSubmit={submit}
-        onCancel={() =>
-          navigate({ to: "/recipe/recipes/$recipeId", params: { recipeId: recipe.id } })
-        }
+        onCancel={() => navigate({ to: "/recipe/recipes/$recipeId", params: { recipeId: recipe.id } })}
         submitLabel={t("recipe.recipes.edit.submit")}
         pending={pending}
         error={updateRecipe.error}

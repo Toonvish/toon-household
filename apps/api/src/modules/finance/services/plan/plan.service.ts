@@ -23,7 +23,14 @@ import type {
   UpdateIncomeRequest,
   UpdatePlanRequest,
 } from "@toon/shared";
-import { comparePeriods, computePlanForPeriod, currentPeriod, DEFAULT_LOCALE, periodsInclusive, serverText } from "@toon/shared";
+import {
+  comparePeriods,
+  computePlanForPeriod,
+  currentPeriod,
+  DEFAULT_LOCALE,
+  periodsInclusive,
+  serverText,
+} from "@toon/shared";
 import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Database } from "../../../../db/database.ts";
@@ -47,11 +54,24 @@ import { FinanceParticipants } from "../participants/participants.service.ts";
 import { catchUpRange, isPlanComputable } from "./period-scan.ts";
 
 function toItemResponse(row: FixedCostItemRow): FixedCostItemResponse {
-  return { id: row.id, label: row.label, amountCents: row.amountCents, activeFrom: row.activeFrom, activeTo: row.activeTo, position: row.position };
+  return {
+    id: row.id,
+    label: row.label,
+    amountCents: row.amountCents,
+    activeFrom: row.activeFrom,
+    activeTo: row.activeTo,
+    position: row.position,
+  };
 }
 
 function toIncomeResponse(row: IncomeRow): IncomeResponse {
-  return { id: row.id, personId: row.personId, amountCents: row.amountCents, validFrom: row.validFrom, validTo: row.validTo };
+  return {
+    id: row.id,
+    personId: row.personId,
+    amountCents: row.amountCents,
+    validFrom: row.validFrom,
+    validTo: row.validTo,
+  };
 }
 
 export function toAccrualRunResponse(row: AccrualRunRow): AccrualRunResponse {
@@ -148,7 +168,10 @@ export class FinancePlan extends Context.Service<
       itemId: string,
       input: UpdateFixedCostItemRequest,
     ) => Effect.Effect<FixedCostItemResponse, ValidationFailed | NotFound | DatabaseError>;
-    readonly deleteFixedCostItem: (householdId: string, itemId: string) => Effect.Effect<void, NotFound | DatabaseError>;
+    readonly deleteFixedCostItem: (
+      householdId: string,
+      itemId: string,
+    ) => Effect.Effect<void, NotFound | DatabaseError>;
     /**
      * `409 conflict` when this person already has an income row starting the SAME month (`incomes_person_from_uidx`,
      * docs/spec.md §2.11). A broader overlap across different `validFrom`s is intentionally NOT rejected here — the DB
@@ -189,7 +212,11 @@ export class FinancePlan extends Context.Service<
 
       const listItemRows = Effect.fnUntraced(function* (householdId: string) {
         return yield* database.use((db) =>
-          db.select().from(fixedCostItems).where(eq(fixedCostItems.householdId, householdId)).orderBy(asc(fixedCostItems.position)),
+          db
+            .select()
+            .from(fixedCostItems)
+            .where(eq(fixedCostItems.householdId, householdId))
+            .orderBy(asc(fixedCostItems.position)),
         );
       });
 
@@ -227,7 +254,13 @@ export class FinancePlan extends Context.Service<
         const otherId = yield* participants.otherMemberId(householdId, plan.payerId);
         if (!otherId || !isPlanComputable(items, incomeRows, period, plan.payerId, otherId)) return null;
 
-        const computation = computePlanForPeriod({ period, items, incomes: incomeRows, payerId: plan.payerId, otherId });
+        const computation = computePlanForPeriod({
+          period,
+          items,
+          incomes: incomeRows,
+          payerId: plan.payerId,
+          otherId,
+        });
         const booked = yield* isPeriodBooked(householdId, period);
         const result: PlanComputationResponse = {
           period: computation.period,
@@ -245,7 +278,12 @@ export class FinancePlan extends Context.Service<
 
       const lastRunOf = Effect.fnUntraced(function* (householdId: string) {
         const rows = yield* database.use((db) =>
-          db.select().from(accrualRuns).where(eq(accrualRuns.householdId, householdId)).orderBy(desc(accrualRuns.startedAt)).limit(1),
+          db
+            .select()
+            .from(accrualRuns)
+            .where(eq(accrualRuns.householdId, householdId))
+            .orderBy(desc(accrualRuns.startedAt))
+            .limit(1),
         );
         const row = rows[0];
         return row ? toAccrualRunResponse(row) : null;
@@ -262,7 +300,12 @@ export class FinancePlan extends Context.Service<
         const pendingPeriods = plan.enabled && comparePeriods(from, to) <= 0 ? periodsInclusive(from, to) : [];
 
         const response: PlanResponse = {
-          plan: { enabled: plan.enabled, payerId: plan.payerId, startPeriod: plan.startPeriod, lastBookedPeriod: plan.lastBookedPeriod },
+          plan: {
+            enabled: plan.enabled,
+            payerId: plan.payerId,
+            startPeriod: plan.startPeriod,
+            lastBookedPeriod: plan.lastBookedPeriod,
+          },
           items: items.map(toItemResponse),
           incomes: incomeRows.map(toIncomeResponse),
           current,
@@ -319,7 +362,9 @@ export class FinancePlan extends Context.Service<
         if (input.enabled !== undefined) patch.enabled = input.enabled;
         if (input.payerId !== undefined) patch.payerId = input.payerId;
         if (input.startPeriod !== undefined) patch.startPeriod = input.startPeriod;
-        yield* database.use((db) => db.update(fixedCostPlans).set(patch).where(eq(fixedCostPlans.householdId, householdId)));
+        yield* database.use((db) =>
+          db.update(fixedCostPlans).set(patch).where(eq(fixedCostPlans.householdId, householdId)),
+        );
         return yield* getPlanResponse(householdId);
       });
 
@@ -327,7 +372,11 @@ export class FinancePlan extends Context.Service<
         const plan = yield* loadPlanRow(householdId);
         const nowPeriod = currentPeriod(yield* financeTimeMillis);
         if (comparePeriods(period, plan.startPeriod) < 0 || comparePeriods(period, nowPeriod) > 0) {
-          return yield* new ApiFailure({ status: 422, code: "plan_period_out_of_range", text: "server.plan.periodOutOfRange" });
+          return yield* new ApiFailure({
+            status: 422,
+            code: "plan_period_out_of_range",
+            text: "server.plan.periodOutOfRange",
+          });
         }
 
         const { items, incomeRows } = yield* listPlanInputRows(householdId);
@@ -401,7 +450,10 @@ export class FinancePlan extends Context.Service<
         return toItemResponse(yield* loadItemOr404(householdId, itemId));
       });
 
-      const deleteFixedCostItem = Effect.fn("FinancePlan.deleteFixedCostItem")(function* (householdId: string, itemId: string) {
+      const deleteFixedCostItem = Effect.fn("FinancePlan.deleteFixedCostItem")(function* (
+        householdId: string,
+        itemId: string,
+      ) {
         yield* loadItemOr404(householdId, itemId);
         yield* database.use((db) => db.delete(fixedCostItems).where(eq(fixedCostItems.id, itemId)));
       });
@@ -421,7 +473,10 @@ export class FinancePlan extends Context.Service<
         return row;
       });
 
-      const createIncome = Effect.fn("FinancePlan.createIncome")(function* (householdId: string, input: CreateIncomeRequest) {
+      const createIncome = Effect.fn("FinancePlan.createIncome")(function* (
+        householdId: string,
+        input: CreateIncomeRequest,
+      ) {
         yield* assertParticipant(householdId, input.personId, "personId");
         yield* assertPeriodRange(input.validFrom, input.validTo);
         const id = crypto.randomUUID();
@@ -439,7 +494,11 @@ export class FinancePlan extends Context.Service<
               updatedAt: timestamp,
             }),
           )
-          .pipe(Effect.catchTag("DatabaseError", (error) => Effect.fail(isUniqueViolation(error.cause) ? incomeOverlap() : error)));
+          .pipe(
+            Effect.catchTag("DatabaseError", (error) =>
+              Effect.fail(isUniqueViolation(error.cause) ? incomeOverlap() : error),
+            ),
+          );
         return toIncomeResponse(yield* loadIncomeOr404(householdId, id));
       });
 
@@ -461,7 +520,11 @@ export class FinancePlan extends Context.Service<
         if (input.validTo !== undefined) patch.validTo = input.validTo ?? null;
         yield* database
           .use((db) => db.update(incomes).set(patch).where(eq(incomes.id, incomeId)))
-          .pipe(Effect.catchTag("DatabaseError", (error) => Effect.fail(isUniqueViolation(error.cause) ? incomeOverlap() : error)));
+          .pipe(
+            Effect.catchTag("DatabaseError", (error) =>
+              Effect.fail(isUniqueViolation(error.cause) ? incomeOverlap() : error),
+            ),
+          );
         return toIncomeResponse(yield* loadIncomeOr404(householdId, incomeId));
       });
 
@@ -485,7 +548,9 @@ export class FinancePlan extends Context.Service<
               .limit(limit)
               .offset(offset),
           ),
-          database.use((db) => db.select({ id: accrualRuns.id }).from(accrualRuns).where(eq(accrualRuns.householdId, householdId))),
+          database.use((db) =>
+            db.select({ id: accrualRuns.id }).from(accrualRuns).where(eq(accrualRuns.householdId, householdId)),
+          ),
         ]);
         return { items: rows.map(toAccrualRunResponse), total: totalRows.length };
       });

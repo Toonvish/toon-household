@@ -25,7 +25,10 @@ export interface RentBooking {
 }
 
 /** One booking per month, in order, starting at `startPeriod`. No rounding: every amount is whole cents times an integer month count. */
-export function expandRentSeries(pairs: readonly RentSeriesPair[], startPeriod: Period = RENT_SERIES_START): RentBooking[] {
+export function expandRentSeries(
+  pairs: readonly RentSeriesPair[],
+  startPeriod: Period = RENT_SERIES_START,
+): RentBooking[] {
   const bookings: RentBooking[] = [];
   let period = startPeriod;
   for (const [amountCents, months] of pairs) {

@@ -123,9 +123,7 @@ describe("schema + migrations", () => {
 
     await db.insert(users).values({ id: userId, email: "a@b.de", name: "Tester" });
     await db.insert(households).values({ id: householdId, name: "Familie", createdBy: userId });
-    await db
-      .insert(householdMembers)
-      .values({ id: crypto.randomUUID(), householdId, userId, role: "owner" });
+    await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId, role: "owner" });
     await db.insert(householdInvites).values({
       id: crypto.randomUUID(),
       householdId,
@@ -182,12 +180,6 @@ describe("schema + migrations", () => {
 
   test("legacy_ids keeps D12's column names, `table` included", async () => {
     const result = await client.execute("PRAGMA table_info(legacy_ids)");
-    expect(result.rows.map((row) => row.name)).toEqual([
-      "table",
-      "legacy_source",
-      "legacy_id",
-      "new_id",
-      "created_at",
-    ]);
+    expect(result.rows.map((row) => row.name)).toEqual(["table", "legacy_source", "legacy_id", "new_id", "created_at"]);
   });
 });

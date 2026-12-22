@@ -37,12 +37,7 @@ export interface ShoppingItemTileProps {
   canMutate: boolean;
 }
 
-export function ShoppingItemTile({
-  item,
-  onCheck,
-  onOpenDetails,
-  canMutate,
-}: ShoppingItemTileProps) {
+export function ShoppingItemTile({ item, onCheck, onOpenDetails, canMutate }: ShoppingItemTileProps) {
   const t = useT();
   const [ticking, setTicking] = useState(false);
   const press = useLongPress(() => onOpenDetails(item));
@@ -81,9 +76,7 @@ export function ShoppingItemTile({
           {item.name}
         </span>
         {subtitle ? (
-          <span className="line-clamp-2 text-sm leading-snug break-words text-fg-muted">
-            {subtitle}
-          </span>
+          <span className="line-clamp-2 text-sm leading-snug break-words text-fg-muted">{subtitle}</span>
         ) : null}
 
         {ticking ? (

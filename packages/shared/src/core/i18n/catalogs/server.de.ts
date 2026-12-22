@@ -132,8 +132,7 @@ export const serverDe = {
   "server.import.recipeNeedsIngredientOrStep":
     "Das Rezept braucht mindestens eine Zutat oder einen Zubereitungsschritt.",
   "server.import.collectionNotInGroup": "Die gewählte Sammlung existiert nicht in dieser Gruppe.",
-  "server.import.collectionsNotInGroup":
-    "Mindestens eine der gewählten Sammlungen existiert nicht in dieser Gruppe.",
+  "server.import.collectionsNotInGroup": "Mindestens eine der gewählten Sammlungen existiert nicht in dieser Gruppe.",
   "server.import.fileUnreadable": "Die Datei konnte nicht gelesen werden (multipart/form-data erwartet).",
   "server.import.noFileInField": 'Es wurde keine Datei im Feld "{fieldName}" gesendet.',
   "server.import.fileEmpty": "Die Datei ist leer.",
@@ -168,7 +167,8 @@ export const serverDe = {
   "server.import.redirectNoLocation": "Die Seite antwortete mit {status} ohne Zieladresse.",
   "server.import.tooManyRedirects": "Die Seite leitet zu oft weiter.",
   "server.import.pageHttpError": "Die Seite antwortete mit HTTP {status}. Bitte prüfe die Adresse.",
-  "server.import.pageNotHtml": "Diese Adresse liefert kein HTML ({contentType}). Bitte den Link zur Rezeptseite verwenden.",
+  "server.import.pageNotHtml":
+    "Diese Adresse liefert kein HTML ({contentType}). Bitte den Link zur Rezeptseite verwenden.",
 
   /* ------------------------------- meal plan ------------------------------ */
   "server.plan.entryNotFound": "Eintrag im Wochenplan nicht gefunden",
@@ -221,7 +221,8 @@ export const serverDe = {
   "server.ocr.pdfProcessingTimedOut":
     "Die Verarbeitung des PDFs hat zu lange gedauert. Bitte nur die Seiten mit dem Rezept hochladen.",
   "server.ocr.pdfNoTextLayer": "Das PDF enthält keinen Text — bitte ein Foto der Seite hochladen.",
-  "server.ocr.recognitionUnavailable": "Die Texterkennung ist auf dem Server nicht verfügbar. Bitte den Betreiber informieren.",
+  "server.ocr.recognitionUnavailable":
+    "Die Texterkennung ist auf dem Server nicht verfügbar. Bitte den Betreiber informieren.",
   "server.ocr.languageDataMissing":
     "Die Sprachdaten für die Texterkennung fehlen auf dem Server. Bitte den Betreiber informieren.",
   "server.ocr.recognitionFailed": "Die Texterkennung ist fehlgeschlagen.",
@@ -309,9 +310,11 @@ export const serverDe = {
   "server.zod.field.description.too_big.200": "Die Beschreibung ist zu lang (höchstens {bound} Zeichen).",
   /* finance (M3 decision 11): server-side participant rules, no F source */
   "server.finance.notParticipant": "Du nimmst an der Haushaltskasse dieses Haushalts nicht teil.",
-  "server.finance.participantsRequired": "Für die Haushaltskasse müssen zwei verschiedene Mitglieder als Platz 1 und Platz 2 gewählt sein.",
+  "server.finance.participantsRequired":
+    "Für die Haushaltskasse müssen zwei verschiedene Mitglieder als Platz 1 und Platz 2 gewählt sein.",
   "server.finance.participantNotMember": "Diese Person ist kein Mitglied des Haushalts.",
-  "server.finance.participantInUse": "Diese Person hat bereits Einträge in der Haushaltskasse und kann ihren Platz nicht abgeben.",
+  "server.finance.participantInUse":
+    "Diese Person hat bereits Einträge in der Haushaltskasse und kann ihren Platz nicht abgeben.",
   "server.finance.personNotParticipant": "Diese Person nimmt an der Haushaltskasse dieses Haushalts nicht teil.",
 
   /* ------------- M3b finance-sync: toon-finance 1715207, byte-identical ------------- */
@@ -332,8 +335,10 @@ export const serverDe = {
     "Dieser Eintrag stammt aus dem Müllkalender. Ändern lassen sich nur Notiz und Zuständige; entfernen kannst du den ganzen Import.",
   "server.calendar.notATask": "Nur Aufgaben lassen sich abhaken.",
   "server.calendar.rangeTooLarge": "Der Zeitraum darf höchstens 400 Tage umfassen.",
-  "server.calendar.tooManyOccurrences": "Ein Eintrag wiederholt sich in diesem Zeitraum mehr als 2000-mal. Wähle einen kürzeren Zeitraum.",
-  "server.calendar.wasteSourceRefused": "Der Abfallkalender kann nur per https von der Website der Stadt geladen werden.",
+  "server.calendar.tooManyOccurrences":
+    "Ein Eintrag wiederholt sich in diesem Zeitraum mehr als 2000-mal. Wähle einen kürzeren Zeitraum.",
+  "server.calendar.wasteSourceRefused":
+    "Der Abfallkalender kann nur per https von der Website der Stadt geladen werden.",
   "server.calendar.wasteFetchFailed":
     "Der Abfallkalender konnte nicht von der Website der Stadt geladen werden. Lade die PDF-Datei stattdessen hoch.",
   "server.calendar.wasteUnparseable": "Diese PDF-Datei können wir nicht als Abfallkalender lesen.",
@@ -368,7 +373,8 @@ export const serverDe = {
   "server.calendar.assigneesOnlyTasks": "Zuständige gibt es nur bei Aufgaben.",
   "server.calendar.fixedNeedsOne": "Wähle genau eine zuständige Person.",
   "server.calendar.rotateNeedsTwo": "Zum Abwechseln braucht es mindestens zwei Personen.",
-  "server.calendar.wasteNoRotation": "Eine Abfuhr hat höchstens eine zuständige Person. Das Abwechseln stellst du bei der Müllabfuhr ein.",
+  "server.calendar.wasteNoRotation":
+    "Eine Abfuhr hat höchstens eine zuständige Person. Das Abwechseln stellst du bei der Müllabfuhr ein.",
   "server.calendar.assigneesForNone": "Ohne Zuständigkeit wählst du keine Personen aus.",
   "server.calendar.carNeedsResource": "Wähle ein Auto.",
   "server.calendar.carNeedsOnePerson": "Wähle die Person, die das Auto braucht.",

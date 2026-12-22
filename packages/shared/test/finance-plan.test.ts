@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { activeItemsIn, computePlanForPeriod, formatQuote, incomeIn, type FixedCostItem, type IncomeEntry } from "../src/modules/finance/plan.ts";
+import {
+  activeItemsIn,
+  computePlanForPeriod,
+  formatQuote,
+  incomeIn,
+  type FixedCostItem,
+  type IncomeEntry,
+} from "../src/modules/finance/plan.ts";
 import {
   FIXED_COST_ITEMS,
   FIXED_COST_TOTAL_CENTS,

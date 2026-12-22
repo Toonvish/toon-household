@@ -35,7 +35,14 @@
  */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { computeBalance, computePlanForPeriod, formatCents, nextPeriod, periodStartMs, type BalanceTransaction } from "@toon/shared";
+import {
+  computeBalance,
+  computePlanForPeriod,
+  formatCents,
+  nextPeriod,
+  periodStartMs,
+  type BalanceTransaction,
+} from "@toon/shared";
 import { and, eq } from "drizzle-orm";
 import { Clock, Console, Effect } from "effect";
 import { categorize, DEFAULT_CATEGORY_FALLBACK } from "./finance-import/categorize.ts";
@@ -89,7 +96,12 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   }
 
   if (!filePath) {
-    return { ok: false, stream: "error", line: "[import-xlsx] missing required argument: <path-to-Haushalt.xlsx>", code: 1 };
+    return {
+      ok: false,
+      stream: "error",
+      line: "[import-xlsx] missing required argument: <path-to-Haushalt.xlsx>",
+      code: 1,
+    };
   }
   return {
     ok: true,
@@ -116,9 +128,30 @@ interface ColumnSpec {
 }
 
 const COLUMNS: readonly ColumnSpec[] = [
-  { label: "A/B  Ausgaben", labelCol: "A", amountCol: "B", payer: "P1", splitMode: "SPLIT_EQUAL", externalKeyPrefix: "xlsx:B" },
-  { label: "D/E  Partner gezahlt", labelCol: "D", amountCol: "E", payer: "P2", splitMode: "SPLIT_EQUAL", externalKeyPrefix: "xlsx:E" },
-  { label: "G/H  Partner Extra", labelCol: "G", amountCol: "H", payer: "P1", splitMode: "OTHER_ONLY", externalKeyPrefix: "xlsx:H" },
+  {
+    label: "A/B  Ausgaben",
+    labelCol: "A",
+    amountCol: "B",
+    payer: "P1",
+    splitMode: "SPLIT_EQUAL",
+    externalKeyPrefix: "xlsx:B",
+  },
+  {
+    label: "D/E  Partner gezahlt",
+    labelCol: "D",
+    amountCol: "E",
+    payer: "P2",
+    splitMode: "SPLIT_EQUAL",
+    externalKeyPrefix: "xlsx:E",
+  },
+  {
+    label: "G/H  Partner Extra",
+    labelCol: "G",
+    amountCol: "H",
+    payer: "P1",
+    splitMode: "OTHER_ONLY",
+    externalKeyPrefix: "xlsx:H",
+  },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -281,7 +314,12 @@ function extractPlanSeed(workbook: XlsxWorkbook, rentBookings: { period: string;
  * first opening `/plan` (categories.renameHint's pattern, docs/spec.md §8.1 #5).
  */
 function fixedCostItemLabels(amountsCents: readonly number[]): string[] {
-  const knownLabels: Record<number, string> = { 95_000: "Miete", 15_000: "Nebenkosten", 5_500: "Strom", 2_250: "Internet" };
+  const knownLabels: Record<number, string> = {
+    95_000: "Miete",
+    15_000: "Nebenkosten",
+    5_500: "Strom",
+    2_250: "Internet",
+  };
   let streamingSeen = 0;
   return amountsCents.map((amountCents) => {
     if (knownLabels[amountCents]) return knownLabels[amountCents]!;
@@ -483,7 +521,9 @@ function printReport(workbook: XlsxWorkbook, defaultResult: ImportResult, quirkR
       }
     }
   }
-  console.log(`  M/N  Partner Miete       ${String(defaultResult.rentSeries.bookings).padStart(3)} tx   ${formatCents(defaultResult.rentSeries.sumCents).padStart(14)}`);
+  console.log(
+    `  M/N  Partner Miete       ${String(defaultResult.rentSeries.bookings).padStart(3)} tx   ${formatCents(defaultResult.rentSeries.sumCents).padStart(14)}`,
+  );
   console.log(`  K4   überwiesen           1 tx   ${formatCents(defaultResult.transferCents).padStart(14)}`);
 
   const totalTx = defaultResult.records.length;
@@ -492,7 +532,9 @@ function printReport(workbook: XlsxWorkbook, defaultResult: ImportResult, quirkR
   console.log(
     `Date precision: day=${defaultResult.precisionCounts.day} month=${defaultResult.precisionCounts.month} estimated=${defaultResult.precisionCounts.estimated}`,
   );
-  console.log(`Category heuristic: ${defaultResult.categorized} classified, ${defaultResult.uncategorized} -> ${DEFAULT_CATEGORY_FALLBACK}`);
+  console.log(
+    `Category heuristic: ${defaultResult.categorized} classified, ${defaultResult.uncategorized} -> ${DEFAULT_CATEGORY_FALLBACK}`,
+  );
 
   let ok = true;
   if (defaultResult.unparsable.length > 0) {
@@ -509,10 +551,16 @@ function printReport(workbook: XlsxWorkbook, defaultResult: ImportResult, quirkR
   console.log("");
   console.log("Reconciliation against Haushalt.xlsx");
   if (k21Cents !== undefined) {
-    console.log(`  Sheet K21 (Excel semantics)                    ${formatCents(Math.round(k21Cents)).padStart(14)}   (${k21Cents.toFixed(1)} ct)`);
+    console.log(
+      `  Sheet K21 (Excel semantics)                    ${formatCents(Math.round(k21Cents)).padStart(14)}   (${k21Cents.toFixed(1)} ct)`,
+    );
   }
-  console.log(`  Importer, --excel-text-quirk (H79 excluded)    ${formatCents(quirkResult.balanceCents).padStart(14)}   (${quirkResult.balanceCents} ct)`);
-  console.log(`  Importer, default (H79 = "31,47" recovered)    ${formatCents(defaultResult.balanceCents).padStart(14)}   (${defaultResult.balanceCents} ct)`);
+  console.log(
+    `  Importer, --excel-text-quirk (H79 excluded)    ${formatCents(quirkResult.balanceCents).padStart(14)}   (${quirkResult.balanceCents} ct)`,
+  );
+  console.log(
+    `  Importer, default (H79 = "31,47" recovered)    ${formatCents(defaultResult.balanceCents).padStart(14)}   (${defaultResult.balanceCents} ct)`,
+  );
 
   if (k21Cents !== undefined) {
     const quirkDeltaCents = quirkResult.balanceCents - k21Cents;
@@ -536,7 +584,11 @@ function printReport(workbook: XlsxWorkbook, defaultResult: ImportResult, quirkR
   const seed = defaultResult.planSeed;
   const seedComputation = computePlanForPeriod({
     period: seed.validSincePeriod,
-    items: seed.fixedCostItemCents.map((amountCents) => ({ amountCents, activeFrom: seed.validSincePeriod, activeTo: null })),
+    items: seed.fixedCostItemCents.map((amountCents) => ({
+      amountCents,
+      activeFrom: seed.validSincePeriod,
+      activeTo: null,
+    })),
     incomes: [
       { personId: "P1", amountCents: seed.ownerSalaryCents, validFrom: seed.validSincePeriod, validTo: null },
       { personId: "P2", amountCents: seed.partnerSalaryCents, validFrom: seed.validSincePeriod, validTo: null },
@@ -545,10 +597,18 @@ function printReport(workbook: XlsxWorkbook, defaultResult: ImportResult, quirkR
     otherId: "P2",
   });
   console.log("");
-  console.log(`Fixed-cost plan seed (Q5:R11), valid since ${seed.validSincePeriod}, plan starts ${seed.planStartPeriod}`);
-  console.log(`  income total    ${formatCents(seedComputation.incomeTotalCents).padStart(14)}   (${seedComputation.incomeTotalCents} ct)`);
-  console.log(`  fixed cost total${formatCents(seedComputation.costTotalCents).padStart(14)}   (${seedComputation.costTotalCents} ct)`);
-  console.log(`  share(P2)       ${formatCents(seedComputation.bookableCents).padStart(14)}   (${seedComputation.bookableCents} ct)`);
+  console.log(
+    `Fixed-cost plan seed (Q5:R11), valid since ${seed.validSincePeriod}, plan starts ${seed.planStartPeriod}`,
+  );
+  console.log(
+    `  income total    ${formatCents(seedComputation.incomeTotalCents).padStart(14)}   (${seedComputation.incomeTotalCents} ct)`,
+  );
+  console.log(
+    `  fixed cost total${formatCents(seedComputation.costTotalCents).padStart(14)}   (${seedComputation.costTotalCents} ct)`,
+  );
+  console.log(
+    `  share(P2)       ${formatCents(seedComputation.bookableCents).padStart(14)}   (${seedComputation.bookableCents} ct)`,
+  );
   console.log(
     `  share(P1)       ${formatCents(seedComputation.costTotalCents - seedComputation.bookableCents).padStart(14)}   (${seedComputation.costTotalCents - seedComputation.bookableCents} ct)`,
   );
@@ -700,7 +760,11 @@ export const seedFixedCostPlan = Effect.fn("finance-import-xlsx.seedFixedCostPla
   return yield* database.transaction(
     Effect.gen(function* () {
       const existingItems = yield* database.use((tx) =>
-        tx.select({ id: fixedCostItems.id }).from(fixedCostItems).where(eq(fixedCostItems.householdId, householdId)).limit(1),
+        tx
+          .select({ id: fixedCostItems.id })
+          .from(fixedCostItems)
+          .where(eq(fixedCostItems.householdId, householdId))
+          .limit(1),
       );
       const existingIncomes = yield* database.use((tx) =>
         tx.select({ id: incomes.id }).from(incomes).where(eq(incomes.householdId, householdId)).limit(1),
@@ -817,7 +881,9 @@ const program = Effect.gen(function* () {
     yield* Effect.gen(function* () {
       const { inserted, alreadyPresent } = yield* writeImportRecords(householdId, defaultResult.records);
       yield* Console.log("");
-      yield* Console.log(`[import-xlsx] wrote ${inserted} new transaction(s), ${alreadyPresent} already present (idempotent re-run).`);
+      yield* Console.log(
+        `[import-xlsx] wrote ${inserted} new transaction(s), ${alreadyPresent} already present (idempotent re-run).`,
+      );
 
       const planSeedResult = yield* seedFixedCostPlan(householdId, defaultResult.planSeed);
       yield* Console.log(

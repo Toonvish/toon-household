@@ -141,7 +141,7 @@ export function SourceViewer({ draft, onLineToIngredient, onLineToStep, classNam
   const pdf = isPdfSource(draft);
   const source = useDraftSourceObjectUrl(draft);
   // Photo/scan -> the fetched blob; URL import -> the parsed hero image.
-  const imageUrl = pdf ? undefined : source.url ?? parsedImageUrl(draft);
+  const imageUrl = pdf ? undefined : (source.url ?? parsedImageUrl(draft));
   const fileUrl = source.url;
   const rawText = typeof draft.rawText === "string" ? draft.rawText.trim() : "";
   const sourceUrl = typeof draft.sourceUrl === "string" && draft.sourceUrl.length > 0 ? draft.sourceUrl : undefined;
@@ -180,7 +180,11 @@ export function SourceViewer({ draft, onLineToIngredient, onLineToStep, classNam
   return (
     <div className={clsx("flex min-h-0 flex-col gap-3", className)}>
       {availableTabs.length > 1 ? (
-        <div className="flex gap-1 rounded-lg bg-surface-2 p-1" role="tablist" aria-label={t("recipe.import.source.tabsAriaLabel")}>
+        <div
+          className="flex gap-1 rounded-lg bg-surface-2 p-1"
+          role="tablist"
+          aria-label={t("recipe.import.source.tabsAriaLabel")}
+        >
           {availableTabs.map((value) => (
             <button
               key={value}
@@ -190,9 +194,7 @@ export function SourceViewer({ draft, onLineToIngredient, onLineToStep, classNam
               onClick={() => setTab(value)}
               className={clsx(
                 "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition",
-                tab === value
-                  ? "bg-surface text-fg shadow-sm"
-                  : "text-fg-muted hover:text-fg",
+                tab === value ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg",
               )}
             >
               {value === "image" ? <ImageIcon aria-hidden className="h-3.5 w-3.5" /> : null}
@@ -331,7 +333,10 @@ function ZoomableImage({ src }: { src: string }) {
         <IconAction label={t("recipe.import.source.zoom.in")} onClick={() => zoomBy(1.25)}>
           <ZoomIn aria-hidden className="h-4 w-4" />
         </IconAction>
-        <IconAction label={t("recipe.import.source.zoom.rotate")} onClick={() => setRotation((value) => (value + 90) % 360)}>
+        <IconAction
+          label={t("recipe.import.source.zoom.rotate")}
+          onClick={() => setRotation((value) => (value + 90) % 360)}
+        >
           <RotateCw aria-hidden className="h-4 w-4" />
         </IconAction>
         <button
@@ -373,7 +378,8 @@ function ZoomableImage({ src }: { src: string }) {
           style={{
             transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale}) rotate(${rotation}deg)`,
             transformOrigin: "center center",
-            transition: pinchStart.current === undefined && panStart.current === undefined ? "transform 120ms ease-out" : "none",
+            transition:
+              pinchStart.current === undefined && panStart.current === undefined ? "transform 120ms ease-out" : "none",
           }}
         />
       </div>
@@ -382,15 +388,7 @@ function ZoomableImage({ src }: { src: string }) {
   );
 }
 
-function IconAction({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+function IconAction({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -457,7 +455,9 @@ function RawTextPane({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-fg-muted">{t("recipe.import.source.text.lineCount", { count: lines.length })}</span>
+        <span className="text-xs text-fg-muted">
+          {t("recipe.import.source.text.lineCount", { count: lines.length })}
+        </span>
         <button
           type="button"
           onClick={() => void copyAll()}

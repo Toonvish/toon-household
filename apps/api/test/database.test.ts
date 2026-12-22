@@ -130,7 +130,11 @@ describe("Database.transaction", () => {
     expect(await idsOf(primary)).not.toContain("rollback-typed");
 
     const flipped = await onPrimary(
-      Effect.flip(Effect.flatMap(Database, (database) => database.transaction(Effect.andThen(insert("rollback-typed"), Effect.fail(refusal))))),
+      Effect.flip(
+        Effect.flatMap(Database, (database) =>
+          database.transaction(Effect.andThen(insert("rollback-typed"), Effect.fail(refusal))),
+        ),
+      ),
     );
     expect(flipped).toBe(refusal);
     expect(await idsOf(primary)).not.toContain("rollback-typed");
@@ -205,7 +209,10 @@ describe("Database.transaction", () => {
         Effect.gen(function* () {
           const database = yield* Database;
           return yield* database.transaction(
-            Effect.andThen(insert("inline-outer"), database.transaction(Effect.andThen(insert("inline-inner"), Effect.fail(refusal)))),
+            Effect.andThen(
+              insert("inline-outer"),
+              database.transaction(Effect.andThen(insert("inline-inner"), Effect.fail(refusal))),
+            ),
           );
         }),
       ),
@@ -237,7 +244,11 @@ describe("Database.withExecutor", () => {
     const refusal = new Refusal({ reason: "other" });
     const error = await onPrimary(
       Database.withExecutor(other.db)(
-        Effect.flip(Effect.flatMap(Database, (database) => database.transaction(Effect.andThen(insert("with-rollback"), Effect.fail(refusal))))),
+        Effect.flip(
+          Effect.flatMap(Database, (database) =>
+            database.transaction(Effect.andThen(insert("with-rollback"), Effect.fail(refusal))),
+          ),
+        ),
       ),
     );
     expect(error).toBe(refusal);
@@ -262,7 +273,9 @@ describe("Database.layerFromExecutor", () => {
             yield* insert("hook-write");
             // The inner transaction is a savepoint: its failure rolls back only the inner write.
             const inner = yield* Effect.flip(
-              database.transaction(Effect.andThen(insert("hook-savepoint"), Effect.fail(new Refusal({ reason: "inner" })))),
+              database.transaction(
+                Effect.andThen(insert("hook-savepoint"), Effect.fail(new Refusal({ reason: "inner" }))),
+              ),
             );
             expect(inner._tag).toBe("Refusal");
             const visible = yield* ids;
@@ -301,7 +314,9 @@ describe("Database.layerFromUrl", () => {
         const database = yield* Database;
         expect(database.transactionsSupported).toBe(false);
         yield* database.use((db) => db.run(sql`CREATE TABLE probe (id TEXT PRIMARY KEY)`));
-        const error = yield* Effect.flip(database.transaction(Effect.andThen(insert("memory-a"), Effect.fail(refusal))));
+        const error = yield* Effect.flip(
+          database.transaction(Effect.andThen(insert("memory-a"), Effect.fail(refusal))),
+        );
         expect(error).toBe(refusal);
         yield* database.transaction(insert("memory-b"));
         return yield* ids;

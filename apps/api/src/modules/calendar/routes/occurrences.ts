@@ -12,30 +12,39 @@ import { json } from "../../../http/response.ts";
 import { CalendarOccurrences } from "../services/entries/occurrences.service.ts";
 import { CalendarOccurrencesApi } from "./occurrences.api.ts";
 
-export const calendarOccurrencesHandlers = HttpApiBuilder.group(CalendarOccurrencesApi, "calendar.occurrences", (handlers) =>
-  handlers
-    /** GET /occurrences?from=&to=[&memberId=][&kind=] — `{ items, members }` (P9a). */
-    .handle(
-      "list",
-      Effect.fn("calendar.occurrences.list")(function* () {
-        const query = yield* queryParams(CalendarOccurrenceQuerySchema);
-        const occurrences = yield* CalendarOccurrences;
-        const membership = yield* CurrentMembership;
-        return json(yield* occurrences.list(membership.householdId, query));
-      }),
-      UNINTERRUPTIBLE,
-    )
-    /** PUT /entries/:entryId/occurrences/:date — `{ status: "done" | "skipped" | null }` (P12). */
-    .handle(
-      "setStatus",
-      Effect.fn("calendar.occurrences.setStatus")(function* ({ params }) {
-        const body = yield* jsonBody(SetCalendarOccurrenceStatusRequestSchema);
-        const occurrences = yield* CalendarOccurrences;
-        const membership = yield* CurrentMembership;
-        return json(
-          yield* occurrences.setStatus(membership.householdId, params.entryId, params.date, body.status, membership.userId),
-        );
-      }),
-      UNINTERRUPTIBLE,
-    ),
+export const calendarOccurrencesHandlers = HttpApiBuilder.group(
+  CalendarOccurrencesApi,
+  "calendar.occurrences",
+  (handlers) =>
+    handlers
+      /** GET /occurrences?from=&to=[&memberId=][&kind=] — `{ items, members }` (P9a). */
+      .handle(
+        "list",
+        Effect.fn("calendar.occurrences.list")(function* () {
+          const query = yield* queryParams(CalendarOccurrenceQuerySchema);
+          const occurrences = yield* CalendarOccurrences;
+          const membership = yield* CurrentMembership;
+          return json(yield* occurrences.list(membership.householdId, query));
+        }),
+        UNINTERRUPTIBLE,
+      )
+      /** PUT /entries/:entryId/occurrences/:date — `{ status: "done" | "skipped" | null }` (P12). */
+      .handle(
+        "setStatus",
+        Effect.fn("calendar.occurrences.setStatus")(function* ({ params }) {
+          const body = yield* jsonBody(SetCalendarOccurrenceStatusRequestSchema);
+          const occurrences = yield* CalendarOccurrences;
+          const membership = yield* CurrentMembership;
+          return json(
+            yield* occurrences.setStatus(
+              membership.householdId,
+              params.entryId,
+              params.date,
+              body.status,
+              membership.userId,
+            ),
+          );
+        }),
+        UNINTERRUPTIBLE,
+      ),
 );

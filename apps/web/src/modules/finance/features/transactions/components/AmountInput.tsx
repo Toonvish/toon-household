@@ -102,7 +102,11 @@ export function AmountInput({ valueCents, onChange, error, id: idProp, autoFocus
         {/* The glyph lives in the input's reserved right gutter (`pr-12` above), vertically centred by the
             flex box: an `absolute inset-y-0` span with `my-auto` has no height of its own, so it stuck to
             the top and overprinted the last digit of the right-aligned amount (M4 review). */}
-        <span aria-hidden="true" data-amount-currency className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-display-lg text-fg-subtle">
+        <span
+          aria-hidden="true"
+          data-amount-currency
+          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-display-lg text-fg-subtle"
+        >
           €
         </span>
       </div>

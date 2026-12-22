@@ -74,7 +74,10 @@ export function FixedCostItemList({
                 <p className="truncate font-medium text-fg">{item.label}</p>
                 <p className="text-xs text-fg-muted">
                   {item.activeTo
-                    ? t("finance.plan.items.validity", { from: periodShort(item.activeFrom), to: periodShort(item.activeTo) })
+                    ? t("finance.plan.items.validity", {
+                        from: periodShort(item.activeFrom),
+                        to: periodShort(item.activeTo),
+                      })
                     : t("finance.plan.items.validityOpen", { from: periodShort(item.activeFrom) })}
                 </p>
               </div>
@@ -146,7 +149,10 @@ function FixedCostItemDialog({
   onClose: () => void;
   onCreate: (body: { label: string; amountCents: number; activeFrom: string; position: number }) => Promise<void>;
   onUpdate: (itemId: string, body: { label?: string; amountCents?: number; activeTo?: string | null }) => Promise<void>;
-  onSupersede: (item: FixedCostItemResponse, body: { label: string; amountCents: number; activeFrom: string }) => Promise<void>;
+  onSupersede: (
+    item: FixedCostItemResponse,
+    body: { label: string; amountCents: number; activeFrom: string },
+  ) => Promise<void>;
 }) {
   const t = useT();
   const toast = useToast();
@@ -234,8 +240,14 @@ function FixedCostItemDialog({
     >
       <div className="flex flex-col gap-3 pb-2">
         {error ? <ErrorState inline description={error} /> : null}
-        {state?.mode === "supersede" ? <p className="text-sm text-fg-muted">{t("finance.plan.items.supersedeHint")}</p> : null}
-        <Input label={t("finance.plan.items.label")} value={label} onChange={(event) => setLabel(event.currentTarget.value)} />
+        {state?.mode === "supersede" ? (
+          <p className="text-sm text-fg-muted">{t("finance.plan.items.supersedeHint")}</p>
+        ) : null}
+        <Input
+          label={t("finance.plan.items.label")}
+          value={label}
+          onChange={(event) => setLabel(event.currentTarget.value)}
+        />
         <Input
           label={t("finance.plan.items.amount")}
           inputMode="decimal"

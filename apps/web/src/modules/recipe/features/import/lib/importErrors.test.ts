@@ -61,10 +61,9 @@ function expectResolvable(text: ImportErrorText, label: string): void {
     // `Object.hasOwn`, not `toHaveProperty`: our keys are FLAT and dotted, and
     // `toHaveProperty("recipe.import.error.x")` would read the dots as a nested path
     // and never match.
-    expect(
-      Object.hasOwn(CATALOGS[locale], text.key),
-      `${label}: key "${text.key}" missing from "${locale}"`,
-    ).toBe(true);
+    expect(Object.hasOwn(CATALOGS[locale], text.key), `${label}: key "${text.key}" missing from "${locale}"`).toBe(
+      true,
+    );
   }
 }
 

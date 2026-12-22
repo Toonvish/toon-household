@@ -64,11 +64,7 @@ export function SideNav() {
               >
                 {({ isActive }) => (
                   <>
-                    <item.icon
-                      className="size-[18px] shrink-0"
-                      strokeWidth={isActive ? 2.3 : 2}
-                      aria-hidden="true"
-                    />
+                    <item.icon className="size-[18px] shrink-0" strokeWidth={isActive ? 2.3 : 2} aria-hidden="true" />
                     {t(item.labelKey)}
                     {item.trailing ? <item.trailing isActive={isActive} /> : null}
                   </>
@@ -97,11 +93,7 @@ export function SideNav() {
                   >
                     {({ isActive }) => (
                       <>
-                        <item.icon
-                          className="size-4 shrink-0"
-                          strokeWidth={isActive ? 2.3 : 2}
-                          aria-hidden="true"
-                        />
+                        <item.icon className="size-4 shrink-0" strokeWidth={isActive ? 2.3 : 2} aria-hidden="true" />
                         {t(item.labelKey)}
                       </>
                     )}

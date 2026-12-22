@@ -101,8 +101,7 @@ describe("PDF rasterization with the real pdftoppm", () => {
     // a small server's disk. Rendering repeatedly must not grow the temp dir count.
     const { readdir } = await import("node:fs/promises");
     const { tmpdir } = await import("node:os");
-    const countTempDirs = async () =>
-      (await readdir(tmpdir())).filter((name) => name.startsWith("toon-pdf-")).length;
+    const countTempDirs = async () => (await readdir(tmpdir())).filter((name) => name.startsWith("toon-pdf-")).length;
 
     const before = await countTempDirs();
     await rasterizePdf(makeTextlessPdf());

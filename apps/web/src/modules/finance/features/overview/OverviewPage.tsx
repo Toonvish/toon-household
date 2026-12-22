@@ -11,7 +11,13 @@ import { MonthSummaryCard } from "./components/MonthSummaryCard";
 import { RecentTransactionsCard } from "./components/RecentTransactionsCard";
 import { SettleDialog } from "./components/SettleDialog";
 import { SpendByCategoryCard, type SpendRangeKey } from "./components/SpendByCategoryCard";
-import { useBalance, useHouseholdMembers, useOverviewPlan, useRecentTransactions, useTransactionSummary } from "./lib/queries";
+import {
+  useBalance,
+  useHouseholdMembers,
+  useOverviewPlan,
+  useRecentTransactions,
+  useTransactionSummary,
+} from "./lib/queries";
 
 function rangeBounds(range: SpendRangeKey): { from?: string; to: string } {
   const now = currentPeriod(Date.now());

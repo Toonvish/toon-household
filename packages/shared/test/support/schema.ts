@@ -22,7 +22,10 @@ export type Decoded<S extends Decodable> = Types.DeepMutable<S["Type"]>;
 
 export type SafeParseResult<S extends Decodable> =
   | { readonly success: true; readonly data: Decoded<S> }
-  | { readonly success: false; readonly error: { readonly issues: Array<FlatIssue>; readonly issue: SchemaIssue.Issue } };
+  | {
+      readonly success: false;
+      readonly error: { readonly issues: Array<FlatIssue>; readonly issue: SchemaIssue.Issue };
+    };
 
 /** zod's `schema.safeParse(input)`, on an Effect schema: every issue, flattened, plus the raw tree. */
 export function safeParse<S extends Decodable>(schema: S, input: unknown): SafeParseResult<S> {
@@ -54,7 +57,11 @@ export function goldenReplacer(_key: string, value: unknown): unknown {
 }
 
 function isUndefinedMarker(value: unknown): boolean {
-  return Predicate.isObject(value) && Object.keys(value).length === 1 && (value as Record<string, unknown>)[UNDEFINED_MARKER] === true;
+  return (
+    Predicate.isObject(value) &&
+    Object.keys(value).length === 1 &&
+    (value as Record<string, unknown>)[UNDEFINED_MARKER] === true
+  );
 }
 
 function numberMarker(value: unknown): number | undefined {
@@ -120,7 +127,8 @@ export function readGolden(file: string): GoldenFile {
 function isSkippedCheckIssue(issue: FlatIssue): boolean {
   return (
     issue.code === "custom" ||
-    ((issue.code === "too_small" || issue.code === "too_big") && (issue.origin === "array" || issue.origin === "string"))
+    ((issue.code === "too_small" || issue.code === "too_big") &&
+      (issue.origin === "array" || issue.origin === "string"))
   );
 }
 
@@ -128,7 +136,10 @@ function isSkippedCheckIssue(issue: FlatIssue): boolean {
  * The indices of `zodIssues` that `effectIssues` keeps, when `effectIssues` is `zodIssues` minus some
  * skipped-check issues, in order; `undefined` otherwise.
  */
-function keptIndices(zodIssues: ReadonlyArray<FlatIssue>, effectIssues: ReadonlyArray<FlatIssue>): Array<number> | undefined {
+function keptIndices(
+  zodIssues: ReadonlyArray<FlatIssue>,
+  effectIssues: ReadonlyArray<FlatIssue>,
+): Array<number> | undefined {
   const kept: Array<number> = [];
   let next = 0;
   for (let index = 0; index < zodIssues.length; index += 1) {

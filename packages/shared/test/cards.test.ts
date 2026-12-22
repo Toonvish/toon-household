@@ -62,9 +62,7 @@ describe("CreateCardRequestSchema", () => {
   });
 
   test("rejects a label that is missing or too long", () => {
-    expect(safeParse(CreateCardRequestSchema, { label: "  ", format: "qr", value: "x" }).success).toBe(
-      false,
-    );
+    expect(safeParse(CreateCardRequestSchema, { label: "  ", format: "qr", value: "x" }).success).toBe(false);
     expect(
       safeParse(CreateCardRequestSchema, {
         label: "x".repeat(CARD_LIMITS.labelMax + 1),
@@ -75,9 +73,7 @@ describe("CreateCardRequestSchema", () => {
   });
 
   test("an unknown symbology is not a card this app can display", () => {
-    expect(
-      safeParse(CreateCardRequestSchema, { label: "X", format: "pdf417", value: "1234" }).success,
-    ).toBe(false);
+    expect(safeParse(CreateCardRequestSchema, { label: "X", format: "pdf417", value: "1234" }).success).toBe(false);
   });
 });
 
@@ -126,9 +122,7 @@ describe("cardValueIssueKey", () => {
     expect(cardValueIssueKey("ean13", "4059123456789")).toBe("server.card.valueCheckDigit");
     expect(cardValueIssueKey("itf", "123")).toBe("server.card.valueOddLength");
     expect(cardValueIssueKey("code39", "kleinbuchstaben")).toBe("server.card.valueCharset");
-    expect(cardValueIssueKey("qr", "x".repeat(CARD_LIMITS.valueMax + 1))).toBe(
-      "server.card.valueTooLong",
-    );
+    expect(cardValueIssueKey("qr", "x".repeat(CARD_LIMITS.valueMax + 1))).toBe("server.card.valueTooLong");
     expect(cardValueIssueKey("ean8", "1234567A")).toBe("server.card.valueDigitsOnly");
   });
 });

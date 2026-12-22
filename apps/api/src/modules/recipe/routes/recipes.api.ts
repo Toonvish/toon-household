@@ -68,9 +68,13 @@ export const RecipeRecipesGroup = HttpApiGroup.make("recipe.recipes")
       params: { householdId: Schema.String, collectionId: Schema.String },
     }),
     /** PUT /api/households/:householdId/recipe/collections/:collectionId/recipes/:recipeId */
-    HttpApiEndpoint.put("putCollectionsByCollectionIdRecipesByRecipeId", "/collections/:collectionId/recipes/:recipeId", {
-      params: { householdId: Schema.String, collectionId: Schema.String, recipeId: Schema.String },
-    }),
+    HttpApiEndpoint.put(
+      "putCollectionsByCollectionIdRecipesByRecipeId",
+      "/collections/:collectionId/recipes/:recipeId",
+      {
+        params: { householdId: Schema.String, collectionId: Schema.String, recipeId: Schema.String },
+      },
+    ),
     /** DELETE /api/households/:householdId/recipe/collections/:collectionId/recipes/:recipeId */
     HttpApiEndpoint.delete(
       "deleteCollectionsByCollectionIdRecipesByRecipeId",

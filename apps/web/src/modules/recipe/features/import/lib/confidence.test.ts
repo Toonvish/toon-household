@@ -99,7 +99,10 @@ describe("countRowsNeedingCheck", () => {
   test("counts both lists", () => {
     const draft = emptyParsedRecipe({
       ingredients: [parseIngredientLine("250 g Mehl"), { position: 1, name: "", raw: "" }],
-      steps: [{ position: 0, text: "Kurz" }, { position: 1, text: "Alles gut vermengen und ruhen lassen." }],
+      steps: [
+        { position: 0, text: "Kurz" },
+        { position: 1, text: "Alles gut vermengen und ruhen lassen." },
+      ],
       confidence: { overall: 0.8 },
     });
     expect(countRowsNeedingCheck(draft)).toEqual({ ingredients: 1, steps: 1 });

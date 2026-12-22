@@ -6,17 +6,7 @@
 import { useState } from "react";
 import { Check, Plus, Users } from "lucide-react";
 import { CreateHouseholdRequestSchema } from "@toon/shared";
-import {
-  Badge,
-  Button,
-  Card,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  Input,
-  Skeleton,
-  Textarea,
-} from "@/components/ui";
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Input, Skeleton, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui";
 import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 import { useT } from "@/lib/i18n";
@@ -37,7 +27,9 @@ export default function HouseholdsPage() {
       <PhoneHeaderRow />
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{t("household.list.title")}</h1>
+          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
+            {t("household.list.title")}
+          </h1>
           <p className="text-sm text-fg-muted">{t("household.list.subtitle")}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="size-4" />}>
@@ -96,9 +88,7 @@ export default function HouseholdsPage() {
                         ) : null}
                       </div>
                       {household.description ? (
-                        <p className="mt-1 line-clamp-2 text-sm text-fg-muted">
-                          {household.description}
-                        </p>
+                        <p className="mt-1 line-clamp-2 text-sm text-fg-muted">{household.description}</p>
                       ) : null}
                       <p className="mt-1 text-sm text-fg-subtle">
                         {t("household.count.members", { count: household.memberCount })}
@@ -108,11 +98,7 @@ export default function HouseholdsPage() {
 
                   <div className="flex flex-wrap gap-2">
                     {!isActive ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActiveHousehold(household.id)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => setActiveHousehold(household.id)}>
                         {t("household.list.activate")}
                       </Button>
                     ) : null}

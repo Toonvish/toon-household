@@ -26,15 +26,7 @@ export const CARD_FORMAT_LABEL_KEYS = {
  * to be, first. NOT the wire order of `BARCODE_FORMATS`, and not alphabetical —
  * scrolling past ITF to reach EAN-13 would be the wrong default for every user.
  */
-export const CARD_FORMAT_ORDER: readonly BarcodeFormat[] = [
-  "ean13",
-  "qr",
-  "code128",
-  "code39",
-  "ean8",
-  "upca",
-  "itf",
-];
+export const CARD_FORMAT_ORDER: readonly BarcodeFormat[] = ["ean13", "qr", "code128", "code39", "ean8", "upca", "itf"];
 
 /** Every supported format appears in the picker — asserted by a unit test. */
 export function allFormatsOffered(): boolean {

@@ -41,7 +41,14 @@ import { Console, Context, Effect, Exit, Layer } from "effect";
 import { AppConfig } from "../config.ts";
 import { transactionsSupported as processTransactionsSupported } from "../core/services/households/support.ts";
 import { DatabaseError } from "../lib/errors.ts";
-import { client as sharedClient, createDatabase, type CreatedDatabase, db as sharedDb, dbReady, type DrizzleDatabase } from "./client.ts";
+import {
+  client as sharedClient,
+  createDatabase,
+  type CreatedDatabase,
+  db as sharedDb,
+  dbReady,
+  type DrizzleDatabase,
+} from "./client.ts";
 
 /** The transaction handle drizzle passes to `db.transaction(async (tx) => …)`. */
 export type DrizzleTransaction = Parameters<Parameters<DrizzleDatabase["transaction"]>[0]>[0];

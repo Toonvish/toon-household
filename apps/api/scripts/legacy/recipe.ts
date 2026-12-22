@@ -78,7 +78,12 @@ function userOf(ctx: MigrationContext, value: unknown, nullable = false): string
 }
 
 /** The target id of a parent row (legacy id -> new id, read from the ledger), or the skip. */
-function parentOf(map: Map<string, string>, what: string, value: unknown, nullable = false): string | null | SkipResult {
+function parentOf(
+  map: Map<string, string>,
+  what: string,
+  value: unknown,
+  nullable = false,
+): string | null | SkipResult {
   if (isNull(value)) return nullable ? null : { skip: `${what} reference is empty`, error: true };
   const id = map.get(str(value));
   return id ?? { skip: `${what} ${str(value)} not migrated`, error: true };

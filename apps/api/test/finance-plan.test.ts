@@ -14,7 +14,15 @@ import { db } from "../src/db/client.ts";
 import { financeTransactions as transactions } from "../src/modules/finance/schema.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
 import { setClockForTest } from "../src/modules/finance/lib/clock.ts";
-import { addMember, body, call, createHousehold, createUser, joinAsSecondMember, type TestUser } from "./support/finance-harness.ts";
+import {
+  addMember,
+  body,
+  call,
+  createHousehold,
+  createUser,
+  joinAsSecondMember,
+  type TestUser,
+} from "./support/finance-harness.ts";
 
 await runMigrations(db);
 
@@ -63,7 +71,11 @@ async function seedFullPlan(owner: TestUser, partner: TestUser, householdId: str
     cookie: owner.cookie,
     body: { personId: partner.id, amountCents: 198_255, validFrom: "2026-01" },
   });
-  const enabled = await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+  const enabled = await call(`/api/households/${householdId}/finance/plan`, {
+    method: "PATCH",
+    cookie: owner.cookie,
+    body: { enabled: true },
+  });
   expect(enabled.status).toBe(200);
 }
 
@@ -73,7 +85,9 @@ describe("plan_incomplete", () => {
     const owner = await createUser("Owner");
     const householdId = await createHousehold(owner, "Unvollständig");
 
-    const preview = await call(`/api/households/${householdId}/finance/plan/preview?period=2026-01`, { cookie: owner.cookie });
+    const preview = await call(`/api/households/${householdId}/finance/plan/preview?period=2026-01`, {
+      cookie: owner.cookie,
+    });
     expect(preview.status).toBe(409);
     expect((await body<ErrorPayload>(preview)).error.code).toBe("plan_incomplete");
   });
@@ -82,7 +96,11 @@ describe("plan_incomplete", () => {
     setClockForTest(JAN);
     const owner = await createUser("Owner");
     const householdId = await createHousehold(owner, "Deaktiviert");
-    const run = await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: {} });
+    const run = await call(`/api/households/${householdId}/finance/plan/run`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: {},
+    });
     expect(run.status).toBe(409);
     expect((await body<ErrorPayload>(run)).error.code).toBe("plan_disabled");
   });
@@ -95,13 +113,21 @@ describe("income rows", () => {
     const householdId = await createHousehold(owner, "Doppeltes Gehalt");
 
     const payload = { personId: owner.id, amountCents: 300_000, validFrom: "2026-01" };
-    const first = await call(`/api/households/${householdId}/finance/plan/incomes`, { method: "POST", cookie: owner.cookie, body: payload });
+    const first = await call(`/api/households/${householdId}/finance/plan/incomes`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: payload,
+    });
     expect(first.status).toBe(201);
 
     // `incomes_person_from_uidx` rejects this. The service catches it and is
     // supposed to answer 409 — which only works if `isUniqueViolation` looks
     // inside the `DrizzleQueryError` wrapper (see households.test.ts).
-    const second = await call(`/api/households/${householdId}/finance/plan/incomes`, { method: "POST", cookie: owner.cookie, body: payload });
+    const second = await call(`/api/households/${householdId}/finance/plan/incomes`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: payload,
+    });
     expect(second.status).toBe(409);
     expect((await body<ErrorPayload>(second)).error.code).toBe("conflict");
   });
@@ -117,7 +143,13 @@ describe("the plan payer and an income's person must be participants (M3 review 
   }
 
   /** A household with finance (owner + hidden partner seated), a seatless member and a user of another household. */
-  async function setup(): Promise<{ owner: TestUser; seatless: TestUser; foreign: TestUser; householdId: string; base: string }> {
+  async function setup(): Promise<{
+    owner: TestUser;
+    seatless: TestUser;
+    foreign: TestUser;
+    householdId: string;
+    base: string;
+  }> {
     setClockForTest(JAN);
     const owner = await createUser("Owner");
     const householdId = await createHousehold(owner, "Teilnahme");
@@ -140,7 +172,10 @@ describe("the plan payer and an income's person must be participants (M3 review 
   test("PATCH /plan with a seatless member or a foreign user as payer is 422; a participant still succeeds", async () => {
     const { owner, seatless, foreign, base } = await setup();
     for (const person of [seatless, foreign]) {
-      await expectRefused(await call(base, { method: "PATCH", cookie: owner.cookie, body: { payerId: person.id } }), "payerId");
+      await expectRefused(
+        await call(base, { method: "PATCH", cookie: owner.cookie, body: { payerId: person.id } }),
+        "payerId",
+      );
     }
     const unchanged = await body<PlanResponse>(await call(base, { cookie: owner.cookie }));
     expect(unchanged.plan.payerId).toBe(owner.id);
@@ -183,7 +218,11 @@ describe("the plan payer and an income's person must be participants (M3 review 
 
     for (const person of [seatless, foreign]) {
       await expectRefused(
-        await call(`${base}/incomes/${income.id}`, { method: "PATCH", cookie: owner.cookie, body: { personId: person.id } }),
+        await call(`${base}/incomes/${income.id}`, {
+          method: "PATCH",
+          cookie: owner.cookie,
+          body: { personId: person.id },
+        }),
         "personId",
       );
     }
@@ -191,7 +230,11 @@ describe("the plan payer and an income's person must be participants (M3 review 
     expect(plan.incomes.map((row) => [row.id, row.personId])).toEqual([[income.id, owner.id]]);
 
     // An update that does not touch personId is unaffected.
-    const amount = await call(`${base}/incomes/${income.id}`, { method: "PATCH", cookie: owner.cookie, body: { amountCents: 120_000 } });
+    const amount = await call(`${base}/incomes/${income.id}`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { amountCents: 120_000 },
+    });
     expect(amount.status).toBe(200);
   });
 });
@@ -205,7 +248,9 @@ describe("the income-proportional share", () => {
     await joinAsSecondMember(owner, householdId, partner);
     await seedFullPlan(owner, partner, householdId);
 
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     expect(plan.current?.costTotalCents).toBe(118_750);
     expect(plan.current?.incomeTotalCents).toBe(500_000);
     expect(plan.current?.bookableCents).toBe(47_086); // = ledger-spec.md's "share(P2)"
@@ -267,7 +312,9 @@ describe("the monthly run — booking, idempotency, catch-up", () => {
     expect(rows).toHaveLength(4);
     expect(rows.map((r) => r.planPeriod).sort()).toEqual(["2026-01", "2026-02", "2026-03", "2026-04"]);
 
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     expect(plan.plan.lastBookedPeriod).toBe("2026-04");
     expect(plan.pendingPeriods).toEqual([]);
 
@@ -292,7 +339,11 @@ describe("the monthly run — booking, idempotency, catch-up", () => {
     await seedFullPlan(owner, partner, householdId);
 
     const run = await body<RunPlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: { through: "2026-12" } }),
+      await call(`/api/households/${householdId}/finance/plan/run`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { through: "2026-12" },
+      }),
     );
     expect(run.bookedPeriods).toEqual(["2026-01"]);
   });
@@ -320,7 +371,11 @@ describe("the monthly run — booking, idempotency, catch-up", () => {
       cookie: owner.cookie,
       body: { personId: partner.id, amountCents: 198_255, validFrom: "2026-03" },
     });
-    await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+    await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { enabled: true },
+    });
 
     setClockForTest(APR);
     const firstRun = await body<RunPlanResponse>(
@@ -330,7 +385,9 @@ describe("the monthly run — booking, idempotency, catch-up", () => {
     expect(firstRun.skippedPeriods).toEqual(["2026-01", "2026-02"]);
 
     // The gap must stay visible — `lastBookedPeriod` must NOT have jumped past it.
-    const afterFirstRun = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const afterFirstRun = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     expect(afterFirstRun.plan.lastBookedPeriod).not.toBe("2026-04");
     expect(afterFirstRun.pendingPeriods).toContain("2026-01");
     expect(afterFirstRun.pendingPeriods).toContain("2026-02");
@@ -339,7 +396,12 @@ describe("the monthly run — booking, idempotency, catch-up", () => {
     await call(`/api/households/${householdId}/finance/plan/items`, {
       method: "POST",
       cookie: owner.cookie,
-      body: { label: "Fixkosten Gesamt (nachgetragen)", amountCents: 118_750, activeFrom: "2026-01", activeTo: "2026-02" },
+      body: {
+        label: "Fixkosten Gesamt (nachgetragen)",
+        amountCents: 118_750,
+        activeFrom: "2026-01",
+        activeTo: "2026-02",
+      },
     });
     await call(`/api/households/${householdId}/finance/plan/incomes`, {
       method: "POST",
@@ -421,9 +483,15 @@ describe("import/plan period collision (review finding #3/#4, docs/spec.md §7.4
       body: { personId: partner.id, amountCents: 198_255, validFrom: "2026-01" },
     });
     // No `startPeriod` in this PATCH — the plan already defaulted to 2026-07 at creation.
-    await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+    await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { enabled: true },
+    });
 
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     expect(plan.current?.booked).toBe(true); // already covered by the import, even though no fixed_plan row exists yet
 
     const run = await body<RunPlanResponse>(
@@ -433,11 +501,16 @@ describe("import/plan period collision (review finding #3/#4, docs/spec.md §7.4
     expect(run.skippedPeriods).toEqual(["2026-07"]);
     expect(run.bookedCents).toBe(0);
 
-    const rows = await db.select().from(transactions).where(and(eq(transactions.householdId, householdId), eq(transactions.planPeriod, "2026-07")));
+    const rows = await db
+      .select()
+      .from(transactions)
+      .where(and(eq(transactions.householdId, householdId), eq(transactions.planPeriod, "2026-07")));
     expect(rows).toHaveLength(1); // still just the imported row — NOT doubled
     expect(rows[0]?.origin).toBe("import");
 
-    const balance = await body<{ balanceCents: number }>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+    const balance = await body<{ balanceCents: number }>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+    );
     expect(balance.balanceCents).toBe(47_086); // not 97 246
   });
 
@@ -467,14 +540,26 @@ describe("import/plan period collision (review finding #3/#4, docs/spec.md §7.4
       updatedAt: now,
     });
 
-    const onto = await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { startPeriod: "2026-07" } });
+    const onto = await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { startPeriod: "2026-07" },
+    });
     expect(onto.status).toBe(409);
     expect((await body<ErrorPayload>(onto)).error.code).toBe("plan_period_locked");
 
-    const before = await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { startPeriod: "2026-06" } });
+    const before = await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { startPeriod: "2026-06" },
+    });
     expect(before.status).toBe(409);
 
-    const after = await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { startPeriod: "2026-08" } });
+    const after = await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { startPeriod: "2026-08" },
+    });
     expect(after.status).toBe(200);
   });
 });
@@ -490,7 +575,9 @@ describe("recalculate — booked periods are never edited", () => {
     await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: {} }); // books 2026-01 at 47 086
 
     // A retroactive raise for the payer (owner) does not touch the booked row...
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     const ownerIncome = plan.incomes.find((i) => i.personId === owner.id)!;
     await call(`/api/households/${householdId}/finance/plan/incomes/${ownerIncome.id}`, {
       method: "PATCH",
@@ -499,7 +586,11 @@ describe("recalculate — booked periods are never edited", () => {
     });
 
     const preview = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: true } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: true },
+      }),
     );
     expect(preview.applied).toBe(false);
     expect(preview.items).toHaveLength(1);
@@ -510,7 +601,11 @@ describe("recalculate — booked periods are never edited", () => {
 
     // ...instead it books a NEW adjustment transaction alongside it.
     const apply = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(apply.applied).toBe(true);
     expect(apply.adjustments).toHaveLength(1);
@@ -536,7 +631,11 @@ describe("recalculate — booked periods are never edited", () => {
     // (review finding #1: diffing against the untouched ORIGINAL amount would instead find the
     // same stale delta every time and collide on the same externalKey forever).
     const reapply = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(reapply.applied).toBe(false);
     expect(reapply.items).toHaveLength(0);
@@ -557,7 +656,9 @@ describe("recalculate — booked periods are never edited", () => {
     await seedFullPlan(owner, partner, householdId); // owner income 301 745, booked 2026-01 at 47 086
     await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: {} });
 
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     const ownerIncome = plan.incomes.find((i) => i.personId === owner.id)!;
 
     // First correction: 301 745 -> 400 000.
@@ -567,7 +668,11 @@ describe("recalculate — booked periods are never edited", () => {
       body: { amountCents: 400_000 },
     });
     const firstApply = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(firstApply.adjustments).toHaveLength(1);
     const firstDelta = firstApply.items[0]!.deltaCents;
@@ -580,13 +685,21 @@ describe("recalculate — booked periods are never edited", () => {
       body: { amountCents: 500_000 },
     });
     const secondPreview = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: true } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: true },
+      }),
     );
     expect(secondPreview.items).toHaveLength(1);
     expect(secondPreview.items[0]?.bookedCents).toBe(effectiveAfterFirst); // diffs against the EFFECTIVE amount, not the original 47 086
 
     const secondApply = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(secondApply.applied).toBe(true);
     expect(secondApply.adjustments).toHaveLength(1); // NOT [] — the bug this test guards against
@@ -598,12 +711,17 @@ describe("recalculate — booked periods are never edited", () => {
     expect(adjustmentRows).toHaveLength(2);
     const externalKeys = adjustmentRows.map((r) => r.externalKey).sort();
     expect(externalKeys).toEqual(
-      [`fixedplan-adj:${householdId}:2026-01:47086`, `fixedplan-adj:${householdId}:2026-01:${effectiveAfterFirst}`].sort(),
+      [
+        `fixedplan-adj:${householdId}:2026-01:47086`,
+        `fixedplan-adj:${householdId}:2026-01:${effectiveAfterFirst}`,
+      ].sort(),
     );
 
     // The ledger reflects BOTH corrections, not just the first.
     const totalAdjustmentCents = adjustmentRows.reduce((sum, r) => sum + r.amountCents, 0);
-    const balance = await body<{ balanceCents: number }>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+    const balance = await body<{ balanceCents: number }>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+    );
     expect(balance.balanceCents).toBe(47_086 + totalAdjustmentCents);
   });
 
@@ -631,13 +749,21 @@ describe("recalculate — booked periods are never edited", () => {
 
     // Nothing about January's data changed, so there is nothing to correct.
     const preview = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: true } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: true },
+      }),
     );
     expect(preview.items).toEqual([]);
     expect(preview.totalDeltaCents).toBe(0);
 
     const applied = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(applied.adjustments).toEqual([]);
     const adjustmentRows = await db
@@ -648,7 +774,9 @@ describe("recalculate — booked periods are never edited", () => {
 
     // A REAL retroactive change is still corrected — and attributed to the
     // payer January was booked under, not to whoever pays now.
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     const partnerIncome = plan.incomes.find((i) => i.personId === partner.id)!;
     await call(`/api/households/${householdId}/finance/plan/incomes/${partnerIncome.id}`, {
       method: "PATCH",
@@ -656,7 +784,11 @@ describe("recalculate — booked periods are never edited", () => {
       body: { amountCents: 250_000 },
     });
     const correction = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(correction.adjustments).toHaveLength(1);
     const correctionRows = await db
@@ -691,7 +823,11 @@ describe("recalculate — booked periods are never edited", () => {
       cookie: owner.cookie,
       body: { personId: partner.id, amountCents: 100, validFrom: "2026-01" },
     });
-    await call(`/api/households/${householdId}/finance/plan`, { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+    await call(`/api/households/${householdId}/finance/plan`, {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { enabled: true },
+    });
 
     const run = await body<RunPlanResponse>(
       await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: {} }),
@@ -702,7 +838,9 @@ describe("recalculate — booked periods are never edited", () => {
     expect(rowsAfterRun).toHaveLength(0); // no row at all — this is what hides the period
 
     // …and the run still moved past it, so the catch-up loop will never return.
-    const planAfterRun = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const planAfterRun = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     expect(planAfterRun.plan.lastBookedPeriod).toBe("2026-01");
     expect(planAfterRun.pendingPeriods).toEqual([]);
 
@@ -716,7 +854,11 @@ describe("recalculate — booked periods are never edited", () => {
     });
 
     const preview = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: true } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: true },
+      }),
     );
     // Without the fix this is `[]`: recalculate iterated `fixed_plan` ROWS, and
     // a zero-share period has none — the 50 ct would be unreachable for good.
@@ -724,16 +866,26 @@ describe("recalculate — booked periods are never edited", () => {
     expect(preview.items[0]).toMatchObject({ period: "2026-01", bookedCents: 0, recomputedCents: 50, deltaCents: 50 });
 
     const applied = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(applied.applied).toBe(true);
     expect(applied.adjustments).toHaveLength(1);
-    const balance = await body<{ balanceCents: number }>(await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }));
+    const balance = await body<{ balanceCents: number }>(
+      await call(`/api/households/${householdId}/finance/balance`, { cookie: owner.cookie }),
+    );
     expect(balance.balanceCents).toBe(50);
 
     // Re-running against unchanged data stays a no-op (externalKey collision).
     const reapply = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: false } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: false },
+      }),
     );
     expect(reapply.items).toHaveLength(0);
     expect(reapply.adjustments).toHaveLength(0);
@@ -771,7 +923,9 @@ describe("recalculate — booked periods are never edited", () => {
     await call(`/api/households/${householdId}/finance/plan/run`, { method: "POST", cookie: owner.cookie, body: {} });
 
     // Change the income so a recalculation WOULD want to adjust 2026-01…
-    const plan = await body<PlanResponse>(await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }));
+    const plan = await body<PlanResponse>(
+      await call(`/api/households/${householdId}/finance/plan`, { cookie: owner.cookie }),
+    );
     const ownerIncome = plan.incomes.find((i) => i.personId === owner.id)!;
     await call(`/api/households/${householdId}/finance/plan/incomes/${ownerIncome.id}`, {
       method: "PATCH",
@@ -780,7 +934,11 @@ describe("recalculate — booked periods are never edited", () => {
     });
 
     const preview = await body<RecalculatePlanResponse>(
-      await call(`/api/households/${householdId}/finance/plan/recalculate`, { method: "POST", cookie: owner.cookie, body: { dryRun: true } }),
+      await call(`/api/households/${householdId}/finance/plan/recalculate`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { dryRun: true },
+      }),
     );
     // …but 2026-01 belongs to the import, not to the plan. Only 2026-02 (which
     // the plan really did book) may appear.

@@ -19,12 +19,7 @@
  * either two stacked sheets or a render against a row that no longer exists.
  */
 import { Check, Pencil, Trash2, Undo2 } from "lucide-react";
-import {
-  formatQuantity,
-  formatShoppingAmount,
-  type ShoppingBoughtItem,
-  type ShoppingItem,
-} from "@toon/shared";
+import { formatQuantity, formatShoppingAmount, type ShoppingBoughtItem, type ShoppingItem } from "@toon/shared";
 import { Button, Dialog } from "@/components/ui";
 import { formatRelativeShort } from "@/modules/recipe/lib/format";
 import { useT } from "@/lib/i18n";
@@ -63,8 +58,7 @@ export function ItemDetailDialog({
   // A line that exists only optimistically has no server id yet, so acting on it by
   // id would 404 (to-buy) or has nothing to undo yet (bought, see offline.ts).
   const pending =
-    (item !== null && isPendingItemId(item.id)) ||
-    (boughtItem !== null && isPendingItemId(boughtItem.id));
+    (item !== null && isPendingItemId(item.id)) || (boughtItem !== null && isPendingItemId(boughtItem.id));
   const amount = item
     ? formatShoppingAmount(item, formatQuantity)
     : boughtItem
@@ -131,11 +125,7 @@ export function ItemDetailDialog({
                 {t("recipe.shopping.item.edit")}
               </Button>
             ) : null}
-            <Button
-              leftIcon={<Check />}
-              disabled={!canMutate}
-              onClick={() => act(() => onCheck(item.id))}
-            >
+            <Button leftIcon={<Check />} disabled={!canMutate} onClick={() => act(() => onCheck(item.id))}>
               {t("recipe.shopping.item.check")}
             </Button>
           </>
@@ -148,9 +138,7 @@ export function ItemDetailDialog({
         <dl className="flex flex-col gap-3 py-1">
           {rows.map((row) => (
             <div key={row.label} className="min-w-0">
-              <dt className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
-                {row.label}
-              </dt>
+              <dt className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{row.label}</dt>
               <dd className="mt-0.5 break-words text-fg">{row.value}</dd>
             </div>
           ))}

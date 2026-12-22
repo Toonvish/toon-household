@@ -27,10 +27,12 @@ function tinyPdf(options: { readonly pages: number; readonly encrypted?: boolean
   const pageIds = Array.from({ length: options.pages }, (_, index) => 3 + index);
   objects.push("<< /Type /Catalog /Pages 2 0 R >>");
   objects.push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${options.pages} >>`);
-  for (let index = 0; index < options.pages; index += 1) objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>");
+  for (let index = 0; index < options.pages; index += 1)
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>");
   const encryptId = objects.length + 1;
   if (options.encrypted) {
-    const hex = (seed: number) => Array.from({ length: 32 }, (_, i) => ((i * 37 + seed) % 256).toString(16).padStart(2, "0")).join("");
+    const hex = (seed: number) =>
+      Array.from({ length: 32 }, (_, i) => ((i * 37 + seed) % 256).toString(16).padStart(2, "0")).join("");
     objects.push(`<< /Filter /Standard /V 1 /R 2 /O <${hex(11)}> /U <${hex(97)}> /P -4 >>`);
   }
   let body = "%PDF-1.4\n";

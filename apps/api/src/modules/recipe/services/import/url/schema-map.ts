@@ -272,7 +272,10 @@ export interface MapSchemaRecipeOptions {
  */
 export function normalizeLanguage(value: string | null | undefined): string | undefined {
   if (typeof value !== "string") return undefined;
-  const primary = cleanText(value).toLowerCase().split(/[-_\s]/)[0] ?? "";
+  const primary =
+    cleanText(value)
+      .toLowerCase()
+      .split(/[-_\s]/)[0] ?? "";
   if (primary.length < 2 || primary.length > 10) return undefined;
   if (primary === "german" || primary === "deutsch") return "de";
   if (primary === "english") return "en";
@@ -351,7 +354,9 @@ export function mapSchemaRecipe(node: JsonLdNode, options: MapSchemaRecipeOption
       const text = scalar(entry);
       if (text === undefined) continue;
       // "vegan, schnell, Ofen" and "https://schema.org/VeganDiet"
-      const normalized = cleanText(text).replace(/^https?:\/\/schema\.org\//i, "").replace(/Diet$/i, "");
+      const normalized = cleanText(text)
+        .replace(/^https?:\/\/schema\.org\//i, "")
+        .replace(/Diet$/i, "");
       for (const part of normalized.split(/\s*[,;|]\s*/)) {
         if (part.trim().length > 1) tagSources.push(part.trim());
       }

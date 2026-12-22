@@ -74,7 +74,8 @@ const NO_CORS: Record<string, string | null> = {
 };
 
 function expectHeaders(response: Response, expected: Record<string, string | null>): void {
-  for (const [name, value] of Object.entries(expected)) expect([name, response.headers.get(name)]).toEqual([name, value]);
+  for (const [name, value] of Object.entries(expected))
+    expect([name, response.headers.get(name)]).toEqual([name, value]);
 }
 
 const PREFLIGHT_INIT = {
@@ -102,20 +103,32 @@ const GlobalApi = coreApi(HttpApi.make("global.probe").add(GlobalGroup.prefix("/
 
 const globalHandlers = HttpApiBuilder.group(GlobalApi, "global.probe", (handlers) =>
   handlers
-    .handle("getOk", Effect.fn("global.probe.getOk")(function* () { return json({ ok: true }); }), UNINTERRUPTIBLE)
+    .handle(
+      "getOk",
+      Effect.fn("global.probe.getOk")(function* () {
+        return json({ ok: true });
+      }),
+      UNINTERRUPTIBLE,
+    )
     .handle(
       "postCreate",
-      Effect.fn("global.probe.postCreate")(function* () { return created({ id: "x1" }, "/api/probe/x1"); }),
+      Effect.fn("global.probe.postCreate")(function* () {
+        return created({ id: "x1" }, "/api/probe/x1");
+      }),
       UNINTERRUPTIBLE,
     )
     .handle(
       "getUnauthorized",
-      Effect.fn("global.probe.getUnauthorized")(function* () { return yield* new Unauthorized(); }),
+      Effect.fn("global.probe.getUnauthorized")(function* () {
+        return yield* new Unauthorized();
+      }),
       UNINTERRUPTIBLE,
     )
     .handle(
       "postName",
-      Effect.fn("global.probe.postName")(function* () { return json(yield* jsonBody(NameBody)); }),
+      Effect.fn("global.probe.postName")(function* () {
+        return json(yield* jsonBody(NameBody));
+      }),
       UNINTERRUPTIBLE,
     ),
 );
@@ -437,7 +450,12 @@ describe("globalHttpLayer registers the middlewares in one generator, never thro
     expect(body).not.toContain("HttpRouter.middleware");
     expect(body.match(/addGlobalMiddleware\(/g)).toHaveLength(4);
     const order = [...body.matchAll(/addGlobalMiddleware\((\w+)/g)].map((m) => m[1]);
-    expect(order).toEqual(["requestLogMiddleware", "securityHeadersMiddleware", "corsMiddleware", "originGuardMiddleware"]);
+    expect(order).toEqual([
+      "requestLogMiddleware",
+      "securityHeadersMiddleware",
+      "corsMiddleware",
+      "originGuardMiddleware",
+    ]);
     // The fallback is one route per explicit method: never HEAD, never the method "*".
     const fallback = code.slice(end);
     expect(fallback).not.toMatch(/"HEAD"/);

@@ -114,14 +114,14 @@ function seededClient(seed: ShoppingListDetailResponse): QueryClient {
   return client;
 }
 
-function fakeContext(client: QueryClient): Parameters<NonNullable<ReturnType<typeof client.getMutationDefaults>["onMutate"]>>[1] {
+function fakeContext(
+  client: QueryClient,
+): Parameters<NonNullable<ReturnType<typeof client.getMutationDefaults>["onMutate"]>>[1] {
   return { client, meta: undefined };
 }
 
 function read(client: QueryClient): ShoppingListDetailResponse {
-  const data = client.getQueryData<ShoppingListDetailResponse>(
-    queryKeys.shoppingList(HOUSEHOLD_ID, LIST_ID),
-  );
+  const data = client.getQueryData<ShoppingListDetailResponse>(queryKeys.shoppingList(HOUSEHOLD_ID, LIST_ID));
   if (!data) throw new Error("expected a seeded cache entry");
   return data;
 }

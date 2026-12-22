@@ -179,7 +179,12 @@ const CASES: ReadonlyArray<{
     legacy: () => ApiError.badRequest("server.error.badRequest", { field: "x" }),
     pinned: BAD_REQUEST_DETAILS,
   },
-  { name: "Unauthorized", tagged: () => new Unauthorized(), legacy: () => ApiError.unauthorized(), pinned: UNAUTHORIZED },
+  {
+    name: "Unauthorized",
+    tagged: () => new Unauthorized(),
+    legacy: () => ApiError.unauthorized(),
+    pinned: UNAUTHORIZED,
+  },
   {
     name: "InvalidCredentials",
     tagged: () => new InvalidCredentials(),
@@ -248,7 +253,12 @@ const CASES: ReadonlyArray<{
   {
     name: "ApiFailure with object details",
     tagged: () =>
-      new ApiFailure({ status: 409, code: "member_has_ledger", text: "server.household.memberHasLedger", details: NESTED }),
+      new ApiFailure({
+        status: 409,
+        code: "member_has_ledger",
+        text: "server.household.memberHasLedger",
+        details: NESTED,
+      }),
     legacy: () => new ApiError(409, "member_has_ledger", "server.household.memberHasLedger", NESTED),
     pinned: MEMBER_HAS_LEDGER,
   },
@@ -400,8 +410,12 @@ describe("toApiError, the one mapper", () => {
     });
   });
 
-  test("a DatabaseError, a plain Error and the string \"ManagedRuntime disposed\" are Internal", () => {
-    for (const value of [new DatabaseError({ cause: new Error("SQLITE_BUSY") }), new Error("boom"), "ManagedRuntime disposed"]) {
+  test('a DatabaseError, a plain Error and the string "ManagedRuntime disposed" are Internal', () => {
+    for (const value of [
+      new DatabaseError({ cause: new Error("SQLITE_BUSY") }),
+      new Error("boom"),
+      "ManagedRuntime disposed",
+    ]) {
       const mapped = toApiError(value, "de");
       expect(mapped._tag).toBe("Internal");
       expect(mapped.status).toBe(500);

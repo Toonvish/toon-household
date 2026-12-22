@@ -31,7 +31,11 @@ export function NewEntryPage() {
       create.mutate(withSaveContext(toCreateBody(state), state.kind, today, allowConflict), callbacks);
     },
     successMessage: t("calendar.entries.toast.created"),
-    destination: (entry) => ({ to: "/calendar/entries/$entryId", params: { entryId: entry.id }, search: { date: entry.startDate } }),
+    destination: (entry) => ({
+      to: "/calendar/entries/$entryId",
+      params: { entryId: entry.id },
+      search: { date: entry.startDate },
+    }),
   });
   const state = editor.state;
   if (state === null) return null;

@@ -68,8 +68,16 @@ describe("LegacyMigration", () => {
     const known = await Effect.runPromise(
       withService(LegacyMigration.use((migration) => migration.knownLegacyIds(run.ctx.recipe, run.ctx.finance))),
     );
-    expect([...known.groupIds].sort()).toEqual(Object.values(GROUPS).map((group) => group.id).sort());
-    expect([...known.financeIds].sort()).toEqual(Object.values(FINANCE_HOUSEHOLDS).map((household) => household.id).sort());
+    expect([...known.groupIds].sort()).toEqual(
+      Object.values(GROUPS)
+        .map((group) => group.id)
+        .sort(),
+    );
+    expect([...known.financeIds].sort()).toEqual(
+      Object.values(FINANCE_HOUSEHOLDS)
+        .map((household) => household.id)
+        .sort(),
+    );
   });
 
   test("run refuses a bad mapping as a typed MappingError before anything is written", async () => {
@@ -105,34 +113,30 @@ describe("LegacyMigration", () => {
     expect(await countRows(run.target.client, "legacy_ids")).toBe(0);
   });
 
-  test(
-    "service.ts loads first in a fresh process and its layer builds there",
-    async () => {
-      const program = [
-        'const { Effect } = await import("effect");',
-        'const { LegacyMigration } = await import("./scripts/legacy/service.ts");',
-        "const keys = await Effect.runPromise(",
-        "  LegacyMigration.use((service) => Effect.succeed(Object.keys(service).sort().join(','))).pipe(",
-        "    Effect.provide(LegacyMigration.layer),",
-        "  ),",
-        ");",
-        "console.log(keys);",
-      ].join("\n");
-      const proc = Bun.spawn(["bun", "-e", program], {
-        cwd: API_ROOT,
-        env: { ...process.env, NODE_ENV: "test", SESSION_SECRET: "0123456789abcdef0123456789abcdef" },
-        stdout: "pipe",
-        stderr: "pipe",
-      });
-      const [stdout, stderr, code] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
-        proc.exited,
-      ]);
-      expect(stderr).not.toContain("before initialization");
-      expect(code).toBe(0);
-      expect(stdout.trim()).toBe("knownLegacyIds,open,run");
-    },
-    120_000,
-  );
+  test("service.ts loads first in a fresh process and its layer builds there", async () => {
+    const program = [
+      'const { Effect } = await import("effect");',
+      'const { LegacyMigration } = await import("./scripts/legacy/service.ts");',
+      "const keys = await Effect.runPromise(",
+      "  LegacyMigration.use((service) => Effect.succeed(Object.keys(service).sort().join(','))).pipe(",
+      "    Effect.provide(LegacyMigration.layer),",
+      "  ),",
+      ");",
+      "console.log(keys);",
+    ].join("\n");
+    const proc = Bun.spawn(["bun", "-e", program], {
+      cwd: API_ROOT,
+      env: { ...process.env, NODE_ENV: "test", SESSION_SECRET: "0123456789abcdef0123456789abcdef" },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const [stdout, stderr, code] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    expect(stderr).not.toContain("before initialization");
+    expect(code).toBe(0);
+    expect(stdout.trim()).toBe("knownLegacyIds,open,run");
+  }, 120_000);
 });

@@ -78,8 +78,7 @@ export const shoppingDe = {
   "recipe.shopping.detail.offlineBanner":
     "Offline — Abhaken und Hinzufügen funktionieren trotzdem und werden später synchronisiert.",
   "recipe.shopping.detail.empty.title": "Nichts mehr zu kaufen",
-  "recipe.shopping.detail.empty.descriptionWithCatalog":
-    "Tippe unten auf einen Vorschlag oder gib etwas Neues ein.",
+  "recipe.shopping.detail.empty.descriptionWithCatalog": "Tippe unten auf einen Vorschlag oder gib etwas Neues ein.",
   "recipe.shopping.detail.empty.description":
     "Füge unten Artikel hinzu — oder schicke ein ganzes Rezept aus der Rezeptansicht hierher.",
   "recipe.shopping.detail.subtitle": "{open} offen · {bought} heute gekauft · zum Abhaken antippen",
@@ -130,8 +129,7 @@ export const shoppingDe = {
   },
   "recipe.shopping.addRecipe.mergeHint":
     "Gleiche Artikel werden mit dem zusammengezählt, was schon auf der Liste steht.",
-  "recipe.shopping.addRecipe.noIngredients":
-    "Dieses Rezept hat keine Zutaten, die auf eine Einkaufsliste passen.",
+  "recipe.shopping.addRecipe.noIngredients": "Dieses Rezept hat keine Zutaten, die auf eine Einkaufsliste passen.",
 
   // EditItemDialog
   "recipe.shopping.editItem.title": "Position bearbeiten",
@@ -263,8 +261,7 @@ export const shoppingDe = {
   },
   "recipe.shopping.listRecipe.remove.sharedNote": {
     one: "Eine Position bleibt, weil sie auch aus einem anderen Rezept kommt — ihre Menge ändert sich nicht.",
-    other:
-      "{count} Positionen bleiben, weil sie auch aus anderen Rezepten kommen — ihre Mengen ändern sich nicht.",
+    other: "{count} Positionen bleiben, weil sie auch aus anderen Rezepten kommen — ihre Mengen ändern sich nicht.",
   },
   "recipe.shopping.listRecipe.remove.descriptionExclusive": {
     one: "Die einzige Position von „{title}“ wird entfernt.",

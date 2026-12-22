@@ -87,7 +87,8 @@ export const calendarKeys = {
   occurrencesRoot: (householdId: string) => [ROOT, "household", householdId, "calendar", "occurrences"] as const,
   entries: (householdId: string, filters?: Record<string, unknown>) =>
     [ROOT, "household", householdId, "calendar", "entries", filterKey(filters)] as const,
-  entry: (householdId: string, entryId: string) => [ROOT, "household", householdId, "calendar", "entry", entryId] as const,
+  entry: (householdId: string, entryId: string) =>
+    [ROOT, "household", householdId, "calendar", "entry", entryId] as const,
   resources: (householdId: string, includeArchived = false) =>
     [ROOT, "household", householdId, "calendar", "resources", { includeArchived }] as const,
   waste: (householdId: string, from: string) => [ROOT, "household", householdId, "calendar", "waste", from] as const,
@@ -213,7 +214,10 @@ function useCalendarMutation<TVars, TData>(
 }
 
 export function useCreateEntry(householdId: string) {
-  return useCalendarMutation((body: CreateCalendarEntryRequest): Promise<CalendarEntry> => createEntry(householdId, body), householdId);
+  return useCalendarMutation(
+    (body: CreateCalendarEntryRequest): Promise<CalendarEntry> => createEntry(householdId, body),
+    householdId,
+  );
 }
 
 export function useUpdateEntry(householdId: string) {
@@ -244,7 +248,10 @@ export function useUpdateResource(householdId: string) {
 }
 
 export function useDeleteResource(householdId: string) {
-  return useCalendarMutation((resourceId: string): Promise<void> => deleteResource(householdId, resourceId), householdId);
+  return useCalendarMutation(
+    (resourceId: string): Promise<void> => deleteResource(householdId, resourceId),
+    householdId,
+  );
 }
 
 export function usePutWasteSettings(householdId: string) {
@@ -280,7 +287,10 @@ export function useImportWaste(householdId: string) {
 }
 
 export function useDeleteWasteImport(householdId: string) {
-  return useCalendarMutation((importId: string): Promise<void> => deleteWasteImport(householdId, importId), householdId);
+  return useCalendarMutation(
+    (importId: string): Promise<void> => deleteWasteImport(householdId, importId),
+    householdId,
+  );
 }
 
 /*
@@ -347,7 +357,12 @@ export function applyOccurrenceStatus(
   queryClient.setQueriesData<CalendarOccurrenceListResponse>(filter, (data) =>
     data === undefined || !data.items.some((occurrence) => occurrence.id === id)
       ? data
-      : { ...data, items: data.items.map((occurrence) => (occurrence.id === id ? withStatus(occurrence, change.status, userId) : occurrence)) },
+      : {
+          ...data,
+          items: data.items.map((occurrence) =>
+            occurrence.id === id ? withStatus(occurrence, change.status, userId) : occurrence,
+          ),
+        },
   );
   return snapshot;
 }

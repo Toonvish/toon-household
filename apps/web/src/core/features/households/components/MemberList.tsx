@@ -60,9 +60,7 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
     try {
       await changeRole.mutateAsync({ householdId, userId: member.userId, role });
       toast.success(
-        role === "owner"
-          ? t("household.members.ownershipTransferredToast")
-          : t("household.members.roleChangedToast"),
+        role === "owner" ? t("household.members.ownershipTransferredToast") : t("household.members.roleChangedToast"),
         `${member.user.name}: ${t(ROLE_LABEL_KEYS[role])}`,
       );
     } catch (error) {
@@ -89,12 +87,8 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
                 <p className="flex flex-wrap items-center gap-2 font-medium text-fg">
                   <span className="truncate">{member.user.name}</span>
                   {isMe ? <Badge variant="brand">{t("household.members.you")}</Badge> : null}
-                  {isPlaceholder ? (
-                    <Badge variant="neutral">{t("household.placeholder.badge")}</Badge>
-                  ) : null}
-                  {isLastOwner ? (
-                    <Badge variant="neutral">{t("household.members.soleOwner")}</Badge>
-                  ) : null}
+                  {isPlaceholder ? <Badge variant="neutral">{t("household.placeholder.badge")}</Badge> : null}
+                  {isLastOwner ? <Badge variant="neutral">{t("household.members.soleOwner")}</Badge> : null}
                 </p>
                 {/* A placeholder has no e-mail (ADR 0006): the hint takes its place. */}
                 {member.user.email !== null ? (
@@ -104,9 +98,7 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
                 ) : null}
               </div>
 
-              <Badge variant={member.role === "owner" ? "brand" : "neutral"}>
-                {t(ROLE_LABEL_KEYS[member.role])}
-              </Badge>
+              <Badge variant={member.role === "owner" ? "brand" : "neutral"}>{t(ROLE_LABEL_KEYS[member.role])}</Badge>
 
               {/* One overflow trigger per row, not a row of icon buttons — the same
                   reasoning `RecipeDetailPage`'s header applies to a dense row of members.
@@ -184,11 +176,7 @@ export function MemberList({ householdId, householdName, members, myRole, myUser
         }}
       />
 
-      <PlaceholderRenameDialog
-        householdId={householdId}
-        member={renaming}
-        onClose={() => setRenaming(null)}
-      />
+      <PlaceholderRenameDialog householdId={householdId} member={renaming} onClose={() => setRenaming(null)} />
       <ClaimInviteDialog
         householdId={householdId}
         householdName={householdName}

@@ -209,10 +209,10 @@ export type AddShoppingItemsRequest = Types.DeepMutable<typeof AddShoppingItemsR
  * API then folds them together, so the response may contain FEWER items than before.
  */
 export const UpdateShoppingItemRequestSchema = Schema.Struct({
-    name: Schema.optional(Str.pipe(trim).check(minLength(1), maxLength(300))),
-    quantity: Schema.optional(Schema.NullOr(Num.check(nonnegative(), max(1_000_000)))),
-    unit: Schema.optional(Schema.NullOr(Str.pipe(trim).check(maxLength(40)))),
-    note: Schema.optional(Schema.NullOr(Str.pipe(trim).check(maxLength(300)))),
+  name: Schema.optional(Str.pipe(trim).check(minLength(1), maxLength(300))),
+  quantity: Schema.optional(Schema.NullOr(Num.check(nonnegative(), max(1_000_000)))),
+  unit: Schema.optional(Schema.NullOr(Str.pipe(trim).check(maxLength(40)))),
+  note: Schema.optional(Schema.NullOr(Str.pipe(trim).check(maxLength(300)))),
 }).check(keyed((value) => Object.keys(value).length > 0, "server.validation.noChanges"));
 export type UpdateShoppingItemRequest = Types.DeepMutable<typeof UpdateShoppingItemRequestSchema.Type>;
 

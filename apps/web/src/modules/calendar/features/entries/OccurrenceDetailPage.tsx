@@ -25,7 +25,11 @@ import { rhythmLabel, rotationPick, seriesOf } from "@/modules/calendar/lib/rhyt
 import { occurrenceEnd } from "./lib/form";
 
 /** The occurrence a detail shows: the asked one when it exists, else the next from today, else the first. */
-function pickDate(entry: CalendarEntry, asked: string | undefined, today: string): { date: string; askedMissing: boolean } {
+function pickDate(
+  entry: CalendarEntry,
+  asked: string | undefined,
+  today: string,
+): { date: string; askedMissing: boolean } {
   const series = seriesOf(entry);
   if (asked !== undefined && isCalendarDate(asked) && occurrenceOrdinal(series, asked) !== null) {
     return { date: asked, askedMissing: false };
@@ -119,15 +123,28 @@ export function OccurrenceDetailPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          {picked?.askedMissing ? <p className="text-sm text-warning-soft-fg">{t("calendar.entries.detail.notOnThisDay")}</p> : null}
+          {picked?.askedMissing ? (
+            <p className="text-sm text-warning-soft-fg">{t("calendar.entries.detail.notOnThisDay")}</p>
+          ) : null}
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
             <Item label={t("calendar.entries.detail.when")}>
               {formatShortDate(date, today)}
               {" · "}
-              {formatWhen({ date, endDate: occurrenceEnd(entry, date), allDay: entry.allDay, startTime: entry.startTime, endTime: entry.endTime }, today)}
+              {formatWhen(
+                {
+                  date,
+                  endDate: occurrenceEnd(entry, date),
+                  allDay: entry.allDay,
+                  startTime: entry.startTime,
+                  endTime: entry.endTime,
+                },
+                today,
+              )}
             </Item>
             {entry.repeat.freq !== "none" ? (
-              <Item label={t("calendar.entries.detail.rhythm")}>{rhythmLabel(entry.repeat, entry.startDate, today)}</Item>
+              <Item label={t("calendar.entries.detail.rhythm")}>
+                {rhythmLabel(entry.repeat, entry.startDate, today)}
+              </Item>
             ) : null}
             {entry.kind === "task" ? (
               <Item label={t("calendar.entries.detail.assignee")}>

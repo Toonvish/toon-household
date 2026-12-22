@@ -9,12 +9,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Save, WifiOff, X } from "lucide-react";
-import {
-  CreateRecipeRequestSchema,
-  type CreateRecipeRequest,
-  type Difficulty,
-  type Tag,
-} from "@toon/shared";
+import { CreateRecipeRequestSchema, type CreateRecipeRequest, type Difficulty, type Tag } from "@toon/shared";
 import type { Collection } from "@toon/shared";
 import { Button, Card, ConfirmDialog, ErrorState, Input, Select, Textarea } from "@/components/ui";
 import { DIFFICULTY_LABEL_KEYS } from "../lib/difficultyLabels";
@@ -23,12 +18,7 @@ import { useCanMutate } from "@/lib/session";
 import { apiFieldErrors, clearField, validate, type FieldErrors } from "@/lib/validation";
 import { TagCombobox } from "@/modules/recipe/features/tags/components/TagCombobox";
 import { useNavigationGuard } from "@/lib/nav";
-import {
-  derivedTotalMinutes,
-  formToRequest,
-  isSameForm,
-  type RecipeFormValues,
-} from "../lib/formState";
+import { derivedTotalMinutes, formToRequest, isSameForm, type RecipeFormValues } from "../lib/formState";
 import { IngredientsEditor } from "./IngredientsEditor";
 import { StepsEditor } from "./StepsEditor";
 import { RecipeImagePicker } from "./RecipeImagePicker";
@@ -82,9 +72,7 @@ export function RecipeForm({
   // enforces it. Option VALUES are tag names (CONTENT), never through t().
   const courseOptions = [
     { value: "", label: t("recipe.recipes.form.course.none") },
-    ...availableTags
-      .filter((tag) => tag.kind === "course")
-      .map((tag) => ({ value: tag.name, label: tag.name })),
+    ...availableTags.filter((tag) => tag.kind === "course").map((tag) => ({ value: tag.name, label: tag.name })),
   ];
 
   const difficultyOptions = [
@@ -152,9 +140,7 @@ export function RecipeForm({
       // Move focus to the first invalid control so screen readers announce it.
       const firstKey = Object.keys(result.errors)[0];
       if (firstKey) {
-        document
-          .querySelector<HTMLElement>(`[aria-invalid="true"], [data-field="${firstKey}"]`)
-          ?.focus();
+        document.querySelector<HTMLElement>(`[aria-invalid="true"], [data-field="${firstKey}"]`)?.focus();
       }
       return;
     }

@@ -77,7 +77,10 @@ export const foldBackfill = Effect.fn("RecipeModule.foldBackfill")(function* () 
 
   for (const row of staleIngredients) {
     yield* database.use((db) =>
-      db.update(recipeIngredients).set({ nameFold: foldText(row.name) }).where(eq(recipeIngredients.id, row.id)),
+      db
+        .update(recipeIngredients)
+        .set({ nameFold: foldText(row.name) })
+        .where(eq(recipeIngredients.id, row.id)),
     );
   }
 

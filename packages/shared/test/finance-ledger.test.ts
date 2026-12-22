@@ -155,11 +155,14 @@ describe("kindToStorage / projectKind round-trip (docs/ledger-spec.md §2.2)", (
     ["THEIRS_SPLIT", P2, "SPLIT_EQUAL"],
     ["FOR_THEM", P1, "OTHER_ONLY"],
     ["TRANSFER", P2, "SETTLEMENT"],
-  ] as const)("%s -> (payer=%s, splitMode=%s), and projects back from the viewer's login", (kind, expectedPayer, expectedSplitMode) => {
-    const stored = kindToStorage(kind, P1, P2);
-    expect(stored).toEqual({ payerId: expectedPayer, splitMode: expectedSplitMode });
-    expect(projectKind(stored, P1)).toBe(kind);
-  });
+  ] as const)(
+    "%s -> (payer=%s, splitMode=%s), and projects back from the viewer's login",
+    (kind, expectedPayer, expectedSplitMode) => {
+      const stored = kindToStorage(kind, P1, P2);
+      expect(stored).toEqual({ payerId: expectedPayer, splitMode: expectedSplitMode });
+      expect(projectKind(stored, P1)).toBe(kind);
+    },
+  );
 
   test("reading the same row from the OTHER login flips MINE_SPLIT/THEIRS_SPLIT", () => {
     const stored = kindToStorage("MINE_SPLIT", P1, P2);

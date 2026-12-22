@@ -34,13 +34,7 @@ import {
 import { formatDateTime, formatRelative, truncate } from "@/lib/format";
 import { invalidate, oauthProvidersQuery, sessionsQuery } from "@/lib/queries";
 import { useSearchParams } from "@/lib/navigation";
-import {
-  useActiveHousehold,
-  useCurrentUser,
-  useEmailVerificationBlock,
-  useLogout,
-  useSession,
-} from "@/lib/session";
+import { useActiveHousehold, useCurrentUser, useEmailVerificationBlock, useLogout, useSession } from "@/lib/session";
 import { useTheme, type ThemePreference } from "@/lib/theme";
 import { apiFieldErrors, validate, type FieldErrors } from "@/lib/validation";
 import { PageHeader } from "@/components/layout/AppShell";
@@ -77,8 +71,7 @@ export function SettingsPage() {
   const saveProfile = useMutation({
     mutationFn: (nextName: string) => {
       const result = validate(UpdateProfileRequestSchema, { name: nextName });
-      if (!result.ok)
-        return Promise.reject(new Error(result.errors.name ?? t("auth.settings.account.nameInvalid")));
+      if (!result.ok) return Promise.reject(new Error(result.errors.name ?? t("auth.settings.account.nameInvalid")));
       return updateProfile(result.data);
     },
     onSuccess: async () => {
@@ -169,13 +162,7 @@ export function SettingsPage() {
  * ("which household am I adding recipes to?") — switching it is still the `HouseholdSwitcher` in
  * the top bar, which is where it belongs.
  */
-function HouseholdsCard({
-  count,
-  activeHouseholdName,
-}: {
-  count: number;
-  activeHouseholdName: string | null;
-}) {
+function HouseholdsCard({ count, activeHouseholdName }: { count: number; activeHouseholdName: string | null }) {
   const t = useT();
   const description =
     count === 0
@@ -232,10 +219,7 @@ function EmailVerificationCard({ email, verifiedAt }: { email: string; verifiedA
     onSuccess: (result) => {
       if (result.mailDelivery === "sent") {
         setSent(true);
-        toast.success(
-          t("auth.common.emailOnTheWay"),
-          t("auth.settings.email.sentToast.description", { email }),
-        );
+        toast.success(t("auth.common.emailOnTheWay"), t("auth.settings.email.sentToast.description", { email }));
         return;
       }
       setSent(false);
@@ -274,10 +258,7 @@ function EmailVerificationCard({ email, verifiedAt }: { email: string; verifiedA
 
   return (
     <Card padding="lg">
-      <CardHeader
-        title={t("auth.settings.email.confirmTitle")}
-        description={t("auth.settings.email.notConfirmed")}
-      />
+      <CardHeader title={t("auth.settings.email.confirmTitle")} description={t("auth.settings.email.notConfirmed")} />
       <div className="flex flex-col gap-3">
         {/*
           The sentence is ONE child. Left bare, the icon, the text runs and the <strong>
@@ -298,11 +279,7 @@ function EmailVerificationCard({ email, verifiedAt }: { email: string; verifiedA
           </p>
         ) : null}
         <div className="flex justify-start">
-          <Button
-            variant="secondary"
-            loading={requestLink.isPending}
-            onClick={() => requestLink.mutate()}
-          >
+          <Button variant="secondary" loading={requestLink.isPending} onClick={() => requestLink.mutate()}>
             {sent ? t("auth.settings.email.resend") : t("auth.settings.email.sendLink")}
           </Button>
         </div>
@@ -331,10 +308,7 @@ function AppearanceCard({
   const t = useT();
   return (
     <Card padding="lg">
-      <CardHeader
-        title={t("auth.settings.appearance.title")}
-        description={t("auth.settings.appearance.description")}
-      />
+      <CardHeader title={t("auth.settings.appearance.title")} description={t("auth.settings.appearance.description")} />
       <div className="grid grid-cols-3 gap-2">
         {themeOptions.map((option) => {
           const active = option.value === preference;
@@ -388,10 +362,7 @@ function LanguageCard() {
   const { preference, locale, setPreference } = useLocalePreference();
   return (
     <Card padding="lg">
-      <CardHeader
-        title={t("auth.settings.language.title")}
-        description={t("auth.settings.language.description")}
-      />
+      <CardHeader title={t("auth.settings.language.title")} description={t("auth.settings.language.description")} />
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-3 gap-2">
           {languageOptions.map((option) => {
@@ -442,9 +413,7 @@ function PasswordCard({ hasPassword }: { hasPassword: boolean }) {
       const result = validate(ChangePasswordRequestSchema, payload);
       if (!result.ok) {
         setErrors(result.errors);
-        return Promise.reject(
-          new Error(result.errors.newPassword ?? t("auth.settings.password.checkInputs")),
-        );
+        return Promise.reject(new Error(result.errors.newPassword ?? t("auth.settings.password.checkInputs")));
       }
       return changePassword(result.data);
     },
@@ -463,11 +432,7 @@ function PasswordCard({ hasPassword }: { hasPassword: boolean }) {
     <Card padding="lg">
       <CardHeader
         title={t(titleKey)}
-        description={
-          hasPassword
-            ? t("auth.password.minLengthHint")
-            : t("auth.settings.password.oauthOnlyHint")
-        }
+        description={hasPassword ? t("auth.password.minLengthHint") : t("auth.settings.password.oauthOnlyHint")}
       />
       <form
         className="flex flex-col gap-4"
@@ -547,10 +512,7 @@ function ConnectedAccountsCard({ hasPassword }: { hasPassword: boolean }) {
   if (configured.length === 0) {
     return (
       <Card padding="lg">
-        <CardHeader
-          title={t("auth.settings.oauth.title")}
-          description={t("auth.settings.oauth.noneConfigured")}
-        />
+        <CardHeader title={t("auth.settings.oauth.title")} description={t("auth.settings.oauth.noneConfigured")} />
       </Card>
     );
   }
@@ -559,10 +521,7 @@ function ConnectedAccountsCard({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <Card padding="lg">
-      <CardHeader
-        title={t("auth.settings.oauth.title")}
-        description={t("auth.settings.oauth.description")}
-      />
+      <CardHeader title={t("auth.settings.oauth.title")} description={t("auth.settings.oauth.description")} />
       <ul className="flex flex-col divide-y divide-line">
         {configured.map((entry) => {
           // Never let the user remove their last way in.
@@ -648,10 +607,7 @@ function SessionsCard() {
 
   return (
     <Card padding="lg">
-      <CardHeader
-        title={t("auth.settings.sessions.title")}
-        description={t("auth.settings.sessions.description")}
-      />
+      <CardHeader title={t("auth.settings.sessions.title")} description={t("auth.settings.sessions.description")} />
       {sessions.isPending ? (
         <Skeleton lines={3} />
       ) : sessions.isError ? (

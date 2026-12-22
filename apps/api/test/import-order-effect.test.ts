@@ -175,7 +175,9 @@ describe("import order does not matter for the Effect composition", () => {
  * middleware layer, the module routes and their assertion). A module-scope read in a TDZ, or a group without its
  * handler, fails the request instead of answering 200.
  */
-async function importThenServeInFreshProcess(specifier: string): Promise<{ code: number; stdout: string; stderr: string }> {
+async function importThenServeInFreshProcess(
+  specifier: string,
+): Promise<{ code: number; stdout: string; stderr: string }> {
   const script = [
     `await import(${JSON.stringify(specifier)});`,
     `const { app } = await import("./src/http/app.ts");`,

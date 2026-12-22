@@ -21,11 +21,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ShoppingBasket } from "lucide-react";
-import {
-  formatQuantity,
-  formatShoppingAmount,
-  type PlanShoppingPreviewRecipe,
-} from "@toon/shared";
+import { formatQuantity, formatShoppingAmount, type PlanShoppingPreviewRecipe } from "@toon/shared";
 import { Button, Dialog } from "@/components/ui";
 import { formatWeekdayShort } from "@/modules/recipe/lib/format";
 import { useT } from "@/lib/i18n";
@@ -102,9 +98,7 @@ export function AddPlanToListDialog({
   const submit = () => {
     const selection: PlanAddSelection[] = [];
     for (const recipe of recipes) {
-      const ingredientIds = recipe.missingIngredients
-        .map((line) => line.id)
-        .filter((id) => !excluded.has(id));
+      const ingredientIds = recipe.missingIngredients.map((line) => line.id).filter((id) => !excluded.has(id));
       if (ingredientIds.length > 0) selection.push({ recipe, ingredientIds });
     }
     onSubmit(selection);
@@ -121,12 +115,7 @@ export function AddPlanToListDialog({
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
             {t("recipe.shopping.action.cancel")}
           </Button>
-          <Button
-            leftIcon={<ShoppingBasket />}
-            loading={submitting}
-            disabled={noneSelected}
-            onClick={submit}
-          >
+          <Button leftIcon={<ShoppingBasket />} loading={submitting} disabled={noneSelected} onClick={submit}>
             {t("recipe.shopping.fromPlan.dialog.submit", { count: selectedCount, list: listName })}
           </Button>
         </>

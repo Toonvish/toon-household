@@ -22,7 +22,12 @@ export const balanceHandlers = HttpApiBuilder.group(FinanceBalanceApi, "finance.
         const query = yield* queryParams(BalanceQuerySchema);
         const balanceService = yield* FinanceBalance;
         const household = yield* CurrentFinanceParticipant;
-        const payload = yield* balanceService.getBalance(household.householdId, household.userId, household.memberSlot, query.includeAggregates);
+        const payload = yield* balanceService.getBalance(
+          household.householdId,
+          household.userId,
+          household.memberSlot,
+          query.includeAggregates,
+        );
         return json(payload);
       }),
       UNINTERRUPTIBLE,
@@ -34,7 +39,12 @@ export const balanceHandlers = HttpApiBuilder.group(FinanceBalanceApi, "finance.
         const query = yield* queryParams(BalanceHistoryQuerySchema);
         const balanceService = yield* FinanceBalance;
         const household = yield* CurrentFinanceParticipant;
-        const items = yield* balanceService.getBalanceHistory(household.householdId, query.from, query.to, query.includeAggregates);
+        const items = yield* balanceService.getBalanceHistory(
+          household.householdId,
+          query.from,
+          query.to,
+          query.includeAggregates,
+        );
         const payload: BalanceHistoryResponse = { items };
         return json(payload);
       }),

@@ -101,17 +101,17 @@ export const verifyBalances = Effect.fn("legacy.verifyBalances")(function* (
     if (targetId === undefined) continue;
     const name = str(household.name);
 
-    const seatRows = (
-      yield* legacyTry(() =>
-        target.client.execute({
-          sql: "SELECT user_id, member_slot FROM finance_participants WHERE household_id = ? ORDER BY member_slot",
-          args: [targetId],
-        }),
-      )
-    ).rows;
+    const seatRows = (yield* legacyTry(() =>
+      target.client.execute({
+        sql: "SELECT user_id, member_slot FROM finance_participants WHERE household_id = ? ORDER BY member_slot",
+        args: [targetId],
+      }),
+    )).rows;
     const slot1 = seatRows.find((row) => num(row.member_slot) === 1);
     if (!slot1) {
-      report.errors.push(`${BALANCE_ERROR} finance household ${financeId} (${name}): the target has no slot-1 participant`);
+      report.errors.push(
+        `${BALANCE_ERROR} finance household ${financeId} (${name}): the target has no slot-1 participant`,
+      );
       continue;
     }
     const slot1UserId = str(slot1.user_id);
@@ -123,7 +123,8 @@ export const verifyBalances = Effect.fn("legacy.verifyBalances")(function* (
       [financeId],
     );
     const expectedLegacy =
-      legacyMembers.find((row) => num(row.member_slot) === 1) ?? (legacyMembers.length === 1 ? legacyMembers[0] : undefined);
+      legacyMembers.find((row) => num(row.member_slot) === 1) ??
+      (legacyMembers.length === 1 ? legacyMembers[0] : undefined);
     const expectedTarget = expectedLegacy ? ctx.ids.users.finance.get(str(expectedLegacy.user_id)) : undefined;
     const slot1Matches = expectedTarget !== undefined && expectedTarget === slot1UserId;
 
@@ -131,14 +132,12 @@ export const verifyBalances = Effect.fn("legacy.verifyBalances")(function* (
     const migrated = yield* withFinanceServices(
       FinanceBalance.use((balance) => balance.getBalance(targetId, slot1UserId, 1, true)),
     ).pipe(Effect.provide(targetDatabase));
-    const sumRow = (
-      yield* legacyTry(() =>
-        target.client.execute({
-          sql: "SELECT coalesce(sum(amount_cents), 0) AS total FROM finance_transactions WHERE household_id = ?",
-          args: [targetId],
-        }),
-      )
-    ).rows[0];
+    const sumRow = (yield* legacyTry(() =>
+      target.client.execute({
+        sql: "SELECT coalesce(sum(amount_cents), 0) AS total FROM finance_transactions WHERE household_id = ?",
+        args: [targetId],
+      }),
+    )).rows[0];
     const migratedAmountSumCents = num(sumRow?.total);
 
     const ok =
@@ -170,14 +169,12 @@ export const verifyBalances = Effect.fn("legacy.verifyBalances")(function* (
     }
 
     // After-copy check: the plan payer is a participant (a failure here is a transform bug).
-    const plan = (
-      yield* legacyTry(() =>
-        target.client.execute({
-          sql: "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?",
-          args: [targetId],
-        }),
-      )
-    ).rows[0];
+    const plan = (yield* legacyTry(() =>
+      target.client.execute({
+        sql: "SELECT payer_id FROM finance_fixed_cost_plans WHERE household_id = ?",
+        args: [targetId],
+      }),
+    )).rows[0];
     if (plan && !seatRows.some((row) => str(row.user_id) === str(plan.payer_id))) {
       const payer = str(plan.payer_id);
       report.errors.push(

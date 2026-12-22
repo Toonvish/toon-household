@@ -28,9 +28,7 @@ export function PageHeader({ title, description, actions, above, className }: Pa
       {above}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
-            {title}
-          </h1>
+          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{title}</h1>
           {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
         </div>
         {actions ? <div className="hidden shrink-0 flex-wrap gap-2 lg:flex">{actions}</div> : null}

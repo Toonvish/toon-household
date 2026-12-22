@@ -9,12 +9,7 @@
  * type-checks this file — apps/web/tsconfig.json excludes it.
  */
 import { describe, expect, test } from "bun:test";
-import {
-  claimUnsavedWork,
-  hasUnsavedWork,
-  resetUnsavedWork,
-  subscribeUnsavedWork,
-} from "./unsavedWork";
+import { claimUnsavedWork, hasUnsavedWork, resetUnsavedWork, subscribeUnsavedWork } from "./unsavedWork";
 
 describe("unsaved-work registry", () => {
   test("starts clean and reports a single claim", () => {

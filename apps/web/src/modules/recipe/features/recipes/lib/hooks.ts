@@ -205,11 +205,7 @@ export function removeRow<T>(rows: readonly T[], index: number, emptyRow: () => 
 }
 
 /** Target index for a relative move, or undefined when it would leave the list. */
-export function moveTargetIndex(
-  length: number,
-  index: number,
-  delta: number,
-): number | undefined {
+export function moveTargetIndex(length: number, index: number, delta: number): number | undefined {
   const target = index + delta;
   return target < 0 || target >= length ? undefined : target;
 }

@@ -15,12 +15,7 @@
  * executor of `Database` on every call, takes its timestamps from the `Clock` and refuses with the tagged family. The
  * mapper `toCard` stays pure.
  */
-import {
-  CARD_LIMITS,
-  type Card,
-  type CreateCardInput,
-  type UpdateCardInput,
-} from "@toon/shared";
+import { CARD_LIMITS, type Card, type CreateCardInput, type UpdateCardInput } from "@toon/shared";
 import { and, count, desc, eq } from "drizzle-orm";
 import { Clock, Context, Effect, Layer } from "effect";
 import { Database } from "../../../../db/database.ts";

@@ -11,7 +11,18 @@
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { ArrowLeft, Check, CircleAlert, FileText, LoaderCircle, PenLine, Save, Trash2, TriangleAlert, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  CircleAlert,
+  FileText,
+  LoaderCircle,
+  PenLine,
+  Save,
+  Trash2,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import type { ParsedRecipe } from "@toon/shared";
 import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 import { Tabs } from "@/components/ui";
@@ -29,7 +40,12 @@ import {
 import { useDraftIdFromRoute, useImportNavigation } from "./lib/navigation";
 import { useCommitDraft, useDeleteDraft, useDraft, useHouseholdTags } from "./lib/queries";
 import { useDraftAutosave } from "./lib/useAutosave";
-import { appendIngredientFromLine, appendStepFromLine, normalizeParsedRecipe, validateForCommit } from "./lib/draftEdit";
+import {
+  appendIngredientFromLine,
+  appendStepFromLine,
+  normalizeParsedRecipe,
+  validateForCommit,
+} from "./lib/draftEdit";
 import { CONFIDENCE_WARN, countRowsNeedingCheck, formatConfidence } from "./lib/confidence";
 import { resolveDescribedError } from "./lib/importErrorText";
 import SourceViewer from "./components/SourceViewer";
@@ -118,7 +134,11 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
         parsed: normalized,
         tags: normalized.tags,
       });
-      toast({ title: t("recipe.import.review.toast.saved.title"), description: response.recipe.title, variant: "success" });
+      toast({
+        title: t("recipe.import.review.toast.saved.title"),
+        description: response.recipe.title,
+        variant: "success",
+      });
       navigation.toRecipe(response.recipe.id, { replace: true });
     } catch (error) {
       setCommitError(error);
@@ -211,7 +231,9 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
           <SourceIcon aria-hidden className="h-4 w-4 text-fg-subtle" />
           <span className="text-xs text-fg-muted">{source.label}</span>
           <span className="text-xs text-fg-subtle">·</span>
-          <span className="text-xs text-fg-muted">{t("recipe.import.review.quality", { value: formatConfidence(overall) })}</span>
+          <span className="text-xs text-fg-muted">
+            {t("recipe.import.review.quality", { value: formatConfidence(overall) })}
+          </span>
           <span className="ml-auto flex items-center gap-1.5 text-xs">
             {autosave.state === "saving" ? (
               <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin text-fg-subtle" />
@@ -222,13 +244,7 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
             ) : (
               <PenLine aria-hidden className="h-3.5 w-3.5 text-fg-subtle" />
             )}
-            <span
-              className={clsx(
-                autosave.state === "error" ? "text-danger" : "text-fg-muted",
-              )}
-            >
-              {autosave.label}
-            </span>
+            <span className={clsx(autosave.state === "error" ? "text-danger" : "text-fg-muted")}>{autosave.label}</span>
           </span>
         </div>
 
@@ -358,12 +374,14 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
       </div>
 
       {commitError !== undefined ? (
-        <ImportErrorPanel error={commitError} onRetry={() => void handleSave()} retryLabel={t("recipe.import.review.retrySave")} />
+        <ImportErrorPanel
+          error={commitError}
+          onRetry={() => void handleSave()}
+          retryLabel={t("recipe.import.review.retrySave")}
+        />
       ) : null}
 
-      {validation.warnings.length > 0 ? (
-        <p className="text-xs text-fg-muted">{validation.warnings.join(" ")}</p>
-      ) : null}
+      {validation.warnings.length > 0 ? <p className="text-xs text-fg-muted">{validation.warnings.join(" ")}</p> : null}
 
       {/*
         ------------------------------ footer -----------------------------
@@ -386,11 +404,7 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
             {t("recipe.import.review.discard")}
           </Button>
           <span className="hidden flex-1 text-xs text-fg-muted sm:block">
-            {offline.enabled
-              ? validation.ok
-                ? autosave.label
-                : (validation.problems[0] ?? "")
-              : offline.reason}
+            {offline.enabled ? (validation.ok ? autosave.label : (validation.problems[0] ?? "")) : offline.reason}
           </span>
           <Button
             type="button"

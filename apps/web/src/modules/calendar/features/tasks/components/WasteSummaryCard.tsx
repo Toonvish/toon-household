@@ -19,7 +19,10 @@ export function WasteSummaryCard({ householdId, today }: { householdId: string; 
   return (
     <Card as="section" aria-labelledby="calendar-tasks-waste" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+        >
           <Trash2 className="size-4" />
         </span>
         <div className="min-w-0">
@@ -42,7 +45,14 @@ export function WasteSummaryCard({ householdId, today }: { householdId: string; 
       ) : (
         <p className="text-sm text-fg-muted">{t("calendar.waste.next.empty")}</p>
       )}
-      <AppLink to="/calendar/waste" className={buttonClasses({ variant: settings === null ? "primary" : "secondary", size: "sm", className: "self-start" })}>
+      <AppLink
+        to="/calendar/waste"
+        className={buttonClasses({
+          variant: settings === null ? "primary" : "secondary",
+          size: "sm",
+          className: "self-start",
+        })}
+      >
         {settings === null ? t("calendar.waste.next.setup") : t("calendar.waste.next.change")}
       </AppLink>
     </Card>

@@ -20,11 +20,7 @@ type ServerTranslator = Translator<typeof SERVER_CATALOGS.de>;
 
 /** Escapes the four characters that can break out of HTML text or an attribute. */
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function translatorFor(locale: Locale): ServerTranslator {
@@ -44,10 +40,7 @@ function htmlDocument(options: {
 }): string {
   const t = translatorFor(options.locale);
   const paragraphs = options.paragraphs
-    .map(
-      (text) =>
-        `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b3733">${escapeHtml(text)}</p>`,
-    )
+    .map((text) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b3733">${escapeHtml(text)}</p>`)
     .join("");
   const url = escapeHtml(options.action.url);
   return [
@@ -116,10 +109,7 @@ export interface PasswordResetMailInput {
 export function passwordResetMail(input: PasswordResetMailInput): MailMessage {
   const t = translatorFor(input.locale);
   const heading = t("server.mail.passwordReset.heading");
-  const paragraphs = [
-    t("server.mail.passwordReset.body1", { name: input.name }),
-    t("server.mail.passwordReset.body2"),
-  ];
+  const paragraphs = [t("server.mail.passwordReset.body1", { name: input.name }), t("server.mail.passwordReset.body2")];
   const footer = t("server.mail.passwordReset.footer", { minutes: input.expiresInMinutes });
   return {
     to: input.to,
@@ -151,10 +141,7 @@ export interface VerifyEmailMailInput {
 export function verifyEmailMail(input: VerifyEmailMailInput): MailMessage {
   const t = translatorFor(input.locale);
   const heading = t("server.mail.verifyEmail.heading");
-  const paragraphs = [
-    t("server.mail.verifyEmail.body1", { name: input.name }),
-    t("server.mail.verifyEmail.body2"),
-  ];
+  const paragraphs = [t("server.mail.verifyEmail.body1", { name: input.name }), t("server.mail.verifyEmail.body2")];
   const footer = t("server.mail.verifyEmail.footer", { hours: input.expiresInHours });
   return {
     to: input.to,

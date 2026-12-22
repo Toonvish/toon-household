@@ -4,16 +4,7 @@
 import { useState } from "react";
 import { FolderPlus, Library, Plus } from "lucide-react";
 import { CreateCollectionRequestSchema } from "@toon/shared";
-import {
-  Button,
-  Card,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  Input,
-  Skeleton,
-  Textarea,
-} from "@/components/ui";
+import { Button, Card, Dialog, EmptyState, ErrorState, Input, Skeleton, Textarea } from "@/components/ui";
 import { PhoneHeaderRow } from "@/components/layout/PhoneHeaderRow";
 import { useToast } from "@/components/ui";
 import { useT } from "@/lib/i18n";
@@ -62,11 +53,7 @@ export default function CollectionsPage() {
           title={t("recipe.collections.emptyTitle")}
           description={t("recipe.collections.emptyDescription")}
           action={
-            <Button
-              onClick={() => setCreateOpen(true)}
-              fullWidth
-              leftIcon={<FolderPlus className="size-4" />}
-            >
+            <Button onClick={() => setCreateOpen(true)} fullWidth leftIcon={<FolderPlus className="size-4" />}>
               {t("recipe.collections.createFirst")}
             </Button>
           }
@@ -82,9 +69,7 @@ export default function CollectionsPage() {
               >
                 <span className="font-display text-display-md font-medium">{collection.name}</span>
                 {collection.description ? (
-                  <span className="line-clamp-2 text-sm text-fg-muted">
-                    {collection.description}
-                  </span>
+                  <span className="line-clamp-2 text-sm text-fg-muted">{collection.description}</span>
                 ) : null}
                 <span className="mt-auto pt-2 text-sm tabular-nums text-fg-subtle">
                   {t("recipe.count.recipes", { count: collection.recipeCount ?? 0 })}
@@ -164,13 +149,7 @@ function CreateCollectionDialog({ open, onClose }: { open: boolean; onClose: () 
           disabled={createCollection.isPending}
         />
         <div className="mt-1 flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={close}
-            fullWidth
-            disabled={createCollection.isPending}
-          >
+          <Button type="button" variant="secondary" onClick={close} fullWidth disabled={createCollection.isPending}>
             {t("household.common.cancel")}
           </Button>
           <Button type="submit" loading={createCollection.isPending} fullWidth>

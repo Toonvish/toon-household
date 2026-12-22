@@ -70,11 +70,7 @@ export function usePlanEntryCreate(householdId: string) {
 /** Moves an entry to another day (drag-and-drop), and/or changes its servings. */
 export function usePlanEntryUpdate(householdId: string) {
   const qc = useQueryClient();
-  return useMutation<
-    MealPlanEntry,
-    Error,
-    { entryId: string; patch: UpdateMealPlanEntryRequest }
-  >({
+  return useMutation<MealPlanEntry, Error, { entryId: string; patch: UpdateMealPlanEntryRequest }>({
     mutationFn: async ({ entryId, patch }) => (await updatePlanEntry(householdId, entryId, patch)).entry,
     onSuccess: async () => {
       await invalidateAfterPlanMutation(qc, householdId);
@@ -103,13 +99,8 @@ export function usePlanEntryCooked(householdId: string) {
   const qc = useQueryClient();
   const toast = useToast();
   const t = useT();
-  return useMutation<
-    RecipeCookedResponse,
-    Error,
-    { recipeId: string; mealPlanEntryId: string }
-  >({
-    mutationFn: ({ recipeId, mealPlanEntryId }) =>
-      markRecipeCooked(householdId, recipeId, { mealPlanEntryId }),
+  return useMutation<RecipeCookedResponse, Error, { recipeId: string; mealPlanEntryId: string }>({
+    mutationFn: ({ recipeId, mealPlanEntryId }) => markRecipeCooked(householdId, recipeId, { mealPlanEntryId }),
     onSuccess: async () => {
       await invalidateAfterPlanMutation(qc, householdId);
     },

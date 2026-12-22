@@ -380,7 +380,11 @@ describe("2 security headers", () => {
       id: "2c",
       method: "OPTIONS",
       path: "/api/auth/login",
-      headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+      headers: {
+        origin: ORIGIN,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
       expect: { status: 204, empty: true, headers: SECURITY },
     },
   ]);
@@ -397,14 +401,22 @@ describe("3 cors", () => {
       id: "3a",
       method: "OPTIONS",
       path: "/api/auth/login",
-      headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+      headers: {
+        origin: ORIGIN,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
       expect: { status: 204, empty: true, headers: { ...PREFLIGHT, ...SECURITY } },
     },
     {
       id: "3b",
       method: "OPTIONS",
       path: "/api/auth/login",
-      headers: { origin: EVIL, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+      headers: {
+        origin: EVIL,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
       // The server answers a foreign preflight with the TRUSTED origin; the browser then refuses it.
       expect: { status: 204, empty: true, headers: { ...PREFLIGHT, ...SECURITY } },
     },
@@ -413,7 +425,10 @@ describe("3 cors", () => {
       method: "GET",
       path: "/api/health",
       headers: trusted,
-      expect: { status: 200, headers: { ...CORS, ...SECURITY, "access-control-allow-methods": null, "access-control-max-age": null } },
+      expect: {
+        status: 200,
+        headers: { ...CORS, ...SECURITY, "access-control-allow-methods": null, "access-control-max-age": null },
+      },
     },
     {
       id: "3d",
@@ -876,7 +891,13 @@ describe("10 recipe", () => {
         },
       },
     },
-    { id: "10b", method: "GET", path: "/api/households/{hid}/recipe/shopping-lists", as: "member", expect: { status: 200 } },
+    {
+      id: "10b",
+      method: "GET",
+      path: "/api/households/{hid}/recipe/shopping-lists",
+      as: "member",
+      expect: { status: 200 },
+    },
     { id: "10c", method: "GET", path: "/api/recipe/cards", as: "member", expect: { status: 200 } },
     {
       id: "10d",
@@ -963,10 +984,15 @@ describe("10 recipe", () => {
         name: "Owner",
         emailVerifiedAt: Date.now(),
       });
-      await importDb.insert(households).values({ id: ctx.hid as string, name: "Vertrag", createdBy: ctx.ownerId as string });
       await importDb
-        .insert(householdMembers)
-        .values({ id: crypto.randomUUID(), householdId: ctx.hid as string, userId: ctx.ownerId as string, role: "owner" });
+        .insert(households)
+        .values({ id: ctx.hid as string, name: "Vertrag", createdBy: ctx.ownerId as string });
+      await importDb.insert(householdMembers).values({
+        id: crypto.randomUUID(),
+        householdId: ctx.hid as string,
+        userId: ctx.ownerId as string,
+        role: "owner",
+      });
       seamsFlipped = true;
       setImportDbForTests(importDb);
       setOcrImportEnabled(true);
@@ -983,50 +1009,46 @@ describe("10 recipe", () => {
       if (storedFile !== null) rmSync(join(env.uploadDir, storedFile), { force: true });
     });
 
-    test(
-      "10e GET /api/households/{hid}/recipe/imports/{draftId}/source -> 200",
-      async () => {
-        setOcrEngine(createFakeOcrEngine({ text: "Titel\nZutaten\n100 g Mehl\n2 Eier\nZubereitung\n1. Verruehren." }));
-        const form = new FormData();
-        form.append("file", new Blob([await makeTestPng(300, 200)], { type: "image/png" }), "quelle.png");
-        const created = await app.request(`/api/households/${ctx.hid}/recipe/imports/image`, {
-          method: "POST",
-          headers: { cookie: cookies.owner as string },
-          body: form,
-        });
-        expect(created.status).toBe(201);
-        const draft = ((await created.json()) as { draft: { id: string; sourceMeta: { storedPath: string } } }).draft;
-        storedFile = draft.sourceMeta.storedPath;
-        ctx.draftId = draft.id;
-        ctx.storedPath = draft.sourceMeta.storedPath;
+    test("10e GET /api/households/{hid}/recipe/imports/{draftId}/source -> 200", async () => {
+      setOcrEngine(createFakeOcrEngine({ text: "Titel\nZutaten\n100 g Mehl\n2 Eier\nZubereitung\n1. Verruehren." }));
+      const form = new FormData();
+      form.append("file", new Blob([await makeTestPng(300, 200)], { type: "image/png" }), "quelle.png");
+      const created = await app.request(`/api/households/${ctx.hid}/recipe/imports/image`, {
+        method: "POST",
+        headers: { cookie: cookies.owner as string },
+        body: form,
+      });
+      expect(created.status).toBe(201);
+      const draft = ((await created.json()) as { draft: { id: string; sourceMeta: { storedPath: string } } }).draft;
+      storedFile = draft.sourceMeta.storedPath;
+      ctx.draftId = draft.id;
+      ctx.storedPath = draft.sourceMeta.storedPath;
 
-        await runRow({
-          id: "10e",
-          method: "GET",
-          path: "/api/households/{hid}/recipe/imports/{draftId}/source",
-          as: "owner",
-          expect: {
-            status: 200,
-            headers: {
-              "content-type": "image/png",
-              "cache-control": "private, max-age=3600",
-              "content-disposition": 'inline; filename="{storedPath}"',
-              ...SECURITY,
-              ...CORS,
-            },
+      await runRow({
+        id: "10e",
+        method: "GET",
+        path: "/api/households/{hid}/recipe/imports/{draftId}/source",
+        as: "owner",
+        expect: {
+          status: 200,
+          headers: {
+            "content-type": "image/png",
+            "cache-control": "private, max-age=3600",
+            "content-disposition": 'inline; filename="{storedPath}"',
+            ...SECURITY,
+            ...CORS,
           },
-        });
-        // A non-member of the household: the module chain refuses before the handler.
-        await runRow({
-          id: "10e2",
-          method: "GET",
-          path: "/api/households/{hid}/recipe/imports/{draftId}/source",
-          as: "outsider",
-          expect: { status: 403, code: "forbidden", message: DE_NO_ACCESS },
-        });
-      },
-      60_000,
-    );
+        },
+      });
+      // A non-member of the household: the module chain refuses before the handler.
+      await runRow({
+        id: "10e2",
+        method: "GET",
+        path: "/api/households/{hid}/recipe/imports/{draftId}/source",
+        as: "outsider",
+        expect: { status: 403, code: "forbidden", message: DE_NO_ACCESS },
+      });
+    }, 60_000);
   });
 });
 

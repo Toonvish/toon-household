@@ -69,7 +69,8 @@ function moduleApis(): ReadonlyArray<AnyApi> {
 function endpointsOf(api: AnyApi): ServedRoute[] {
   const routes: ServedRoute[] = [];
   for (const group of Object.values(api.groups) as ReadonlyArray<{ readonly endpoints: Record<string, ServedRoute> }>) {
-    for (const endpoint of Object.values(group.endpoints)) routes.push({ method: endpoint.method, path: endpoint.path });
+    for (const endpoint of Object.values(group.endpoints))
+      routes.push({ method: endpoint.method, path: endpoint.path });
   }
   return routes;
 }

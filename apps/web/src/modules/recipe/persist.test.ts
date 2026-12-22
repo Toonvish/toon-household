@@ -130,9 +130,9 @@ describe("recipe mutations — the shopping outbox", () => {
   });
 
   test("a mutation that is NOT paused is never persisted", () => {
-    expect(
-      policy.shouldDehydrateMutation(mutation(["toon", "recipe", "shopping", "check"], { isPaused: false })),
-    ).toBe(false);
+    expect(policy.shouldDehydrateMutation(mutation(["toon", "recipe", "shopping", "check"], { isPaused: false }))).toBe(
+      false,
+    );
     expect(
       policy.shouldDehydrateMutation(
         mutation(["toon", "recipe", "shopping", "check"], { isPaused: false, status: "success" }),

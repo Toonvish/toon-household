@@ -290,7 +290,10 @@ describe("the upload cap (P11)", () => {
     }
     expect(thrown).toMatchObject({ _tag: "ApiError", code: "payload_too_large", status: 413 });
     expect((thrown as ApiError).message).toBe(
-      translate("common.upload.tooLarge", { filename: "gross.jpg", size: ((MAX_UPLOAD_BYTES + 1) / (1024 * 1024)).toFixed(1) }),
+      translate("common.upload.tooLarge", {
+        filename: "gross.jpg",
+        size: ((MAX_UPLOAD_BYTES + 1) / (1024 * 1024)).toFixed(1),
+      }),
     );
   });
 
@@ -338,16 +341,28 @@ describe("error responses (P4)", () => {
 describe("the ApiError constructor never throws on a shape the code produces (P5)", () => {
   const shapes: Array<{ label: string; input: ConstructorParameters<typeof ApiError>[0] }> = [
     { label: "envelope", input: { code: "conflict", status: 409, message: "Konflikt", details: [{ path: ["a"] }] } },
-    { label: "envelope without details", input: { code: "forbidden", status: 403, message: "Nein", details: undefined } },
+    {
+      label: "envelope without details",
+      input: { code: "forbidden", status: 403, message: "Nein", details: undefined },
+    },
     { label: "fallback 500", input: { code: "internal_error", status: 500, message: "Serverfehler" } },
-    { label: "network_error with an Error", input: { code: "network_error", status: 0, message: "Offline", details: new Error("x") } },
+    {
+      label: "network_error with an Error",
+      input: { code: "network_error", status: 0, message: "Offline", details: new Error("x") },
+    },
     {
       label: "network_error with a TypeError",
       input: { code: "network_error", status: 0, message: "Offline", details: new TypeError("Failed to fetch") },
     },
-    { label: "network_error with undefined", input: { code: "network_error", status: 0, message: "Offline", details: undefined } },
+    {
+      label: "network_error with undefined",
+      input: { code: "network_error", status: 0, message: "Offline", details: undefined },
+    },
     { label: "payload_too_large", input: { code: "payload_too_large", status: 413, message: "Zu groß" } },
-    { label: "invalid_response", input: { code: "invalid_response", status: 200, message: "Unbekannt", details: "Expected string" } },
+    {
+      label: "invalid_response",
+      input: { code: "invalid_response", status: 200, message: "Unbekannt", details: "Expected string" },
+    },
     { label: "an empty message", input: { code: "client_error", status: 0, message: "" } },
   ];
 

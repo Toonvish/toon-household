@@ -39,7 +39,10 @@ function runCatchUp(
   householdId: string,
   options: RunCatchUpOptions,
 ): Promise<RunCatchUpResult> {
-  return runFinanceBridge(FinanceAccrual.use((service) => service.runCatchUp(householdId, options)), executor);
+  return runFinanceBridge(
+    FinanceAccrual.use((service) => service.runCatchUp(householdId, options)),
+    executor,
+  );
 }
 
 afterEach(() => setClockForTest(null));
@@ -85,9 +88,16 @@ describe("the fixed-cost plan only ever names participants", () => {
     const stranger = await createUser("Gone");
     const householdId = await createHousehold(owner, "Einschalten");
     // The payer of record names a user who holds no seat (a departed participant, by hand).
-    await db.update(financeFixedCostPlans).set({ payerId: stranger.id }).where(eq(financeFixedCostPlans.householdId, householdId));
+    await db
+      .update(financeFixedCostPlans)
+      .set({ payerId: stranger.id })
+      .where(eq(financeFixedCostPlans.householdId, householdId));
 
-    const on = await call(financePath(householdId, "/plan"), { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+    const on = await call(financePath(householdId, "/plan"), {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { enabled: true },
+    });
     expect(on.status).toBe(422);
     expect((await errorOf(on)).details?.[0]?.path).toBe("payerId");
     const plan = await body<PlanBody>(await call(financePath(householdId, "/plan"), { cookie: owner.cookie }));
@@ -184,7 +194,8 @@ describe("period bounds and ranges", () => {
 });
 
 describe("leaving a household (ADR 0004 asserts H's rule where toon-finance 1715207 refused)", () => {
-  const membersPath = (householdId: string, userId: string): string => `/api/households/${householdId}/members/${userId}`;
+  const membersPath = (householdId: string, userId: string): string =>
+    `/api/households/${householdId}/members/${userId}`;
 
   async function bookRow(householdId: string, payerId: string): Promise<void> {
     await db.insert(financeTransactions).values({
@@ -293,7 +304,9 @@ describe("request bounds", () => {
     expect((await list(`tagIds=${"a".repeat(401)}`)).status).toBe(422);
     const many = Array.from({ length: 15 }, () => crypto.randomUUID().slice(0, 8)).join(",");
     expect((await list(`tagIds=${many}`)).status).toBe(200);
-    expect((await call(financePath(householdId, `/tags?q=${"a".repeat(101)}`), { cookie: owner.cookie })).status).toBe(422);
+    expect((await call(financePath(householdId, `/tags?q=${"a".repeat(101)}`), { cookie: owner.cookie })).status).toBe(
+      422,
+    );
   });
 
   test("F: LIKE metacharacters in ?q= match themselves, not everything", async () => {
@@ -308,8 +321,11 @@ describe("request bounds", () => {
       expect(created.status).toBe(201);
     }
     const total = async (q: string): Promise<number> =>
-      (await body<{ total: number }>(await call(financePath(householdId, `/transactions?q=${encodeURIComponent(q)}`), { cookie: owner.cookie })))
-        .total;
+      (
+        await body<{ total: number }>(
+          await call(financePath(householdId, `/transactions?q=${encodeURIComponent(q)}`), { cookie: owner.cookie }),
+        )
+      ).total;
     expect(await total("%")).toBe(1);
     expect(await total("_")).toBe(1);
     expect(await total("\\")).toBe(0);
@@ -326,8 +342,11 @@ describe("request bounds", () => {
     });
     expect(created.status).toBe(201);
     const names = async (q: string): Promise<string[]> =>
-      (await body<{ items: Array<{ name: string }> }>(await call(financePath(householdId, `/tags?q=${encodeURIComponent(q)}`), { cookie: owner.cookie })))
-        .items.map((item) => item.name);
+      (
+        await body<{ items: Array<{ name: string }> }>(
+          await call(financePath(householdId, `/tags?q=${encodeURIComponent(q)}`), { cookie: owner.cookie }),
+        )
+      ).items.map((item) => item.name);
     expect(await names("%")).toEqual(["%rabatt"]);
     expect(await names("_")).toEqual([]);
     expect(await names("pl")).toEqual(["plain"]);
@@ -335,7 +354,9 @@ describe("request bounds", () => {
 });
 
 describe("idempotency claims are household-scoped", () => {
-  async function ledgerWithBooking(label: string): Promise<{ owner: Awaited<ReturnType<typeof createUser>>; householdId: string }> {
+  async function ledgerWithBooking(
+    label: string,
+  ): Promise<{ owner: Awaited<ReturnType<typeof createUser>>; householdId: string }> {
     const owner = await createUser(`${label}Owner`);
     const partner = await createUser(`${label}Partner`);
     const householdId = await createHousehold(owner, label);
@@ -350,7 +371,9 @@ describe("idempotency claims are household-scoped", () => {
       cookie: a.owner.cookie,
       body: { kind: "MINE_SPLIT", amountCents: 1000, description: "A zahlt" },
     });
-    const balanceA = await body<{ balanceCents: number }>(await call(financePath(a.householdId, "/balance"), { cookie: a.owner.cookie }));
+    const balanceA = await body<{ balanceCents: number }>(
+      await call(financePath(a.householdId, "/balance"), { cookie: a.owner.cookie }),
+    );
     const mutationId = crypto.randomUUID();
     const first = await call(financePath(a.householdId, "/settlements"), {
       method: "POST",
@@ -430,7 +453,11 @@ describe("the accrual run's audit row", () => {
   test("F: a failed catch-up stores the error's NAME, never its message (a driver message is SQL with bound parameters)", async () => {
     const owner = await createUser("Accrual");
     const householdId = await createHousehold(owner, "Lauf");
-    const on = await call(financePath(householdId, "/plan"), { method: "PATCH", cookie: owner.cookie, body: { enabled: true } });
+    const on = await call(financePath(householdId, "/plan"), {
+      method: "PATCH",
+      cookie: owner.cookie,
+      body: { enabled: true },
+    });
     expect(on.status).toBe(200);
 
     const secret = "insert into finance_transactions (id, description) values (?, ?) params: sekret-beschreibung";

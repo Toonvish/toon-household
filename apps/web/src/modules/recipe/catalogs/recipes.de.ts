@@ -112,8 +112,7 @@ export const recipesDe = {
   "recipe.recipes.detail.meta.prep": "Arbeitszeit",
   "recipe.recipes.detail.meta.cook": "Backzeit",
   "recipe.recipes.detail.meta.total": "Gesamt",
-  "recipe.recipes.detail.scaledNote":
-    "Mengen umgerechnet (Faktor {factor}). Prisen und Spritzer bleiben unverändert.",
+  "recipe.recipes.detail.scaledNote": "Mengen umgerechnet (Faktor {factor}). Prisen und Spritzer bleiben unverändert.",
   "recipe.recipes.detail.addToShoppingList": "Zur Einkaufsliste",
   "recipe.recipes.detail.resetChecked": "Zurücksetzen ({count})",
   "recipe.recipes.detail.cookModeAction": "Kochmodus",

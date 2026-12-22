@@ -53,7 +53,7 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
     "Install the app to open it like a normal app – with its own icon and no browser bar. You can cook from recipes you have already opened even without a connection, and the shopping list can be ticked off offline; editing recipes and importing need an internet connection.",
   "common.installPrompt.cta": "Add to home screen",
   "common.installPrompt.iosHint.before": "Tap",
-  "common.installPrompt.iosHint.after": 'and then “Add to Home Screen”.',
+  "common.installPrompt.iosHint.after": "and then “Add to Home Screen”.",
   "common.installPrompt.shareIconLabel": "Share",
   "common.installPrompt.dismiss": "Dismiss hint",
 
@@ -62,8 +62,7 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
   "common.notFound.cta": "Go to my recipes",
 
   "common.crash.title": "Something went wrong",
-  "common.crash.description":
-    "The app could not display this area. Try again – your recipes are safely stored.",
+  "common.crash.description": "The app could not display this area. Try again – your recipes are safely stored.",
   "common.crash.retry": "Try again",
   "common.crash.home": "Go to home",
 

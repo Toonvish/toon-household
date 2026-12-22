@@ -47,7 +47,12 @@ export const settlementsHandlers = HttpApiBuilder.group(FinanceSettlementsApi, "
         const body = yield* jsonBody(CreateSettlementRequestSchema);
         const settlementsService = yield* FinanceSettlements;
         const household = yield* CurrentFinanceParticipant;
-        const outcome = yield* settlementsService.createSettlement(household.householdId, household.userId, household.memberSlot, body);
+        const outcome = yield* settlementsService.createSettlement(
+          household.householdId,
+          household.userId,
+          household.memberSlot,
+          body,
+        );
         return outcome.applied ? created(outcome.response) : json(outcome.response);
       }),
       UNINTERRUPTIBLE,

@@ -24,7 +24,10 @@ export function assignParticipants(
   householdId: string,
   assignment: readonly ParticipantAssignmentEntry[],
 ): Promise<void> {
-  return runFinanceBridge(FinanceParticipants.use((service) => service.assignParticipants(householdId, assignment)), db);
+  return runFinanceBridge(
+    FinanceParticipants.use((service) => service.assignParticipants(householdId, assignment)),
+    db,
+  );
 }
 
 /**

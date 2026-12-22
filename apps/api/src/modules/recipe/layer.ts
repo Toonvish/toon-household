@@ -29,13 +29,7 @@ import { type ShoppingServices, shoppingLayer } from "./services/shopping/layer.
 
 /** Every service the recipe module provides (`src/modules/index.ts` `ModuleServices`). */
 export type RecipeServices =
-  | OcrServices
-  | UrlImportServices
-  | ImportServices
-  | CardsServices
-  | RecipesServices
-  | ShoppingServices
-  | PlanServices;
+  OcrServices | UrlImportServices | ImportServices | CardsServices | RecipesServices | ShoppingServices | PlanServices;
 
 /** The recipe module's services, the areas nested by dependency (P4, final form). */
 export function recipeLayer() {

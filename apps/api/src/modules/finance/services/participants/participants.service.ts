@@ -25,12 +25,7 @@ import { ApiFailure, Conflict, Forbidden, Internal, NotFound, ValidationFailed }
 import type { DatabaseError } from "../../../../lib/errors.ts";
 import { toIso } from "../../../../lib/http.ts";
 import { financeTimeMillis } from "../../lib/clock.ts";
-import {
-  financeFixedCostPlans,
-  financeIncomes,
-  financeParticipants,
-  financeTransactions,
-} from "../../schema.ts";
+import { financeFixedCostPlans, financeIncomes, financeParticipants, financeTransactions } from "../../schema.ts";
 
 /** One seat of an assignment: who sits in which slot. */
 export interface ParticipantAssignmentEntry {
@@ -81,28 +76,20 @@ export class FinanceParticipants extends Context.Service<
   FinanceParticipants,
   {
     /** The participants of a household incl. their public user record: ONE joined query, by slot. */
-    readonly listParticipants: (
-      householdId: string,
-    ) => Effect.Effect<FinanceParticipantResponse[], DatabaseError>;
+    readonly listParticipants: (householdId: string) => Effect.Effect<FinanceParticipantResponse[], DatabaseError>;
     /** The participant row of one user, mapped to the contract shape (404 if none). */
     readonly getParticipant: (
       householdId: string,
       userId: string,
     ) => Effect.Effect<FinanceParticipantResponse, NotFound | DatabaseError>;
     /** The slot `userId` holds in the household's budget, or `null` for a non-participant. */
-    readonly participantSlotOf: (
-      householdId: string,
-      userId: string,
-    ) => Effect.Effect<1 | 2 | null, DatabaseError>;
+    readonly participantSlotOf: (householdId: string, userId: string) => Effect.Effect<1 | 2 | null, DatabaseError>;
     /**
      * The userId of the participant who is NOT `viewerId`: the unambiguous "other person" a two-slot budget
      * guarantees (docs/spec.md §2.4). `null` when the second seat is empty (only reachable through a directly seeded
      * one-participant ledger in H, M3 decision 18): the caller decides whether that is fatal.
      */
-    readonly otherMemberId: (
-      householdId: string,
-      viewerId: string,
-    ) => Effect.Effect<string | null, DatabaseError>;
+    readonly otherMemberId: (householdId: string, viewerId: string) => Effect.Effect<string | null, DatabaseError>;
     /**
      * {@link otherMemberId}, but fails `409 conflict` (`server.household.needsSecondMember`) instead of returning
      * `null`: for operations that cannot proceed without a second participant (booking a `THEIRS_SPLIT`/`TRANSFER`
@@ -304,7 +291,10 @@ export class FinanceParticipants extends Context.Service<
         // sign and is the viewer-side default, and a person who cannot log in cannot be that anchor.
         const slotOneIndex = assignment.findIndex((entry) => entry.memberSlot === 1);
         const slotOneMember = members.find((candidate) => candidate.userId === assignment[slotOneIndex]?.userId);
-        if (slotOneMember && isPlaceholderUser({ email: slotOneMember.email, passwordHash: slotOneMember.passwordHash })) {
+        if (
+          slotOneMember &&
+          isPlaceholderUser({ email: slotOneMember.email, passwordHash: slotOneMember.passwordHash })
+        ) {
           return yield* new ValidationFailed({
             details: [
               {
@@ -356,7 +346,8 @@ export class FinanceParticipants extends Context.Service<
             householdId,
             userId: entry.userId,
             memberSlot: entry.memberSlot,
-            displayName: kept?.displayName ?? (name.length > 0 ? name : (member?.email ?? "").slice(0, DISPLAY_NAME_MAX)),
+            displayName:
+              kept?.displayName ?? (name.length > 0 ? name : (member?.email ?? "").slice(0, DISPLAY_NAME_MAX)),
             joinedAt: kept?.joinedAt ?? timestamp,
           };
         });
@@ -447,7 +438,9 @@ export class FinanceParticipants extends Context.Service<
             db
               .update(financeFixedCostPlans)
               .set({ payerId: remaining, updatedAt: timestamp })
-              .where(and(eq(financeFixedCostPlans.householdId, householdId), eq(financeFixedCostPlans.payerId, userId))),
+              .where(
+                and(eq(financeFixedCostPlans.householdId, householdId), eq(financeFixedCostPlans.payerId, userId)),
+              ),
           );
         }
       });

@@ -51,13 +51,7 @@ export interface ShoppingItemCardProps {
   canMutate: boolean;
 }
 
-export function ShoppingItemCard({
-  item,
-  onCheck,
-  onEdit,
-  onRemove,
-  canMutate,
-}: ShoppingItemCardProps) {
+export function ShoppingItemCard({ item, onCheck, onEdit, onRemove, canMutate }: ShoppingItemCardProps) {
   const t = useT();
   /**
    * Purely visual: the row leaves the list as soon as the optimistic update lands, so
@@ -108,12 +102,8 @@ export function ShoppingItemCard({
         </span>
 
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base leading-snug font-medium break-words text-fg sm:text-[1.05rem]">
-            {item.name}
-          </span>
-          {item.note ? (
-            <span className="truncate text-sm text-fg-muted">{item.note}</span>
-          ) : null}
+          <span className="text-base leading-snug font-medium break-words text-fg sm:text-[1.05rem]">{item.name}</span>
+          {item.note ? <span className="truncate text-sm text-fg-muted">{item.note}</span> : null}
         </span>
 
         {from ? <span className="truncate text-xs text-fg-faint">{from}</span> : <span />}

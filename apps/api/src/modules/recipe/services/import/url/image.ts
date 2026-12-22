@@ -83,7 +83,9 @@ export class HeroImages extends Context.Service<
         return { filename: stored.filename, url: stored.url, mimeType: stored.mimeType, size: stored.size };
       });
 
-      const storeDataUrl = Effect.fnUntraced(function* (dataUrl: string): Effect.fn.Return<DownloadedImage | undefined> {
+      const storeDataUrl = Effect.fnUntraced(function* (
+        dataUrl: string,
+      ): Effect.fn.Return<DownloadedImage | undefined> {
         const match = DATA_URL_RE.exec(dataUrl);
         if (match === null) return undefined;
         const binary = Buffer.from(match[2]!.replace(/\s+/g, ""), "base64");
@@ -91,23 +93,25 @@ export class HeroImages extends Context.Service<
         return yield* storeSniffedImage(new Uint8Array(binary));
       });
 
-      const downloadHeroImage = Effect.fn("HeroImages.downloadHeroImage")(function* (
-        imageUrl: string,
-        options: DownloadHeroImageOptions = {},
-      ): Effect.fn.Return<DownloadedImage | undefined> {
-        if (!Predicate.isString(imageUrl) || imageUrl.length === 0) return undefined;
-        if (imageUrl.startsWith("data:")) return yield* storeDataUrl(imageUrl);
+      const downloadHeroImage = Effect.fn("HeroImages.downloadHeroImage")(
+        function* (
+          imageUrl: string,
+          options: DownloadHeroImageOptions = {},
+        ): Effect.fn.Return<DownloadedImage | undefined> {
+          if (!Predicate.isString(imageUrl) || imageUrl.length === 0) return undefined;
+          if (imageUrl.startsWith("data:")) return yield* storeDataUrl(imageUrl);
 
-        const bytes = yield* http.fetchImage(imageUrl, {
-          ...(options.refererUrl === undefined ? {} : { refererUrl: options.refererUrl }),
-          ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
-          ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
-        });
-        if (bytes === undefined) return undefined;
-        return yield* storeSniffedImage(bytes);
-      },
-      // Catch-all stays catch-all (plan e3 P8): the old `try { … } catch { return undefined }` took a disk error too.
-      Effect.catchCause(() => Effect.succeed(undefined)));
+          const bytes = yield* http.fetchImage(imageUrl, {
+            ...(options.refererUrl === undefined ? {} : { refererUrl: options.refererUrl }),
+            ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
+            ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+          });
+          if (bytes === undefined) return undefined;
+          return yield* storeSniffedImage(bytes);
+        },
+        // Catch-all stays catch-all (plan e3 P8): the old `try { … } catch { return undefined }` took a disk error too.
+        Effect.catchCause(() => Effect.succeed(undefined)),
+      );
 
       return HeroImages.of({ downloadHeroImage });
     }),

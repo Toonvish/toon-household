@@ -125,9 +125,7 @@ export function TagCombobox({
     if (event.key === "ArrowUp") {
       event.preventDefault();
       setOpen(true);
-      setHighlight((current) =>
-        options.length === 0 ? 0 : (current - 1 + options.length) % options.length,
-      );
+      setHighlight((current) => (options.length === 0 ? 0 : (current - 1 + options.length) % options.length));
       return;
     }
     if (event.key === "Enter" || event.key === ",") {
@@ -148,13 +146,11 @@ export function TagCombobox({
     }
   }
 
-  const colorOf = (name: string): string | null =>
-    available.find((tag) => sameName(tag.name, name))?.color ?? null;
+  const colorOf = (name: string): string | null => available.find((tag) => sameName(tag.name, name))?.color ?? null;
   // A NEW tag (not yet in `available`) is always `kind:'free'` — `getOrCreateTagIds`
   // only ever creates one that way (see the tags.ts gotcha), so that's the right
   // default for a selected chip the household's own listing hasn't caught up with yet.
-  const kindOf = (name: string): Tag["kind"] =>
-    available.find((tag) => sameName(tag.name, name))?.kind ?? "free";
+  const kindOf = (name: string): Tag["kind"] => available.find((tag) => sameName(tag.name, name))?.kind ?? "free";
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -197,9 +193,7 @@ export function TagCombobox({
           value={text}
           disabled={disabled || value.length >= maxTags}
           placeholder={
-            value.length >= maxTags
-              ? t("recipe.tagCombobox.maxReached")
-              : t("recipe.tagCombobox.placeholder")
+            value.length >= maxTags ? t("recipe.tagCombobox.maxReached") : t("recipe.tagCombobox.placeholder")
           }
           onChange={(event) => {
             setText(event.target.value);
@@ -229,9 +223,7 @@ export function TagCombobox({
               const group = sectionOf(option);
               const previousGroup = index > 0 ? sectionOf(options[index - 1] ?? option) : undefined;
               const heading =
-                group === previousGroup
-                  ? null
-                  : t(group === "course" ? COURSE_SECTION_KEY : FREE_SECTION_KEY);
+                group === previousGroup ? null : t(group === "course" ? COURSE_SECTION_KEY : FREE_SECTION_KEY);
               return (
                 <li key={key}>
                   {heading !== null ? (

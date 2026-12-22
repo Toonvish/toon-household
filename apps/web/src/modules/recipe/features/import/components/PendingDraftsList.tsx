@@ -30,16 +30,20 @@ export interface PendingDraftsListProps {
  */
 export function describeDraftSource(draft: ImportDraft): { label: string; icon: typeof Camera } {
   const method = draft.sourceMeta?.method;
-  if (draft.sourceType === "url") return { label: draft.sourceMeta?.host ?? translate("recipe.import.pendingDrafts.source.website"), icon: Globe };
+  if (draft.sourceType === "url")
+    return { label: draft.sourceMeta?.host ?? translate("recipe.import.pendingDrafts.source.website"), icon: Globe };
   if (method === "pdf-text") return { label: translate("recipe.import.pendingDrafts.source.pdfText"), icon: FileText };
   if (method === "ocr") {
     const isPdf = typeof draft.sourceMeta?.mimeType === "string" && draft.sourceMeta.mimeType.includes("pdf");
     return {
-      label: isPdf ? translate("recipe.import.pendingDrafts.source.pdfOcr") : translate("recipe.import.pendingDrafts.source.photoOcr"),
+      label: isPdf
+        ? translate("recipe.import.pendingDrafts.source.pdfOcr")
+        : translate("recipe.import.pendingDrafts.source.photoOcr"),
       icon: isPdf ? FileText : Camera,
     };
   }
-  if (draft.sourceType === "manual") return { label: translate("recipe.import.pendingDrafts.source.manualText"), icon: PenLine };
+  if (draft.sourceType === "manual")
+    return { label: translate("recipe.import.pendingDrafts.source.manualText"), icon: PenLine };
   return { label: translate("recipe.import.pendingDrafts.source.fallback"), icon: FileText };
 }
 
@@ -66,12 +70,7 @@ export function PendingDraftsList({
   if (error !== undefined && error !== null) {
     const described = resolveDescribedError(t, error);
     return (
-      <div
-        className={clsx(
-          "rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm",
-          className,
-        )}
-      >
+      <div className={clsx("rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm", className)}>
         <p className="font-medium text-warning-soft-fg">
           {t("recipe.import.pendingDrafts.loadError", { title: described.title })}
         </p>
@@ -90,10 +89,7 @@ export function PendingDraftsList({
         const title = (draft.parsed.title ?? "").trim();
         const isDeleting = deletingDraftId === draft.id;
         return (
-          <li
-            key={draft.id}
-            className="flex items-center gap-3 rounded-card border border-line bg-surface p-3"
-          >
+          <li key={draft.id} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
             <Icon aria-hidden className="h-5 w-5 shrink-0 text-fg-subtle" />
             <button
               type="button"

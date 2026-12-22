@@ -95,9 +95,7 @@ export type ImportErrorKind = typeof ImportErrorKindSchema.Type;
  * `Error.message` from a library genuinely has no key. It is still the minority
  * path; a hard-coded sentence in this file belongs in a catalog.
  */
-export type ImportErrorText =
-  | { readonly key: MessageKey; readonly values?: MessageValues }
-  | { readonly text: string };
+export type ImportErrorText = { readonly key: MessageKey; readonly values?: MessageValues } | { readonly text: string };
 
 /** Log/stack-trace form: the key itself, never a translation. Stable and greppable. */
 function errorTextForLog(text: ImportErrorText): string {
@@ -163,19 +161,18 @@ export function toImportApiError(status: number, body: unknown, fallbackMessage?
   const server = readServerError(body);
   const code = server.code ?? "unknown";
   const serverMessage = server.message;
-  const make = (
-    kind: ImportErrorKind,
-    title: ImportErrorText,
-    hint: MessageKey,
-    retryable = false,
-  ): ImportApiError =>
+  const make = (kind: ImportErrorKind, title: ImportErrorText, hint: MessageKey, retryable = false): ImportApiError =>
     new ImportApiError({ kind, code, status, title, hint: { key: hint }, retryable, details: server.details });
 
   if (status === 0) {
     return make("network", { key: "recipe.import.error.network.title" }, "recipe.import.error.network.hint", true);
   }
   if (status === 401 || code === "unauthorized") {
-    return make("unauthorized", { key: "recipe.import.error.unauthorized.title" }, "recipe.import.error.unauthorized.hint");
+    return make(
+      "unauthorized",
+      { key: "recipe.import.error.unauthorized.title" },
+      "recipe.import.error.unauthorized.hint",
+    );
   }
   if (status === 403 || code === "forbidden") {
     return make("forbidden", { key: "recipe.import.error.forbidden.title" }, "recipe.import.error.forbidden.hint");
@@ -201,19 +198,43 @@ export function toImportApiError(status: number, body: unknown, fallbackMessage?
     );
   }
   if (code === "ocr_failed") {
-    return make("ocr_failed", { key: "recipe.import.error.ocrFailed.title" }, "recipe.import.error.ocrFailed.hint", true);
+    return make(
+      "ocr_failed",
+      { key: "recipe.import.error.ocrFailed.title" },
+      "recipe.import.error.ocrFailed.hint",
+      true,
+    );
   }
   if (code === "parse_failed") {
-    return make("no_recipe_data", { key: "recipe.import.error.noRecipeData.title" }, "recipe.import.error.noRecipeData.hint");
+    return make(
+      "no_recipe_data",
+      { key: "recipe.import.error.noRecipeData.title" },
+      "recipe.import.error.noRecipeData.hint",
+    );
   }
   if (code === "fetch_failed") {
-    return make("fetch_failed", { key: "recipe.import.error.fetchFailed.title" }, "recipe.import.error.fetchFailed.hint", true);
+    return make(
+      "fetch_failed",
+      { key: "recipe.import.error.fetchFailed.title" },
+      "recipe.import.error.fetchFailed.hint",
+      true,
+    );
   }
   if (status === 504 || status === 408 || code === "timeout") {
-    return make("ocr_timeout", { key: "recipe.import.error.ocrTimeout.title" }, "recipe.import.error.ocrTimeout.hint", true);
+    return make(
+      "ocr_timeout",
+      { key: "recipe.import.error.ocrTimeout.title" },
+      "recipe.import.error.ocrTimeout.hint",
+      true,
+    );
   }
   if (status === 429 || code === "rate_limited") {
-    return make("rate_limited", { key: "recipe.import.error.rateLimited.title" }, "recipe.import.error.rateLimited.hint", true);
+    return make(
+      "rate_limited",
+      { key: "recipe.import.error.rateLimited.title" },
+      "recipe.import.error.rateLimited.hint",
+      true,
+    );
   }
   if (status === 422 || code === "validation_failed" || status === 400) {
     return make(
@@ -244,9 +265,7 @@ export function toImportApiError(status: number, body: unknown, fallbackMessage?
  * exists to avoid.
  */
 function passThroughOr(serverMessage: string | undefined, fallbackKey: MessageKey): ImportErrorText {
-  return serverMessage !== undefined && serverMessage.length > 0
-    ? { text: serverMessage }
-    : { key: fallbackKey };
+  return serverMessage !== undefined && serverMessage.length > 0 ? { text: serverMessage } : { key: fallbackKey };
 }
 
 export function isImportApiError(error: unknown): error is ImportApiError {
@@ -324,17 +343,15 @@ function parseOrPassThrough<S extends Decodable>(schema: S, payload: unknown, la
 /** Any transport failure (the request never completed, or the body could not be read) is the `network` kind. */
 const networkFailure = () => Effect.fail(toImportApiError(0, undefined));
 
-const readJson = Effect.fnUntraced(
-  function* (response: HttpClientResponse.HttpClientResponse) {
-    const text = yield* response.text;
-    if (text.length === 0) return undefined;
-    try {
-      return JSON.parse(text) as unknown;
-    } catch {
-      return { error: { code: "internal_error", message: text.slice(0, 300) } } as unknown;
-    }
-  },
-);
+const readJson = Effect.fnUntraced(function* (response: HttpClientResponse.HttpClientResponse) {
+  const text = yield* response.text;
+  if (text.length === 0) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return { error: { code: "internal_error", message: text.slice(0, 300) } } as unknown;
+  }
+});
 
 interface JsonRequest {
   readonly method?: "POST" | "PATCH" | "DELETE";

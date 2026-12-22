@@ -134,10 +134,11 @@ const checkAnyUpload = Effect.fnUntraced(function* (flags: { ocrImport: boolean;
  * (`features.ocrImport`, `features.pdfImport`), so the UI can hide what is off. The core adds
  * `verifiedEmailRequired` ahead of it (`src/core/health.ts`).
  */
-export const capabilityFlags: Effect.Effect<{ ocrImport: boolean; pdfImport: boolean }, never, AppConfig> =
-  Effect.gen(function* () {
+export const capabilityFlags: Effect.Effect<{ ocrImport: boolean; pdfImport: boolean }, never, AppConfig> = Effect.gen(
+  function* () {
     return flagsOf(yield* AppConfig);
-  });
+  },
+);
 
 /** Which import sources this deployment offers, as a service (plan e3 P7). */
 export class ImportCapabilities extends Context.Service<

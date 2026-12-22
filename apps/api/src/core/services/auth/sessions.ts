@@ -213,23 +213,18 @@ export class Sessions extends Context.Service<
 
         return rows
           .filter((row) => row.expiresAt > now)
-          .map(
-            (row): SessionInfo => ({
-              id: sessionHandle(row.id),
-              current: row.id === currentSessionId,
-              createdAt: toIso(row.createdAt),
-              lastUsedAt: toIso(row.lastUsedAt),
-              expiresAt: toIso(row.expiresAt),
-              ipAddress: row.ipAddress,
-              userAgent: row.userAgent,
-            }),
-          );
+          .map((row): SessionInfo => ({
+            id: sessionHandle(row.id),
+            current: row.id === currentSessionId,
+            createdAt: toIso(row.createdAt),
+            lastUsedAt: toIso(row.lastUsedAt),
+            expiresAt: toIso(row.expiresAt),
+            ipAddress: row.ipAddress,
+            userAgent: row.userAgent,
+          }));
       });
 
-      const findSessionByHandle = Effect.fn("Sessions.findSessionByHandle")(function* (
-        userId: string,
-        handle: string,
-      ) {
+      const findSessionByHandle = Effect.fn("Sessions.findSessionByHandle")(function* (userId: string, handle: string) {
         const rows = yield* database.use((db) => db.select().from(sessions).where(eq(sessions.userId, userId)));
         return rows.find((row) => sessionHandle(row.id) === handle) ?? null;
       });

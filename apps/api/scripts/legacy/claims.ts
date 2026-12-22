@@ -144,9 +144,13 @@ export const migrateClaimInvites = Effect.fn("legacy.migrateClaimInvites")(funct
       const entry: PlaceholderEntry = {
         financeUserId: legacyUserId,
         targetUserId,
-        financeHouseholdId: landed ? str(landed.household_id) : (memberships[0] ? str(memberships[0].household_id) : null),
+        financeHouseholdId: landed
+          ? str(landed.household_id)
+          : memberships[0]
+            ? str(memberships[0].household_id)
+            : null,
         targetHouseholdId: landed ? (ctx.ids.households.finance.get(str(landed.household_id)) ?? null) : null,
-        slot: landed ? num(landed.member_slot) : (memberships[0] ? num(memberships[0].member_slot) : null),
+        slot: landed ? num(landed.member_slot) : memberships[0] ? num(memberships[0].member_slot) : null,
         claimInvite: "already-migrated",
       };
       report.placeholders.push(entry);
@@ -174,13 +178,25 @@ export const migrateClaimInvites = Effect.fn("legacy.migrateClaimInvites")(funct
       const targetHouseholdId = entry.targetHouseholdId;
       if (!landed || targetHouseholdId === null) {
         entry.claimInvite = "no-household";
-        recordSkip(ctx, count, key, `placeholder ${legacyUserId}: none of its finance households was migrated, no claim invite`, false);
+        recordSkip(
+          ctx,
+          count,
+          key,
+          `placeholder ${legacyUserId}: none of its finance households was migrated, no claim invite`,
+          false,
+        );
         continue;
       }
       const owner = yield* ownerOf(targetHouseholdId);
       if (owner === undefined) {
         entry.claimInvite = "failed";
-        recordSkip(ctx, count, key, `placeholder ${legacyUserId}: target household ${targetHouseholdId} has no owner`, true);
+        recordSkip(
+          ctx,
+          count,
+          key,
+          `placeholder ${legacyUserId}: target household ${targetHouseholdId} has no owner`,
+          true,
+        );
         continue;
       }
 
@@ -247,14 +263,26 @@ export const migrateClaimInvites = Effect.fn("legacy.migrateClaimInvites")(funct
       claimedTokens.add(str(values.token));
       entry.inviteId = str(values.id);
       planned.push({
-        entry: { values, ledger: ledgerEntries, newId: str(values.id), label: `claim invite of placeholder ${legacyUserId}` },
+        entry: {
+          values,
+          ledger: ledgerEntries,
+          newId: str(values.id),
+          label: `claim invite of placeholder ${legacyUserId}`,
+        },
         report: entry,
         token: str(values.token),
         reused: legacy !== undefined,
       });
     }
 
-    const written = new Set(yield* writeEntries(ctx, householdInvites, planned.map((p) => p.entry), count));
+    const written = new Set(
+      yield* writeEntries(
+        ctx,
+        householdInvites,
+        planned.map((p) => p.entry),
+        count,
+      ),
+    );
     for (const item of planned) {
       if (!written.has(item.entry)) {
         item.report.claimInvite = "failed";

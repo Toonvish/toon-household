@@ -50,7 +50,8 @@ export function ConfidenceBadge({
   const resolved: ConfidenceLevel = level ?? confidenceLevel(value ?? undefined);
   if (resolved === "high" && !showWhenGood) return null;
 
-  const text = label ?? (resolved === "high" ? t("recipe.import.confidence.good") : t("recipe.import.confidence.needsCheck"));
+  const text =
+    label ?? (resolved === "high" ? t("recipe.import.confidence.good") : t("recipe.import.confidence.needsCheck"));
   const tooltipParts = [
     ...(reasons ?? []),
     typeof value === "number" ? t("recipe.import.confidence.quality", { value: formatConfidence(value) }) : undefined,
@@ -74,11 +75,7 @@ export function ConfidenceBadge({
 /** Multi-line reason list under a flagged row. */
 export function ConfidenceReasons({ reasons, className }: { reasons: readonly string[]; className?: string }) {
   if (reasons.length === 0) return null;
-  return (
-    <p className={clsx("text-[11px] leading-4 text-warning", className)}>
-      {reasons.join(" · ")}
-    </p>
-  );
+  return <p className={clsx("text-[11px] leading-4 text-warning", className)}>{reasons.join(" · ")}</p>;
 }
 
 export default ConfidenceBadge;

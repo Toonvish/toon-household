@@ -48,7 +48,11 @@ export function isCalendarTime(value: string): boolean {
 }
 
 /** The year, month (1-12) and day of a date. */
-export function calendarDateParts(date: CalendarDateString): { readonly year: number; readonly month: number; readonly day: number } {
+export function calendarDateParts(date: CalendarDateString): {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+} {
   return { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) };
 }
 

@@ -76,8 +76,7 @@ export const queryKeys = {
   householdInvites: (householdId: string, query?: Partial<PaginationQuery>) =>
     [ROOT, "household", householdId, "invites", filterKey(query)] as const,
   /** Prefix for one module's data inside one household. */
-  householdModule: (householdId: string, moduleId: ModuleId) =>
-    [ROOT, "household", householdId, moduleId] as const,
+  householdModule: (householdId: string, moduleId: ModuleId) => [ROOT, "household", householdId, moduleId] as const,
   /** Prefix for one module's user-owned data (not household-scoped). */
   userModule: (moduleId: ModuleId) => [ROOT, moduleId] as const,
 };
@@ -173,8 +172,7 @@ export const invalidate = {
   everything: (qc: QueryClient) => qc.invalidateQueries({ queryKey: queryKeys.all }),
   me: (qc: QueryClient) => qc.invalidateQueries({ queryKey: queryKeys.me() }),
   sessions: (qc: QueryClient) => qc.invalidateQueries({ queryKey: queryKeys.sessions() }),
-  oauthProviders: (qc: QueryClient) =>
-    qc.invalidateQueries({ queryKey: queryKeys.oauthProviders() }),
+  oauthProviders: (qc: QueryClient) => qc.invalidateQueries({ queryKey: queryKeys.oauthProviders() }),
   households: (qc: QueryClient) => qc.invalidateQueries({ queryKey: queryKeys.households() }),
   /** One household's detail (name, role, member count). Module data has its own prefix. */
   household: (qc: QueryClient, householdId: string) =>

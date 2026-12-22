@@ -5,7 +5,15 @@
  * booking loop) so the two never compute two different answers to "is period
  * p ready to book" or "what range would a run cover right now".
  */
-import { activeItemsIn, comparePeriods, type FixedCostItem, type IncomeEntry, nextPeriod, type Period, previousPeriod } from "@toon/shared";
+import {
+  activeItemsIn,
+  comparePeriods,
+  type FixedCostItem,
+  type IncomeEntry,
+  nextPeriod,
+  type Period,
+  previousPeriod,
+} from "@toon/shared";
 
 /** The chronologically later of two periods. */
 export function maxPeriod(a: Period, b: Period): Period {

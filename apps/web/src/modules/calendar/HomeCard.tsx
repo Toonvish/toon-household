@@ -100,7 +100,11 @@ export function CalendarHomeCard(): ReactElement {
         <AppLink to="/calendar" className={buttonClasses({ variant: "secondary", size: "sm" })}>
           {t("calendar.home.open")}
         </AppLink>
-        <AppLink to="/calendar/new" search={{ date: today }} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+        <AppLink
+          to="/calendar/new"
+          search={{ date: today }}
+          className={buttonClasses({ variant: "secondary", size: "sm" })}
+        >
           <Plus aria-hidden="true" className="size-4" />
           {t("calendar.common.new")}
         </AppLink>

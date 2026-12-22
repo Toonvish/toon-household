@@ -61,7 +61,10 @@ const ok = (layer: Layer.Layer<WasteFlyerFetch>, url: string = FLYER_URL) => Eff
 const failure = (layer: Layer.Layer<WasteFlyerFetch>, url: string = FLYER_URL) =>
   Effect.runPromise(Effect.flip(fetchWith(layer, url)));
 
-const redirectTo = (location: string): Answer => () => new Response(null, { status: 302, headers: { location } });
+const redirectTo =
+  (location: string): Answer =>
+  () =>
+    new Response(null, { status: 302, headers: { location } });
 const pdf: Answer = () => new Response(PDF, { status: 200, headers: { "content-type": "application/pdf" } });
 
 afterEach(() => setWasteFlyerFetchForTests(null));
@@ -111,7 +114,10 @@ describe("WasteFlyerFetch over HttpClient (P17)", () => {
 
   test("a foreign host is refused before any request", async () => {
     const { requests, layer } = recordingClient({});
-    expect(await failure(layer, "https://example.com/flyer.pdf")).toMatchObject({ status: 400, code: "calendar_waste_source_refused" });
+    expect(await failure(layer, "https://example.com/flyer.pdf")).toMatchObject({
+      status: 400,
+      code: "calendar_waste_source_refused",
+    });
     expect(requests).toEqual([]);
   });
 
@@ -124,7 +130,11 @@ describe("WasteFlyerFetch over HttpClient (P17)", () => {
     });
     const result = await ok(layer);
     expect(result.url).toBe(second);
-    expect(requests.map((request) => request.url)).toEqual([FLYER_URL, "https://www.hattingen.de/files/moved.pdf", second]);
+    expect(requests.map((request) => request.url)).toEqual([
+      FLYER_URL,
+      "https://www.hattingen.de/files/moved.pdf",
+      second,
+    ]);
     expect(requests.every((request) => request.redirect === "manual")).toBe(true);
   });
 
@@ -155,7 +165,11 @@ describe("WasteFlyerFetch over HttpClient (P17)", () => {
     const six = { ...five, [hop(5)]: redirectTo(hop(6)), [hop(6)]: pdf };
     const refused = recordingClient(six);
     const error = await failure(refused.layer);
-    expect(error).toMatchObject({ status: 502, code: "calendar_waste_fetch_failed", details: [{ reason: "redirects" }] });
+    expect(error).toMatchObject({
+      status: 502,
+      code: "calendar_waste_fetch_failed",
+      details: [{ reason: "redirects" }],
+    });
     expect(refused.requests.length).toBe(6);
   });
 
@@ -166,7 +180,11 @@ describe("WasteFlyerFetch over HttpClient (P17)", () => {
 
   test("a 404 is 502 status", async () => {
     const { layer } = recordingClient({});
-    expect(await failure(layer)).toMatchObject({ status: 502, code: "calendar_waste_fetch_failed", details: [{ reason: "status" }] });
+    expect(await failure(layer)).toMatchObject({
+      status: 502,
+      code: "calendar_waste_fetch_failed",
+      details: [{ reason: "status" }],
+    });
   });
 
   test("a transport error is 502 network", async () => {
@@ -212,7 +230,10 @@ describe("WasteFlyerFetch over HttpClient (P17)", () => {
 
   test("a body that never ends is 502 timeout after 20 s (TestClock)", async () => {
     const { layer } = recordingClient({
-      [FLYER_URL]: () => new Response(new ReadableStream<Uint8Array>({ pull: () => new Promise<void>(() => undefined) }), { status: 200 }),
+      [FLYER_URL]: () =>
+        new Response(new ReadableStream<Uint8Array>({ pull: () => new Promise<void>(() => undefined) }), {
+          status: 200,
+        }),
     });
     const error = await Effect.runPromise(
       Effect.gen(function* () {
@@ -233,7 +254,9 @@ describe("the production layer under bun test and the seam", () => {
   test("without the seam the runtime's fetch answers 502 network and sends nothing (no test reaches the network)", async () => {
     const error = await runTest(Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", FLYER_URL))));
     expect(error).toMatchObject({ status: 502, details: [{ reason: "network" }] });
-    const refused = await runTest(Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", "http://x.de/a.pdf"))));
+    const refused = await runTest(
+      Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", "http://x.de/a.pdf"))),
+    );
     expect(refused).toMatchObject({ status: 400, code: "calendar_waste_source_refused" });
   });
 
@@ -241,9 +264,13 @@ describe("the production layer under bun test and the seam", () => {
     setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(new Map([[FLYER_URL, PDF]])));
     const result = await runTest(WasteFlyerFetch.use((service) => service.fetch("hattingen", FLYER_URL)));
     expect(result.bytes).toEqual(PDF);
-    const missing = await runTest(Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", `${FLYER_URL}?v=2`))));
+    const missing = await runTest(
+      Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", `${FLYER_URL}?v=2`))),
+    );
     expect(missing).toMatchObject({ status: 502, details: [{ reason: "status" }] });
-    const foreign = await runTest(Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", "https://example.com/a.pdf"))));
+    const foreign = await runTest(
+      Effect.flip(WasteFlyerFetch.use((service) => service.fetch("hattingen", "https://example.com/a.pdf"))),
+    );
     expect(foreign).toMatchObject({ status: 400 });
   });
 

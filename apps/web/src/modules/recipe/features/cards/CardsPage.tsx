@@ -15,16 +15,7 @@
 import { useState } from "react";
 import { ChevronLeft, CreditCard, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Card as CardEntity } from "@toon/shared";
-import {
-  ActionMenu,
-  Button,
-  Card,
-  ConfirmDialog,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-  useToast,
-} from "@/components/ui";
+import { ActionMenu, Button, Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast } from "@/components/ui";
 import { errorMessage } from "@/modules/recipe/lib/api";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
@@ -75,15 +66,12 @@ export default function CardsPage() {
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">{t("recipe.cards.heading")}</h1>
+          <h1 className="font-display text-display-2xl font-medium text-fg lg:text-display-3xl">
+            {t("recipe.cards.heading")}
+          </h1>
           <p className="text-sm text-fg-muted">{t("recipe.cards.subtitle")}</p>
         </div>
-        <Button
-          onClick={openAdd}
-          leftIcon={<Plus className="size-4" />}
-          disabled={!canMutate}
-          title={reason}
-        >
+        <Button onClick={openAdd} leftIcon={<Plus className="size-4" />} disabled={!canMutate} title={reason}>
           {t("recipe.cards.add")}
         </Button>
       </header>
@@ -138,9 +126,7 @@ export default function CardsPage() {
         open={deleting !== null}
         onClose={() => setDeleting(null)}
         title={t("recipe.cards.delete.title")}
-        description={
-          deleting === null ? "" : t("recipe.cards.delete.description", { label: deleting.label })
-        }
+        description={deleting === null ? "" : t("recipe.cards.delete.description", { label: deleting.label })}
         confirmLabel={t("recipe.cards.action.delete")}
         cancelLabel={t("recipe.cards.action.cancel")}
         destructive

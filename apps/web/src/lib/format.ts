@@ -10,12 +10,7 @@
  * from inside it, so it reads the ambient locale directly rather than using
  * `useT()`/`useLocale()` (see docs/i18n.md §7 for the two-entry-point rule).
  */
-import {
-  INTL_LOCALE,
-  isPlanDate,
-  planDateToDate,
-  type Locale,
-} from "@toon/shared";
+import { INTL_LOCALE, isPlanDate, planDateToDate, type Locale } from "@toon/shared";
 import { getLocale, translate } from "@/lib/i18n/store.ts";
 
 interface Formatters {

@@ -63,7 +63,9 @@ export class FinanceSummary extends Context.Service<
         if (filters.from) conditions.push(gte(transactions.bookedAt, yield* parseRangeBound(filters.from, "from")));
         if (filters.to) conditions.push(lte(transactions.bookedAt, yield* parseRangeBound(filters.to, "to")));
         if (!filters.includeAggregates) {
-          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(Effect.provideService(Database, database));
+          const excluded = yield* sammelbuchungTransactionIds(householdId).pipe(
+            Effect.provideService(Database, database),
+          );
           if (excluded.length > 0) conditions.push(notInArray(transactions.id, excluded));
         }
 

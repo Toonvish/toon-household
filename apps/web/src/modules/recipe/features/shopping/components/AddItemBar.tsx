@@ -102,12 +102,7 @@ export function AddItemBar({ onAdd, disabled = false, placement = "docked" }: Ad
             </p>
           ) : null}
         </div>
-        <Button
-          type="submit"
-          leftIcon={<Plus />}
-          disabled={disabled || preview === null}
-          className="shrink-0"
-        >
+        <Button type="submit" leftIcon={<Plus />} disabled={disabled || preview === null} className="shrink-0">
           {/* Icon-only on the docked phone bar (no room for the label next to the
               full-width field); "inline" desktop always shows it. */}
           <span className={docked ? "sr-only" : undefined}>{t("recipe.shopping.action.add")}</span>

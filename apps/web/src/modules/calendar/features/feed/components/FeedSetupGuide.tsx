@@ -20,7 +20,12 @@ export function FeedSetupGuide({ order }: { order: ReadonlyArray<FeedPlatform> }
         {t("calendar.feed.setup.title")}
       </h2>
       {order.map((platform) => (
-        <section key={platform} data-platform={platform} aria-labelledby={`calendar-feed-setup-${platform}`} className="flex min-w-0 flex-col gap-1.5">
+        <section
+          key={platform}
+          data-platform={platform}
+          aria-labelledby={`calendar-feed-setup-${platform}`}
+          className="flex min-w-0 flex-col gap-1.5"
+        >
           <h3 id={`calendar-feed-setup-${platform}`} className="text-item font-semibold text-fg">
             {t(`calendar.feed.setup.${platform}.title`)}
           </h3>

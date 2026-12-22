@@ -52,7 +52,10 @@ export function TaskSeries({
                     <p className="text-sm text-fg">
                       {next.userId === null
                         ? t("calendar.tasks.next", { date: formatShortDate(next.date, today) })
-                        : t("calendar.tasks.nextWho", { date: formatShortDate(next.date, today), name: memberName(byId, next.userId) })}
+                        : t("calendar.tasks.nextWho", {
+                            date: formatShortDate(next.date, today),
+                            name: memberName(byId, next.userId),
+                          })}
                     </p>
                   ) : null}
                   {entry.assigneeMode === "rotate" ? (

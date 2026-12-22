@@ -82,9 +82,7 @@ export function RegisterPage() {
   return (
     <AuthLayout
       title={t("auth.register.title")}
-      description={
-        inviteToken ? t("auth.register.descriptionInvite") : t("auth.register.description")
-      }
+      description={inviteToken ? t("auth.register.descriptionInvite") : t("auth.register.description")}
       footer={
         <>
           {t("auth.register.haveAccount")}{" "}

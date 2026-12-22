@@ -28,7 +28,10 @@ export interface RunTestOptions {
   readonly clock?: "live" | "test";
 }
 
-function prepare<A, E>(effect: Effect.Effect<A, E, AppServices>, options?: RunTestOptions): Effect.Effect<A, E, AppServices> {
+function prepare<A, E>(
+  effect: Effect.Effect<A, E, AppServices>,
+  options?: RunTestOptions,
+): Effect.Effect<A, E, AppServices> {
   return options?.clock === "test" ? effect.pipe(Effect.provide(TestClock.layer())) : effect;
 }
 
@@ -72,7 +75,9 @@ export interface RecordingMailer extends Mailer {
  * the given error; `name` defaults to `"recording"` (a non-console name, so `isMailConfigured()` is true while it is
  * installed).
  */
-export function recordingMailer(options: { readonly name?: string; readonly fail?: string | Error } = {}): RecordingMailer {
+export function recordingMailer(
+  options: { readonly name?: string; readonly fail?: string | Error } = {},
+): RecordingMailer {
   const messages: MailMessage[] = [];
   return {
     name: options.name ?? "recording",

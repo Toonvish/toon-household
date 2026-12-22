@@ -57,8 +57,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
   const [picking, setPicking] = useState<readonly PlanShoppingPreviewRecipe[] | null>(null);
 
   const resolved = defaultTargetList(householdId, lists);
-  const target =
-    (overrideListId ? lists.find((list) => list.id === overrideListId) : undefined) ?? resolved;
+  const target = (overrideListId ? lists.find((list) => list.id === overrideListId) : undefined) ?? resolved;
 
   const range = planWeekRange();
   const preview = useQuery({
@@ -93,8 +92,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
       // through leaves the toast honest about what actually landed.
       for (const { recipe, ingredientIds } of selection) {
         const wholeRecipe =
-          recipe.missingCount === recipe.ingredientTotal &&
-          ingredientIds.length === recipe.missingIngredientIds.length;
+          recipe.missingCount === recipe.ingredientTotal && ingredientIds.length === recipe.missingIngredientIds.length;
         await addRecipe({
           householdId,
           listId: target.id,
@@ -116,9 +114,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
   if (lists.length === 0 || target === null) {
     return (
       <Card className="flex flex-col gap-3">
-        <h2 className="font-display text-display-md font-medium text-fg">
-          {t("recipe.shopping.fromPlan.title")}
-        </h2>
+        <h2 className="font-display text-display-md font-medium text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
         <p className="text-sm text-fg-muted">{t("recipe.shopping.fromPlan.noList")}</p>
       </Card>
     );
@@ -133,9 +129,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
   return (
     <Card className="flex flex-col gap-3.5">
       <div>
-        <h2 className="font-display text-display-md font-medium text-fg">
-          {t("recipe.shopping.fromPlan.title")}
-        </h2>
+        <h2 className="font-display text-display-md font-medium text-fg">{t("recipe.shopping.fromPlan.title")}</h2>
         {recipes.length > 0 ? (
           <p className="text-sm text-fg-muted">
             {t("recipe.shopping.fromPlan.subtitle", {
@@ -163,9 +157,7 @@ export function WeekPlanPanel({ householdId, lists, listsLoading }: WeekPlanPane
                   className="size-9 shrink-0 rounded-lg bg-surface-2 object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="font-display block truncate text-item font-medium">
-                    {recipe.title}
-                  </span>
+                  <span className="font-display block truncate text-item font-medium">{recipe.title}</span>
                   <span className="text-xs text-fg-faint">
                     {t("recipe.shopping.fromPlan.rowMeta", {
                       weekday: formatWeekdayShort(recipe.plannedOn),

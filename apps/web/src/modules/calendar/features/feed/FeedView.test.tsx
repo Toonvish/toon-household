@@ -81,7 +81,10 @@ describe("no link", () => {
   });
 
   test("without the right to write the create button is disabled with its reason", () => {
-    const blocked = render({ kind: "none" }, { canMutate: false, reason: "Bitte bestätige zuerst deine E-Mail-Adresse." });
+    const blocked = render(
+      { kind: "none" },
+      { canMutate: false, reason: "Bitte bestätige zuerst deine E-Mail-Adresse." },
+    );
     expect(blocked).toMatch(/<button[^>]*disabled=""[^>]*title="Bitte bestätige zuerst deine E-Mail-Adresse\."/);
   });
 });
@@ -90,7 +93,11 @@ describe("just created", () => {
   const markup = render({ kind: "created", url: URL_, feed: feed({ scope: "all" }) });
 
   test("the URL read-only with the copy button, and the webcal link", () => {
-    expect(markup).toMatch(new RegExp(`<input[^>]*value="${URL_.replace(/[.?]/g, "\\$&")}"[^>]*readOnly=""|<input[^>]*readOnly=""[^>]*value="${URL_.replace(/[.?]/g, "\\$&")}"`));
+    expect(markup).toMatch(
+      new RegExp(
+        `<input[^>]*value="${URL_.replace(/[.?]/g, "\\$&")}"[^>]*readOnly=""|<input[^>]*readOnly=""[^>]*value="${URL_.replace(/[.?]/g, "\\$&")}"`,
+      ),
+    );
     has(markup, translate("calendar.feed.link.copy"));
     expect(markup).toContain(`href="webcal://haushalt.example.de/api/calendar/feed/${TOKEN}.ics"`);
     has(markup, translate("calendar.feed.link.connect"));
@@ -151,9 +158,18 @@ describe("feedViewState", () => {
   });
 
   test("a POST answer before the refetch (no link yet, or the replaced one): the POST's link with its URL", () => {
-    const expected: FeedViewState = { kind: "created", url: URL_, feed: { scope: "all", createdAt: CREATED_AT, lastUsedAt: null } };
+    const expected: FeedViewState = {
+      kind: "created",
+      url: URL_,
+      feed: { scope: "all", createdAt: CREATED_AT, lastUsedAt: null },
+    };
     expect(feedViewState({ feed: null }, created)).toEqual(expected);
-    expect(feedViewState({ feed: feed({ createdAt: "2026-01-01T00:00:00.000Z", lastUsedAt: "2026-02-01T00:00:00.000Z" }) }, created)).toEqual(expected);
+    expect(
+      feedViewState(
+        { feed: feed({ createdAt: "2026-01-01T00:00:00.000Z", lastUsedAt: "2026-02-01T00:00:00.000Z" }) },
+        created,
+      ),
+    ).toEqual(expected);
   });
 
   test("after the refetch the GET answer's values win (a scope change, the first fetch)", () => {

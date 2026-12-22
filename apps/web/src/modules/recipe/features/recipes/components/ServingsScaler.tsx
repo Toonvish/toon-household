@@ -34,14 +34,7 @@ function clamp(value: number): number {
   return Math.min(1000, Math.max(0.5, Math.round(value * 100) / 100));
 }
 
-export function ServingsScaler({
-  value,
-  baseValue,
-  unit,
-  onChange,
-  size = "sm",
-  className,
-}: ServingsScalerProps) {
+export function ServingsScaler({ value, baseValue, unit, onChange, size = "sm", className }: ServingsScalerProps) {
   const t = useT();
   const noun = typeof unit === "string" && unit.trim().length > 0 ? unit.trim() : t("common.servings.defaultUnit");
   const changed = Math.abs(value - baseValue) > 0.001;

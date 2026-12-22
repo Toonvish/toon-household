@@ -20,7 +20,8 @@ export const calendarWasteDe = {
   "calendar.waste.settings.provider": "Anbieter",
   "calendar.waste.settings.tour": "Bezirk",
   "calendar.waste.settings.tourOption": "Bezirk {tour}",
-  "calendar.waste.settings.tourHint": "Den Bezirk deiner Straße findest du im Straßenverzeichnis auf Seite 1 des Abfallkalenders.",
+  "calendar.waste.settings.tourHint":
+    "Den Bezirk deiner Straße findest du im Straßenverzeichnis auf Seite 1 des Abfallkalenders.",
   "calendar.waste.settings.who": "Wer stellt raus?",
   "calendar.waste.settings.whoHint": "Abwechselnd geht pro Abholtag reihum.",
   "calendar.waste.settings.save": "Speichern",
@@ -62,7 +63,8 @@ export const calendarWasteDe = {
   "calendar.waste.import.done": { one: "Importiert: 1 Abholung.", other: "Importiert: {count} Abholungen." },
 
   "calendar.waste.error.title": "Der Import hat nicht geklappt",
-  "calendar.waste.error.sourceRefused": "Diese Adresse ist nicht erlaubt. Es gehen nur PDFs von www.hattingen.de über https.",
+  "calendar.waste.error.sourceRefused":
+    "Diese Adresse ist nicht erlaubt. Es gehen nur PDFs von www.hattingen.de über https.",
   "calendar.waste.error.fetch.network": "Die Website der Stadt ist gerade nicht erreichbar.",
   "calendar.waste.error.fetch.status": "Die Website der Stadt hat das PDF nicht geliefert. Stimmt die Adresse?",
   "calendar.waste.error.fetch.redirects": "Die Website der Stadt leitet zu oft weiter.",

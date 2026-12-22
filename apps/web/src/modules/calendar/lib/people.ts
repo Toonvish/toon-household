@@ -61,7 +61,15 @@ export function memberName(members: MemberMap, userId: string): string {
  */
 export function calendarMembersFromHousehold(items: ReadonlyArray<HouseholdMember>): CalendarMember[] {
   const sorted = [...items].sort((a, b) =>
-    a.createdAt === b.createdAt ? (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0) : a.createdAt < b.createdAt ? -1 : 1,
+    a.createdAt === b.createdAt
+      ? a.userId < b.userId
+        ? -1
+        : a.userId > b.userId
+          ? 1
+          : 0
+      : a.createdAt < b.createdAt
+        ? -1
+        : 1,
   );
   const colors = calendarPersonColors(sorted);
   return sorted.map((member) => ({

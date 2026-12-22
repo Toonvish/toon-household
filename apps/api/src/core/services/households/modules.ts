@@ -37,7 +37,10 @@ export class HouseholdModules extends Context.Service<
      * lacks the module, the UI filters — then each build module's `onHouseholdCreated` hook, on the
      * same executor so a failing hook rolls the creation back where transactions exist.
      */
-    readonly initializeHousehold: (householdId: string, modules?: readonly ApiModule[]) => Effect.Effect<void, HookError>;
+    readonly initializeHousehold: (
+      householdId: string,
+      modules?: readonly ApiModule[],
+    ) => Effect.Effect<void, HookError>;
     /**
      * Enables `moduleId` for a household (POST /api/households/:householdId/modules/:moduleId).
      *
@@ -98,7 +101,9 @@ export class HouseholdModules extends Context.Service<
         yield* database.use((db) =>
           db
             .insert(householdModules)
-            .values(DEFAULT_ENABLED_MODULES.map((moduleId) => ({ householdId, moduleId, enabledAt: now, settings: null })))
+            .values(
+              DEFAULT_ENABLED_MODULES.map((moduleId) => ({ householdId, moduleId, enabledAt: now, settings: null })),
+            )
             .onConflictDoNothing(),
         );
         // Each hook runs on the current executor (the creation's transaction inside `createHousehold`), which the

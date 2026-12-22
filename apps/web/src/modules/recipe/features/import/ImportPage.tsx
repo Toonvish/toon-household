@@ -40,7 +40,14 @@ import {
 } from "./lib/shell";
 import { useImportNavigation } from "./lib/navigation";
 import { importFromText, importFromUrl, importImage, importPdf } from "./lib/importApi";
-import { checkFileSize, formatBytes, isImageFile, isPdfFile, prepareImageForUpload, stitchImagesForUpload } from "./lib/image";
+import {
+  checkFileSize,
+  formatBytes,
+  isImageFile,
+  isPdfFile,
+  prepareImageForUpload,
+  stitchImagesForUpload,
+} from "./lib/image";
 import { useDeleteDraft, useDraftList, useOcrImportAvailable, usePdfImportAvailable } from "./lib/queries";
 import ImageCaptureButton from "./components/ImageCaptureButton";
 import OcrProgressPanel, { type ImportPhase } from "./components/OcrProgressPanel";
@@ -191,7 +198,8 @@ export default function ImportPage() {
       fraction: 0,
       mode: "ocr",
       kind: "image",
-      subject: files.length === 1 ? files[0]!.name : t("recipe.import.page.photo.subjectCount", { count: files.length }),
+      subject:
+        files.length === 1 ? files[0]!.name : t("recipe.import.page.photo.subjectCount", { count: files.length }),
     });
     try {
       const prepared = files.length === 1 ? await prepareImageForUpload(files[0]!) : await stitchImagesForUpload(files);
@@ -238,7 +246,8 @@ export default function ImportPage() {
       }
       setJob((current) => (current === undefined ? current : { ...current, phase: "uploading" }));
       const handle = {
-        onProgress: (fraction: number) => setJob((current) => (current === undefined ? current : { ...current, fraction })),
+        onProgress: (fraction: number) =>
+          setJob((current) => (current === undefined ? current : { ...current, fraction })),
         onUploadComplete: () =>
           setJob((current) => (current === undefined ? current : { ...current, phase: "processing" })),
       };
@@ -262,7 +271,11 @@ export default function ImportPage() {
       subject: t("recipe.import.page.text.subject"),
     });
     try {
-      const draft = await importFromText(household, textValue, textTitle.trim().length > 0 ? textTitle.trim() : undefined);
+      const draft = await importFromText(
+        household,
+        textValue,
+        textTitle.trim().length > 0 ? textTitle.trim() : undefined,
+      );
       finish(draft.id);
     } catch (cause) {
       fail("text", cause);
@@ -271,23 +284,30 @@ export default function ImportPage() {
 
   /* ------------------------------ file helpers ---------------------------- */
 
-  const addPhotos = useCallback((files: File[]) => {
-    setPhotoNotice(undefined);
-    const accepted: PickedPhoto[] = [];
-    for (const file of files) {
-      if (!isImageFile(file)) {
-        setPhotoNotice(t("recipe.import.page.photo.invalidFile", { filename: file.name }));
-        continue;
+  const addPhotos = useCallback(
+    (files: File[]) => {
+      setPhotoNotice(undefined);
+      const accepted: PickedPhoto[] = [];
+      for (const file of files) {
+        if (!isImageFile(file)) {
+          setPhotoNotice(t("recipe.import.page.photo.invalidFile", { filename: file.name }));
+          continue;
+        }
+        const problem = checkFileSize(file);
+        if (problem !== null) {
+          setPhotoNotice(problem);
+          continue;
+        }
+        accepted.push({
+          id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`,
+          file,
+          url: URL.createObjectURL(file),
+        });
       }
-      const problem = checkFileSize(file);
-      if (problem !== null) {
-        setPhotoNotice(problem);
-        continue;
-      }
-      accepted.push({ id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`, file, url: URL.createObjectURL(file) });
-    }
-    if (accepted.length > 0) setPhotos((current) => [...current, ...accepted].slice(0, 10));
-  }, [t]);
+      if (accepted.length > 0) setPhotos((current) => [...current, ...accepted].slice(0, 10));
+    },
+    [t],
+  );
 
   const removePhoto = useCallback((id: string) => {
     setPhotos((current) => {
@@ -297,27 +317,32 @@ export default function ImportPage() {
     });
   }, []);
 
-  const pickDocument = useCallback((files: File[]) => {
-    setDocumentNotice(undefined);
-    const file = files[0];
-    if (file === undefined) return;
-    // A PDF dropped on an image-only server is caught here rather than at the 501:
-    // the server is the enforcement, this is only what saves the upload.
-    if (isPdfFile(file) && !pdfAvailable) {
-      setDocumentNotice(t("recipe.import.page.document.pdfUnavailable"));
-      return;
-    }
-    if (!isPdfFile(file) && !isImageFile(file)) {
-      setDocumentNotice(t(pdfAvailable ? "recipe.import.page.document.invalid" : "recipe.import.page.document.invalidImageOnly"));
-      return;
-    }
-    const problem = checkFileSize(file);
-    if (problem !== null) {
-      setDocumentNotice(problem);
-      return;
-    }
-    setDocumentFile(file);
-  }, [pdfAvailable, t]);
+  const pickDocument = useCallback(
+    (files: File[]) => {
+      setDocumentNotice(undefined);
+      const file = files[0];
+      if (file === undefined) return;
+      // A PDF dropped on an image-only server is caught here rather than at the 501:
+      // the server is the enforcement, this is only what saves the upload.
+      if (isPdfFile(file) && !pdfAvailable) {
+        setDocumentNotice(t("recipe.import.page.document.pdfUnavailable"));
+        return;
+      }
+      if (!isPdfFile(file) && !isImageFile(file)) {
+        setDocumentNotice(
+          t(pdfAvailable ? "recipe.import.page.document.invalid" : "recipe.import.page.document.invalidImageOnly"),
+        );
+        return;
+      }
+      const problem = checkFileSize(file);
+      if (problem !== null) {
+        setDocumentNotice(problem);
+        return;
+      }
+      setDocumentFile(file);
+    },
+    [pdfAvailable, t],
+  );
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -471,7 +496,12 @@ export default function ImportPage() {
             <span>{t("recipe.import.page.url.hint", { first: "chefkoch.de", second: "biancazapatka.com" })}</span>
           </p>
 
-          <Button type="button" onClick={() => void runUrlImport()} disabled={!urlValid || busy} className="w-full sm:w-auto">
+          <Button
+            type="button"
+            onClick={() => void runUrlImport()}
+            disabled={!urlValid || busy}
+            className="w-full sm:w-auto"
+          >
             <LinkIcon aria-hidden className="mr-2 h-4 w-4" />
             {t("recipe.import.page.url.submit")}
           </Button>
@@ -485,14 +515,14 @@ export default function ImportPage() {
               actions={
                 <>
                   {ocrAvailable ? (
-                  <button
-                    type="button"
-                    onClick={jumpToPhoto}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
-                  >
-                    <Camera aria-hidden className="h-3.5 w-3.5" />
-                    {t("recipe.import.page.url.retryPhoto")}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={jumpToPhoto}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
+                    >
+                      <Camera aria-hidden className="h-3.5 w-3.5" />
+                      {t("recipe.import.page.url.retryPhoto")}
+                    </button>
                   ) : null}
                   <button
                     type="button"
@@ -515,195 +545,202 @@ export default function ImportPage() {
           needs a real DOM node for `scrollIntoView`, and `Card` (`components/ui/
           Card.tsx`) is a plain function component with no `forwardRef`. */}
       {ocrAvailable ? (
-      <section
-        ref={photoSectionRef}
-        className={clsx(
-          "rounded-card border bg-surface p-4 transition",
-          photoHighlight ? "border-brand ring-2 ring-brand/30" : "border-line",
-        )}
-      >
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
-            <Camera aria-hidden className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-display-sm font-medium text-fg">{t("recipe.import.page.photo.heading")}</h2>
-            <p className="text-xs text-fg-muted">{t("recipe.import.page.photo.subtitle")}</p>
-          </div>
-        </div>
-
-        <ImageCaptureButton onFiles={addPhotos} disabled={busy} />
-
-        <p className="mt-2 text-xs text-fg-muted">{t("recipe.import.page.photo.tip")}</p>
-
-        {photos.length > 0 ? (
-          <div className="mt-3 space-y-2">
-            <div className="flex items-center justify-between text-xs text-fg-muted">
-              <span>{t("recipe.import.page.photo.count", { count: photos.length, bytes: formatBytes(totalPhotoBytes) })}</span>
-              {photos.length > 1 ? <span>{t("recipe.import.page.photo.merge")}</span> : null}
+        <section
+          ref={photoSectionRef}
+          className={clsx(
+            "rounded-card border bg-surface p-4 transition",
+            photoHighlight ? "border-brand ring-2 ring-brand/30" : "border-line",
+          )}
+        >
+          <div className="mb-3 flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
+              <Camera aria-hidden className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-display text-display-sm font-medium text-fg">
+                {t("recipe.import.page.photo.heading")}
+              </h2>
+              <p className="text-xs text-fg-muted">{t("recipe.import.page.photo.subtitle")}</p>
             </div>
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {photos.map((photo, index) => (
-                <li key={photo.id} className="relative overflow-hidden rounded-lg border border-line">
-                  <img
-                    src={photo.url}
-                    alt={t("recipe.import.page.photo.altSelected", { index: index + 1 })}
-                    className="h-24 w-full object-cover"
-                  />
-                  <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[11px] font-medium text-white">
-                    {index + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(photo.id)}
-                    aria-label={t("recipe.import.page.photo.remove", { index: index + 1 })}
-                    className="absolute right-1 top-1 rounded bg-black/60 p-1 text-white hover:bg-black/80"
-                  >
-                    <X aria-hidden className="h-3 w-3" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <Button type="button" onClick={() => void runPhotoImport()} disabled={busy} className="w-full">
-              <Upload aria-hidden className="mr-2 h-4 w-4" />
-              {t("recipe.import.page.photo.submit", { count: photos.length })}
-            </Button>
           </div>
-        ) : null}
 
-        {photoNotice !== undefined ? (
-          <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">
-            {photoNotice}
-          </p>
-        ) : null}
+          <ImageCaptureButton onFiles={addPhotos} disabled={busy} />
 
-        {job?.source === "photo" ? (
-          <div className="mt-3 space-y-3">
-            {job.phase === "uploading" ? (
-              <UploadProgress fraction={job.fraction} fileName={job.subject} kind="image" />
-            ) : null}
-            <OcrProgressPanel phase={job.phase} mode="ocr" subject={job.subject} />
-          </div>
-        ) : null}
+          <p className="mt-2 text-xs text-fg-muted">{t("recipe.import.page.photo.tip")}</p>
 
-        {error?.source === "photo" ? (
-          <ImportErrorPanel className="mt-3" error={error.error} onRetry={() => void runPhotoImport()} />
-        ) : null}
-      </section>
+          {photos.length > 0 ? (
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center justify-between text-xs text-fg-muted">
+                <span>
+                  {t("recipe.import.page.photo.count", { count: photos.length, bytes: formatBytes(totalPhotoBytes) })}
+                </span>
+                {photos.length > 1 ? <span>{t("recipe.import.page.photo.merge")}</span> : null}
+              </div>
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {photos.map((photo, index) => (
+                  <li key={photo.id} className="relative overflow-hidden rounded-lg border border-line">
+                    <img
+                      src={photo.url}
+                      alt={t("recipe.import.page.photo.altSelected", { index: index + 1 })}
+                      className="h-24 w-full object-cover"
+                    />
+                    <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[11px] font-medium text-white">
+                      {index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(photo.id)}
+                      aria-label={t("recipe.import.page.photo.remove", { index: index + 1 })}
+                      className="absolute right-1 top-1 rounded bg-black/60 p-1 text-white hover:bg-black/80"
+                    >
+                      <X aria-hidden className="h-3 w-3" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Button type="button" onClick={() => void runPhotoImport()} disabled={busy} className="w-full">
+                <Upload aria-hidden className="mr-2 h-4 w-4" />
+                {t("recipe.import.page.photo.submit", { count: photos.length })}
+              </Button>
+            </div>
+          ) : null}
+
+          {photoNotice !== undefined ? (
+            <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">{photoNotice}</p>
+          ) : null}
+
+          {job?.source === "photo" ? (
+            <div className="mt-3 space-y-3">
+              {job.phase === "uploading" ? (
+                <UploadProgress fraction={job.fraction} fileName={job.subject} kind="image" />
+              ) : null}
+              <OcrProgressPanel phase={job.phase} mode="ocr" subject={job.subject} />
+            </div>
+          ) : null}
+
+          {error?.source === "photo" ? (
+            <ImportErrorPanel className="mt-3" error={error.error} onRetry={() => void runPhotoImport()} />
+          ) : null}
+        </section>
       ) : null}
 
       {/* --------------------------- c) DOKUMENT --------------------------- */}
       {documentAvailable ? (
-      <Card>
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
-            <FileUp aria-hidden className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-display-sm font-medium text-fg">
-              {t(pdfAvailable ? "recipe.import.page.document.heading" : "recipe.import.page.document.headingImageOnly")}
-            </h2>
-            <p className="text-xs text-fg-muted">
-              {t(pdfAvailable ? "recipe.import.page.document.subtitle" : "recipe.import.page.document.subtitleImageOnly")}
+        <Card>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-fg">
+              <FileUp aria-hidden className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-display text-display-sm font-medium text-fg">
+                {t(
+                  pdfAvailable ? "recipe.import.page.document.heading" : "recipe.import.page.document.headingImageOnly",
+                )}
+              </h2>
+              <p className="text-xs text-fg-muted">
+                {t(
+                  pdfAvailable
+                    ? "recipe.import.page.document.subtitle"
+                    : "recipe.import.page.document.subtitleImageOnly",
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={onDrop}
+            className={clsx(
+              "rounded-xl border-2 border-dashed p-4 text-center transition",
+              dragActive ? "border-brand bg-brand-soft" : "border-line-strong",
+            )}
+          >
+            <p className="hidden text-xs text-fg-muted sm:block">{t("recipe.import.page.document.dragHint")}</p>
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2">
+              <FileUp aria-hidden className="h-4 w-4" />
+              {t("recipe.import.page.document.pick")}
+              <input
+                type="file"
+                accept={pdfAvailable ? "application/pdf,image/*" : "image/*"}
+                className="hidden"
+                disabled={busy}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  event.target.value = "";
+                  pickDocument(files);
+                }}
+              />
+            </label>
+            <p className="mt-2 text-[11px] text-fg-muted">
+              {t(
+                pdfAvailable ? "recipe.import.page.document.formats" : "recipe.import.page.document.formatsImageOnly",
+                {
+                  size: formatBytes(MAX_UPLOAD_BYTES),
+                },
+              )}
             </p>
           </div>
-        </div>
 
-        <div
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragActive(true);
-          }}
-          onDragLeave={() => setDragActive(false)}
-          onDrop={onDrop}
-          className={clsx(
-            "rounded-xl border-2 border-dashed p-4 text-center transition",
-            dragActive
-              ? "border-brand bg-brand-soft"
-              : "border-line-strong",
-          )}
-        >
-          <p className="hidden text-xs text-fg-muted sm:block">{t("recipe.import.page.document.dragHint")}</p>
-          <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2">
-            <FileUp aria-hidden className="h-4 w-4" />
-            {t("recipe.import.page.document.pick")}
-            <input
-              type="file"
-              accept={pdfAvailable ? "application/pdf,image/*" : "image/*"}
-              className="hidden"
-              disabled={busy}
-              onChange={(event) => {
-                const files = Array.from(event.target.files ?? []);
-                event.target.value = "";
-                pickDocument(files);
-              }}
-            />
-          </label>
-          <p className="mt-2 text-[11px] text-fg-muted">
-            {t(pdfAvailable ? "recipe.import.page.document.formats" : "recipe.import.page.document.formatsImageOnly", {
-              size: formatBytes(MAX_UPLOAD_BYTES),
-            })}
-          </p>
-        </div>
-
-        {documentFile !== undefined ? (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-line p-2">
-            <FileUp aria-hidden className="h-4 w-4 shrink-0 text-fg-subtle" />
-            <span className="min-w-0 flex-1 truncate text-sm text-fg">
-              {documentFile.name}
-              <span className="text-fg-muted"> · {formatBytes(documentFile.size)}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setDocumentFile(undefined)}
-              aria-label={t("recipe.import.page.document.remove")}
-              className="rounded-md p-1.5 text-fg-subtle hover:bg-surface-2"
-            >
-              <Trash2 aria-hidden className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
-
-        {documentNotice !== undefined ? (
-          <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">
-            {documentNotice}
-          </p>
-        ) : null}
-
-        {documentFile !== undefined ? (
-          <Button type="button" className="mt-3 w-full" onClick={() => void runDocumentImport()} disabled={busy}>
-            <Upload aria-hidden className="mr-2 h-4 w-4" />
-            {t("recipe.import.page.document.submit")}
-          </Button>
-        ) : null}
-
-        {job?.source === "document" ? (
-          <div className="mt-3 space-y-3">
-            {job.phase === "uploading" ? (
-              <UploadProgress fraction={job.fraction} fileName={job.subject} kind={job.kind} />
-            ) : null}
-            <OcrProgressPanel phase={job.phase} mode={job.mode} subject={job.subject} />
-          </div>
-        ) : null}
-
-        {error?.source === "document" ? (
-          <ImportErrorPanel
-            className="mt-3"
-            error={error.error}
-            onRetry={() => void runDocumentImport()}
-            actions={
+          {documentFile !== undefined ? (
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-line p-2">
+              <FileUp aria-hidden className="h-4 w-4 shrink-0 text-fg-subtle" />
+              <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                {documentFile.name}
+                <span className="text-fg-muted"> · {formatBytes(documentFile.size)}</span>
+              </span>
               <button
                 type="button"
-                onClick={jumpToPhoto}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
+                onClick={() => setDocumentFile(undefined)}
+                aria-label={t("recipe.import.page.document.remove")}
+                className="rounded-md p-1.5 text-fg-subtle hover:bg-surface-2"
               >
-                <Camera aria-hidden className="h-3.5 w-3.5" />
-                {t("recipe.import.page.document.retryPhoto")}
+                <Trash2 aria-hidden className="h-4 w-4" />
               </button>
-            }
-          />
-        ) : null}
-      </Card>
+            </div>
+          ) : null}
+
+          {documentNotice !== undefined ? (
+            <p className="mt-2 rounded-lg bg-warning-soft p-2 text-xs text-warning-soft-fg">{documentNotice}</p>
+          ) : null}
+
+          {documentFile !== undefined ? (
+            <Button type="button" className="mt-3 w-full" onClick={() => void runDocumentImport()} disabled={busy}>
+              <Upload aria-hidden className="mr-2 h-4 w-4" />
+              {t("recipe.import.page.document.submit")}
+            </Button>
+          ) : null}
+
+          {job?.source === "document" ? (
+            <div className="mt-3 space-y-3">
+              {job.phase === "uploading" ? (
+                <UploadProgress fraction={job.fraction} fileName={job.subject} kind={job.kind} />
+              ) : null}
+              <OcrProgressPanel phase={job.phase} mode={job.mode} subject={job.subject} />
+            </div>
+          ) : null}
+
+          {error?.source === "document" ? (
+            <ImportErrorPanel
+              className="mt-3"
+              error={error.error}
+              onRetry={() => void runDocumentImport()}
+              actions={
+                <button
+                  type="button"
+                  onClick={jumpToPhoto}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-danger-soft-fg hover:bg-danger-soft"
+                >
+                  <Camera aria-hidden className="h-3.5 w-3.5" />
+                  {t("recipe.import.page.document.retryPhoto")}
+                </button>
+              }
+            />
+          ) : null}
+        </Card>
       ) : null}
 
       {/* ------------------------------ +) TEXT -----------------------------
@@ -746,7 +783,12 @@ export default function ImportPage() {
               placeholder={t("recipe.import.page.text.bodyPlaceholder")}
               onChange={(event) => setTextValue(readChangeValue(event))}
             />
-            <Button type="button" className="w-full" onClick={() => void runTextImport()} disabled={busy || textValue.trim().length === 0}>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={() => void runTextImport()}
+              disabled={busy || textValue.trim().length === 0}
+            >
               {t("recipe.import.page.text.submit")}
             </Button>
             {job?.source === "text" ? <OcrProgressPanel phase={job.phase} mode="url" subject={job.subject} /> : null}

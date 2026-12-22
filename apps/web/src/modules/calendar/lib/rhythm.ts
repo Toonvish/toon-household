@@ -65,7 +65,9 @@ export function rhythmLabel(repeat: CalendarRepeat, startDate: string, today?: s
       text = translate("calendar.rhythm.yearly", { count, date: formatDayMonth(startDate) });
       break;
   }
-  return repeat.until === null ? text : translate("calendar.rhythm.until", { rhythm: text, date: formatShortDate(repeat.until, today) });
+  return repeat.until === null
+    ? text
+    : translate("calendar.rhythm.until", { rhythm: text, date: formatShortDate(repeat.until, today) });
 }
 
 /** The start dates of the next `count` occurrences on or after `from` (the form's preview line). */

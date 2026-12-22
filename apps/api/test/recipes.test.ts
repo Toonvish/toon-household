@@ -34,9 +34,7 @@ async function createUser(name: string): Promise<TestUser> {
   const email = `${name.toLowerCase()}.${id.slice(0, 8)}@toon.test`;
   await db.insert(users).values({ id, email, name, emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, email, name, cookie: `toon_session=${sessionId}` };
 }
 
@@ -70,7 +68,13 @@ interface RecipeDetailPayload {
     prepMinutes: number | null;
     cookMinutes: number | null;
     totalMinutes: number | null;
-    ingredients: Array<{ position: number; section: string | null; name: string; quantity: number | null; raw: string }>;
+    ingredients: Array<{
+      position: number;
+      section: string | null;
+      name: string;
+      quantity: number | null;
+      raw: string;
+    }>;
     steps: Array<{ position: number; section: string | null; text: string }>;
     tags: Array<{ id: string; name: string }>;
     collectionIds: string[];
@@ -79,7 +83,13 @@ interface RecipeDetailPayload {
 }
 
 interface RecipeListPayload {
-  items: Array<{ id: string; title: string; ingredientCount: number; stepCount: number; tags: Array<{ id: string; name: string }> }>;
+  items: Array<{
+    id: string;
+    title: string;
+    ingredientCount: number;
+    stepCount: number;
+    tags: Array<{ id: string; name: string }>;
+  }>;
   total: number;
   limit: number;
   offset: number;
@@ -100,9 +110,7 @@ async function setupGroup(): Promise<{ owner: TestUser; member: TestUser; househ
   });
   expect(created.status).toBe(201);
   const householdId = (await body<{ household: { id: string } }>(created)).household.id;
-  await db
-    .insert(householdMembers)
-    .values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
+  await db.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId: member.id, role: "member" });
   return { owner, member, householdId };
 }
 
@@ -187,7 +195,10 @@ describe("recipe create + detail", () => {
     });
     expect(memberDetail.status).toBe(200);
 
-    for (const path of [`/api/households/${householdId}/recipe/recipes`, `/api/households/${householdId}/recipe/recipes/${recipe.id}`]) {
+    for (const path of [
+      `/api/households/${householdId}/recipe/recipes`,
+      `/api/households/${householdId}/recipe/recipes/${recipe.id}`,
+    ]) {
       const denied = await call(path, { cookie: outsider.cookie });
       expect([403, 404]).toContain(denied.status);
     }
@@ -296,9 +307,7 @@ describe("search, filter, sort", () => {
         body: { name: "Lieblinge", recipeIds: [quick.id] },
       }),
     );
-    expect((await query(`collectionId=${collection.collection.id}`)).items.map((i) => i.id)).toEqual([
-      quick.id,
-    ]);
+    expect((await query(`collectionId=${collection.collection.id}`)).items.map((i) => i.id)).toEqual([quick.id]);
   });
 
   test("sort=title orders case- and umlaut-insensitively, pagination works", async () => {
@@ -309,11 +318,7 @@ describe("search, filter, sort", () => {
     const sorted = await body<RecipeListPayload>(
       await call(`/api/households/${householdId}/recipe/recipes?sort=title`, { cookie: owner.cookie }),
     );
-    expect(sorted.items.map((item) => item.title)).toEqual([
-      "Äpfelkuchen",
-      "birnenkuchen",
-      "Zwiebelkuchen",
-    ]);
+    expect(sorted.items.map((item) => item.title)).toEqual(["Äpfelkuchen", "birnenkuchen", "Zwiebelkuchen"]);
 
     const page = await body<RecipeListPayload>(
       await call(`/api/households/${householdId}/recipe/recipes?sort=title&limit=2&offset=2`, {
@@ -353,11 +358,7 @@ describe("recipe update + delete", () => {
     expect(response.status).toBe(200);
     const updated = (await body<RecipeDetailPayload>(response)).recipe;
     expect(updated.ingredients.map((item) => item.position)).toEqual([0, 1, 2]);
-    expect(updated.ingredients.map((item) => item.section)).toEqual([
-      "Für den Teig",
-      "Für den Teig",
-      "Für die Glasur",
-    ]);
+    expect(updated.ingredients.map((item) => item.section)).toEqual(["Für den Teig", "Für den Teig", "Für die Glasur"]);
     expect(updated.steps.map((step) => step.position)).toEqual([0]);
     // untouched fields survive a partial update
     expect(updated.title).toBe(SAMPLE_RECIPE.title);
@@ -529,8 +530,7 @@ describe("tags", () => {
       body: { name: "Süßspeise", color: "#e11d48" },
     });
     expect(created.status).toBe(201);
-    const tag = (await body<{ tag: { id: string; name: string; color: string | null } }>(created))
-      .tag;
+    const tag = (await body<{ tag: { id: string; name: string; color: string | null } }>(created)).tag;
     expect(tag.color).toBe("#e11d48");
 
     const duplicate = await call(`/api/households/${householdId}/recipe/tags`, {
@@ -725,10 +725,10 @@ describe("collections", () => {
     ).collection.id;
     expect(
       (
-        await call(
-          `/api/households/${first.householdId}/recipe/collections/${collectionId}/recipes/${foreign.id}`,
-          { method: "PUT", cookie: first.owner.cookie },
-        )
+        await call(`/api/households/${first.householdId}/recipe/collections/${collectionId}/recipes/${foreign.id}`, {
+          method: "PUT",
+          cookie: first.owner.cookie,
+        })
       ).status,
     ).toBe(404);
   });
@@ -786,10 +786,9 @@ describe("servings scaler", () => {
     const { owner, householdId } = await setupGroup();
     const recipe = await createRecipe(owner, householdId);
 
-    const response = await call(
-      `/api/households/${householdId}/recipe/recipes/${recipe.id}/scale?servings=4`,
-      { cookie: owner.cookie },
-    );
+    const response = await call(`/api/households/${householdId}/recipe/recipes/${recipe.id}/scale?servings=4`, {
+      cookie: owner.cookie,
+    });
     expect(response.status).toBe(200);
     const scaled = await body<{
       factor: number;
@@ -829,9 +828,7 @@ describe("servings scaler", () => {
 
 describe("recipe image upload", () => {
   const PNG = Uint8Array.from(
-    atob(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
-    ),
+    atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="),
     (char) => char.charCodeAt(0),
   );
 
@@ -841,14 +838,13 @@ describe("recipe image upload", () => {
 
     const form = new FormData();
     form.append("file", new File([PNG], "handy-foto.png", { type: "image/png" }));
-    const response = await app.request(
-      `/api/households/${householdId}/recipe/recipes/${recipe.id}/image`,
-      { method: "POST", headers: { Cookie: owner.cookie }, body: form },
-    );
+    const response = await app.request(`/api/households/${householdId}/recipe/recipes/${recipe.id}/image`, {
+      method: "POST",
+      headers: { Cookie: owner.cookie },
+      body: form,
+    });
     expect(response.status).toBe(200);
-    const upload = await body<{ url: string; filename: string; mimeType: string; size: number }>(
-      response,
-    );
+    const upload = await body<{ url: string; filename: string; mimeType: string; size: number }>(response);
     expect(upload.mimeType).toBe("image/png");
     expect(upload.filename).toMatch(/^[0-9a-f-]{36}\.png$/);
     expect(upload.filename).not.toContain("handy-foto");
@@ -882,13 +878,17 @@ describe("recipe image upload", () => {
     const { owner, householdId } = await setupGroup();
     const recipe = await createRecipe(owner, householdId, { tags: [] });
     const form = new FormData();
-    form.append("file", new File([new TextEncoder().encode("kein Bild")], "notes.txt", {
-      type: "image/png",
-    }));
-    const response = await app.request(
-      `/api/households/${householdId}/recipe/recipes/${recipe.id}/image`,
-      { method: "POST", headers: { Cookie: owner.cookie }, body: form },
+    form.append(
+      "file",
+      new File([new TextEncoder().encode("kein Bild")], "notes.txt", {
+        type: "image/png",
+      }),
     );
+    const response = await app.request(`/api/households/${householdId}/recipe/recipes/${recipe.id}/image`, {
+      method: "POST",
+      headers: { Cookie: owner.cookie },
+      body: form,
+    });
     expect(response.status).toBe(415);
     expect((await body<ErrorPayload>(response)).error.code).toBe("unsupported_media_type");
   });

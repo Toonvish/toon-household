@@ -4,7 +4,13 @@
  *
  * Rule: this NEVER blocks saving. It only decides where to draw attention.
  */
-import { isKnownUnit, type ParsedRecipe, type ParsedRecipeConfidence, type RecipeIngredient, type RecipeStep } from "@toon/shared";
+import {
+  isKnownUnit,
+  type ParsedRecipe,
+  type ParsedRecipeConfidence,
+  type RecipeIngredient,
+  type RecipeStep,
+} from "@toon/shared";
 import { translate } from "@/lib/i18n";
 
 /** Below this the review screen shows the "bitte prüfen" banner. */

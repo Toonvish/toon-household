@@ -20,15 +20,8 @@ export interface PlaceholderRenameDialogProps {
 export function PlaceholderRenameDialog({ householdId, member, onClose }: PlaceholderRenameDialogProps) {
   // Remount per member, so the field always starts from that person's current name.
   return (
-    <Dialog
-      open={member !== null}
-      onClose={onClose}
-      title={member ? member.user.name : undefined}
-      size="sm"
-    >
-      {member ? (
-        <RenameForm key={member.userId} householdId={householdId} member={member} onClose={onClose} />
-      ) : null}
+    <Dialog open={member !== null} onClose={onClose} title={member ? member.user.name : undefined} size="sm">
+      {member ? <RenameForm key={member.userId} householdId={householdId} member={member} onClose={onClose} /> : null}
     </Dialog>
   );
 }

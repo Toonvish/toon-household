@@ -7,14 +7,7 @@
  * makes it dangerous.
  */
 import { createTranslator, type Locale, type Translator } from "@toon/shared";
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useSyncExternalStore,
-} from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 import { CATALOGS, type MessageKey } from "./catalogs/index.ts";
 import { readLocalePreference, type LocalePreference } from "./locale.ts";
 import { getLocale, refreshSystemLocale, setLocalePreference, subscribeLocale } from "./store.ts";
@@ -78,11 +71,7 @@ export function useLocalePreference(): {
     would keep showing its own stale radio selection after the first switched,
     because only the resolved `locale` travels through the store subscription.
   */
-  const preference = useSyncExternalStore(
-    subscribeLocale,
-    readLocalePreference,
-    readLocalePreference,
-  );
+  const preference = useSyncExternalStore(subscribeLocale, readLocalePreference, readLocalePreference);
 
   useEffect(() => {
     if (preference !== "system") return;

@@ -9,7 +9,15 @@ import { addCalendarDays } from "@toon/shared";
 import { db } from "../src/db/client.ts";
 import { CalendarCarConflicts } from "../src/modules/calendar/services/entries/conflicts.service.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { type TestUser, addMember, body, calendarPath, call, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  type TestUser,
+  addMember,
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 
 await runMigrations(db);
@@ -39,7 +47,11 @@ beforeAll(async () => {
 });
 
 async function newCar(name = "Auto"): Promise<string> {
-  const response = await call(calendarPath(householdId, "/resources"), { method: "POST", cookie: owner.cookie, body: { name } });
+  const response = await call(calendarPath(householdId, "/resources"), {
+    method: "POST",
+    cookie: owner.cookie,
+    body: { name },
+  });
   return (await body<{ id: string }>(response)).id;
 }
 
@@ -68,39 +80,64 @@ async function conflictsOf(response: Response): Promise<Conflict[]> {
 describe("single bookings", () => {
   test("overlapping times conflict, touching ones do not; the details name who has the car when", async () => {
     const car = await newCar();
-    const first = await book(booking(car, { title: "Arbeit", startDate: "2027-03-04", startTime: "08:00", endTime: "17:00" }));
+    const first = await book(
+      booking(car, { title: "Arbeit", startDate: "2027-03-04", startTime: "08:00", endTime: "17:00" }),
+    );
     const refused = await post(booking(car, { startDate: "2027-03-04", startTime: "16:00", endTime: "18:00" }));
     const payload = await body<ErrorBody>(refused);
     expect(refused.status).toBe(409);
     expect(payload.error.code).toBe("calendar_car_conflict");
     expect(payload.error.message.length).toBeGreaterThan(0);
     expect(payload.error.details).toEqual([
-      { entryId: first, date: "2027-03-04", startTime: "08:00", endTime: "17:00", title: "Arbeit", memberIds: [robin.id] },
+      {
+        entryId: first,
+        date: "2027-03-04",
+        startTime: "08:00",
+        endTime: "17:00",
+        title: "Arbeit",
+        memberIds: [robin.id],
+      },
     ]);
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-03-04", startTime: "17:00", endTime: "18:00" })))).toEqual([]);
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-03-04", startTime: "06:00", endTime: "08:00" })))).toEqual([]);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-03-04", startTime: "17:00", endTime: "18:00" }))),
+    ).toEqual([]);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-03-04", startTime: "06:00", endTime: "08:00" }))),
+    ).toEqual([]);
   });
 
   test("an all-day booking covers its whole days", async () => {
     const car = await newCar();
     const allDay = await book(booking(car, { allDay: true, startDate: "2027-03-10", endDate: "2027-03-12" }));
-    const late = await conflictsOf(await post(booking(car, { startDate: "2027-03-12", startTime: "23:00", endTime: "23:30" })));
-    expect(late.map((conflict) => [conflict.entryId, conflict.date, conflict.startTime])).toEqual([[allDay, "2027-03-10", null]]);
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-03-13", startTime: "00:00", endTime: "01:00" })))).toEqual([]);
+    const late = await conflictsOf(
+      await post(booking(car, { startDate: "2027-03-12", startTime: "23:00", endTime: "23:30" })),
+    );
+    expect(late.map((conflict) => [conflict.entryId, conflict.date, conflict.startTime])).toEqual([
+      [allDay, "2027-03-10", null],
+    ]);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-03-13", startTime: "00:00", endTime: "01:00" }))),
+    ).toEqual([]);
     // Overnight into the all-day block.
     const overnight = await conflictsOf(
-      await post(booking(car, { startDate: "2027-03-09", endDate: "2027-03-10", startTime: "20:00", endTime: "06:00" })),
+      await post(
+        booking(car, { startDate: "2027-03-09", endDate: "2027-03-10", startTime: "20:00", endTime: "06:00" }),
+      ),
     );
     expect(overnight.map((conflict) => conflict.entryId)).toEqual([allDay]);
     // The evening before is free (a 201: every probe that passes books the car).
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-03-09", startTime: "20:00", endTime: "23:59" })))).toEqual([]);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-03-09", startTime: "20:00", endTime: "23:59" }))),
+    ).toEqual([]);
   });
 
   test("another car never conflicts", async () => {
     const car = await newCar();
     const other = await newCar("Zweitwagen");
     await book(booking(car, { startDate: "2027-03-15", startTime: "08:00", endTime: "17:00" }));
-    expect(await conflictsOf(await post(booking(other, { startDate: "2027-03-15", startTime: "08:00", endTime: "17:00" })))).toEqual([]);
+    expect(
+      await conflictsOf(await post(booking(other, { startDate: "2027-03-15", startTime: "08:00", endTime: "17:00" }))),
+    ).toEqual([]);
   });
 });
 
@@ -111,9 +148,13 @@ describe("recurring bookings", () => {
     const weekly = await book(
       booking(car, { startDate: "2027-04-01", startTime: "08:00", endTime: "17:00", repeat: { freq: "weekly" } }),
     );
-    const thursday = await conflictsOf(await post(booking(car, { startDate: "2027-06-10", startTime: "09:00", endTime: "10:00" })));
+    const thursday = await conflictsOf(
+      await post(booking(car, { startDate: "2027-06-10", startTime: "09:00", endTime: "10:00" })),
+    );
     expect(thursday.map((conflict) => [conflict.entryId, conflict.date])).toEqual([[weekly, "2027-06-10"]]);
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-06-11", startTime: "09:00", endTime: "10:00" })))).toEqual([]);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-06-11", startTime: "09:00", endTime: "10:00" }))),
+    ).toEqual([]);
   });
 
   test("recurring against recurring lists at most ten conflicts, by date", async () => {
@@ -122,7 +163,9 @@ describe("recurring bookings", () => {
       booking(car, { startDate: "2027-04-01", startTime: "08:00", endTime: "17:00", repeat: { freq: "weekly" } }),
     );
     const daily = await conflictsOf(
-      await post(booking(car, { startDate: "2027-04-02", startTime: "07:00", endTime: "09:00", repeat: { freq: "daily" } })),
+      await post(
+        booking(car, { startDate: "2027-04-02", startTime: "07:00", endTime: "09:00", repeat: { freq: "daily" } }),
+      ),
     );
     expect(daily.length).toBe(10);
     expect(daily[0]).toMatchObject({ entryId: weekly, date: "2027-04-08" });
@@ -141,7 +184,9 @@ describe("recurring bookings", () => {
     );
     expect(
       await conflictsOf(
-        await post(booking(ended, { startDate: "2027-04-30", startTime: "07:00", endTime: "09:00", repeat: { freq: "daily" } })),
+        await post(
+          booking(ended, { startDate: "2027-04-30", startTime: "07:00", endTime: "09:00", repeat: { freq: "daily" } }),
+        ),
       ),
     ).toEqual([]);
   });
@@ -170,8 +215,13 @@ describe("recurring bookings", () => {
       body: { status: "skipped" },
     });
     expect(skip.status).toBe(200);
-    expect(await conflictsOf(await post(booking(car, { startDate: "2027-04-15", startTime: "09:00", endTime: "10:00" })))).toEqual([]);
-    expect((await conflictsOf(await post(booking(car, { startDate: "2027-04-22", startTime: "09:00", endTime: "10:00" })))).length).toBe(1);
+    expect(
+      await conflictsOf(await post(booking(car, { startDate: "2027-04-15", startTime: "09:00", endTime: "10:00" }))),
+    ).toEqual([]);
+    expect(
+      (await conflictsOf(await post(booking(car, { startDate: "2027-04-22", startTime: "09:00", endTime: "10:00" }))))
+        .length,
+    ).toBe(1);
   });
 });
 
@@ -200,7 +250,12 @@ describe("the client's today anchors a recurring booking's horizon", () => {
   test("a new recurring booking that starts in the past is checked from today", async () => {
     const car = await newCar();
     const single = await book(booking(car, { startDate: "2026-11-12", startTime: "07:00", endTime: "09:00" }));
-    const old = booking(car, { startDate: "2025-01-02", startTime: "08:00", endTime: "12:00", repeat: { freq: "weekly" } });
+    const old = booking(car, {
+      startDate: "2025-01-02",
+      startTime: "08:00",
+      endTime: "12:00",
+      repeat: { freq: "weekly" },
+    });
     const found = await conflictsOf(await post({ ...old, today: "2026-11-06" }));
     expect(found.map((conflict) => [conflict.entryId, conflict.date])).toEqual([[single, "2026-11-12"]]);
   });
@@ -246,7 +301,9 @@ describe("PATCH and allowConflict", () => {
   test("allowConflict books anyway", async () => {
     const car = await newCar();
     await book(booking(car, { startDate: "2027-05-10", startTime: "08:00", endTime: "12:00" }));
-    const response = await post(booking(car, { startDate: "2027-05-10", startTime: "09:00", endTime: "10:00", allowConflict: true }));
+    const response = await post(
+      booking(car, { startDate: "2027-05-10", startTime: "09:00", endTime: "10:00", allowConflict: true }),
+    );
     expect(response.status).toBe(201);
   });
 

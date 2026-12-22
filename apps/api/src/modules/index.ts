@@ -45,7 +45,9 @@ const lazyModules: ProxyHandler<ApiModule[]> = {
   has: (_target, key) => Reflect.has(builtModules(), key),
   ownKeys: () => Reflect.ownKeys(builtModules()),
   getOwnPropertyDescriptor: (_target, key) =>
-    key === "length" ? Reflect.getOwnPropertyDescriptor([], key) : Reflect.getOwnPropertyDescriptor(builtModules(), key),
+    key === "length"
+      ? Reflect.getOwnPropertyDescriptor([], key)
+      : Reflect.getOwnPropertyDescriptor(builtModules(), key),
 };
 
 export const API_MODULES: readonly ApiModule[] = new Proxy<ApiModule[]>([], lazyModules);

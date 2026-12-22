@@ -129,7 +129,10 @@ export class OcrImporter extends Context.Service<
       options?: PdfImportOptions,
     ) => Effect.Effect<TextImportResult, OcrFailure>;
     /** Pasted text -> draft payload; `400` for an empty text. */
-    readonly importFromText: (rawText: string, options?: TextPasteOptions) => Effect.Effect<TextImportResult, BadRequest>;
+    readonly importFromText: (
+      rawText: string,
+      options?: TextPasteOptions,
+    ) => Effect.Effect<TextImportResult, BadRequest>;
   }
 >()("toon/api/modules/recipe/services/import/ocr/index/OcrImporter") {
   static readonly layer = Layer.effect(

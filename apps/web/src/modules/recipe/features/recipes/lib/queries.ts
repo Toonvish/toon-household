@@ -129,12 +129,7 @@ export function useScaledRecipe(
   const options = recipeScaleQuery(householdId ?? "", recipeId ?? "", servings ?? 1);
   return useQuery({
     ...options,
-    enabled:
-      enabled &&
-      householdId !== null &&
-      recipeId !== undefined &&
-      typeof servings === "number" &&
-      servings > 0,
+    enabled: enabled && householdId !== null && recipeId !== undefined && typeof servings === "number" && servings > 0,
   });
 }
 
@@ -204,10 +199,7 @@ export function useUploadRecipeImage(householdId: string | null) {
     mutationFn: ({ recipeId, file }) => uploadRecipeImage(householdId ?? "", recipeId, file),
     onSuccess: async (_result, { recipeId }) => {
       if (!householdId) return;
-      await Promise.all([
-        invalidate.recipe(client, householdId, recipeId),
-        invalidate.recipes(client, householdId),
-      ]);
+      await Promise.all([invalidate.recipe(client, householdId, recipeId), invalidate.recipes(client, householdId)]);
     },
   });
 }

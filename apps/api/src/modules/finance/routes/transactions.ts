@@ -35,7 +35,11 @@ export const transactionsHandlers = HttpApiBuilder.group(FinanceTransactionsApi,
         const query = yield* queryParams(TransactionListQuerySchema);
         const transactionsService = yield* FinanceTransactions;
         const household = yield* CurrentFinanceParticipant;
-        const payload: TransactionListResponse = yield* transactionsService.listTransactions(household.householdId, household.userId, query);
+        const payload: TransactionListResponse = yield* transactionsService.listTransactions(
+          household.householdId,
+          household.userId,
+          query,
+        );
         return json(payload);
       }),
       UNINTERRUPTIBLE,
@@ -47,8 +51,18 @@ export const transactionsHandlers = HttpApiBuilder.group(FinanceTransactionsApi,
         const body = yield* jsonBody(CreateTransactionRequestSchema);
         const transactionsService = yield* FinanceTransactions;
         const household = yield* CurrentFinanceParticipant;
-        const outcome = yield* transactionsService.createTransaction({ ...body, householdId: household.householdId, viewerId: household.userId, createdBy: household.userId });
-        return outcome.applied ? created(outcome.response, `/api/households/${household.householdId}/finance/transactions/${outcome.response.id}`) : json(outcome.response);
+        const outcome = yield* transactionsService.createTransaction({
+          ...body,
+          householdId: household.householdId,
+          viewerId: household.userId,
+          createdBy: household.userId,
+        });
+        return outcome.applied
+          ? created(
+              outcome.response,
+              `/api/households/${household.householdId}/finance/transactions/${outcome.response.id}`,
+            )
+          : json(outcome.response);
       }),
       UNINTERRUPTIBLE,
     )
@@ -70,7 +84,10 @@ export const transactionsHandlers = HttpApiBuilder.group(FinanceTransactionsApi,
       Effect.fn("finance.transactions.getByTransactionId")(function* ({ params }) {
         const transactionsService = yield* FinanceTransactions;
         const household = yield* CurrentFinanceParticipant;
-        const payload: TransactionResponse = yield* transactionsService.getTransaction(household.householdId, params.transactionId);
+        const payload: TransactionResponse = yield* transactionsService.getTransaction(
+          household.householdId,
+          params.transactionId,
+        );
         return json(payload);
       }),
       UNINTERRUPTIBLE,
@@ -82,7 +99,11 @@ export const transactionsHandlers = HttpApiBuilder.group(FinanceTransactionsApi,
         const body = yield* jsonBody(UpdateTransactionRequestSchema);
         const transactionsService = yield* FinanceTransactions;
         const household = yield* CurrentFinanceParticipant;
-        const outcome = yield* transactionsService.updateTransaction(params.transactionId, { ...body, householdId: household.householdId, viewerId: household.userId });
+        const outcome = yield* transactionsService.updateTransaction(params.transactionId, {
+          ...body,
+          householdId: household.householdId,
+          viewerId: household.userId,
+        });
         return json(outcome.response);
       }),
       UNINTERRUPTIBLE,

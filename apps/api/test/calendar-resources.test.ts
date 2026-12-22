@@ -9,7 +9,14 @@ import { TestClock } from "effect/testing";
 import { db } from "../src/db/client.ts";
 import { CalendarResources } from "../src/modules/calendar/services/entries/resources.service.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
-import { type TestUser, body, calendarPath, call, createCalendarHousehold, createUser } from "./support/calendar-harness.ts";
+import {
+  type TestUser,
+  body,
+  calendarPath,
+  call,
+  createCalendarHousehold,
+  createUser,
+} from "./support/calendar-harness.ts";
 import { runTest } from "./support/effect.ts";
 
 await runMigrations(db);

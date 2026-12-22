@@ -125,9 +125,7 @@ export class OAuthAccounts extends Context.Service<
         return yield* users.updateUser(user.id, patch);
       });
 
-      const loginWithOAuthProfile = Effect.fn("OAuthAccounts.loginWithOAuthProfile")(function* (
-        profile: OAuthProfile,
-      ) {
+      const loginWithOAuthProfile = Effect.fn("OAuthAccounts.loginWithOAuthProfile")(function* (profile: OAuthProfile) {
         const link = yield* findLinkByIdentity(profile);
         if (link) {
           const user = yield* users.findUserById(link.userId);

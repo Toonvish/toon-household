@@ -39,9 +39,7 @@ async function createUser(): Promise<TestUser> {
     .insert(users)
     .values({ id, email: `cooked.${id.slice(0, 8)}@toon.test`, name: "Köchin", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
@@ -94,7 +92,11 @@ async function planEntry(
   householdId: string,
   input: { recipeId: string; plannedOn: string },
 ): Promise<{ id: string }> {
-  const response = await call(`/api/households/${householdId}/recipe/plan`, { method: "POST", cookie: user.cookie, body: input });
+  const response = await call(`/api/households/${householdId}/recipe/plan`, {
+    method: "POST",
+    cookie: user.cookie,
+    body: input,
+  });
   const payload = await body<{ entry: { id: string } }>(response);
   return payload.entry;
 }
@@ -120,7 +122,10 @@ async function markCooked(
 }
 
 async function undoCooked(user: TestUser, householdId: string, recipeId: string): Promise<Response> {
-  return call(`/api/households/${householdId}/recipe/recipes/${recipeId}/cooked`, { method: "DELETE", cookie: user.cookie });
+  return call(`/api/households/${householdId}/recipe/recipes/${recipeId}/cooked`, {
+    method: "DELETE",
+    cookie: user.cookie,
+  });
 }
 
 async function getRecipeDetail(user: TestUser, householdId: string, recipeId: string) {

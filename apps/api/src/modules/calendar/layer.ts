@@ -20,10 +20,7 @@ import { type CalendarWasteAreaServices, calendarWasteAreaLayer } from "./servic
 
 /** Every service the calendar module provides (`src/modules/index.ts` `ModuleServices`). */
 export type CalendarServices =
-  | CalendarMembers
-  | CalendarEntriesAreaServices
-  | CalendarWasteAreaServices
-  | CalendarFeedAreaServices;
+  CalendarMembers | CalendarEntriesAreaServices | CalendarWasteAreaServices | CalendarFeedAreaServices;
 
 /** Every calendar service: the feed area over the two areas over the members service. */
 export function calendarLayer() {

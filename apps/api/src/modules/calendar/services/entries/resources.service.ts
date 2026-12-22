@@ -39,7 +39,10 @@ function toResourceDto(row: CalendarResourceRow): CalendarResource {
 export class CalendarResources extends Context.Service<
   CalendarResources,
   {
-    readonly list: (householdId: string, includeArchived: boolean) => Effect.Effect<Array<CalendarResource>, DatabaseError>;
+    readonly list: (
+      householdId: string,
+      includeArchived: boolean,
+    ) => Effect.Effect<Array<CalendarResource>, DatabaseError>;
     readonly create: (
       householdId: string,
       input: CreateCalendarResourceRequest,
@@ -50,7 +53,10 @@ export class CalendarResources extends Context.Service<
       input: UpdateCalendarResourceRequest,
     ) => Effect.Effect<CalendarResource, NotFound | DatabaseError>;
     /** `409 calendar_resource_in_use` while any entry references the car. */
-    readonly remove: (householdId: string, resourceId: string) => Effect.Effect<void, NotFound | ApiFailure | DatabaseError>;
+    readonly remove: (
+      householdId: string,
+      resourceId: string,
+    ) => Effect.Effect<void, NotFound | ApiFailure | DatabaseError>;
     /** A booking's car: own (else 404) and not archived (else 422 at `resourceId`). */
     readonly assertBookable: (
       householdId: string,
@@ -130,10 +136,18 @@ export class CalendarResources extends Context.Service<
       const remove = Effect.fn("CalendarResources.remove")(function* (householdId: string, resourceId: string) {
         yield* loadOr404(householdId, resourceId);
         const bookings = yield* database.use((db) =>
-          db.select({ id: calendarEntries.id }).from(calendarEntries).where(eq(calendarEntries.resourceId, resourceId)).limit(1),
+          db
+            .select({ id: calendarEntries.id })
+            .from(calendarEntries)
+            .where(eq(calendarEntries.resourceId, resourceId))
+            .limit(1),
         );
         if (bookings.length > 0) {
-          return yield* new ApiFailure({ status: 409, code: "calendar_resource_in_use", text: "server.calendar.resourceInUse" });
+          return yield* new ApiFailure({
+            status: 409,
+            code: "calendar_resource_in_use",
+            text: "server.calendar.resourceInUse",
+          });
         }
         yield* database.use((db) =>
           db

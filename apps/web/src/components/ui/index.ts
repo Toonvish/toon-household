@@ -13,13 +13,7 @@
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./ActionMenu";
 export { Avatar, type AvatarProps } from "./Avatar";
 export { Badge, type BadgeProps, type BadgeSize, type BadgeVariant } from "./Badge";
-export {
-  Button,
-  buttonClasses,
-  type ButtonProps,
-  type ButtonSize,
-  type ButtonVariant,
-} from "./Button";
+export { Button, buttonClasses, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, CardHeader, type CardProps } from "./Card";
 export { Chip, type ChipProps, type ChipSize } from "./Chip";
 export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";

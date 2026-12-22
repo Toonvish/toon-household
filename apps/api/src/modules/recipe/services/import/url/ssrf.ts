@@ -45,9 +45,7 @@ let warnedAboutPrivateHosts = false;
 function warnPrivateHostsAllowed(): void {
   if (warnedAboutPrivateHosts) return;
   warnedAboutPrivateHosts = true;
-  console.warn(
-    "[import] IMPORT_ALLOW_PRIVATE_HOSTS=1 — the URL importer's SSRF guard is disabled. Local tests only!",
-  );
+  console.warn("[import] IMPORT_ALLOW_PRIVATE_HOSTS=1 — the URL importer's SSRF guard is disabled. Local tests only!");
 }
 
 /** Hostnames that are never fetchable, regardless of what DNS says. */
@@ -158,8 +156,14 @@ function parseIpv6(input: string): number[] | null {
     head = host.split(":");
     rear = [];
   } else {
-    head = host.slice(0, doubleColon).split(":").filter((part) => part.length > 0);
-    rear = host.slice(doubleColon + 2).split(":").filter((part) => part.length > 0);
+    head = host
+      .slice(0, doubleColon)
+      .split(":")
+      .filter((part) => part.length > 0);
+    rear = host
+      .slice(doubleColon + 2)
+      .split(":")
+      .filter((part) => part.length > 0);
   }
 
   const toHextet = (part: string): number | null => {
@@ -204,16 +208,7 @@ function parseIpv6(input: string): number[] | null {
 export function isPrivateIpv6(host: string): boolean {
   const hextets = parseIpv6(host);
   if (!hextets) return false;
-  const [h0, h1, h2, h3, h4, h5, h6, h7] = hextets as [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
+  const [h0, h1, h2, h3, h4, h5, h6, h7] = hextets as [number, number, number, number, number, number, number, number];
 
   const allZeroPrefix = h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0;
   if (allZeroPrefix && h5 === 0 && h6 === 0 && (h7 === 0 || h7 === 1)) return true; // :: and ::1

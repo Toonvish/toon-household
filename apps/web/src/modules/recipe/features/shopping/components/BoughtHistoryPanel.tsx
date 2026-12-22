@@ -55,10 +55,7 @@ export function BoughtHistoryPanel({ householdId, compact = false }: BoughtHisto
 
   if (history.isPending || history.isError) return null;
 
-  const dayGroups = groupByLocalDay(history.data.items, (row) => row.boughtAt).slice(
-    0,
-    PANEL_DAY_COUNT,
-  );
+  const dayGroups = groupByLocalDay(history.data.items, (row) => row.boughtAt).slice(0, PANEL_DAY_COUNT);
   if (dayGroups.length === 0) return null;
 
   const today = todayPlanDate();

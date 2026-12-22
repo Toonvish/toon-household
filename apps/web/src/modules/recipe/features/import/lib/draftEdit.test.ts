@@ -113,11 +113,7 @@ describe("ingredient rows", () => {
     let draft = draftWithLines(["100 g Mehl", "2 Eier", "1 Prise Salz"]);
     draft = updateIngredient(draft, 2, { section: "Für die Glasur" });
     draft = renameIngredientSection(draft, 0, "Für den Teig");
-    expect(draft.ingredients.map((item) => item.section)).toEqual([
-      "Für den Teig",
-      "Für den Teig",
-      "Für die Glasur",
-    ]);
+    expect(draft.ingredients.map((item) => item.section)).toEqual(["Für den Teig", "Für den Teig", "Für die Glasur"]);
   });
 });
 
@@ -160,7 +156,9 @@ describe("splitStepText", () => {
 describe("splitRawTextSections", () => {
   test("uses the German headings", () => {
     const sections = splitRawTextSections(
-      ["Apfelkuchen", "", "Zutaten", "250 g Mehl", "2 Eier", "", "Zubereitung", "1. Teig kneten", "2. Backen"].join("\n"),
+      ["Apfelkuchen", "", "Zutaten", "250 g Mehl", "2 Eier", "", "Zubereitung", "1. Teig kneten", "2. Backen"].join(
+        "\n",
+      ),
     );
     expect(sections.title).toBe("Apfelkuchen");
     expect(sections.ingredientsText).toContain("250 g Mehl");

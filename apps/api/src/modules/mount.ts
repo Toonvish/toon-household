@@ -46,7 +46,13 @@ import type { ModuleId as SharedModuleId } from "@toon/shared";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerRequest, type HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
-import { ApiErrorBoundary, ModuleId, RequireHouseholdMember, RequireModule, RequireSession } from "../http/middleware.ts";
+import {
+  ApiErrorBoundary,
+  ModuleId,
+  RequireHouseholdMember,
+  RequireModule,
+  RequireSession,
+} from "../http/middleware.ts";
 import { pathOf } from "../http/request.ts";
 import { errorResponse } from "../http/response.ts";
 import { routeUnknown } from "../lib/errors.ts";
@@ -146,7 +152,12 @@ const assertUserApis = Effect.fn("moduleRoutesLayer.assertUserApis")(function* (
       }
       if (endpoint.path.startsWith(`${reserved}/`)) {
         return yield* Effect.die(
-          wiringDefect(id, group, endpoint, `a user path must not lie below ${reserved}/ (reserved for publicApi, ADR 0017)`),
+          wiringDefect(
+            id,
+            group,
+            endpoint,
+            `a user path must not lie below ${reserved}/ (reserved for publicApi, ADR 0017)`,
+          ),
         );
       }
     }

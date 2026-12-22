@@ -80,7 +80,9 @@ export function MonthGrid({
                   <DayChip key={row.key} row={row} members={members} />
                 ))}
                 {rows.length > PER_DAY ? (
-                  <span className="truncate text-xs text-fg-muted">{t("calendar.monthView.more", { count: rows.length - PER_DAY })}</span>
+                  <span className="truncate text-xs text-fg-muted">
+                    {t("calendar.monthView.more", { count: rows.length - PER_DAY })}
+                  </span>
                 ) : null}
               </span>
             </button>
@@ -114,7 +116,9 @@ function dotClasses(rows: ReadonlyArray<AgendaRow>, members: MemberMap): string[
 function DayChip({ row, members }: { row: AgendaRow; members: MemberMap }) {
   const label =
     row.type === "waste"
-      ? wasteListLabel(row.occurrences.flatMap((o) => (o.category ? [{ category: o.category, detail: o.categoryDetail }] : [])))
+      ? wasteListLabel(
+          row.occurrences.flatMap((o) => (o.category ? [{ category: o.category, detail: o.categoryDetail }] : [])),
+        )
       : entryTitle(row.occurrence);
   const time = row.type === "occurrence" && !row.occurrence.allDay ? row.occurrence.startTime : null;
   return (

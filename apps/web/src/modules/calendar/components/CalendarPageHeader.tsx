@@ -40,7 +40,13 @@ export function CalendarPageHeader({ title, description, actions, above, classNa
 }
 
 /** `+ Neu`: opens `/calendar/new`, with the day (and kind) preselected (design §4.1). */
-export function NewEntryLink({ date, kind }: { date?: string | undefined; kind?: "event" | "task" | "car" | undefined }) {
+export function NewEntryLink({
+  date,
+  kind,
+}: {
+  date?: string | undefined;
+  kind?: "event" | "task" | "car" | undefined;
+}) {
   const t = useT();
   return (
     <AppLink
@@ -68,7 +74,12 @@ export function BackLink({
   label: string;
 }) {
   return (
-    <AppLink to={to} params={params} search={search} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline">
+    <AppLink
+      to={to}
+      params={params}
+      search={search}
+      className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline"
+    >
       {label}
     </AppLink>
   );

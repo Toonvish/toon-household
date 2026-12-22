@@ -19,8 +19,7 @@ export function keepOnlySentKeys<T extends object>(
   rawBody: unknown,
   keys: readonly (keyof T & string)[],
 ): T {
-  const sent =
-    Predicate.isObjectOrArray(rawBody) ? (rawBody as Record<string, unknown>) : {};
+  const sent = Predicate.isObjectOrArray(rawBody) ? (rawBody as Record<string, unknown>) : {};
   const result = { ...validated };
   for (const key of keys) {
     if (!Object.hasOwn(sent, key)) delete result[key];

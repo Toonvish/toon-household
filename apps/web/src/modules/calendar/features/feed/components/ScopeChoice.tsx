@@ -30,7 +30,9 @@ export function ScopeChoice({
             className={cn(
               "flex min-h-11 min-w-0 cursor-pointer items-start gap-3 rounded-control border px-3 py-2.5 transition-colors duration-150",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-              checked ? "border-brand bg-brand-soft text-brand-soft-fg" : "border-line bg-surface text-fg hover:border-line-strong",
+              checked
+                ? "border-brand bg-brand-soft text-brand-soft-fg"
+                : "border-line bg-surface text-fg hover:border-line-strong",
               disabled && "cursor-not-allowed opacity-60",
             )}
           >

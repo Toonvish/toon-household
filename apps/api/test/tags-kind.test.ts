@@ -32,13 +32,14 @@ async function createUser(): Promise<TestUser> {
     .insert(users)
     .values({ id, email: `tagskind.${id.slice(0, 8)}@toon.test`, name: "Taggerin", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 
-async function call(path: string, options: { method?: string; cookie?: string; body?: unknown } = {}): Promise<Response> {
+async function call(
+  path: string,
+  options: { method?: string; cookie?: string; body?: unknown } = {},
+): Promise<Response> {
   const headers: Record<string, string> = {};
   if (options.cookie) headers.Cookie = options.cookie;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -71,7 +72,11 @@ async function createTag(
   householdId: string,
   input: { name: string; kind?: "course" | "free" },
 ): Promise<TagPayload> {
-  const response = await call(`/api/households/${householdId}/recipe/tags`, { method: "POST", cookie: user.cookie, body: input });
+  const response = await call(`/api/households/${householdId}/recipe/tags`, {
+    method: "POST",
+    cookie: user.cookie,
+    body: input,
+  });
   expect(response.status).toBe(201);
   const payload = await body<{ tag: TagPayload }>(response);
   return payload.tag;
@@ -162,7 +167,11 @@ describe("a recipe's course and free tags", () => {
   test("POST /recipes {course, tags} creates one tag of each kind and links both", async () => {
     const user = await createUser();
     const householdId = await createGroup(user, "WG Anlegen");
-    const recipe = await createRecipe(user, householdId, { title: "Schokokuchen", course: "Dessert", tags: ["Backen"] });
+    const recipe = await createRecipe(user, householdId, {
+      title: "Schokokuchen",
+      course: "Dessert",
+      tags: ["Backen"],
+    });
 
     const dessert = recipe.tags.find((tag) => tag.name === "Dessert");
     const backen = recipe.tags.find((tag) => tag.name === "Backen");

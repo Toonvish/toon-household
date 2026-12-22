@@ -10,8 +10,7 @@ export const cardsEn: LocaleCatalog<CardsCatalog> = {
   "recipe.cards.heading": "Cards",
   "recipe.cards.subtitle": "Loyalty and membership cards — just show them at the till.",
   "recipe.cards.add": "Add card",
-  "recipe.cards.privateHint":
-    "Cards belong to your account, not to the group — other members cannot see them.",
+  "recipe.cards.privateHint": "Cards belong to your account, not to the group — other members cannot see them.",
   "recipe.cards.count": { one: "{count} card", other: "{count} cards" },
   "recipe.cards.empty.title": "No card saved yet",
   "recipe.cards.empty.description":
@@ -68,8 +67,7 @@ export const cardsEn: LocaleCatalog<CardsCatalog> = {
   "recipe.cards.scan.manual": "Type the number",
   "recipe.cards.scan.error.permission":
     "No access to the camera. Allow it in your browser's settings — or type the number instead.",
-  "recipe.cards.scan.error.unavailable":
-    "This device has no camera we can use. Please type the number instead.",
+  "recipe.cards.scan.error.unavailable": "This device has no camera we can use. Please type the number instead.",
   "recipe.cards.scan.error.load":
     "The scanner could not be loaded. That needs a connection once — typing the number always works.",
   "recipe.cards.scan.error.unsupported":

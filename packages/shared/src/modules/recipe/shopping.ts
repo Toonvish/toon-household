@@ -25,13 +25,7 @@
  */
 import { roundQuantity } from "./numbers.ts";
 import { foldText, nameKey } from "../../core/text.ts";
-import {
-  NON_SCALING_UNITS,
-  areUnitsCompatible,
-  convertUnit,
-  normalizeUnit,
-  preferredDisplayUnit,
-} from "./units.ts";
+import { NON_SCALING_UNITS, areUnitsCompatible, convertUnit, normalizeUnit, preferredDisplayUnit } from "./units.ts";
 import type { RecipeIngredient } from "./schemas/recipe.ts";
 
 /** The amount half of a shopping line. `quantity: null` means "no amount given". */
@@ -215,22 +209,13 @@ export const MAX_SOURCE_RECIPES = 12;
  * rewritten (see `toDraft` in the API's items.service.ts) — what a person typed is
  * what they meant.
  */
-export function ingredientToShoppingItem(
-  ingredient: RecipeIngredient,
-  recipeId: string | null,
-): ShoppingDraftItem {
+export function ingredientToShoppingItem(ingredient: RecipeIngredient, recipeId: string | null): ShoppingDraftItem {
   const raw = ingredient.quantityMax ?? ingredient.quantity ?? null;
   const unit = ingredient.unit ? normalizeUnit(ingredient.unit) : null;
-  const nice =
-    typeof raw === "number" && unit !== null ? preferredDisplayUnit(raw, unit) : undefined;
+  const nice = typeof raw === "number" && unit !== null ? preferredDisplayUnit(raw, unit) : undefined;
   return {
     name: ingredient.name.trim().slice(0, 300),
-    quantity:
-      nice !== undefined
-        ? roundQuantity(nice.quantity)
-        : typeof raw === "number"
-          ? roundQuantity(raw)
-          : null,
+    quantity: nice !== undefined ? roundQuantity(nice.quantity) : typeof raw === "number" ? roundQuantity(raw) : null,
     unit: nice !== undefined ? nice.unit : unit,
     note: ingredient.note?.trim() ? ingredient.note.trim().slice(0, 300) : null,
     sourceRecipeIds: recipeId ? [recipeId] : [],
@@ -327,7 +312,5 @@ export function selectMostBoughtEntries<T extends { useCount: number; lastUsedAt
  * client-side over an already-ranked, already-small array; no fold is added in SQL.
  */
 export function sortEntriesByFoldedName<T extends { name: string }>(entries: readonly T[]): T[] {
-  return [...entries].sort(
-    (a, b) => foldText(a.name).localeCompare(foldText(b.name)) || a.name.localeCompare(b.name),
-  );
+  return [...entries].sort((a, b) => foldText(a.name).localeCompare(foldText(b.name)) || a.name.localeCompare(b.name));
 }

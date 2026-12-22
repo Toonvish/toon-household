@@ -40,7 +40,9 @@ export const CentsSchema = Int;
  */
 
 /** `CentsSchema`, additionally requiring a positive value (fixed-cost items, incomes, settlement amounts). */
-export const PositiveCentsSchema = CentsSchema.check(keyed((value: number) => value > 0, "server.validation.amountPositive"));
+export const PositiveCentsSchema = CentsSchema.check(
+  keyed((value: number) => value > 0, "server.validation.amountPositive"),
+);
 
 /**
  * Query params for a paginated list endpoint. `limit` defaults to 50, max

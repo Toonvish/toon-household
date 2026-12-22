@@ -41,15 +41,7 @@ export function AmountText({
   const formatted = formatCurrency(cents);
   const withSign = showPlusSign && cents > 0 ? `+${formatted}` : formatted;
   return (
-    <span
-      className={cn(
-        "tabular-nums",
-        sizes[size],
-        colorNegative && negative && "text-danger",
-        className,
-      )}
-      {...rest}
-    >
+    <span className={cn("tabular-nums", sizes[size], colorNegative && negative && "text-danger", className)} {...rest}>
       {withSign}
     </span>
   );

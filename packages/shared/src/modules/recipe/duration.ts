@@ -72,8 +72,7 @@ export function parseDuration(raw: string | number | null | undefined): number |
   const iso = ISO_RE.exec(input);
   if (iso && iso.slice(1).some((part) => part !== undefined)) {
     const num = (value: string | undefined): number => (value ? Number(value.replace(",", ".")) : 0);
-    const minutes =
-      num(iso[1]) * 10080 + num(iso[2]) * 1440 + num(iso[3]) * 60 + num(iso[4]) + num(iso[5]) / 60;
+    const minutes = num(iso[1]) * 10080 + num(iso[2]) * 1440 + num(iso[3]) * 60 + num(iso[4]) + num(iso[5]) / 60;
     return Math.round(minutes);
   }
 
@@ -165,20 +164,7 @@ const SERVINGS_UNIT_ALIASES: Record<string, string> = {
 const MEASURE_WORDS = new Set(["g", "gr", "gramm", "kg", "ml", "cl", "l", "liter", "litre", "cm", "mm", "oz", "lb"]);
 
 /** Words that are never a servings noun but do not invalidate the number. */
-const SERVINGS_STOPWORDS = new Set([
-  "min",
-  "minuten",
-  "std",
-  "stunden",
-  "el",
-  "tl",
-  "bis",
-  "und",
-  "à",
-  "a",
-  "x",
-  "ca",
-]);
+const SERVINGS_STOPWORDS = new Set(["min", "minuten", "std", "stunden", "el", "tl", "bis", "und", "à", "a", "x", "ca"]);
 
 const SERVINGS_NOUN_BEFORE_RE = /([\p{L}äöüß]+)\s*[:=]?\s*$/u;
 

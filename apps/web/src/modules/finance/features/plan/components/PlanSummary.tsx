@@ -34,7 +34,8 @@ export function PlanSummary({
   const updatePlan = useUpdatePlan(householdId);
   const [startPeriodInput, setStartPeriodInput] = useState(plan.plan.startPeriod);
 
-  const nameOf = (userId: string): string => members.items.find((member) => member.userId === userId)?.displayName ?? "";
+  const nameOf = (userId: string): string =>
+    members.items.find((member) => member.userId === userId)?.displayName ?? "";
   const payerName = nameOf(plan.plan.payerId);
   const beneficiary = members.items.find((member) => member.userId !== plan.plan.payerId) ?? null;
   const beneficiaryName = beneficiary?.displayName ?? "";
@@ -46,13 +47,14 @@ export function PlanSummary({
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader title={t("finance.plan.title")} description={beneficiaryName ? t("finance.plan.description", { name: beneficiaryName }) : undefined} />
+      <CardHeader
+        title={t("finance.plan.title")}
+        description={beneficiaryName ? t("finance.plan.description", { name: beneficiaryName }) : undefined}
+      />
 
       <Switch
         checked={plan.plan.enabled}
-        onChange={(checked) =>
-          updatePlan.mutate({ enabled: checked }, { onError: (error) => toast.fromError(error) })
-        }
+        onChange={(checked) => updatePlan.mutate({ enabled: checked }, { onError: (error) => toast.fromError(error) })}
         label={t("finance.plan.enabled")}
       />
       {!plan.plan.enabled ? <p className="text-sm text-fg-muted">{t("finance.plan.disabledHint")}</p> : null}
@@ -73,10 +75,7 @@ export function PlanSummary({
           onChange={(event) => setStartPeriodInput(event.currentTarget.value)}
           onBlur={() => {
             if (startPeriodInput && startPeriodInput !== plan.plan.startPeriod) {
-              updatePlan.mutate(
-                { startPeriod: startPeriodInput },
-                { onError: (error) => toast.fromError(error) },
-              );
+              updatePlan.mutate({ startPeriod: startPeriodInput }, { onError: (error) => toast.fromError(error) });
             }
           }}
         />
@@ -96,7 +95,9 @@ export function PlanSummary({
           </dl>
 
           <div className="min-w-0 rounded-xl bg-brand-soft p-4">
-            <p className="text-sm font-medium text-brand-soft-fg">{t("finance.plan.shareOther", { name: beneficiaryName })}</p>
+            <p className="text-sm font-medium text-brand-soft-fg">
+              {t("finance.plan.shareOther", { name: beneficiaryName })}
+            </p>
             <AmountText
               cents={otherShare?.shareCents ?? current.bookableCents}
               colorNegative={false}
@@ -115,13 +116,18 @@ export function PlanSummary({
       ) : null}
 
       {plan.pendingPeriods.length > 0 ? (
-        <p className="text-sm text-fg-muted">{t("finance.plan.pendingNotice", { count: plan.pendingPeriods.length })}</p>
+        <p className="text-sm text-fg-muted">
+          {t("finance.plan.pendingNotice", { count: plan.pendingPeriods.length })}
+        </p>
       ) : null}
 
       {plan.lastRun ? (
         <p className="text-xs text-fg-subtle">
           {t("finance.plan.lastRun", { date: formatDateTime(plan.lastRun.finishedAt) })} —{" "}
-          {t("finance.plan.lastRunResult", { booked: plan.lastRun.periodsBooked, skipped: plan.lastRun.periodsSkipped })}
+          {t("finance.plan.lastRunResult", {
+            booked: plan.lastRun.periodsBooked,
+            skipped: plan.lastRun.periodsSkipped,
+          })}
         </p>
       ) : null}
     </Card>

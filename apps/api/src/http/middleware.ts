@@ -192,10 +192,11 @@ export function householdModuleApi<
 }
 
 /** A module's user API (P14): every path prefixed with `/api/<id>`, `ApiErrorBoundary` only (it runs `RequireSession` itself). */
-export function userModuleApi<const Mod extends SharedModuleId, Id extends string, Groups extends HttpApiGroup.Constraint>(
-  id: Mod,
-  api: HttpApi.HttpApi<Id, Groups>,
-) {
+export function userModuleApi<
+  const Mod extends SharedModuleId,
+  Id extends string,
+  Groups extends HttpApiGroup.Constraint,
+>(id: Mod, api: HttpApi.HttpApi<Id, Groups>) {
   return api.prefix(`/api/${id}`).pipe(chain(ApiErrorBoundary));
 }
 

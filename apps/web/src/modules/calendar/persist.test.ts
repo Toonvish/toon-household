@@ -49,9 +49,9 @@ describe("calendar queries — what MAY be written", () => {
 
   test("the key layout of plan section 5.4", () => {
     expect(calendarKeys.all(householdId)).toEqual(["toon", "household", householdId, "calendar"]);
-    expect<readonly unknown[]>(calendarKeys.occurrences(householdId, "2027-01-01", "2027-01-14", { kind: "task", memberId: undefined })).toEqual(
-      h("occurrences", "2027-01-01", "2027-01-14", { kind: "task" }),
-    );
+    expect<readonly unknown[]>(
+      calendarKeys.occurrences(householdId, "2027-01-01", "2027-01-14", { kind: "task", memberId: undefined }),
+    ).toEqual(h("occurrences", "2027-01-01", "2027-01-14", { kind: "task" }));
     expect<readonly unknown[]>(calendarKeys.resources(householdId)).toEqual(h("resources", { includeArchived: false }));
     const keys: ReadonlyArray<readonly unknown[]> = [
       calendarKeys.occurrences(householdId, "a", "b"),

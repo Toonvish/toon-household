@@ -19,10 +19,7 @@ import { env } from "../src/env.ts";
 import { app } from "../src/index.ts";
 import { setImportGuardForTests } from "../src/modules/recipe/services/import/url/fetch.ts";
 import { HeroImages } from "../src/modules/recipe/services/import/url/image.ts";
-import {
-  RemoteImages,
-  setRemoteImageDownloaderForTests,
-} from "../src/modules/recipe/services/recipes/remoteImage.ts";
+import { RemoteImages, setRemoteImageDownloaderForTests } from "../src/modules/recipe/services/recipes/remoteImage.ts";
 import { createResolver, makeTestPng } from "./import/helpers.ts";
 import { runTest } from "./support/effect.ts";
 
@@ -48,7 +45,9 @@ function installDownloader(): void {
   setRemoteImageDownloaderForTests(async (url) => {
     requested.push(url);
     const image = await runTest(
-      HeroImages.use((images) => images.downloadHeroImage(url)).pipe(Effect.provideService(FetchHttpClient.Fetch, fetchImpl)),
+      HeroImages.use((images) => images.downloadHeroImage(url)).pipe(
+        Effect.provideService(FetchHttpClient.Fetch, fetchImpl),
+      ),
     );
     if (image) stored.add(image.filename);
     return image;
@@ -80,13 +79,9 @@ interface TestUser {
 
 async function createUser(): Promise<TestUser> {
   const id = crypto.randomUUID();
-  await db
-    .insert(users)
-    .values({ id, email: `bild.${id.slice(0, 8)}@toon.test`, name: "Bild", emailVerified: true });
+  await db.insert(users).values({ id, email: `bild.${id.slice(0, 8)}@toon.test`, name: "Bild", emailVerified: true });
   const sessionId = crypto.randomUUID().replaceAll("-", "");
-  await db
-    .insert(sessions)
-    .values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
+  await db.insert(sessions).values({ id: sessionId, userId: id, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 });
   return { id, cookie: `toon_session=${sessionId}` };
 }
 

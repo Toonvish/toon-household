@@ -94,48 +94,45 @@ const readJson = Effect.fnUntraced(function* <S extends Decodable>(
  * the reason the single-kind routes keep their own precise guard.
  */
 function ocrUploadHandler(name: string, accept: readonly ImportFileKind[]) {
-  return Effect.fn(`recipe.imports.${name}`)(
-    function* () {
-      const capabilities = yield* ImportCapabilities;
-      const rateLimiter = yield* RateLimiter;
-      const files = yield* ImportFiles;
-      const ocr = yield* Ocr;
-      const importer = yield* OcrImporter;
-      const drafts = yield* ImportDrafts;
-      const user = yield* CurrentUser;
-      const { householdId } = yield* CurrentMembership;
+  return Effect.fn(`recipe.imports.${name}`)(function* () {
+    const capabilities = yield* ImportCapabilities;
+    const rateLimiter = yield* RateLimiter;
+    const files = yield* ImportFiles;
+    const ocr = yield* Ocr;
+    const importer = yield* OcrImporter;
+    const drafts = yield* ImportDrafts;
+    const user = yield* CurrentUser;
+    const { householdId } = yield* CurrentMembership;
 
-      // The up-front guard: what this route accepts, against what the server offers.
-      if (accept.length > 1) yield* capabilities.checkAnyUploadImportEnabled;
-      else if (accept[0] === "pdf") yield* capabilities.checkPdfImportEnabled;
-      else yield* capabilities.checkOcrImportEnabled;
-      yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
+    // The up-front guard: what this route accepts, against what the server offers.
+    if (accept.length > 1) yield* capabilities.checkAnyUploadImportEnabled;
+    else if (accept[0] === "pdf") yield* capabilities.checkPdfImportEnabled;
+    else yield* capabilities.checkOcrImportEnabled;
+    yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
 
-      const file = yield* files.readUploadedFile(yield* webRequest, { accept });
-      // The precise guard, once the kind is known (sniffed content, never the name).
-      if (file.kind === "pdf") yield* capabilities.checkPdfImportEnabled;
-      else yield* capabilities.checkOcrImportEnabled;
-      // Omitted rather than undefined: the option types are exactOptionalPropertyTypes-shaped.
-      const named = file.originalName === undefined ? {} : { originalName: file.originalName };
-      const result = yield* ocr.withOcrSlot(
-        file.kind === "pdf"
-          ? importer.importFromPdf(file.bytes, named)
-          : importer.importFromImage(file.bytes, { mimeType: file.mimeType, ...named }),
-      );
+    const file = yield* files.readUploadedFile(yield* webRequest, { accept });
+    // The precise guard, once the kind is known (sniffed content, never the name).
+    if (file.kind === "pdf") yield* capabilities.checkPdfImportEnabled;
+    else yield* capabilities.checkOcrImportEnabled;
+    // Omitted rather than undefined: the option types are exactOptionalPropertyTypes-shaped.
+    const named = file.originalName === undefined ? {} : { originalName: file.originalName };
+    const result = yield* ocr.withOcrSlot(
+      file.kind === "pdf"
+        ? importer.importFromPdf(file.bytes, named)
+        : importer.importFromImage(file.bytes, { mimeType: file.mimeType, ...named }),
+    );
 
-      const draft = yield* drafts.createDraft({
-        householdId,
-        createdBy: user.id,
-        sourceType: "ocr",
-        parsed: result.parsed,
-        rawText: result.rawText,
-        sourceMeta: result.sourceMeta,
-      });
+    const draft = yield* drafts.createDraft({
+      householdId,
+      createdBy: user.id,
+      sourceType: "ocr",
+      parsed: result.parsed,
+      rawText: result.rawText,
+      sourceMeta: result.sourceMeta,
+    });
 
-      return created({ draft } satisfies ImportDraftResponse);
-    },
-    withImportDb,
-  );
+    return created({ draft } satisfies ImportDraftResponse);
+  }, withImportDb);
 }
 
 export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.imports", (handlers) =>
@@ -145,33 +142,30 @@ export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.im
     /** POST /api/households/:householdId/recipe/imports/url */
     .handle(
       "postUrl",
-      Effect.fn("recipe.imports.postUrl")(
-        function* () {
-          const rateLimiter = yield* RateLimiter;
-          const urlImporter = yield* UrlImporter;
-          const drafts = yield* ImportDrafts;
-          const user = yield* CurrentUser;
-          const { householdId } = yield* CurrentMembership;
-          const { url } = yield* readJson(ImportUrlRequestSchema);
-          // An unmetered outbound fetcher (5 MB x 5 redirects per call) is an
-          // amplification tool pointed at third parties, not just a load problem here.
-          yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
+      Effect.fn("recipe.imports.postUrl")(function* () {
+        const rateLimiter = yield* RateLimiter;
+        const urlImporter = yield* UrlImporter;
+        const drafts = yield* ImportDrafts;
+        const user = yield* CurrentUser;
+        const { householdId } = yield* CurrentMembership;
+        const { url } = yield* readJson(ImportUrlRequestSchema);
+        // An unmetered outbound fetcher (5 MB x 5 redirects per call) is an
+        // amplification tool pointed at third parties, not just a load problem here.
+        yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
 
-          const result = yield* urlImporter.importFromUrl(url);
-          const draft = yield* drafts.createDraft({
-            householdId,
-            createdBy: user.id,
-            sourceType: "url",
-            parsed: result.parsed,
-            rawText: result.rawText,
-            sourceUrl: result.sourceUrl,
-            sourceMeta: result.sourceMeta,
-          });
+        const result = yield* urlImporter.importFromUrl(url);
+        const draft = yield* drafts.createDraft({
+          householdId,
+          createdBy: user.id,
+          sourceType: "url",
+          parsed: result.parsed,
+          rawText: result.rawText,
+          sourceUrl: result.sourceUrl,
+          sourceMeta: result.sourceMeta,
+        });
 
-          return created({ draft } satisfies ImportDraftResponse);
-        },
-        withImportDb,
-      ),
+        return created({ draft } satisfies ImportDraftResponse);
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
@@ -195,30 +189,30 @@ export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.im
     /** POST /api/households/:householdId/recipe/imports/text */
     .handle(
       "postText",
-      Effect.fn("recipe.imports.postText")(
-        function* () {
-          const rateLimiter = yield* RateLimiter;
-          const importer = yield* OcrImporter;
-          const drafts = yield* ImportDrafts;
-          const user = yield* CurrentUser;
-          const { householdId } = yield* CurrentMembership;
-          const body = yield* readJson(ImportTextRequestSchema);
-          yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
+      Effect.fn("recipe.imports.postText")(function* () {
+        const rateLimiter = yield* RateLimiter;
+        const importer = yield* OcrImporter;
+        const drafts = yield* ImportDrafts;
+        const user = yield* CurrentUser;
+        const { householdId } = yield* CurrentMembership;
+        const body = yield* readJson(ImportTextRequestSchema);
+        yield* rateLimiter.enforce("import", user.id, IMPORT_RULE);
 
-          const result = yield* importer.importFromText(body.rawText, body.title === undefined ? {} : { title: body.title });
-          const draft = yield* drafts.createDraft({
-            householdId,
-            createdBy: user.id,
-            sourceType: "manual",
-            parsed: result.parsed,
-            rawText: result.rawText,
-            sourceMeta: result.sourceMeta,
-          });
+        const result = yield* importer.importFromText(
+          body.rawText,
+          body.title === undefined ? {} : { title: body.title },
+        );
+        const draft = yield* drafts.createDraft({
+          householdId,
+          createdBy: user.id,
+          sourceType: "manual",
+          parsed: result.parsed,
+          rawText: result.rawText,
+          sourceMeta: result.sourceMeta,
+        });
 
-          return created({ draft } satisfies ImportDraftResponse);
-        },
-        withImportDb,
-      ),
+        return created({ draft } satisfies ImportDraftResponse);
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
@@ -227,16 +221,13 @@ export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.im
     /** GET /api/households/:householdId/recipe/imports?status=pending */
     .handle(
       "get",
-      Effect.fn("recipe.imports.get")(
-        function* () {
-          const drafts = yield* ImportDrafts;
-          const { householdId } = yield* CurrentMembership;
-          const query = yield* decode(ImportDraftListQuerySchema, (yield* queryRecord));
-          const list = yield* drafts.listDrafts(householdId, query);
-          return json(list satisfies ImportDraftListResponse);
-        },
-        withImportDb,
-      ),
+      Effect.fn("recipe.imports.get")(function* () {
+        const drafts = yield* ImportDrafts;
+        const { householdId } = yield* CurrentMembership;
+        const query = yield* decode(ImportDraftListQuerySchema, yield* queryRecord);
+        const list = yield* drafts.listDrafts(householdId, query);
+        return json(list satisfies ImportDraftListResponse);
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
@@ -245,15 +236,12 @@ export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.im
     /** GET /api/households/:householdId/recipe/imports/:draftId */
     .handle(
       "getByDraftId",
-      Effect.fn("recipe.imports.getByDraftId")(
-        function* ({ params }) {
-          const drafts = yield* ImportDrafts;
-          const { householdId } = yield* CurrentMembership;
-          const row = yield* drafts.getDraftOr404(householdId, params.draftId);
-          return json({ draft: toDraftWire(row) } satisfies ImportDraftResponse);
-        },
-        withImportDb,
-      ),
+      Effect.fn("recipe.imports.getByDraftId")(function* ({ params }) {
+        const drafts = yield* ImportDrafts;
+        const { householdId } = yield* CurrentMembership;
+        const row = yield* drafts.getDraftOr404(householdId, params.draftId);
+        return json({ draft: toDraftWire(row) } satisfies ImportDraftResponse);
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
@@ -264,122 +252,110 @@ export const importsHandlers = HttpApiBuilder.group(RecipeImportsApi, "recipe.im
      */
     .handle(
       "getByDraftIdSource",
-      Effect.fn("recipe.imports.getByDraftIdSource")(
-        function* ({ params }) {
-          const drafts = yield* ImportDrafts;
-          const files = yield* ImportFiles;
-          const { householdId } = yield* CurrentMembership;
-          const row = yield* drafts.getDraftOr404(householdId, params.draftId);
+      Effect.fn("recipe.imports.getByDraftIdSource")(function* ({ params }) {
+        const drafts = yield* ImportDrafts;
+        const files = yield* ImportFiles;
+        const { householdId } = yield* CurrentMembership;
+        const row = yield* drafts.getDraftOr404(householdId, params.draftId);
 
-          const filename = storedFilenameOf(row);
-          if (filename === undefined) return yield* new NotFound({ text: "server.import.noSourceFile" });
+        const filename = storedFilenameOf(row);
+        if (filename === undefined) return yield* new NotFound({ text: "server.import.noSourceFile" });
 
-          const absolute = yield* files.resolveUploadPath(filename);
-          if (!existsSync(absolute)) return yield* new NotFound({ text: "server.import.sourceFileDeleted" });
+        const absolute = yield* files.resolveUploadPath(filename);
+        if (!existsSync(absolute)) return yield* new NotFound({ text: "server.import.sourceFileDeleted" });
 
-          const file = Bun.file(absolute);
-          return fromWeb(
-            new Response(file, {
-              headers: {
-                "Content-Type": file.type || "application/octet-stream",
-                "Cache-Control": "private, max-age=3600",
-                "Content-Disposition": `inline; filename="${filename}"`,
-              },
-            }),
-          );
-        },
-        withImportDb,
-      ),
+        const file = Bun.file(absolute);
+        return fromWeb(
+          new Response(file, {
+            headers: {
+              "Content-Type": file.type || "application/octet-stream",
+              "Cache-Control": "private, max-age=3600",
+              "Content-Disposition": `inline; filename="${filename}"`,
+            },
+          }),
+        );
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
     /** PATCH /api/households/:householdId/recipe/imports/:draftId — save review-screen edits. */
     .handle(
       "patchByDraftId",
-      Effect.fn("recipe.imports.patchByDraftId")(
-        function* ({ params }) {
-          const drafts = yield* ImportDrafts;
-          const { householdId } = yield* CurrentMembership;
-          const draftId = params.draftId;
-          const row = yield* drafts.getDraftOr404(householdId, draftId);
-          if (row.status === "reviewed") {
-            return yield* new Conflict({ code: "conflict", text: "server.import.draftAlreadyCommitted" });
-          }
+      Effect.fn("recipe.imports.patchByDraftId")(function* ({ params }) {
+        const drafts = yield* ImportDrafts;
+        const { householdId } = yield* CurrentMembership;
+        const draftId = params.draftId;
+        const row = yield* drafts.getDraftOr404(householdId, draftId);
+        if (row.status === "reviewed") {
+          return yield* new Conflict({ code: "conflict", text: "server.import.draftAlreadyCommitted" });
+        }
 
-          const body = yield* readJson(UpdateImportDraftRequestSchema);
-          yield* drafts.updateDraft(draftId, {
-            parsed: body.parsed,
-            ...(body.status === undefined ? {} : { status: body.status }),
-          });
+        const body = yield* readJson(UpdateImportDraftRequestSchema);
+        yield* drafts.updateDraft(draftId, {
+          parsed: body.parsed,
+          ...(body.status === undefined ? {} : { status: body.status }),
+        });
 
-          const updated = yield* drafts.getDraftOr404(householdId, draftId);
-          return json({ draft: toDraftWire(updated) } satisfies ImportDraftResponse);
-        },
-        withImportDb,
-      ),
+        const updated = yield* drafts.getDraftOr404(householdId, draftId);
+        return json({ draft: toDraftWire(updated) } satisfies ImportDraftResponse);
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
     /** POST /api/households/:householdId/recipe/imports/:draftId/commit — create the real recipe. */
     .handle(
       "postByDraftIdCommit",
-      Effect.fn("recipe.imports.postByDraftIdCommit")(
-        function* ({ params }) {
-          const drafts = yield* ImportDrafts;
-          const commit = yield* ImportCommit;
-          const user = yield* CurrentUser;
-          const { householdId } = yield* CurrentMembership;
-          const draftId = params.draftId;
+      Effect.fn("recipe.imports.postByDraftIdCommit")(function* ({ params }) {
+        const drafts = yield* ImportDrafts;
+        const commit = yield* ImportCommit;
+        const user = yield* CurrentUser;
+        const { householdId } = yield* CurrentMembership;
+        const draftId = params.draftId;
 
-          const row = yield* drafts.getDraftOr404(householdId, draftId);
-          if (row.status === "reviewed" && row.recipeId !== null) {
-            return yield* new Conflict({ code: "conflict", text: "server.import.draftAlreadyCommitted" });
-          }
+        const row = yield* drafts.getDraftOr404(householdId, draftId);
+        if (row.status === "reviewed" && row.recipeId !== null) {
+          return yield* new Conflict({ code: "conflict", text: "server.import.draftAlreadyCommitted" });
+        }
 
-          const body = yield* readJson(CommitImportDraftRequestSchema);
-          // The client may send the edited payload; otherwise the stored draft is used.
-          const parsed = body.parsed ?? (yield* decode(ParsedRecipeSchema, row.parsed));
+        const body = yield* readJson(CommitImportDraftRequestSchema);
+        // The client may send the edited payload; otherwise the stored draft is used.
+        const parsed = body.parsed ?? (yield* decode(ParsedRecipeSchema, row.parsed));
 
-          const result = yield* commit.commitDraft({
-            householdId,
-            draftId,
-            userId: user.id,
-            parsed,
-            ...(body.tags === undefined ? {} : { tagNames: body.tags }),
-            ...(body.collectionIds === undefined ? {} : { collectionIds: body.collectionIds }),
-          });
+        const result = yield* commit.commitDraft({
+          householdId,
+          draftId,
+          userId: user.id,
+          parsed,
+          ...(body.tags === undefined ? {} : { tagNames: body.tags }),
+          ...(body.collectionIds === undefined ? {} : { collectionIds: body.collectionIds }),
+        });
 
-          const committed = yield* drafts.getDraftOr404(householdId, draftId);
-          return created(
-            { recipe: result.recipe, draft: toDraftWire(committed) } satisfies CommitImportDraftResponse,
-            `/api/households/${householdId}/recipe/recipes/${result.recipeId}`,
-          );
-        },
-        withImportDb,
-      ),
+        const committed = yield* drafts.getDraftOr404(householdId, draftId);
+        return created(
+          { recipe: result.recipe, draft: toDraftWire(committed) } satisfies CommitImportDraftResponse,
+          `/api/households/${householdId}/recipe/recipes/${result.recipeId}`,
+        );
+      }, withImportDb),
       UNINTERRUPTIBLE,
     )
 
     /** DELETE /api/households/:householdId/recipe/imports/:draftId — discard + unlink the upload. */
     .handle(
       "deleteByDraftId",
-      Effect.fn("recipe.imports.deleteByDraftId")(
-        function* ({ params }) {
-          const drafts = yield* ImportDrafts;
-          const files = yield* ImportFiles;
-          const { householdId } = yield* CurrentMembership;
-          const draftId = params.draftId;
-          const row = yield* drafts.getDraftOr404(householdId, draftId);
+      Effect.fn("recipe.imports.deleteByDraftId")(function* ({ params }) {
+        const drafts = yield* ImportDrafts;
+        const files = yield* ImportFiles;
+        const { householdId } = yield* CurrentMembership;
+        const draftId = params.draftId;
+        const row = yield* drafts.getDraftOr404(householdId, draftId);
 
-          yield* drafts.deleteDraft(draftId);
-          // Only after the row is gone: an orphaned file is better than a draft that
-          // points at a file which no longer exists.
-          yield* files.deleteUpload(storedFilenameOf(row));
+        yield* drafts.deleteDraft(draftId);
+        // Only after the row is gone: an orphaned file is better than a draft that
+        // points at a file which no longer exists.
+        yield* files.deleteUpload(storedFilenameOf(row));
 
-          return noContent();
-        },
-        withImportDb,
-      ),
+        return noContent();
+      }, withImportDb),
       UNINTERRUPTIBLE,
-    )
+    ),
 );

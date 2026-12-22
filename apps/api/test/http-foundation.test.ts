@@ -72,11 +72,13 @@ class TrailFirst extends HttpApiMiddleware.Service<TrailFirst>()("test/http-foun
 class TrailSecond extends HttpApiMiddleware.Service<TrailSecond>()("test/http-foundation/TrailSecond") {}
 class TrailThird extends HttpApiMiddleware.Service<TrailThird>()("test/http-foundation/TrailThird") {}
 
-const recording = (name: string): HttpApiMiddleware.HttpApiMiddleware<never, never, never> => (httpEffect) =>
-  Effect.andThen(
-    Effect.sync(() => trail.push(name)),
-    httpEffect,
-  );
+const recording =
+  (name: string): HttpApiMiddleware.HttpApiMiddleware<never, never, never> =>
+  (httpEffect) =>
+    Effect.andThen(
+      Effect.sync(() => trail.push(name)),
+      httpEffect,
+    );
 
 const TrailLayers = Layer.mergeAll(
   Layer.succeed(TrailApi)(recording("api")),
@@ -232,7 +234,12 @@ const probeHandlers = HttpApiBuilder.group(ProbeApi, "foundation.probe", (handle
       "getQuery",
       Effect.fn("foundation.probe.getQuery")(function* () {
         const query = yield* queryParams(TagQuery);
-        return json({ query, first: yield* queryParam("tag"), missing: (yield* queryParam("nope")) ?? null, record: yield* queryRecord });
+        return json({
+          query,
+          first: yield* queryParam("tag"),
+          missing: (yield* queryParam("nope")) ?? null,
+          record: yield* queryRecord,
+        });
       }),
       UNINTERRUPTIBLE,
     )
@@ -385,11 +392,15 @@ describe("P7: ApiErrorBoundary renders every failure as onErrorHandler did", () 
     expect((await probe.request("/probe/fail/internal")).status).toBe(500);
     expect(errorSpy).toHaveBeenCalledTimes(2);
     const [line, stack] = errorSpy.mock.calls[0] as [string, unknown];
-    expect(line).toBe(`[api] GET /probe/fail/apiFailure501 -> 501 ocr_disabled: ${serverText("en", "server.import.ocrDisabled")}`);
+    expect(line).toBe(
+      `[api] GET /probe/fail/apiFailure501 -> 501 ocr_disabled: ${serverText("en", "server.import.ocrDisabled")}`,
+    );
     expect(typeof stack).toBe("string");
     expect(stack as string).toContain("http-foundation.test.ts");
     const [internalLine] = errorSpy.mock.calls[1] as [string, unknown];
-    expect(internalLine).toBe(`[api] GET /probe/fail/internal -> 500 internal_error: ${serverText("en", "server.error.internal")}`);
+    expect(internalLine).toBe(
+      `[api] GET /probe/fail/internal -> 500 internal_error: ${serverText("en", "server.error.internal")}`,
+    );
   });
 
   test("a 4xx family member logs nothing outside development", async () => {
@@ -439,7 +450,9 @@ describe("P7: ApiErrorBoundary renders every failure as onErrorHandler did", () 
       const body = (await response.json()) as { error: { code: string; details: unknown[] } };
       expect(body.error.code).toBe("validation_failed");
       expect(body.error.details.length).toBeGreaterThan(0);
-      expect(body as unknown).toEqual(errorBody(toApiError(await Effect.runPromise(Effect.flip(decode(NameBody, { name: 3 }))), locale), locale));
+      expect(body as unknown).toEqual(
+        errorBody(toApiError(await Effect.runPromise(Effect.flip(decode(NameBody, { name: 3 }))), locale), locale),
+      );
       expect(errorBody(toApiError(refusal, locale), locale).error.code).toBe("validation_failed");
     }
   });
@@ -596,7 +609,9 @@ describe("P8: cookies", () => {
     expect(pair).toBe("toon_session=session-abc");
     const maxAge = Number(attributes.find((a) => a.startsWith("Max-Age="))?.slice("Max-Age=".length));
     expect(Math.abs(maxAge - 30 * 24 * 60 * 60)).toBeLessThanOrEqual(5);
-    expect(new Set(attributes.filter((a) => !a.startsWith("Max-Age=")))).toEqual(new Set(["Path=/", "HttpOnly", "SameSite=Lax"]));
+    expect(new Set(attributes.filter((a) => !a.startsWith("Max-Age=")))).toEqual(
+      new Set(["Path=/", "HttpOnly", "SameSite=Lax"]),
+    );
   });
 
   test("clearing writes the empty value with Max-Age=0 and no Expires, on the 401", async () => {

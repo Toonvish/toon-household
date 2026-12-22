@@ -52,7 +52,11 @@ export const RequireFinanceParticipantLayer = Layer.effect(
     return RequireFinanceParticipant.of(
       Effect.fn("FinanceParticipant.middleware")(function* (httpEffect) {
         const membership = yield* CurrentMembership;
-        const context = yield* Effect.provideService(checkFinanceParticipant(membership), FinanceParticipants, participants);
+        const context = yield* Effect.provideService(
+          checkFinanceParticipant(membership),
+          FinanceParticipants,
+          participants,
+        );
         return yield* Effect.provideService(httpEffect, CurrentFinanceParticipant, context);
       }),
     );

@@ -4,8 +4,7 @@ import type { NamespaceCatalog } from "@toon/shared";
 export const financeTransactionsDe = {
   "finance.transactions.title": "Buchungen",
   "finance.transactions.empty.title": "Noch keine Buchungen",
-  "finance.transactions.empty.description":
-    "Erfasse die erste gemeinsame Ausgabe — der Saldo rechnet sich von allein.",
+  "finance.transactions.empty.description": "Erfasse die erste gemeinsame Ausgabe — der Saldo rechnet sich von allein.",
   "finance.transactions.empty.action": "Erste Buchung erfassen",
   "finance.transactions.emptyFiltered.title": "Keine Buchung passt zu diesem Filter",
   "finance.transactions.emptyFiltered.action": "Filter zurücksetzen",
@@ -36,7 +35,8 @@ export const financeTransactionsDe = {
   "finance.transactions.new.title": "Buchung erfassen",
   "finance.transactions.quickAdd.open": "Buchung erfassen",
   "finance.transactions.quickAdd.shortcuts": "Esc schließt · ⌘↵ bucht",
-  "finance.transactions.quickAdd.staysOpen": "Nach dem Buchen bleibt das Blatt offen — der nächste Beleg geht direkt weiter.",
+  "finance.transactions.quickAdd.staysOpen":
+    "Nach dem Buchen bleibt das Blatt offen — der nächste Beleg geht direkt weiter.",
   "finance.transactions.edit.title": "Buchung bearbeiten",
   "finance.transactions.form.amount": "Betrag",
   "finance.transactions.form.amountPlaceholder": "0,00",

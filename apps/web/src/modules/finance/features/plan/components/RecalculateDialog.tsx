@@ -49,7 +49,10 @@ export function RecalculateDialog({ householdId }: { householdId: string }) {
   return (
     <>
       <Card className="flex flex-col gap-3">
-        <CardHeader title={t("finance.plan.recalculate.title")} description={t("finance.plan.recalculate.description")} />
+        <CardHeader
+          title={t("finance.plan.recalculate.title")}
+          description={t("finance.plan.recalculate.description")}
+        />
         <Button
           variant="secondary"
           onClick={() => {

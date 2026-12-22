@@ -15,12 +15,7 @@ import type {
   RecipeStep,
   RecipeStepInput,
 } from "@toon/shared";
-import {
-  formatQuantity,
-  parseIngredientBlock,
-  parseNumberToken,
-  parseStepBlock,
-} from "@toon/shared";
+import { formatQuantity, parseIngredientBlock, parseNumberToken, parseStepBlock } from "@toon/shared";
 import { translate } from "@/lib/i18n";
 import { localId } from "./hooks";
 
@@ -143,9 +138,7 @@ export function recipeToForm(recipe: RecipeDetail): RecipeFormValues {
         ? recipe.ingredients.map((ingredient) => ({ ...ingredientToRow(ingredient), key: ingredient.id }))
         : [emptyIngredientRow()],
     steps:
-      recipe.steps.length > 0
-        ? recipe.steps.map((step) => ({ ...stepToRow(step), key: step.id }))
-        : [emptyStepRow()],
+      recipe.steps.length > 0 ? recipe.steps.map((step) => ({ ...stepToRow(step), key: step.id })) : [emptyStepRow()],
     tags: recipe.tags.map((tag) => tag.name),
     collectionIds: [...recipe.collectionIds],
   };
@@ -197,11 +190,7 @@ export function ingredientRowsToInput(rows: readonly IngredientRow[]): RecipeIng
   return out;
 }
 
-function rowToRawLine(
-  row: IngredientRow,
-  quantity: number | undefined,
-  quantityMax: number | undefined,
-): string {
+function rowToRawLine(row: IngredientRow, quantity: number | undefined, quantityMax: number | undefined): string {
   const amount =
     quantity === undefined
       ? ""

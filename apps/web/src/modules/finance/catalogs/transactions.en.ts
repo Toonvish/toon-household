@@ -4,8 +4,7 @@ import type { FinanceTransactionsCatalog } from "./transactions.de.ts";
 export const financeTransactionsEn: LocaleCatalog<FinanceTransactionsCatalog> = {
   "finance.transactions.title": "Transactions",
   "finance.transactions.empty.title": "No transactions yet",
-  "finance.transactions.empty.description":
-    "Record your first shared expense — the balance takes care of itself.",
+  "finance.transactions.empty.description": "Record your first shared expense — the balance takes care of itself.",
   "finance.transactions.empty.action": "Record first transaction",
   "finance.transactions.emptyFiltered.title": "No transaction matches this filter",
   "finance.transactions.emptyFiltered.action": "Reset filters",

@@ -93,13 +93,20 @@ export class FinanceSettlements extends Context.Service<
                   ledger.toTransactionResponse(row, person1Id),
                   balance.getBalance(householdId, viewerId, viewerSlot, true),
                 ]);
-                return { response: { transaction: transactionResponse, balance: current }, applied: false } satisfies MutationOutcome;
+                return {
+                  response: { transaction: transactionResponse, balance: current },
+                  applied: false,
+                } satisfies MutationOutcome;
               }
             }
 
             const ledgerRows = yield* database.use((db) =>
               db
-                .select({ payerId: transactions.payerId, splitMode: transactions.splitMode, amountCents: transactions.amountCents })
+                .select({
+                  payerId: transactions.payerId,
+                  splitMode: transactions.splitMode,
+                  amountCents: transactions.amountCents,
+                })
                 .from(transactions)
                 .where(eq(transactions.householdId, householdId)),
             );
@@ -116,19 +123,26 @@ export class FinanceSettlements extends Context.Service<
 
             const amountCents = input.amountCents ?? Math.abs(currentBalanceCents);
             if (amountCents <= 0) {
-              return yield* new ApiFailure({ status: 422, code: "settlement_amount_invalid", text: "server.settlement.amountInvalid" });
+              return yield* new ApiFailure({
+                status: 422,
+                code: "settlement_amount_invalid",
+                text: "server.settlement.amountInvalid",
+              });
             }
 
             // balance > 0 => slot 2 owes slot 1 => slot 2 pays. balance <= 0 => slot 1 pays.
             const payerId =
-              currentBalanceCents > 0 ? ((yield* participants.otherMemberId(householdId, person1Id)) ?? person1Id) : person1Id;
+              currentBalanceCents > 0
+                ? ((yield* participants.otherMemberId(householdId, person1Id)) ?? person1Id)
+                : person1Id;
             if (currentBalanceCents > 0 && payerId === person1Id) {
               // No second member yet — there is no one who could owe slot 1.
               return yield* new Conflict({ code: "conflict", text: "server.household.needsSecondMember" });
             }
 
             const household = yield* settings.loadHouseholdRow(householdId);
-            const description = input.note?.trim() || serverText(household.defaultLocale, "server.content.settlementDescription");
+            const description =
+              input.note?.trim() || serverText(household.defaultLocale, "server.content.settlementDescription");
             const categoryId = yield* categoriesService.categoryIdBySlug(householdId, SETTLEMENT_CATEGORY_SLUG);
 
             const id = crypto.randomUUID();
@@ -156,13 +170,18 @@ export class FinanceSettlements extends Context.Service<
             );
             if (input.mutationId) yield* claims.linkMutationClaim(input.mutationId, id);
 
-            const rows = yield* database.use((db) => db.select().from(transactions).where(eq(transactions.id, id)).limit(1));
+            const rows = yield* database.use((db) =>
+              db.select().from(transactions).where(eq(transactions.id, id)).limit(1),
+            );
             const row = rows[0]!;
             const [transactionResponse, current] = yield* Effect.all([
               ledger.toTransactionResponse(row, person1Id),
               balance.getBalance(householdId, viewerId, viewerSlot, true),
             ]);
-            return { response: { transaction: transactionResponse, balance: current }, applied: true } satisfies MutationOutcome;
+            return {
+              response: { transaction: transactionResponse, balance: current },
+              applied: true,
+            } satisfies MutationOutcome;
           }),
         );
       });

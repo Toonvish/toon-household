@@ -42,8 +42,7 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   "recipe.tags.kindCourse": "Course",
   "recipe.tags.kindFree": "Tag",
   "recipe.tags.kindToggleLabel": "Change the kind of “{name}”",
-  "recipe.tags.kindHint":
-    "A course appears as the category above the recipe title. A recipe has at most one.",
+  "recipe.tags.kindHint": "A course appears as the category above the recipe title. A recipe has at most one.",
   "recipe.tags.kindChangedToast": "Kind changed",
   "recipe.tags.kindChangeFailedToast": "Could not be changed",
   "recipe.tags.sectionCourses": "Courses",
@@ -53,8 +52,7 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   "recipe.tagCombobox.label": "Tags",
   "recipe.tagCombobox.removeLabel": "Remove tag {name}",
   "recipe.tagCombobox.createOption": "Create “{name}”",
-  "recipe.tagCombobox.hint":
-    "Enter adds it, Backspace removes the last one. New tags are created automatically.",
+  "recipe.tagCombobox.hint": "Enter adds it, Backspace removes the last one. New tags are created automatically.",
   "recipe.tagCombobox.maxReached": "Maximum reached",
   "recipe.tagCombobox.placeholder": "Type or select a tag …",
 
@@ -80,16 +78,14 @@ export const organiseEn: LocaleCatalog<OrganiseCatalog> = {
   "recipe.collectionDetail.editLabel": "Edit collection",
   "recipe.collectionDetail.deleteLabel": "Delete collection",
   "recipe.collectionDetail.emptyTitle": "This collection is empty",
-  "recipe.collectionDetail.emptyDescription":
-    "Add recipes to see them here in your preferred order.",
+  "recipe.collectionDetail.emptyDescription": "Add recipes to see them here in your preferred order.",
   "recipe.collectionDetail.moveUpLabel": "Move {title} up",
   "recipe.collectionDetail.moveDownLabel": "Move {title} down",
   "recipe.collectionDetail.removeLabel": "Remove {title} from collection",
   "recipe.collectionDetail.removedStatus": "{title} removed.",
   "recipe.collectionDetail.removeFailedToast": "Remove failed",
   "recipe.collectionDetail.deleteConfirmTitle": "Delete collection?",
-  "recipe.collectionDetail.deleteConfirmDescription":
-    "“{name}” will be deleted. The recipes themselves are kept.",
+  "recipe.collectionDetail.deleteConfirmDescription": "“{name}” will be deleted. The recipes themselves are kept.",
   "recipe.collectionDetail.deletedToast": "Collection deleted",
   "recipe.collectionDetail.deleteFailedToast": "Delete failed",
   "recipe.collectionDetail.editTitle": "Edit collection",

@@ -80,7 +80,11 @@ const CALENDAR_DIR = join(import.meta.dir, "../src/modules/calendar");
 const CALENDAR_SCHEMA_TEST = join(import.meta.dir, "calendar-schemas.test.ts");
 function calendarSourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? calendarSourceFiles(join(dir, entry.name)) : entry.name.endsWith(".ts") ? [join(dir, entry.name)] : [],
+    entry.isDirectory()
+      ? calendarSourceFiles(join(dir, entry.name))
+      : entry.name.endsWith(".ts")
+        ? [join(dir, entry.name)]
+        : [],
   );
 }
 const calendarSchemaNames = new Set(
@@ -91,7 +95,12 @@ const calendarSchemaNames = new Set(
 
 /** Every export whose name ends in `Schema` and whose value is an object (a zod schema) or a function (an Effect schema). */
 const allSchemaExports = Object.keys(shared)
-  .filter((name) => name.endsWith("Schema") && (typeof shared[name] === "object" || typeof shared[name] === "function") && shared[name] !== null)
+  .filter(
+    (name) =>
+      name.endsWith("Schema") &&
+      (typeof shared[name] === "object" || typeof shared[name] === "function") &&
+      shared[name] !== null,
+  )
   .sort();
 /** The E1 schemas the golden corpus covers: every exported `*Schema` not declared under `src/modules/calendar/`. */
 const schemaExports = allSchemaExports.filter((name) => !calendarSchemaNames.has(name));
@@ -203,7 +212,8 @@ describe("the golden files", () => {
         for (const key of keys) expect(ALLOWED.includes(key), `${entry.id}: ${key}`).toBe(true);
         expect(typeof issue.code, entry.id).toBe("string");
         expect(Array.isArray(issue.path), entry.id).toBe(true);
-        for (const segment of issue.path as Raw[]) expect(["string", "number"].includes(typeof segment), entry.id).toBe(true);
+        for (const segment of issue.path as Raw[])
+          expect(["string", "number"].includes(typeof segment), entry.id).toBe(true);
         const code = issue.code;
         if ("origin" in issue) expect(["too_small", "too_big"].includes(code as string), entry.id).toBe(true);
         if ("expected" in issue) expect(code, entry.id).toBe("invalid_type");
@@ -267,7 +277,11 @@ describe("coverage of the exported schemas", () => {
       (name) => !schemaExports.includes(name) && !(ROUTE_LOCAL as readonly string[]).includes(name),
     );
     expect(unknown).toEqual([]);
-    for (const name of ROUTE_LOCAL) expect(files.get("recipe.shopping")?.cases.some((entry) => entry.schema === name), name).toBe(true);
+    for (const name of ROUTE_LOCAL)
+      expect(
+        files.get("recipe.shopping")?.cases.some((entry) => entry.schema === name),
+        name,
+      ).toBe(true);
   });
 
   test("each schema's cases sit in the file of the module that declares it", () => {
@@ -275,7 +289,10 @@ describe("coverage of the exported schemas", () => {
       const source = readFileSync(join(REPO, file.source), "utf8");
       for (const schema of new Set(file.cases.map((entry) => entry.schema))) {
         if ((ROUTE_LOCAL as readonly string[]).includes(schema)) continue;
-        expect(source.includes(`export const ${schema} `) || source.includes(`export const ${schema}=`), `${name}: ${schema}`).toBe(true);
+        expect(
+          source.includes(`export const ${schema} `) || source.includes(`export const ${schema}=`),
+          `${name}: ${schema}`,
+        ).toBe(true);
       }
     }
   });
@@ -286,16 +303,28 @@ describe("coverage of the exported schemas", () => {
     }
     for (const name of needsBothOutcomes) {
       const list = casesBySchema.get(name) ?? [];
-      expect(list.some((entry) => entry.ok), `${name}: no ok:true case`).toBe(true);
-      expect(list.some((entry) => !entry.ok), `${name}: no ok:false case`).toBe(true);
+      expect(
+        list.some((entry) => entry.ok),
+        `${name}: no ok:true case`,
+      ).toBe(true);
+      expect(
+        list.some((entry) => !entry.ok),
+        `${name}: no ok:false case`,
+      ).toBe(true);
     }
   });
 
   test("every response and entity schema has an ok case and a not-ok case too", () => {
     for (const name of schemaExports) {
       const list = casesBySchema.get(name) ?? [];
-      expect(list.some((entry) => entry.ok), `${name}: no ok:true case`).toBe(true);
-      expect(list.some((entry) => !entry.ok), `${name}: no ok:false case`).toBe(true);
+      expect(
+        list.some((entry) => entry.ok),
+        `${name}: no ok:true case`,
+      ).toBe(true);
+      expect(
+        list.some((entry) => !entry.ok),
+        `${name}: no ok:false case`,
+      ).toBe(true);
     }
   });
 

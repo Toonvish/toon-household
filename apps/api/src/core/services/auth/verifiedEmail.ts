@@ -95,9 +95,7 @@ function verifyIn(
   user: { emailVerifiedAt?: number | string | null },
 ): Effect.Effect<void, ApiFailure> {
   if (!required || hasVerifiedEmail(user)) return Effect.void;
-  return Effect.fail(
-    new ApiFailure({ status: 403, code: "email_unverified", text: "server.auth.emailUnverified" }),
-  );
+  return Effect.fail(new ApiFailure({ status: 403, code: "email_unverified", text: "server.auth.emailUnverified" }));
 }
 
 /**
@@ -116,9 +114,7 @@ export function setVerifiedEmailRequired(value: boolean | null): void {
  * reading the timestamp here is belt and braces rather than paranoia — but it is
  * the half that was never true by default.
  */
-export function hasVerifiedEmail(user: {
-  emailVerifiedAt?: number | string | null;
-}): boolean {
+export function hasVerifiedEmail(user: { emailVerifiedAt?: number | string | null }): boolean {
   // `!= null`, not `!== null`. The DTO types this `nullish()` so an OLD client's
   // round-tripped user can arrive `undefined`, and `!== null` would read the
   // absence of the field as proof the address was confirmed — the failure

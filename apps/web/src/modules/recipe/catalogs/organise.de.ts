@@ -48,8 +48,7 @@ export const organiseDe = {
   "recipe.tags.kindCourse": "Gang",
   "recipe.tags.kindFree": "Tag",
   "recipe.tags.kindToggleLabel": "Art von „{name}“ ändern",
-  "recipe.tags.kindHint":
-    "Ein Gang erscheint als Kategorie über dem Rezepttitel. Jedes Rezept hat höchstens einen.",
+  "recipe.tags.kindHint": "Ein Gang erscheint als Kategorie über dem Rezepttitel. Jedes Rezept hat höchstens einen.",
   "recipe.tags.kindChangedToast": "Art geändert",
   "recipe.tags.kindChangeFailedToast": "Ändern fehlgeschlagen",
   "recipe.tags.sectionCourses": "Gänge",
@@ -59,8 +58,7 @@ export const organiseDe = {
   "recipe.tagCombobox.label": "Tags",
   "recipe.tagCombobox.removeLabel": "Tag {name} entfernen",
   "recipe.tagCombobox.createOption": "„{name}“ neu anlegen",
-  "recipe.tagCombobox.hint":
-    "Enter fügt hinzu, Backspace entfernt den letzten. Neue Tags werden automatisch angelegt.",
+  "recipe.tagCombobox.hint": "Enter fügt hinzu, Backspace entfernt den letzten. Neue Tags werden automatisch angelegt.",
   "recipe.tagCombobox.maxReached": "Maximum erreicht",
   "recipe.tagCombobox.placeholder": "Tag eingeben oder wählen …",
 
@@ -94,8 +92,7 @@ export const organiseDe = {
   "recipe.collectionDetail.removedStatus": "{title} entfernt.",
   "recipe.collectionDetail.removeFailedToast": "Entfernen fehlgeschlagen",
   "recipe.collectionDetail.deleteConfirmTitle": "Sammlung löschen?",
-  "recipe.collectionDetail.deleteConfirmDescription":
-    "„{name}“ wird gelöscht. Die Rezepte selbst bleiben erhalten.",
+  "recipe.collectionDetail.deleteConfirmDescription": "„{name}“ wird gelöscht. Die Rezepte selbst bleiben erhalten.",
   "recipe.collectionDetail.deletedToast": "Sammlung gelöscht",
   "recipe.collectionDetail.deleteFailedToast": "Löschen fehlgeschlagen",
   "recipe.collectionDetail.editTitle": "Sammlung bearbeiten",

@@ -152,7 +152,9 @@ describe("migrateUsers on the fixtures", () => {
     expect(String(gina?.id)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(r.ctx.ids.users.finance.get(FINANCE_USERS.gina.id)).toBe(String(gina?.id));
     expect(r.ctx.ids.users.recipe.get(RECIPE_USERS.cleo.id)).toBe(RECIPE_USERS.cleo.id);
-    expect(r.ctx.report.warnings.some((w) => w.includes("gina@example.test") && w.includes(String(gina?.id)))).toBe(true);
+    expect(r.ctx.report.warnings.some((w) => w.includes("gina@example.test") && w.includes(String(gina?.id)))).toBe(
+      true,
+    );
     expect(await Bun.password.verify("finance-pass-gina", String(gina?.password_hash))).toBe(true);
   });
 
@@ -176,7 +178,9 @@ describe("migrateUsers on the fixtures", () => {
   test("oauth and token rows are copied with mapped user ids", async () => {
     const r = await run();
     await migrateUsers(r.ctx);
-    expect(await countRows(r.target.client, "oauth_accounts")).toBe(EXPECTED.legacyRows.recipe.oauth_accounts as number);
+    expect(await countRows(r.target.client, "oauth_accounts")).toBe(
+      EXPECTED.legacyRows.recipe.oauth_accounts as number,
+    );
     expect(await countRows(r.target.client, "password_reset_tokens")).toBe(
       EXPECTED.legacyRows.recipe.password_reset_tokens as number,
     );
@@ -262,7 +266,11 @@ describe("migrateUsers against a target that already has accounts", () => {
     expect(rows.rows[0]?.id).toBe("target-anna");
     expect(rows.rows[0]?.password_hash).toBe("pre-hash");
     expect(await countRows(r.target.client, "users")).toBe(EXPECTED.users);
-    expect(r.ctx.report.warnings.some((w) => w.includes("anna@example.test") && w.includes("matched an existing account in the target"))).toBe(true);
+    expect(
+      r.ctx.report.warnings.some(
+        (w) => w.includes("anna@example.test") && w.includes("matched an existing account in the target"),
+      ),
+    ).toBe(true);
     expect(await ledgerRows(r, "recipe")).toBe(4);
     expect(r.ctx.report.errors).toEqual([]);
     // the recipe-side rows that follow anna's id are not blocked
@@ -320,7 +328,10 @@ describe("migrateUsers against a target that already has accounts", () => {
 function onlyOne(r: LegacyRun, keep: "recipe" | "finance"): LegacyRun["ctx"] {
   const ctx = {
     ...r.ctx,
-    ids: { users: { recipe: new Map<string, string>(), finance: new Map<string, string>() }, households: r.ctx.ids.households },
+    ids: {
+      users: { recipe: new Map<string, string>(), finance: new Map<string, string>() },
+      households: r.ctx.ids.households,
+    },
     report: createReport(r.ctx.mode, r.target.url),
   };
   if (keep === "finance") delete ctx.recipe;
@@ -391,7 +402,9 @@ describe("migrateUsers on a resumed run that adds the other source", () => {
     await migrateUsers(second);
     expect(second.report.errors).not.toContain("unverified target account anna@example.test blocks the merge");
     expect(second.ids.users.recipe.get(RECIPE_USERS.anna.id)).toBe(FINANCE_USERS.anna.id);
-    expect(second.report.warnings.some((w) => w.includes("anna@example.test") && w.includes("matched an existing account"))).toBe(true);
+    expect(
+      second.report.warnings.some((w) => w.includes("anna@example.test") && w.includes("matched an existing account")),
+    ).toBe(true);
   });
 
   test("recipe alone, then both: the finance users map onto the recipe accounts (the safe order)", async () => {
@@ -471,7 +484,9 @@ describe("migrateUsers: the placeholder pia (plan m3b decision 13, ADR 0006)", (
     );
     await migrateUsers(r.ctx);
     expect(r.ctx.report.errors).toEqual([]);
-    const result = await r.target.client.execute("SELECT count(*) AS n FROM users WHERE email IS NULL AND password_hash IS NULL");
+    const result = await r.target.client.execute(
+      "SELECT count(*) AS n FROM users WHERE email IS NULL AND password_hash IS NULL",
+    );
     expect(Number(result.rows[0]?.n)).toBe(2);
   });
 
@@ -488,7 +503,9 @@ describe("migrateUsers: the placeholder pia (plan m3b decision 13, ADR 0006)", (
     expect(pia?.password_hash).toBeNull();
     expect(pia?.name).toBe("Pia Platzhalter");
     expect(
-      r.ctx.report.warnings.some((w) => w.includes(`placeholder ${FINANCE_USERS.pia.id}`) && w.includes(`new id ${String(mapped)}`)),
+      r.ctx.report.warnings.some(
+        (w) => w.includes(`placeholder ${FINANCE_USERS.pia.id}`) && w.includes(`new id ${String(mapped)}`),
+      ),
     ).toBe(true);
     // the pre-inserted account is untouched
     expect((await userById(r, FINANCE_USERS.pia.id))?.email).toBe("someone@example.test");

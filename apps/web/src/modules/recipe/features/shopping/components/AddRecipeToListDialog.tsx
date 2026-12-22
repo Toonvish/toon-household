@@ -125,10 +125,7 @@ export function AddRecipeToListDialog({
     setListId((current) => (current.length > 0 ? current : resolveInitialListId(lists)));
   }, [open, lists]);
 
-  const base =
-    typeof recipe.servingsAmount === "number" && recipe.servingsAmount > 0
-      ? recipe.servingsAmount
-      : null;
+  const base = typeof recipe.servingsAmount === "number" && recipe.servingsAmount > 0 ? recipe.servingsAmount : null;
   const scalable = base !== null;
   const factor = base === null ? 1 : servings / base;
 
@@ -138,8 +135,7 @@ export function AddRecipeToListDialog({
    * scaling-then-filtering is identical to the server's filtering-then-scaling.
    */
   const scaled = useMemo(
-    () =>
-      factor === 1 ? shoppable : scaleIngredients(shoppable, factor, { keepNonScalingUnits: true }),
+    () => (factor === 1 ? shoppable : scaleIngredients(shoppable, factor, { keepNonScalingUnits: true })),
     [shoppable, factor],
   );
 
@@ -191,9 +187,7 @@ export function AddRecipeToListDialog({
       const list = await onCreateList(newListName.trim() || defaultListName);
       if (list) setListId(list.id);
     } catch (error) {
-      setCreateError(
-        error instanceof Error ? error.message : t("recipe.shopping.addRecipe.createListError"),
-      );
+      setCreateError(error instanceof Error ? error.message : t("recipe.shopping.addRecipe.createListError"));
     }
   };
 
@@ -290,12 +284,7 @@ export function AddRecipeToListDialog({
             hint={t("recipe.shopping.addRecipe.servings.hint")}
           >
             {() => (
-              <ServingsScaler
-                value={servings}
-                baseValue={base}
-                unit={recipe.servingsUnit}
-                onChange={setServings}
-              />
+              <ServingsScaler value={servings} baseValue={base} unit={recipe.servingsUnit} onChange={setServings} />
             )}
           </Field>
         ) : (

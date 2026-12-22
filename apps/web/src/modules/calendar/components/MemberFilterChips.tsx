@@ -17,7 +17,11 @@ export function MemberFilterChips({
   if (members.length < 2) return null;
   return (
     <div role="group" aria-label={t("calendar.common.filterLabel")} className="flex flex-wrap gap-2">
-      <Chip label={t("calendar.common.everybody")} selected={value === undefined} onSelect={() => onChange(undefined)} />
+      <Chip
+        label={t("calendar.common.everybody")}
+        selected={value === undefined}
+        onSelect={() => onChange(undefined)}
+      />
       {members.map((member) => (
         <Chip
           key={member.userId}

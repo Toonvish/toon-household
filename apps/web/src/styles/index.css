@@ -11,10 +11,9 @@
 
 @theme inline {
   --font-sans:
-    Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Noto Sans", sans-serif;
-  --font-display:
-    Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif;
+  --font-display: Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
 
   /* Semantic colours — usable as bg-*, text-*, border-*, ring-*, fill-*. */
   --color-bg: var(--bg);

@@ -28,7 +28,14 @@ const SCAN_DIRS = [
   "packages/shared/test",
   "scripts",
 ];
-const SCAN_EXTRA_FILES = ["apps/web/build.ts", "apps/web/dev.ts", "apps/web/bundler.ts", "apps/web/sw/sw.ts", "apps/web/sw/rules.ts", "apps/web/pwa-manifest.ts"];
+const SCAN_EXTRA_FILES = [
+  "apps/web/build.ts",
+  "apps/web/dev.ts",
+  "apps/web/bundler.ts",
+  "apps/web/sw/sw.ts",
+  "apps/web/sw/rules.ts",
+  "apps/web/pwa-manifest.ts",
+];
 const SKIP_DIRS = new Set(["node_modules", "dist", "repos"]);
 const SOURCE_EXT = /\.(ts|tsx|js|mjs)$/;
 
@@ -88,13 +95,11 @@ function scan(files: string[], test: (line: Line) => boolean): Line[] {
 }
 
 /** The module specifiers on a line: `from "x"`, `import "x"`, `import("x")`, `require("x")`, `mock.module("x")`. */
-const SPECIFIER =
-  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bmock\.module\s*\(\s*)(["'`])([^"'`\n]+)\1/g;
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bmock\.module\s*\(\s*)(["'`])([^"'`\n]+)\1/g;
 function specifiers(text: string): string[] {
   return [...text.matchAll(SPECIFIER)].map((m) => m[2]!);
 }
-const hasSpecifier = (line: Line, pred: (spec: string) => boolean) =>
-  specifiers(line.text).some(pred);
+const hasSpecifier = (line: Line, pred: (spec: string) => boolean) => specifiers(line.text).some(pred);
 
 function report(rule: string, hits: Line[]): string {
   if (hits.length === 0) return "";
@@ -125,7 +130,18 @@ const isV3Package = (spec: string) =>
 describe("the scan covers the plan's files", () => {
   test("it sees the directories and files of E0-T06 and none of node_modules, dist, repos or itself", () => {
     const rels = ALL_FILES.map(rel);
-    for (const must of ["apps/api/src/index.ts", "apps/web/src/main.tsx", "packages/shared/src/index.ts", "scripts/typecheck.ts", "apps/web/build.ts", "apps/web/dev.ts", "apps/web/bundler.ts", "apps/web/sw/sw.ts", "apps/web/sw/rules.ts", "apps/web/pwa-manifest.ts"]) {
+    for (const must of [
+      "apps/api/src/index.ts",
+      "apps/web/src/main.tsx",
+      "packages/shared/src/index.ts",
+      "scripts/typecheck.ts",
+      "apps/web/build.ts",
+      "apps/web/dev.ts",
+      "apps/web/bundler.ts",
+      "apps/web/sw/sw.ts",
+      "apps/web/sw/rules.ts",
+      "apps/web/pwa-manifest.ts",
+    ]) {
       expect(rels).toContain(must);
     }
     expect(rels.filter((r) => /(^|\/)(node_modules|dist|repos)\//.test(r) || r === rel(SELF))).toEqual([]);
@@ -158,7 +174,10 @@ describe("(2) no effect/unstable/ path (E12)", () => {
   test("no specifier contains effect/unstable/", () => {
     expectNone(
       "no effect/unstable/* import: the stable effect/* paths only (docs/EFFECT.md E12)",
-      scan(ALL_FILES, (l) => hasSpecifier(l, (s) => s.includes("effect/unstable/")) && !allowed(ALLOW_UNSTABLE_IMPORT)(l)),
+      scan(
+        ALL_FILES,
+        (l) => hasSpecifier(l, (s) => s.includes("effect/unstable/")) && !allowed(ALLOW_UNSTABLE_IMPORT)(l),
+      ),
     );
   });
 });
@@ -178,7 +197,8 @@ describe("(3) no Effect 3 package specifier (E1, E7, E12)", () => {
 
 describe("(4) no Effect 3 service constructors (E12)", () => {
   test("no Context.Tag(, Context.GenericTag(, Effect.Tag(, Effect.Service<", () => {
-    const V3_CONSTRUCTOR = /\b(?:Context\.Tag\s*[(<]|Context\.GenericTag\s*[(<]|Effect\.Tag\s*[(<]|Effect\.Service\s*<)/;
+    const V3_CONSTRUCTOR =
+      /\b(?:Context\.Tag\s*[(<]|Context\.GenericTag\s*[(<]|Effect\.Tag\s*[(<]|Effect\.Service\s*<)/;
     expectNone(
       "services are `Context.Service` with a static `layer` (docs/EFFECT.md E12)",
       scan(ALL_FILES, (l) => V3_CONSTRUCTOR.test(l.text) && !allowed(ALLOW_V3_CONSTRUCTOR)(l)),
@@ -195,9 +215,7 @@ const NON_TEST_ROOTS = ["apps/api/src/", "apps/api/scripts/", "packages/shared/s
 
 describe("(5) one ManagedRuntime per process (E7, E12)", () => {
   test("ManagedRuntime.make( appears in non-test source only in the allow list", () => {
-    const files = ALL_FILES.filter(
-      (f) => NON_TEST_ROOTS.some((r) => rel(f).startsWith(r)) && !/\.test\.tsx?$/.test(f),
-    );
+    const files = ALL_FILES.filter((f) => NON_TEST_ROOTS.some((r) => rel(f).startsWith(r)) && !/\.test\.tsx?$/.test(f));
     expectNone(
       `ManagedRuntime.make( only in ${RUNTIME_ALLOW_LIST.join(", ")} (docs/EFFECT.md E7, E12)`,
       scan(files, (l) => /\bManagedRuntime\.make\s*\(/.test(l.text) && !RUNTIME_ALLOW_LIST.includes(rel(l.file))),
@@ -207,7 +225,12 @@ describe("(5) one ManagedRuntime per process (E7, E12)", () => {
 
 // --- (6) dependencies -----------------------------------------------------------------------------
 
-const PACKAGE_JSONS = ["package.json", "apps/api/package.json", "apps/web/package.json", "packages/shared/package.json"];
+const PACKAGE_JSONS = [
+  "package.json",
+  "apps/api/package.json",
+  "apps/web/package.json",
+  "packages/shared/package.json",
+];
 const DEP_SECTIONS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"] as const;
 type PackageJson = Partial<Record<(typeof DEP_SECTIONS)[number], Record<string, string>>> & { version?: string };
 
@@ -220,14 +243,16 @@ const apiEffectVersion = readJson("apps/api/package.json").dependencies?.effect 
 describe("(6) the Effect dependencies are exact, equal and the right ones (E12)", () => {
   test("every effect / @effect/* entry is an exact version equal to apps/api's effect", () => {
     const problems: string[] = [];
-    if (!EXACT.test(apiEffectVersion)) problems.push(`apps/api/package.json: effect is "${apiEffectVersion}", not an exact version`);
+    if (!EXACT.test(apiEffectVersion))
+      problems.push(`apps/api/package.json: effect is "${apiEffectVersion}", not an exact version`);
     for (const path of PACKAGE_JSONS) {
       const json = readJson(path);
       for (const section of DEP_SECTIONS) {
         for (const [name, range] of Object.entries(json[section] ?? {})) {
           if (!isEffectName(name)) continue;
           if (!EXACT.test(range)) problems.push(`${path}: ${section}.${name} is "${range}", not an exact version`);
-          else if (range !== apiEffectVersion) problems.push(`${path}: ${section}.${name} is ${range}, apps/api's effect is ${apiEffectVersion}`);
+          else if (range !== apiEffectVersion)
+            problems.push(`${path}: ${section}.${name} is ${range}, apps/api's effect is ${apiEffectVersion}`);
         }
       }
     }
@@ -245,7 +270,10 @@ describe("(6) the Effect dependencies are exact, equal and the right ones (E12)"
         }
       }
     }
-    expectNoProblems("forbidden Effect packages (docs/EFFECT.md E1, E7, E12; the E5 decision on @effect/sql-libsql is an owner decision)", problems);
+    expectNoProblems(
+      "forbidden Effect packages (docs/EFFECT.md E1, E7, E12; the E5 decision on @effect/sql-libsql is an owner decision)",
+      problems,
+    );
   });
 
   test("effect is present in apps/api, apps/web and packages/shared; @effect/platform-bun in apps/api", () => {
@@ -254,8 +282,12 @@ describe("(6) the Effect dependencies are exact, equal and the right ones (E12)"
     for (const path of ["apps/api/package.json", "apps/web/package.json", "packages/shared/package.json"]) {
       if (!has(path, "effect")) problems.push(`${path}: effect is missing`);
     }
-    if (!has("apps/api/package.json", "@effect/platform-bun")) problems.push("apps/api/package.json: @effect/platform-bun is missing");
-    expectNoProblems("effect in the three workspaces, @effect/platform-bun in apps/api (docs/plans/e0-foundation.md P3)", problems);
+    if (!has("apps/api/package.json", "@effect/platform-bun"))
+      problems.push("apps/api/package.json: @effect/platform-bun is missing");
+    expectNoProblems(
+      "effect in the three workspaces, @effect/platform-bun in apps/api (docs/plans/e0-foundation.md P3)",
+      problems,
+    );
   });
 });
 
@@ -268,7 +300,8 @@ describe("(7) bun.lock resolves every Effect package to the one version (E12)", 
     const seen = new Set<string>();
     for (const m of lock.matchAll(/"(effect|@effect\/[a-z0-9-]+)@(\d[^"]*)"/g)) {
       seen.add(m[1]!);
-      if (m[2] !== apiEffectVersion) problems.push(`bun.lock: ${m[1]}@${m[2]}, apps/api's effect is ${apiEffectVersion}`);
+      if (m[2] !== apiEffectVersion)
+        problems.push(`bun.lock: ${m[1]}@${m[2]}, apps/api's effect is ${apiEffectVersion}`);
     }
     if (!seen.has("effect")) problems.push("bun.lock: no resolved effect entry");
     expectNoProblems("no second Effect version in the lockfile (docs/EFFECT.md E12)", problems);
@@ -284,7 +317,8 @@ describe("(8) the vendored Effect tree matches the installed version and stays f
     if (!existsSync(join(ROOT, path))) problems.push(`${path}: missing (git subtree add / pull docs/EFFECT.md E2)`);
     else {
       const vendored = readJson(path).version;
-      if (vendored !== apiEffectVersion) problems.push(`${path}: version ${vendored}, installed effect is ${apiEffectVersion} (git subtree pull)`);
+      if (vendored !== apiEffectVersion)
+        problems.push(`${path}: version ${vendored}, installed effect is ${apiEffectVersion} (git subtree pull)`);
     }
     expectNoProblems("the vendored source is the version the code runs (docs/plans/e0-foundation.md P8)", problems);
   });
@@ -295,12 +329,20 @@ describe("(8) the vendored Effect tree matches the installed version and stays f
     };
     const patterns = toml.test?.pathIgnorePatterns;
     const ok = Array.isArray(patterns) && patterns.includes("repos/**");
-    expectNoProblems('bun test must never discover repos/ (P1)', ok ? [] : [`bunfig.toml: [test] pathIgnorePatterns is ${JSON.stringify(patterns)}`]);
+    expectNoProblems(
+      "bun test must never discover repos/ (P1)",
+      ok ? [] : [`bunfig.toml: [test] pathIgnorePatterns is ${JSON.stringify(patterns)}`],
+    );
   });
 
   test(".dockerignore has the line repos", () => {
-    const lines = readFileSync(join(ROOT, ".dockerignore"), "utf8").split("\n").map((l) => l.trim());
-    expectNoProblems("repos stays out of the build context (P2)", lines.includes("repos") ? [] : [".dockerignore: no line `repos`"]);
+    const lines = readFileSync(join(ROOT, ".dockerignore"), "utf8")
+      .split("\n")
+      .map((l) => l.trim());
+    expectNoProblems(
+      "repos stays out of the build context (P2)",
+      lines.includes("repos") ? [] : [".dockerignore: no line `repos`"],
+    );
   });
 
   test(".vscode/settings.json parses and excludes repos/**", () => {
@@ -311,12 +353,17 @@ describe("(8) the vendored Effect tree matches the installed version and stays f
       const s = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
       const excludeKey = (key: string, glob: string) => {
         const v = s[key];
-        return v !== null && typeof v === "object" && !Array.isArray(v) && (v as Record<string, unknown>)[glob] === true;
+        return (
+          v !== null && typeof v === "object" && !Array.isArray(v) && (v as Record<string, unknown>)[glob] === true
+        );
       };
-      if (!excludeKey("search.exclude", "repos/**")) problems.push('.vscode/settings.json: search.exclude lacks "repos/**": true');
-      if (!excludeKey("files.watcherExclude", "**/repos/**")) problems.push('.vscode/settings.json: files.watcherExclude lacks "**/repos/**": true');
+      if (!excludeKey("search.exclude", "repos/**"))
+        problems.push('.vscode/settings.json: search.exclude lacks "repos/**": true');
+      if (!excludeKey("files.watcherExclude", "**/repos/**"))
+        problems.push('.vscode/settings.json: files.watcherExclude lacks "**/repos/**": true');
       const auto = s["typescript.preferences.autoImportFileExcludePatterns"];
-      if (!Array.isArray(auto) || !auto.includes("repos/**")) problems.push('.vscode/settings.json: typescript.preferences.autoImportFileExcludePatterns lacks "repos/**"');
+      if (!Array.isArray(auto) || !auto.includes("repos/**"))
+        problems.push('.vscode/settings.json: typescript.preferences.autoImportFileExcludePatterns lacks "repos/**"');
     }
     expectNoProblems("the editor never indexes or imports from repos/ (P2)", problems);
   });
@@ -325,7 +372,10 @@ describe("(8) the vendored Effect tree matches the installed version and stays f
 // --- (9) no zod (plan e1 P15) ---------------------------------------------------------------------
 
 const isZodPackage = (spec: string) =>
-  spec === "zod" || spec.startsWith("zod/") || spec === "@hono/zod-validator" || spec.startsWith("@hono/zod-validator/");
+  spec === "zod" ||
+  spec.startsWith("zod/") ||
+  spec === "@hono/zod-validator" ||
+  spec.startsWith("@hono/zod-validator/");
 
 describe("(9) no zod (E1, E4)", () => {
   test("no zod, zod/* or @hono/zod-validator specifier in a scanned file", () => {
@@ -350,7 +400,9 @@ describe("(9) no zod (E1, E4)", () => {
 
   test('bun.lock has no "zod" or "@hono/zod-validator" key', () => {
     const lock = readFileSync(join(ROOT, "bun.lock"), "utf8");
-    const problems = [...lock.matchAll(/"(zod|@hono\/zod-validator)(?:@[^"]*)?"\s*:/g)].map((m) => `bun.lock: "${m[1]}"`);
+    const problems = [...lock.matchAll(/"(zod|@hono\/zod-validator)(?:@[^"]*)?"\s*:/g)].map(
+      (m) => `bun.lock: "${m[1]}"`,
+    );
     expectNoProblems("no zod entry in the lockfile (docs/EFFECT.md E1, E4)", problems);
   });
 });
@@ -368,7 +420,10 @@ function expectNoStaleEntries(rule: string, allow: PathAllow, hits: Line[]) {
   const stale = Object.keys(allow).filter(
     (key) => !hits.some((h) => (key.endsWith("/") ? rel(h.file).startsWith(key) : rel(h.file) === key)),
   );
-  expectNoProblems(`${rule}: allow-list entries that no longer match a hit (remove them)`, stale.map((k) => `${k}: ${allow[k]}`));
+  expectNoProblems(
+    `${rule}: allow-list entries that no longer match a hit (remove them)`,
+    stale.map((k) => `${k}: ${allow[k]}`),
+  );
 }
 
 const API_SRC_FILES = ALL_FILES.filter((f) => rel(f).startsWith("apps/api/src/"));
@@ -387,7 +442,11 @@ describe("(10) no throw of ApiError (E6, E12)", () => {
   });
 
   test("every allow-list entry still matches (E3 and E4 shrink it, never grow it)", () => {
-    expectNoStaleEntries("(10)", ALLOW_THROW_API_ERROR, scan(API_SRC_FILES, (l) => THROW_API_ERROR.test(l.text)));
+    expectNoStaleEntries(
+      "(10)",
+      ALLOW_THROW_API_ERROR,
+      scan(API_SRC_FILES, (l) => THROW_API_ERROR.test(l.text)),
+    );
   });
 
   test("the rule bites: a throw line matches, a comment-free Effect refusal does not", () => {
@@ -428,7 +487,11 @@ describe("(11) no Date.now() / new Date( in services, no nowMs( in the core or t
   });
 
   test("every service allow-list entry still matches", () => {
-    expectNoStaleEntries("(11)", ALLOW_SERVICE_DATE, scan(SERVICE_FILES, (l) => SERVICE_DATE.test(l.text)));
+    expectNoStaleEntries(
+      "(11)",
+      ALLOW_SERVICE_DATE,
+      scan(SERVICE_FILES, (l) => SERVICE_DATE.test(l.text)),
+    );
   });
 
   test("no `nowMs(` call under apps/api/src/core/, apps/api/src/modules/recipe/ or apps/api/src/modules/finance/ (it reads Date.now(), bypassing the Clock)", () => {
@@ -439,7 +502,11 @@ describe("(11) no Date.now() / new Date( in services, no nowMs( in the core or t
   });
 
   test("the nowMs allow-list entry still matches", () => {
-    expectNoStaleEntries("(11) nowMs", ALLOW_NOW_MS, scan(CORE_FILES, (l) => NOW_MS_CALL.test(l.text)));
+    expectNoStaleEntries(
+      "(11) nowMs",
+      ALLOW_NOW_MS,
+      scan(CORE_FILES, (l) => NOW_MS_CALL.test(l.text)),
+    );
   });
 
   test("the rule bites on the three shapes", () => {
@@ -468,7 +535,8 @@ const RUN_MODULE_HOOK = /\brunModuleHook\b/;
 
 // Pinned allow list (file -> reason) for `process.exit(` under apps/api/scripts/: the runner's teardown only.
 const ALLOW_PROCESS_EXIT: PathAllow = {
-  "apps/api/scripts/support/main.ts": "the runner's teardown, which ends the process after the scope closed (plan e5 P1)",
+  "apps/api/scripts/support/main.ts":
+    "the runner's teardown, which ends the process after the scope closed (plan e5 P1)",
 };
 
 describe("(12) the scripts are Effect programs (E10, E12)", () => {
@@ -492,7 +560,11 @@ describe("(12) the scripts are Effect programs (E10, E12)", () => {
   });
 
   test("(b) every process.exit allow-list entry still matches", () => {
-    expectNoStaleEntries("(12) process.exit", ALLOW_PROCESS_EXIT, scan(SCRIPT_FILES, (l) => PROCESS_EXIT.test(l.text)));
+    expectNoStaleEntries(
+      "(12) process.exit",
+      ALLOW_PROCESS_EXIT,
+      scan(SCRIPT_FILES, (l) => PROCESS_EXIT.test(l.text)),
+    );
   });
 
   test("(c) no `await ` under apps/api/scripts/legacy/ and apps/api/scripts/finance-import/ (the library is Effect)", () => {
@@ -536,24 +608,29 @@ const WEB_EFFECT_ALLOW_LIST: PathAllow = {
   "apps/web/src/lib/api.ts": "the request helpers and CoreApi, the effects behind the Promise facades (E11)",
   "apps/web/src/lib/validation.ts": "the form adapter over the shared Effect schemas (E1)",
   "apps/web/src/core/features/households/components/InvitePanel.tsx": "a form schema's decoding default (E1)",
-  "apps/web/src/modules/recipe/features/import/lib/importApi.ts": "the import client on the runtime's HttpClient (E11; plan e6 P12)",
+  "apps/web/src/modules/recipe/features/import/lib/importApi.ts":
+    "the import client on the runtime's HttpClient (E11; plan e6 P12)",
 };
 
 // The network primitives, two patterns with separate allow lists (`\b` keeps `refetch(` and `fetchQuery(` out).
 const FETCH_CALL = /\bfetch\(/;
 const ALLOW_FETCH: PathAllow = {
-  "apps/web/src/lib/runtime.ts": "the late-bound Fetch of the transport layer, the one fetch( call of the web app (plan e6 P2)",
+  "apps/web/src/lib/runtime.ts":
+    "the late-bound Fetch of the transport layer, the one fetch( call of the web app (plan e6 P2)",
 };
 const XHR_CALL = /\bnew XMLHttpRequest\b/;
 const ALLOW_XHR: PathAllow = {
-  "apps/web/src/modules/recipe/features/import/lib/importApi.ts": "the upload progress events fetch cannot give (plan e6 P12)",
+  "apps/web/src/modules/recipe/features/import/lib/importApi.ts":
+    "the upload progress events fetch cannot give (plan e6 P12)",
 };
 
 describe("(13) Effect stays at the edge of the web app (E11, E12)", () => {
-  test("(a) every effect specifier of a non-test web file is exactly \"effect\" or \"effect/http\"", () => {
+  test('(a) every effect specifier of a non-test web file is exactly "effect" or "effect/http"', () => {
     expectNone(
-      "the web app imports from \"effect\" and \"effect/http\" only (plan e6 P13a, P15)",
-      scan(WEB_SRC_FILES, (l) => hasSpecifier(l, (spec) => WEB_EFFECT_SPECIFIER.test(spec) && spec !== "effect" && spec !== "effect/http")),
+      'the web app imports from "effect" and "effect/http" only (plan e6 P13a, P15)',
+      scan(WEB_SRC_FILES, (l) =>
+        hasSpecifier(l, (spec) => WEB_EFFECT_SPECIFIER.test(spec) && spec !== "effect" && spec !== "effect/http"),
+      ),
     );
   });
 
@@ -576,7 +653,11 @@ describe("(13) Effect stays at the edge of the web app (E11, E12)", () => {
   });
 
   test("(c) every fetch allow-list entry still matches", () => {
-    expectNoStaleEntries("(13c) fetch", ALLOW_FETCH, scan(WEB_SRC_FILES, (l) => FETCH_CALL.test(l.text)));
+    expectNoStaleEntries(
+      "(13c) fetch",
+      ALLOW_FETCH,
+      scan(WEB_SRC_FILES, (l) => FETCH_CALL.test(l.text)),
+    );
   });
 
   test("(c) no `new XMLHttpRequest` in a non-test web file outside the pinned allow list", () => {
@@ -587,7 +668,11 @@ describe("(13) Effect stays at the edge of the web app (E11, E12)", () => {
   });
 
   test("(c) every XMLHttpRequest allow-list entry still matches", () => {
-    expectNoStaleEntries("(13c) XMLHttpRequest", ALLOW_XHR, scan(WEB_SRC_FILES, (l) => XHR_CALL.test(l.text)));
+    expectNoStaleEntries(
+      "(13c) XMLHttpRequest",
+      ALLOW_XHR,
+      scan(WEB_SRC_FILES, (l) => XHR_CALL.test(l.text)),
+    );
   });
 
   test("the scan covers the web sources and the rules bite", () => {
@@ -626,13 +711,19 @@ describe("(14) no hono (E7, E8)", () => {
         }
       }
     }
-    expectNoProblems("the API is served by effect/http-api on BunHttpServer; hono is gone (docs/EFFECT.md E8)", problems);
+    expectNoProblems(
+      "the API is served by effect/http-api on BunHttpServer; hono is gone (docs/EFFECT.md E8)",
+      problems,
+    );
   });
 
   test('bun.lock has no "hono" key', () => {
     const lock = readFileSync(join(ROOT, "bun.lock"), "utf8");
     const problems = [...lock.matchAll(/"(hono)(?:@[^"]*)?"\s*:/g)].map((m) => `bun.lock: "${m[1]}"`);
-    expectNoProblems("the API is served by effect/http-api on BunHttpServer; hono is gone (docs/EFFECT.md E8)", problems);
+    expectNoProblems(
+      "the API is served by effect/http-api on BunHttpServer; hono is gone (docs/EFFECT.md E8)",
+      problems,
+    );
   });
 });
 
@@ -711,7 +802,10 @@ function maskSource(src: string): string {
       i = template(i + 1);
       last = "`";
       lastWord = "";
-    } else if (c === "/" && (last === "" || "(,=:[!&|?{;".includes(last) || lastWord === "return" || lastWord === "typeof")) {
+    } else if (
+      c === "/" &&
+      (last === "" || "(,=:[!&|?{;".includes(last) || lastWord === "return" || lastWord === "typeof")
+    ) {
       let k = i + 1;
       let inClass = false;
       while (k < n && src[k] !== "\n" && (inClass || src[k] !== "/")) {
@@ -788,7 +882,7 @@ const lineAt = (starts: number[], offset: number): number => {
     else hi = mid - 1;
   }
   return lo + 1;
-}
+};
 
 const NOT_A_FUNCTION_PAREN = /\b(?:if|for|while|switch|catch|with)\s*$/;
 
@@ -842,7 +936,8 @@ function fnIdiomViolations(src: string): { a: number[]; b: number[]; c: number[]
     const decl = [...segment.matchAll(/\b(?:const|let)\s+[\w$]+/g)].pop();
     if (!decl) continue;
     const rest = segment.slice(decl.index!);
-    if (/^(?:const|let)\s+[\w$]+\s*(?::[^=]+?)?=\s*(?:async\s*)?[(\w$<]/.test(rest)) c.push(lineAt(starts, match.index!));
+    if (/^(?:const|let)\s+[\w$]+\s*(?::[^=]+?)?=\s*(?:async\s*)?[(\w$<]/.test(rest))
+      c.push(lineAt(starts, match.index!));
   }
   // (c) a function whose body is only `return Effect.gen(…)`
   for (const match of m.matchAll(/\breturn\s+Effect\.gen\s*\(/g)) {
@@ -874,7 +969,7 @@ function fnIdiomHits(kind: "a" | "b" | "c"): Line[] {
 describe("(15) Effect.fn idioms (E12)", () => {
   test("(a) `Effect.fn(` is named: its first argument is a string literal (a template literal is a span name)", () => {
     expectNone(
-      "`Effect.fn(\"Service.method\")(function* …)`: the first argument is the span name, a string or template literal (docs/EFFECT.md E12; repos/effect/LLMS.md)",
+      '`Effect.fn("Service.method")(function* …)`: the first argument is the span name, a string or template literal (docs/EFFECT.md E12; repos/effect/LLMS.md)',
       fnIdiomHits("a"),
     );
   });
@@ -904,31 +999,57 @@ describe("(15) Effect.fn idioms (E12)", () => {
     expect(fnIdiomViolations("const f = Effect.fn(name)(function* (x) { return x; });").a).toEqual([1]);
     expect(fnIdiomViolations('const f = Effect.fn("Svc.method")(function* (x) { return x; });').a).toEqual([]);
     expect(fnIdiomViolations("const f = Effect.fn('Svc.method')(function* (x) { return x; });").a).toEqual([]);
-    expect(fnIdiomViolations("const f = Effect.fn(`recipe.imports.${name}`)(function* (x) { return x; });").a).toEqual([]);
-    expect(fnIdiomViolations("const f = Effect.fn(\n  \"Svc.method\",\n)(function* () {});").a).toEqual([]);
+    expect(fnIdiomViolations("const f = Effect.fn(`recipe.imports.${name}`)(function* (x) { return x; });").a).toEqual(
+      [],
+    );
+    expect(fnIdiomViolations('const f = Effect.fn(\n  "Svc.method",\n)(function* () {});').a).toEqual([]);
     expect(fnIdiomViolations("const f = Effect.fnUntraced(function* (x) { return x; });").a).toEqual([]);
     expect(fnIdiomViolations('// Effect.fn(x)(y)\nconst s = "Effect.fn(x)";').a).toEqual([]);
   });
 
   test("(b) bites: .pipe after the call is a hit (also across lines), an extra argument and a pipe inside the body are not", () => {
-    expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* (x) { return x; }).pipe(Effect.orDie);').b).toEqual([1]);
-    expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* () {\n  return 1;\n})\n  .pipe(Effect.orDie);').b).toEqual([4]);
-    expect(fnIdiomViolations("const f = Effect.fnUntraced(function* (x) { return x; }).pipe(Effect.orDie);").b).toEqual([1]);
-    expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* (x) { return yield* g(x).pipe(Effect.orDie); });').b).toEqual([]);
+    expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* (x) { return x; }).pipe(Effect.orDie);').b).toEqual([
+      1,
+    ]);
+    expect(
+      fnIdiomViolations('const f = Effect.fn("A.b")(function* () {\n  return 1;\n})\n  .pipe(Effect.orDie);').b,
+    ).toEqual([4]);
+    expect(fnIdiomViolations("const f = Effect.fnUntraced(function* (x) { return x; }).pipe(Effect.orDie);").b).toEqual(
+      [1],
+    );
+    expect(
+      fnIdiomViolations('const f = Effect.fn("A.b")(function* (x) { return yield* g(x).pipe(Effect.orDie); });').b,
+    ).toEqual([]);
     expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* (x) { return x; }, Effect.orDie);').b).toEqual([]);
-    expect(fnIdiomViolations('const f = Effect.fn("A.b")(function* () { const s = ")"; return s; }).bind(x);').b).toEqual([]);
+    expect(
+      fnIdiomViolations('const f = Effect.fn("A.b")(function* () { const s = ")"; return s; }).bind(x);').b,
+    ).toEqual([]);
   });
 
   test("(c) bites: a const arrow or a function returning Effect.gen is a hit, an inline callback and a longer body are not", () => {
     expect(fnIdiomViolations("const f = (x: number) => Effect.gen(function* () { return x; });").c).toEqual([1]);
     expect(fnIdiomViolations("export const g = async (x) => Effect.gen(function* () { return x; });").c).toEqual([1]);
-    expect(fnIdiomViolations("const f = (x: number): Effect.Effect<number> => Effect.gen(function* () { return x; });").c).toEqual([1]);
-    expect(fnIdiomViolations("function f(x: number) {\n  return Effect.gen(function* () { return x; });\n}").c).toEqual([2]);
-    expect(fnIdiomViolations("const f = (x: number) => {\n  return Effect.gen(function* () { return x; });\n};").c).toEqual([2]);
-    expect(fnIdiomViolations("const f = (x: number): Effect.Effect<number> => {\n  return Effect.gen(function* () { return x; });\n};").c).toEqual([2]);
+    expect(
+      fnIdiomViolations("const f = (x: number): Effect.Effect<number> => Effect.gen(function* () { return x; });").c,
+    ).toEqual([1]);
+    expect(fnIdiomViolations("function f(x: number) {\n  return Effect.gen(function* () { return x; });\n}").c).toEqual(
+      [2],
+    );
+    expect(
+      fnIdiomViolations("const f = (x: number) => {\n  return Effect.gen(function* () { return x; });\n};").c,
+    ).toEqual([2]);
+    expect(
+      fnIdiomViolations(
+        "const f = (x: number): Effect.Effect<number> => {\n  return Effect.gen(function* () { return x; });\n};",
+      ).c,
+    ).toEqual([2]);
     expect(fnIdiomViolations("Effect.flatMap(a, (x) => Effect.gen(function* () { return x; }));").c).toEqual([]);
     expect(fnIdiomViolations("const f = flow((x) => Effect.gen(function* () { return x; }));").c).toEqual([]);
-    expect(fnIdiomViolations("function f(x: number) {\n  const y = x + 1;\n  return Effect.gen(function* () { return y; });\n}").c).toEqual([]);
+    expect(
+      fnIdiomViolations(
+        "function f(x: number) {\n  const y = x + 1;\n  return Effect.gen(function* () { return y; });\n}",
+      ).c,
+    ).toEqual([]);
     expect(fnIdiomViolations("if (x) {\n  return Effect.gen(function* () { return 1; });\n}").c).toEqual([]);
     expect(fnIdiomViolations("const f = (x: number) => foo(Effect.gen(function* () { return x; }));").c).toEqual([]);
   });
@@ -987,7 +1108,8 @@ const isErrorRuleHit = (text: string) => ERROR_SUBCLASS.test(text) || instanceof
 // deviation 5) and the pure extraction loop that catches it tests it with `instanceof`.
 const ALLOW_PLAIN_ERROR: PathAllow = {
   "apps/api/scripts/finance-import/amounts.ts": "the pure workbook parser's AmountParseError (E3, plan e5 deviation 5)",
-  "apps/api/scripts/finance-import-xlsx.ts": "the pure extraction loop that catches AmountParseError with instanceof (plan e5 deviation 5)",
+  "apps/api/scripts/finance-import-xlsx.ts":
+    "the pure extraction loop that catches AmountParseError with instanceof (plan e5 deviation 5)",
 };
 
 describe("(17) errors are tagged, not Error subclasses (E12)", () => {
@@ -999,7 +1121,11 @@ describe("(17) errors are tagged, not Error subclasses (E12)", () => {
   });
 
   test("every allow-list entry still matches", () => {
-    expectNoStaleEntries("(17)", ALLOW_PLAIN_ERROR, scan(API_SRC_AND_SCRIPT_FILES, (l) => isErrorRuleHit(l.text)));
+    expectNoStaleEntries(
+      "(17)",
+      ALLOW_PLAIN_ERROR,
+      scan(API_SRC_AND_SCRIPT_FILES, (l) => isErrorRuleHit(l.text)),
+    );
   });
 
   test("the rule bites", () => {
@@ -1009,7 +1135,9 @@ describe("(17) errors are tagged, not Error subclasses (E12)", () => {
     expect(isErrorRuleHit("if (error instanceof AmountParseError) {")).toBe(true);
     expect(isErrorRuleHit("if (error instanceof TypeError) {")).toBe(true);
     expect(isErrorRuleHit("const reason = error instanceof Error ? error.message : String(error);")).toBe(false);
-    expect(isErrorRuleHit("export class NotFound extends Schema.TaggedError<NotFound>()('NotFound', {}) {}")).toBe(false);
+    expect(isErrorRuleHit("export class NotFound extends Schema.TaggedError<NotFound>()('NotFound', {}) {}")).toBe(
+      false,
+    );
     expect(isErrorRuleHit("if (Predicate.isTagged(error, 'NotFound')) {")).toBe(false);
   });
 });
@@ -1025,7 +1153,7 @@ const handWrittenObjectGuard = (text: string): boolean => {
 };
 
 describe("(18) Predicate instead of hand-written object guards (E12)", () => {
-  test("no `typeof x === \"object\"` paired with `x !== null` on one line", () => {
+  test('no `typeof x === "object"` paired with `x !== null` on one line', () => {
     expectNone(
       "a runtime guard is `Predicate.isObject` / `isRecord` / `isTagged` / `hasProperty` of effect/Predicate (docs/EFFECT.md E12; repos/effect/LLMS.md 'Runtime type guards')",
       scan(API_SRC_AND_SCRIPT_FILES, (l) => handWrittenObjectGuard(l.text)),
@@ -1062,7 +1190,12 @@ describe("(19) the Clock on the request path (E12)", () => {
 
   test("the scan sees the request path and the rule bites", () => {
     const rels = REQUEST_PATH_FILES.map(rel);
-    for (const must of ["apps/api/src/http/app.ts", "apps/api/src/middleware/requestLog.ts", "apps/api/src/core/routes/auth.ts", "apps/api/src/modules/recipe/routes/imports.ts"]) {
+    for (const must of [
+      "apps/api/src/http/app.ts",
+      "apps/api/src/middleware/requestLog.ts",
+      "apps/api/src/core/routes/auth.ts",
+      "apps/api/src/modules/recipe/routes/imports.ts",
+    ]) {
       expect(rels).toContain(must);
     }
     expect(REQUEST_PATH_DATE.test("const at = Date.now();")).toBe(true);
@@ -1083,9 +1216,11 @@ const ALLOW_EFFECT_RUN: PathAllow = {
   "apps/api/src/index.ts": "the boot and the shutdown of the process",
   "apps/api/src/http/in-memory.ts": "the tests' handler warms the runtime before the first request",
   "apps/api/src/config.ts": "the eager validation of the environment at import (env.ts)",
-  "apps/api/src/core/routes/system.ts": "runtime.runPromise(healthResponse), pinned by apps/api/test/runtime.test.ts (b) (E0)",
+  "apps/api/src/core/routes/system.ts":
+    "runtime.runPromise(healthResponse), pinned by apps/api/test/runtime.test.ts (b) (E0)",
   "apps/api/src/modules/recipe/services/ocr/tesseract.ts": "the Promise OcrEngine contract (plan e3)",
-  "apps/api/src/db/database.ts": "Database.transaction's drizzle callback runs the inner effect under the open transaction with Effect.runPromiseExitWith(inner)",
+  "apps/api/src/db/database.ts":
+    "Database.transaction's drizzle callback runs the inner effect under the open transaction with Effect.runPromiseExitWith(inner)",
 };
 
 describe("(20) Effect runs only at the edges (E12)", () => {
@@ -1097,7 +1232,11 @@ describe("(20) Effect runs only at the edges (E12)", () => {
   });
 
   test("every allow-list entry still matches", () => {
-    expectNoStaleEntries("(20)", ALLOW_EFFECT_RUN, scan(API_SRC_NON_TEST, (l) => RUN_CALL.test(l.text)));
+    expectNoStaleEntries(
+      "(20)",
+      ALLOW_EFFECT_RUN,
+      scan(API_SRC_NON_TEST, (l) => RUN_CALL.test(l.text)),
+    );
   });
 
   test("the allow list has exactly the six entries of plan e8 P7", () => {
@@ -1131,7 +1270,12 @@ describe("(20) Effect runs only at the edges (E12)", () => {
     ]) {
       expect(RUN_CALL.test(hit)).toBe(true);
     }
-    for (const pass of ["runtime.context()", "const runtime = ManagedRuntime.make(layer);", "Layer.launch(layer)", "const prerun = 1;"]) {
+    for (const pass of [
+      "runtime.context()",
+      "const runtime = ManagedRuntime.make(layer);",
+      "Layer.launch(layer)",
+      "const prerun = 1;",
+    ]) {
       expect(RUN_CALL.test(pass)).toBe(false);
     }
   });

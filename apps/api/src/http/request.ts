@@ -131,15 +131,18 @@ export function queryParam(name: string): Effect.Effect<string | undefined, neve
 }
 
 /** The pre-E7 `c.req.query()`: every key with its first value. */
-export const queryRecord: Effect.Effect<Record<string, string>, never, SearchParams> =
-  HttpServerRequest.ParsedSearchParams.useSync((query) => {
-    const record: Record<string, string> = {};
-    for (const [key, value] of Object.entries(query)) {
-      const first = firstValue(value);
-      if (first !== undefined) record[key] = first;
-    }
-    return record;
-  });
+export const queryRecord: Effect.Effect<
+  Record<string, string>,
+  never,
+  SearchParams
+> = HttpServerRequest.ParsedSearchParams.useSync((query) => {
+  const record: Record<string, string> = {};
+  for (const [key, value] of Object.entries(query)) {
+    const first = firstValue(value);
+    if (first !== undefined) record[key] = first;
+  }
+  return record;
+});
 
 /** The pre-E7 `c.req.header(name)`: the header's value, or `undefined` (names are case-insensitive). */
 export function header(name: string): Effect.Effect<string | undefined, never, ServerRequest> {

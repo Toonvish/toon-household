@@ -29,9 +29,7 @@ const relWeb = (file: string) => relative(WEB_ROOT, file).split(sep).join("/");
 
 const ALL_FILES = walk(SRC);
 // Shipped source: ts/tsx that is not a test.
-const SOURCE_FILES = ALL_FILES.filter(
-  (f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f),
-);
+const SOURCE_FILES = ALL_FILES.filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
 
 const COMMENT_START = /^(\*|\/\/|\/\*|\{\/\*)/;
 interface Line {
@@ -79,10 +77,7 @@ const hasLiteral = (line: Line, pred: (s: string) => boolean) => literals(line.t
 
 function report(rule: string, hits: Line[]): string {
   if (hits.length === 0) return "";
-  return (
-    `${rule}\n` +
-    hits.map((h) => `  ${rel(h.file)}:${h.n}: ${h.text.trim()}`).join("\n")
-  );
+  return `${rule}\n` + hits.map((h) => `  ${rel(h.file)}:${h.n}: ${h.text.trim()}`).join("\n");
 }
 
 function expectNone(rule: string, hits: Line[]) {
@@ -180,9 +175,7 @@ describe("(b) fonts are self-hosted", () => {
           /fonts\.(googleapis|gstatic)/.test(text) ? [`  ${relWeb(f)}:${i + 1}: ${text.trim()}`] : [],
         ),
     );
-    expect(
-      hits.length ? `Fonts are self-hosted (styles/fonts.css, D5):\n${hits.join("\n")}` : "",
-    ).toBe("");
+    expect(hits.length ? `Fonts are self-hosted (styles/fonts.css, D5):\n${hits.join("\n")}` : "").toBe("");
   });
 });
 
@@ -232,9 +225,7 @@ describe("(c) arbitrary text sizes equal the pinned recipe exceptions (Table D D
       const want = RECIPE_EXCEPTIONS[file] ?? 0;
       if (have === want) continue;
       const where = (lines[file] ?? []).map((l) => `${file}:${l.n}`).join(", ");
-      problems.push(
-        `  ${file}: ${have} arbitrary text-[…] size(s), pinned ${want}${where ? ` (${where})` : ""}`,
-      );
+      problems.push(`  ${file}: ${have} arbitrary text-[…] size(s), pinned ${want}${where ? ` (${where})` : ""}`);
     }
     expect(
       problems.length
@@ -263,17 +254,14 @@ describe("Table D string-literal rules", () => {
       (l) => hasLiteral(l, (s) => /(^|[\s"'`:])bottom-0(?![\w-])/.test(s)),
     );
     expectNone(
-      "Table D D-5: a bottom action bar is `sticky bottom-tabbar`, never `bottom-0` (R CLAUDE.md \"A bottom action bar needs bottom-tabbar\"):",
+      'Table D D-5: a bottom action bar is `sticky bottom-tabbar`, never `bottom-0` (R CLAUDE.md "A bottom action bar needs bottom-tabbar"):',
       hits,
     );
   });
 
   test("(e) font-display never beside font-semibold/font-bold (D-1)", () => {
     const hits = scan(SOURCE_FILES, (l) =>
-      hasLiteral(
-        l,
-        (s) => /(^|\s)font-display(\s|$)/.test(s) && /(^|\s)font-(semibold|bold)(\s|$)/.test(s),
-      ),
+      hasLiteral(l, (s) => /(^|\s)font-display(\s|$)/.test(s) && /(^|\s)font-(semibold|bold)(\s|$)/.test(s)),
     );
     expectNone(
       'Table D D-1: font-display always with font-medium (R CLAUDE.md "THE DISPLAY FAMILY SHIPS EXACTLY ONE WEIGHT"):',
@@ -285,10 +273,7 @@ describe("Table D string-literal rules", () => {
     expectNone(
       'Table D D-3: never px-<n>/px-gutter beside px-safe (R CLAUDE.md "NEVER write px-4 px-safe"):',
       scan(SOURCE_FILES, (l) =>
-        hasLiteral(
-          l,
-          (s) => /(^|\s)px-safe(\s|$)/.test(s) && /(^|\s)px-(\d[\d.]*|gutter)(\s|$)/.test(s),
-        ),
+        hasLiteral(l, (s) => /(^|\s)px-safe(\s|$)/.test(s) && /(^|\s)px-(\d[\d.]*|gutter)(\s|$)/.test(s)),
       ),
     );
     expectNone(
@@ -302,10 +287,7 @@ describe("Table D string-literal rules", () => {
     expectNone(
       "Table D D-3: .bleed-gutter* cannot be undone by lg:mx-0 / lg:px-0 (hand-written utilities are emitted after Tailwind's); bleed at every width:",
       scan(SOURCE_FILES, (l) =>
-        hasLiteral(
-          l,
-          (s) => /(^|\s)bleed-gutter(-inset)?(\s|$)/.test(s) && /(^|\s)lg:(mx|px)-0(\s|$)/.test(s),
-        ),
+        hasLiteral(l, (s) => /(^|\s)bleed-gutter(-inset)?(\s|$)/.test(s) && /(^|\s)lg:(mx|px)-0(\s|$)/.test(s)),
       ),
     );
   });
@@ -319,8 +301,7 @@ describe("Table D string-literal rules", () => {
     ]);
     const hits = scan(
       SOURCE_FILES.filter((f) => !allowed.has(rel(f))),
-      (l) =>
-        hasLiteral(l, (s) => /(^|\s)uppercase(\s|$)/.test(s) && /(^|\s)tracking-/.test(s)),
+      (l) => hasLiteral(l, (s) => /(^|\s)uppercase(\s|$)/.test(s) && /(^|\s)tracking-/.test(s)),
     );
     expectNone(
       "Table D D-1: every uppercase label is `.eyebrow`, never a hand-rolled `uppercase tracking-*` (R CLAUDE.md; four documented recipe exceptions):",
@@ -330,18 +311,16 @@ describe("Table D string-literal rules", () => {
 
   test("(h) arrow/check/chevron glyphs only on the four pinned catalog lines (D-7)", () => {
     const glyph = /[→←✓▾⋯]/;
-    const pinned = (l: Line) =>
-      /"(household\.detail\.backLink|recipe\.collectionDetail\.backLink)"/.test(l.text);
-    const hits = scan(ALL_FILES.filter((f) => /\.tsx?$/.test(f)), (l) => glyph.test(l.text) && !pinned(l))
-      .filter((l) => !/\.test\.tsx?$/.test(l.file));
+    const pinned = (l: Line) => /"(household\.detail\.backLink|recipe\.collectionDetail\.backLink)"/.test(l.text);
+    const hits = scan(
+      ALL_FILES.filter((f) => /\.tsx?$/.test(f)),
+      (l) => glyph.test(l.text) && !pinned(l),
+    ).filter((l) => !/\.test\.tsx?$/.test(l.file));
     expectNone(
       "Table D D-7: no arrow/chevron/check/ellipsis glyph as text; use lucide icons with aria-hidden (only household.detail.backLink and recipe.collectionDetail.backLink, de + en, are pinned):",
       hits,
     );
-    const pinnedLines = scan(
-      SOURCE_FILES,
-      (l) => glyph.test(l.text),
-    ).filter(pinned);
+    const pinnedLines = scan(SOURCE_FILES, (l) => glyph.test(l.text)).filter(pinned);
     expect(pinnedLines.length).toBe(4);
   });
 
@@ -386,10 +365,7 @@ describe("Table D string-literal rules", () => {
       'Table D (R CLAUDE.md "print.css is invisible to all five gates"): data-app-shell goes only on <header>, <nav>, <aside> elements:',
       hits,
     );
-    const printCss = readFileSync(
-      join(SRC, "modules", "recipe", "features", "recipes", "print.css"),
-      "utf8",
-    );
+    const printCss = readFileSync(join(SRC, "modules", "recipe", "features", "recipes", "print.css"), "utf8");
     for (const sel of [
       "header[data-app-shell]",
       "nav[data-app-shell]",

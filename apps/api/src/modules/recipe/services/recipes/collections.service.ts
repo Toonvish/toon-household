@@ -131,10 +131,7 @@ export class RecipeCollections extends Context.Service<
       });
 
       /** Rejects recipe ids that do not belong to the household (404). */
-      const assertRecipesInHousehold = Effect.fnUntraced(function* (
-        householdId: string,
-        recipeIds: readonly string[],
-      ) {
+      const assertRecipesInHousehold = Effect.fnUntraced(function* (householdId: string, recipeIds: readonly string[]) {
         if (recipeIds.length === 0) return;
         const rows = yield* database.use((db) =>
           db
@@ -147,7 +144,9 @@ export class RecipeCollections extends Context.Service<
 
       /** Writes the membership rows with contiguous positions (0..n-1). */
       const writeMembership = Effect.fnUntraced(function* (collectionId: string, recipeIds: readonly string[]) {
-        yield* database.use((db) => db.delete(collectionRecipes).where(eq(collectionRecipes.collectionId, collectionId)));
+        yield* database.use((db) =>
+          db.delete(collectionRecipes).where(eq(collectionRecipes.collectionId, collectionId)),
+        );
         if (recipeIds.length === 0) return;
         const timestamp = yield* Clock.currentTimeMillis;
         yield* database.use((db) =>

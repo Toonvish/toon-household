@@ -66,9 +66,7 @@ beforeAll(async () => {
       .insert(users)
       .values({ id: userId, email: "vps@toon.local", name: "VPS", emailVerifiedAt: Date.now() });
     await target.insert(households).values({ id: householdId, name: "Sparsam", createdBy: userId });
-    await target
-      .insert(householdMembers)
-      .values({ id: crypto.randomUUID(), householdId, userId, role: "owner" });
+    await target.insert(householdMembers).values({ id: crypto.randomUUID(), householdId, userId, role: "owner" });
   }
   await sharedDb.insert(householdModules).values({ householdId, moduleId: "recipe" });
   const session = await createSession(sharedDb, userId);

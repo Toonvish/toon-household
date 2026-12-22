@@ -38,7 +38,13 @@
 import { useMemo, useState } from "react";
 import { CheckCheck, ChevronLeft, MailWarning, Trash2, WifiOff } from "lucide-react";
 import { useIsMutating } from "@tanstack/react-query";
-import { foldText, formatQuantity, formatShoppingAmount, type ShoppingBoughtItem, type ShoppingItem } from "@toon/shared";
+import {
+  foldText,
+  formatQuantity,
+  formatShoppingAmount,
+  type ShoppingBoughtItem,
+  type ShoppingItem,
+} from "@toon/shared";
 import {
   Button,
   ConfirmDialog,
@@ -83,9 +89,7 @@ type SortOption = "position" | "newest" | "alpha";
 function sortItems(items: ShoppingItem[], sort: SortOption): ShoppingItem[] {
   if (sort === "newest") return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (sort === "alpha") {
-    return [...items].sort(
-      (a, b) => foldText(a.name).localeCompare(foldText(b.name)) || a.name.localeCompare(b.name),
-    );
+    return [...items].sort((a, b) => foldText(a.name).localeCompare(foldText(b.name)) || a.name.localeCompare(b.name));
   }
   return items; // "position" — today's server order, the default.
 }
@@ -265,11 +269,7 @@ export default function ShoppingListDetailPage() {
             <ChevronLeft aria-hidden="true" className="size-4" />
             {t("recipe.shopping.detail.backToListsShort")}
           </AppLink>
-          <button
-            type="button"
-            onClick={() => void share()}
-            className="ml-auto font-semibold text-brand-hover"
-          >
+          <button type="button" onClick={() => void share()} className="ml-auto font-semibold text-brand-hover">
             {t("recipe.shopping.detail.share")}
           </button>
         </div>
@@ -386,12 +386,7 @@ export default function ShoppingListDetailPage() {
         onUndo={(boughtId) => undo.undo(boughtId)}
       />
 
-      <EditItemDialog
-        item={editing}
-        siblings={items}
-        onClose={() => setEditing(null)}
-        onSave={update.update}
-      />
+      <EditItemDialog item={editing} siblings={items} onClose={() => setEditing(null)} onSave={update.update} />
 
       <ConfirmDialog
         open={clearOpen}

@@ -26,12 +26,7 @@
 import { and, eq, isNull, lt } from "drizzle-orm";
 import { Clock, Context, Effect, Layer } from "effect";
 import { Database } from "../../../db/database.ts";
-import {
-  type EmailVerificationTokenRow,
-  type UserRow,
-  emailVerificationTokens,
-  users,
-} from "../../../db/schema.ts";
+import { type EmailVerificationTokenRow, type UserRow, emailVerificationTokens, users } from "../../../db/schema.ts";
 import { ApiFailure, Conflict, type DatabaseError, NotFound, type Unauthorized } from "../../../lib/errors.ts";
 import { generateOpaqueToken, hashToken, spendableToken } from "./tokens.ts";
 import { Users } from "./users.ts";

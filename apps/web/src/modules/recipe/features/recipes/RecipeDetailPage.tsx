@@ -76,13 +76,7 @@ import {
 import { storageKeys, writeStorage } from "@/lib/storage";
 import { DIFFICULTY_LABEL_KEYS } from "./lib/difficultyLabels";
 import { useT } from "@/lib/i18n";
-import {
-  useActiveHousehold,
-  useCanMutate,
-  useCurrentUser,
-  useEmailVerificationBlock,
-  useSession,
-} from "@/lib/session";
+import { useActiveHousehold, useCanMutate, useCurrentUser, useEmailVerificationBlock, useSession } from "@/lib/session";
 import { useIsWideViewport } from "@/lib/viewport";
 import "./print.css";
 import { AppLink, useAppNavigate, useRouteParam } from "@/lib/nav";
@@ -90,12 +84,7 @@ import { canModifyOwn } from "./lib/permissions";
 import { useCheckedSteps } from "./lib/hooks";
 import { copyToClipboard, shareOrCopy } from "@/lib/share";
 import { recipeToPlainText } from "./lib/format";
-import {
-  duplicatePayload,
-  useCreateRecipe,
-  useDeleteRecipe,
-  useRecipe,
-} from "./lib/queries";
+import { duplicatePayload, useCreateRecipe, useDeleteRecipe, useRecipe } from "./lib/queries";
 import { IngredientList } from "./components/IngredientList";
 import { StepList } from "./components/StepList";
 import { ServingsScaler } from "./components/ServingsScaler";
@@ -176,9 +165,7 @@ export default function RecipeDetailPage() {
   const checked = useCheckedSteps(recipeId);
 
   const baseServings =
-    typeof loaded?.servingsAmount === "number" && loaded.servingsAmount > 0
-      ? loaded.servingsAmount
-      : null;
+    typeof loaded?.servingsAmount === "number" && loaded.servingsAmount > 0 ? loaded.servingsAmount : null;
   const servings = servingsOverride ?? baseServings ?? 1;
   const factor = baseServings ? servings / baseServings : 1;
 
@@ -223,8 +210,7 @@ export default function RecipeDetailPage() {
     onError: (error) => toast.fromError(error, t("recipe.recipes.detail.cookedFailedToast")),
   });
 
-  const cookedRecently =
-    cookedJustNowAt != null && Date.now() - cookedJustNowAt < COOK_UNDO_WINDOW_MS;
+  const cookedRecently = cookedJustNowAt != null && Date.now() - cookedJustNowAt < COOK_UNDO_WINDOW_MS;
 
   if (query.isPending) return <LoadingBlock label={t("recipe.recipes.detail.loading")} />;
 
@@ -420,7 +406,10 @@ export default function RecipeDetailPage() {
               `pt-4 lg:pt-8`: this branch flips at `sm` (640px), so a flat `-mt-8`
               would overshoot by 1rem for every viewport between 640 and 1024. */}
           <div className="bleed-gutter-inset -mt-4 flex items-center gap-2.5 border-b border-surface-2 py-3.5 lg:-mt-8">
-            <nav aria-label={t("recipe.recipes.list.title")} className="flex min-w-0 items-baseline gap-2 text-[13px] text-fg-subtle">
+            <nav
+              aria-label={t("recipe.recipes.list.title")}
+              className="flex min-w-0 items-baseline gap-2 text-[13px] text-fg-subtle"
+            >
               <AppLink to="/recipe" className="hover:text-fg">
                 {t("recipe.recipes.list.title")}
               </AppLink>
@@ -442,13 +431,7 @@ export default function RecipeDetailPage() {
               <Button
                 variant="success"
                 size="sm"
-                leftIcon={
-                  cookedRecently ? (
-                    <RotateCcw className="size-4" />
-                  ) : (
-                    <Check className="size-4" />
-                  )
-                }
+                leftIcon={cookedRecently ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
                 {...cookedButtonProps}
               >
                 {cookedRecently ? t("recipe.recipes.detail.cookedUndo") : t("recipe.recipes.detail.cookedAction")}
@@ -465,13 +448,9 @@ export default function RecipeDetailPage() {
           <div className="grid grid-cols-[minmax(0,1fr)_420px] items-start gap-9">
             <div className="flex min-w-0 flex-col gap-3.5">
               <CourseEyebrow tags={recipe.tags} className="text-accent" />
-              <h1 className="font-display text-display-4xl font-medium text-balance">
-                {recipe.title}
-              </h1>
+              <h1 className="font-display text-display-4xl font-medium text-balance">{recipe.title}</h1>
               {recipe.description ? (
-                <p className="max-w-[640px] text-base leading-[1.55] text-fg-muted text-pretty">
-                  {recipe.description}
-                </p>
+                <p className="max-w-[640px] text-base leading-[1.55] text-fg-muted text-pretty">{recipe.description}</p>
               ) : null}
               <RecipeStatRow recipe={recipe} layout="desktop" />
               {lastPlannedLine}
@@ -513,9 +492,7 @@ export default function RecipeDetailPage() {
           <div className="grid grid-cols-[400px_minmax(0,1fr)] items-start gap-10">
             <Card padding="none" className="flex flex-col gap-3.5 rounded-2xl p-5 lg:sticky lg:top-8">
               <div className="flex items-center gap-3">
-                <h2 className="font-display text-2xl font-medium">
-                  {t("recipe.recipes.ingredients.heading")}
-                </h2>
+                <h2 className="font-display text-2xl font-medium">{t("recipe.recipes.ingredients.heading")}</h2>
                 {recipe.ingredients.length > 0 ? (
                   <span className="text-[13px] text-fg-subtle">
                     {t("recipe.recipes.ingredients.count", { count: recipe.ingredients.length })}

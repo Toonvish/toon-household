@@ -71,7 +71,11 @@ export function CarsPage() {
           ) : cars.isError ? (
             <ErrorState error={cars.error} onRetry={() => void cars.refetch()} />
           ) : cars.data.items.length === 0 ? (
-            <EmptyState icon={<Car />} title={t("calendar.cars.empty.title")} description={t("calendar.cars.empty.description")} />
+            <EmptyState
+              icon={<Car />}
+              title={t("calendar.cars.empty.title")}
+              description={t("calendar.cars.empty.description")}
+            />
           ) : (
             <ul className="flex flex-col gap-3">
               {cars.data.items.map((car) => (
@@ -95,7 +99,15 @@ export function CarsPage() {
   );
 }
 
-function AddCarForm({ householdId, canMutate, reason }: { householdId: string; canMutate: boolean; reason?: string | undefined }) {
+function AddCarForm({
+  householdId,
+  canMutate,
+  reason,
+}: {
+  householdId: string;
+  canMutate: boolean;
+  reason?: string | undefined;
+}) {
   const t = useT();
   const toast = useToast();
   const create = useCreateResource(householdId);
@@ -183,7 +195,10 @@ function CarCard({
   return (
     <Card className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+        >
           <Car className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -198,7 +213,12 @@ function CarCard({
               car.archived
                 ? { label: t("calendar.cars.restore"), icon: <ArchiveRestore />, onSelect: () => setArchived(false) }
                 : { label: t("calendar.cars.archive"), icon: <Archive />, onSelect: () => setArchived(true) },
-              { label: t("calendar.cars.delete"), icon: <Trash2 />, variant: "danger", onSelect: () => setConfirmDelete(true) },
+              {
+                label: t("calendar.cars.delete"),
+                icon: <Trash2 />,
+                variant: "danger",
+                onSelect: () => setConfirmDelete(true),
+              },
             ]}
           />
         ) : null}

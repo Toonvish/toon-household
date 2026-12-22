@@ -20,7 +20,11 @@ import { Database } from "../../../../db/database.ts";
 import { Conflict, NotFound } from "../../../../lib/errors.ts";
 import type { DatabaseError } from "../../../../lib/errors.ts";
 import { financeTimeMillis } from "../../lib/clock.ts";
-import { type FinanceTagRow as TagRow, financeTags as tags, financeTransactionTags as transactionTags } from "../../schema.ts";
+import {
+  type FinanceTagRow as TagRow,
+  financeTags as tags,
+  financeTransactionTags as transactionTags,
+} from "../../schema.ts";
 import { escapeLikePattern } from "../support.ts";
 
 export function toTagResponse(row: TagRow): TagResponse {
@@ -46,7 +50,10 @@ export class FinanceTags extends Context.Service<
      * (that is adjusted once, by `syncTransactionTags`, not on every upsert
      * call — a rename+re-tag must not double count).
      */
-    readonly upsertTagsByName: (householdId: string, names: readonly string[]) => Effect.Effect<TagRow[], DatabaseError>;
+    readonly upsertTagsByName: (
+      householdId: string,
+      names: readonly string[],
+    ) => Effect.Effect<TagRow[], DatabaseError>;
     /**
      * Replace-all: attaches exactly `tagNames` to `transactionId`, creating
      * missing tags, dropping links no longer named, and keeping `usageCount`
@@ -247,7 +254,11 @@ export class FinanceTags extends Context.Service<
         return rows.map(toTagResponse);
       });
 
-      const updateTag = Effect.fn("FinanceTags.updateTag")(function* (householdId: string, tagId: string, name: string) {
+      const updateTag = Effect.fn("FinanceTags.updateTag")(function* (
+        householdId: string,
+        tagId: string,
+        name: string,
+      ) {
         yield* loadTagOr404(householdId, tagId);
         const nameKey = normalizeTagName(name);
         const clash = yield* database.use((db) =>

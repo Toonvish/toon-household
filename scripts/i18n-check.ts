@@ -241,8 +241,7 @@ function checkGermanParity(base: string): string[] {
 /* check 2 — no German left in ported source                                  */
 /* -------------------------------------------------------------------------- */
 
-const GERMAN_STOPWORDS =
-  /\b(der|die|das|und|nicht|dein|deine|dich|kann|wurde|keine|bitte|noch|mehr|schon)\b/i;
+const GERMAN_STOPWORDS = /\b(der|die|das|und|nicht|dein|deine|dich|kann|wurde|keine|bitte|noch|mehr|schon)\b/i;
 const GERMAN_CHARS = /[äöüßÄÖÜ]/;
 
 /** Content-language files: German recipe vocabulary / seed data, never flagged. */

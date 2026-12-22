@@ -117,8 +117,7 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.import.noIngredientsOrSteps": "Neither ingredients nor steps are present",
   "server.import.recipeNeedsIngredientOrStep": "The recipe needs at least one ingredient or one step.",
   "server.import.collectionNotInGroup": "The selected collection does not exist in this group.",
-  "server.import.collectionsNotInGroup":
-    "At least one of the selected collections does not exist in this group.",
+  "server.import.collectionsNotInGroup": "At least one of the selected collections does not exist in this group.",
   "server.import.fileUnreadable": "The file could not be read (multipart/form-data expected).",
   "server.import.noFileInField": 'No file was sent in the "{fieldName}" field.',
   "server.import.fileEmpty": "The file is empty.",
@@ -143,8 +142,7 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.import.privateIp": "Private IP addresses cannot be imported ({hostname}).",
   "server.import.suspiciousHost": "This address is not a valid public domain ({hostname}).",
   "server.import.dnsFailed": "The hostname {hostname} could not be resolved.",
-  "server.import.dnsPointsToPrivateIp":
-    "{hostname} points to a private IP address ({address}) and cannot be imported.",
+  "server.import.dnsPointsToPrivateIp": "{hostname} points to a private IP address ({address}) and cannot be imported.",
   "server.import.noRecipeFound":
     "No recipe was found on this page. Please use the direct link to the recipe, or upload a photo.",
   "server.import.pageTooLarge": "The page is too large to import (max. 5 MB).",
@@ -153,7 +151,8 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.import.redirectNoLocation": "The page responded with {status} but no target address.",
   "server.import.tooManyRedirects": "The page redirects too many times.",
   "server.import.pageHttpError": "The page responded with HTTP {status}. Please check the address.",
-  "server.import.pageNotHtml": "This address does not return HTML ({contentType}). Please use the link to the recipe page.",
+  "server.import.pageNotHtml":
+    "This address does not return HTML ({contentType}). Please use the link to the recipe page.",
 
   /* ------------------------------- meal plan ------------------------------ */
   "server.plan.entryNotFound": "Meal plan entry not found",
@@ -217,8 +216,7 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.mail.buttonFallback": "If the button does not work, copy this address into your browser:",
   "server.mail.invite.heading": "{invitedByName} invites you to “{groupName}”",
   "server.mail.invite.body1": "{invitedByName} wants to share the recipes of “{groupName}” with you.",
-  "server.mail.invite.body2":
-    "Open the link to join. You can register as a new user or use an existing account.",
+  "server.mail.invite.body2": "Open the link to join. You can register as a new user or use an existing account.",
   "server.mail.invite.footer":
     "The link is valid for {days} days. If you were not expecting this invitation, you can simply ignore this email.",
   "server.mail.invite.subject": "Invitation to the group “{groupName}”",
@@ -291,7 +289,8 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.finance.notParticipant": "You are not part of this household's budget.",
   "server.finance.participantsRequired": "The household budget needs two different members as slot 1 and slot 2.",
   "server.finance.participantNotMember": "This person is not a member of the household.",
-  "server.finance.participantInUse": "This person already has entries in the household budget and cannot give up their slot.",
+  "server.finance.participantInUse":
+    "This person already has entries in the household budget and cannot give up their slot.",
   "server.finance.personNotParticipant": "This person does not take part in this household's budget.",
 
   /* ------------- M3b finance-sync: toon-finance 1715207, byte-identical ------------- */
@@ -314,7 +313,8 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.calendar.rangeTooLarge": "The range may span at most 400 days.",
   "server.calendar.tooManyOccurrences": "An entry repeats more than 2000 times in this range. Choose a shorter range.",
   "server.calendar.wasteSourceRefused": "The waste schedule can only be loaded over https from the city's website.",
-  "server.calendar.wasteFetchFailed": "The waste schedule could not be loaded from the city's website. Upload the PDF file instead.",
+  "server.calendar.wasteFetchFailed":
+    "The waste schedule could not be loaded from the city's website. Upload the PDF file instead.",
   "server.calendar.wasteUnparseable": "This PDF file cannot be read as a waste schedule.",
   "server.calendar.wasteFileRequired": "Please choose a PDF file or enter a link.",
   "server.calendar.wasteNotPdf": "This is not a PDF file.",
@@ -347,7 +347,8 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.calendar.assigneesOnlyTasks": "Only tasks have assignees.",
   "server.calendar.fixedNeedsOne": "Choose exactly one assignee.",
   "server.calendar.rotateNeedsTwo": "Taking turns needs at least two people.",
-  "server.calendar.wasteNoRotation": "A pickup has at most one person in charge. Set up taking turns in the waste collection settings.",
+  "server.calendar.wasteNoRotation":
+    "A pickup has at most one person in charge. Set up taking turns in the waste collection settings.",
   "server.calendar.assigneesForNone": "Without an assignee rule, choose no people.",
   "server.calendar.carNeedsResource": "Choose a car.",
   "server.calendar.carNeedsOnePerson": "Choose the person who needs the car.",

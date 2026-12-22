@@ -27,7 +27,12 @@ export function FeedLinkCard({ url, onCopy }: { url: string; onCopy: (url: strin
           containerClassName="min-w-0 flex-1"
           data-feed-url
         />
-        <Button variant="secondary" leftIcon={<Copy className="size-4" />} onClick={() => onCopy(url)} className="shrink-0">
+        <Button
+          variant="secondary"
+          leftIcon={<Copy className="size-4" />}
+          onClick={() => onCopy(url)}
+          className="shrink-0"
+        >
           {t("calendar.feed.link.copy")}
         </Button>
       </div>

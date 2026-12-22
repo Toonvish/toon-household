@@ -241,7 +241,12 @@ test("BalanceResponseSchema shape", () => {
     viewerUserId: crypto.randomUUID(),
     viewerBalanceCents: 9_842,
     asOf: new Date().toISOString(),
-    breakdown: { splitOtherCents: 1_437_161, forOtherCents: 2_799_994, settledCents: -4_128_099, transactionCount: 310 },
+    breakdown: {
+      splitOtherCents: 1_437_161,
+      forOtherCents: 2_799_994,
+      settledCents: -4_128_099,
+      transactionCount: 310,
+    },
   };
   expect(parse(BalanceResponseSchema, body)).toEqual(body);
 });
@@ -249,9 +254,9 @@ test("BalanceResponseSchema shape", () => {
 test("CreateSettlementRequestSchema requires expectedBalanceCents and a positive optional amountCents", () => {
   expect(safeParse(CreateSettlementRequestSchema, { expectedBalanceCents: 9_842 }).success).toBe(true);
   expect(safeParse(CreateSettlementRequestSchema, {}).success).toBe(false);
-  expect(
-    safeParse(CreateSettlementRequestSchema, { expectedBalanceCents: 9_842, amountCents: -1 }).success,
-  ).toBe(false);
+  expect(safeParse(CreateSettlementRequestSchema, { expectedBalanceCents: 9_842, amountCents: -1 }).success).toBe(
+    false,
+  );
 });
 
 test("PlanResponseSchema allows current: null (plan_incomplete)", () => {

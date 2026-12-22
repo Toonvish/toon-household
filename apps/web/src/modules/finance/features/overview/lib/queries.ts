@@ -6,7 +6,11 @@
  */
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreateSettlementRequest, FinanceParticipantResponse as MemberResponse, RunPlanRequest } from "@toon/shared";
+import type {
+  CreateSettlementRequest,
+  FinanceParticipantResponse as MemberResponse,
+  RunPlanRequest,
+} from "@toon/shared";
 import { createSettlement, runPlan } from "@/modules/finance/lib/api";
 import {
   balanceQuery,

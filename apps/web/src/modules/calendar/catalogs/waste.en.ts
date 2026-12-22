@@ -17,7 +17,8 @@ export const calendarWasteEn: LocaleCatalog<CalendarWasteCatalog> = {
   "calendar.waste.settings.provider": "Provider",
   "calendar.waste.settings.tour": "District",
   "calendar.waste.settings.tourOption": "District {tour}",
-  "calendar.waste.settings.tourHint": "Your street's district is in the street directory on page 1 of the waste calendar.",
+  "calendar.waste.settings.tourHint":
+    "Your street's district is in the street directory on page 1 of the waste calendar.",
   "calendar.waste.settings.who": "Who puts the bins out?",
   "calendar.waste.settings.whoHint": "Taking turns goes round per pickup day.",
   "calendar.waste.settings.save": "Save",

@@ -28,16 +28,7 @@ import { useState } from "react";
 import { ListPlus, ShoppingBasket } from "lucide-react";
 import { CreateShoppingListRequestSchema, type ShoppingList } from "@toon/shared";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  Input,
-  SkeletonList,
-  useToast,
-} from "@/components/ui";
+import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Input, SkeletonList, useToast } from "@/components/ui";
 import { PhoneHeaderRow } from "@/components/layout";
 import { errorMessage } from "@/modules/recipe/lib/api";
 import { formatRelativeShort } from "@/modules/recipe/lib/format";
@@ -226,7 +217,7 @@ export default function ShoppingListsPage() {
                 manageHint={manageHint}
                 onRename={setRenaming}
                 onDelete={setDeleting}
-                  onSetPrimary={handleSetPrimary}
+                onSetPrimary={handleSetPrimary}
               />
             ))}
             <WeekPlanPanel householdId={householdId} lists={items} listsLoading={lists.isPending} />

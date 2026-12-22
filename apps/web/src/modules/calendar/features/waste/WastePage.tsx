@@ -50,7 +50,11 @@ export function WastePage() {
 
   return (
     <div className="flex flex-col">
-      <CalendarPageHeader title={t("calendar.waste.title")} description={t("calendar.waste.description")} actions={action} />
+      <CalendarPageHeader
+        title={t("calendar.waste.title")}
+        description={t("calendar.waste.description")}
+        actions={action}
+      />
       {query.isPending ? (
         <Skeleton lines={6} />
       ) : query.isError ? (

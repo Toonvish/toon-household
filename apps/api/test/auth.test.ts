@@ -227,18 +227,12 @@ describe("POST /api/auth/login", () => {
 
     const wrong = await login(email, "falsches-passwort-123");
     expect(wrong.status).toBe(401);
-    expect(((await wrong.json()) as { error: { code: string } }).error.code).toBe(
-      "invalid_credentials",
-    );
+    expect(((await wrong.json()) as { error: { code: string } }).error.code).toBe("invalid_credentials");
 
     const unknown = await login(uniqueEmail("ghost"), PASSWORD);
     expect(unknown.status).toBe(401);
-    expect(((await unknown.json()) as { error: { code: string } }).error.code).toBe(
-      "invalid_credentials",
-    );
-    expect(unknown.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE}=`))).toBe(
-      false,
-    );
+    expect(((await unknown.json()) as { error: { code: string } }).error.code).toBe("invalid_credentials");
+    expect(unknown.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE}=`))).toBe(false);
   });
 
   test("an OAuth-only account gets a clear 401, not a 500", async () => {
@@ -272,9 +266,7 @@ describe("GET /api/auth/me", () => {
   test("401 without a cookie and with a bogus cookie", async () => {
     const anonymous = await app.request("/api/auth/me");
     expect(anonymous.status).toBe(401);
-    expect(((await anonymous.json()) as { error: { code: string } }).error.code).toBe(
-      "unauthorized",
-    );
+    expect(((await anonymous.json()) as { error: { code: string } }).error.code).toBe("unauthorized");
 
     const bogus = await app.request("/api/auth/me", {
       headers: { cookie: `${SESSION_COOKIE}=does-not-exist` },
@@ -338,9 +330,7 @@ describe("POST /api/auth/logout", () => {
 
     const response = await app.request("/api/auth/logout", { method: "POST", headers: { cookie } });
     expect(response.status).toBe(204);
-    expect(response.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE}=;`))).toBe(
-      true,
-    );
+    expect(response.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE}=;`))).toBe(true);
     expect(await db.select().from(sessions).where(eq(sessions.id, sessionId))).toHaveLength(0);
 
     const after = await app.request("/api/auth/me", { headers: { cookie } });
@@ -381,9 +371,7 @@ describe("PATCH /api/auth/me", () => {
       body: JSON.stringify({ activeHouseholdId: householdId }),
     });
     expect(response.status).toBe(422);
-    expect(((await response.json()) as { error: { code: string } }).error.code).toBe(
-      "validation_failed",
-    );
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe("validation_failed");
   });
 });
 
@@ -412,12 +400,8 @@ describe("POST /api/auth/password", () => {
     expect(changed.status).toBe(204);
 
     // Current session still works, the other one is gone.
-    expect((await app.request("/api/auth/me", { headers: { cookie: secondCookie } })).status).toBe(
-      200,
-    );
-    expect((await app.request("/api/auth/me", { headers: { cookie: firstCookie } })).status).toBe(
-      401,
-    );
+    expect((await app.request("/api/auth/me", { headers: { cookie: secondCookie } })).status).toBe(200);
+    expect((await app.request("/api/auth/me", { headers: { cookie: firstCookie } })).status).toBe(401);
 
     expect((await login(email, password)).status).toBe(401);
     expect((await login(email, "neues-passwort-1")).status).toBe(200);
@@ -506,9 +490,7 @@ describe("session management", () => {
       headers: { cookie: attacker.cookie },
     });
     expect(response.status).toBe(404);
-    expect((await app.request("/api/auth/me", { headers: { cookie: victim.cookie } })).status).toBe(
-      200,
-    );
+    expect((await app.request("/api/auth/me", { headers: { cookie: victim.cookie } })).status).toBe(200);
   });
 });
 
@@ -562,9 +544,7 @@ describe("OAuth", () => {
     for (const path of ["/\\evil.com", "/\t/evil.com", "//evil.com"]) {
       expect(new URL(webUrl(path)).origin).toBe(origin);
     }
-    expect(webUrl("/login", { error: "oauth_failed" })).toBe(
-      `${origin}/login?error=oauth_failed`,
-    );
+    expect(webUrl("/login", { error: "oauth_failed" })).toBe(`${origin}/login?error=oauth_failed`);
   });
 
   test("an unknown provider is a 404, not a crash", async () => {
@@ -603,9 +583,7 @@ describe("OAuth", () => {
     expect((error as ApiError).status).toBe(409);
     expect((error as ApiError).code).toBe("email_taken");
     // Nothing was attached to the existing account.
-    expect(
-      await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, existing.id)),
-    ).toHaveLength(0);
+    expect(await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, existing.id))).toHaveLength(0);
   });
 
   test("linkOAuthAccount attaches a provider to an authenticated account", async () => {
@@ -624,9 +602,7 @@ describe("OAuth", () => {
     await runTest(OAuthAccounts.use((accounts) => accounts.linkOAuthAccount(existing.id, profile)));
     // Idempotent.
     await runTest(OAuthAccounts.use((accounts) => accounts.linkOAuthAccount(existing.id, profile)));
-    expect(
-      await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, existing.id)),
-    ).toHaveLength(1);
+    expect(await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, existing.id))).toHaveLength(1);
 
     // The password stays untouched, so both login paths now work.
     const login = await oauthLogin(profile);
@@ -636,8 +612,18 @@ describe("OAuth", () => {
   });
 
   test("a provider identity cannot be linked to two accounts", async () => {
-    const first = (await db.select().from(users).where(eq(users.email, (await register()).email)))[0]!;
-    const second = (await db.select().from(users).where(eq(users.email, (await register()).email)))[0]!;
+    const first = (
+      await db
+        .select()
+        .from(users)
+        .where(eq(users.email, (await register()).email))
+    )[0]!;
+    const second = (
+      await db
+        .select()
+        .from(users)
+        .where(eq(users.email, (await register()).email))
+    )[0]!;
 
     const profile = {
       provider: "github" as const,
@@ -675,11 +661,11 @@ describe("OAuth", () => {
     expect((error as { code: string }).code).toBe("last_login_method");
 
     // With a password set it is allowed.
-    const withPassword = await runTest(Users.use((service) => service.updateUser(user.id, { passwordHash: "argon2-hash" })));
+    const withPassword = await runTest(
+      Users.use((service) => service.updateUser(user.id, { passwordHash: "argon2-hash" })),
+    );
     await runTest(OAuthAccounts.use((accounts) => accounts.unlinkOAuthAccount(withPassword, "google")));
-    expect(
-      await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, user.id)),
-    ).toHaveLength(0);
+    expect(await db.select().from(oauthAccounts).where(eq(oauthAccounts.userId, user.id))).toHaveLength(0);
   });
 
   test("creates a user plus first household for an unknown provider identity", async () => {
@@ -697,10 +683,7 @@ describe("OAuth", () => {
     expect(result.user.emailVerified).toBe(true);
     expect(result.user.activeHouseholdId).not.toBeNull();
 
-    const memberships = await db
-      .select()
-      .from(householdMembers)
-      .where(eq(householdMembers.userId, result.user.id));
+    const memberships = await db.select().from(householdMembers).where(eq(householdMembers.userId, result.user.id));
     expect(memberships).toHaveLength(1);
     expect(memberships[0]?.role).toBe("owner");
   });
@@ -800,17 +783,13 @@ describe("household invites", () => {
     const expired = await createInvite({ expiresAt: Date.now() - 1000 });
     const expiredAttempt = await register({ inviteToken: expired.token });
     expect(expiredAttempt.response.status).toBe(409);
-    expect(
-      ((await expiredAttempt.response.json()) as { error: { code: string } }).error.code,
-    ).toBe("invite_expired");
+    expect(((await expiredAttempt.response.json()) as { error: { code: string } }).error.code).toBe("invite_expired");
     const row = (await db.select().from(householdInvites).where(eq(householdInvites.token, expired.token)))[0]!;
     expect(row.status).toBe("expired");
 
     const unknown = await register({ inviteToken: generateInviteToken() });
     expect(unknown.response.status).toBe(404);
-    expect(((await unknown.response.json()) as { error: { code: string } }).error.code).toBe(
-      "invite_invalid",
-    );
+    expect(((await unknown.response.json()) as { error: { code: string } }).error.code).toBe("invite_invalid");
 
     // The rejected registrations must not have created a user.
     expect(await db.select().from(users).where(eq(users.email, unknown.email))).toHaveLength(0);
@@ -920,10 +899,7 @@ describe("requireHouseholdRole", () => {
   });
 
   test("ranks roles: a member may not use admin or owner routes", async () => {
-    const { householdId } = await userOwningHousehold(
-      { email: uniqueEmail("boss"), name: "Chefin" },
-      "Rangfolge",
-    );
+    const { householdId } = await userOwningHousehold({ email: uniqueEmail("boss"), name: "Chefin" }, "Rangfolge");
 
     const joiner = await registeredUser();
     await db.insert(householdMembers).values({
@@ -934,15 +910,9 @@ describe("requireHouseholdRole", () => {
       createdAt: Date.now(),
     });
 
-    expect(
-      (await guarded.request(`/member/${householdId}`, { headers: { cookie: joiner.cookie } })).status,
-    ).toBe(200);
-    expect(
-      (await guarded.request(`/admin/${householdId}`, { headers: { cookie: joiner.cookie } })).status,
-    ).toBe(403);
-    expect(
-      (await guarded.request(`/owner/${householdId}`, { headers: { cookie: joiner.cookie } })).status,
-    ).toBe(403);
+    expect((await guarded.request(`/member/${householdId}`, { headers: { cookie: joiner.cookie } })).status).toBe(200);
+    expect((await guarded.request(`/admin/${householdId}`, { headers: { cookie: joiner.cookie } })).status).toBe(403);
+    expect((await guarded.request(`/owner/${householdId}`, { headers: { cookie: joiner.cookie } })).status).toBe(403);
   });
 });
 

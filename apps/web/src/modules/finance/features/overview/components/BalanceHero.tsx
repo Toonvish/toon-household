@@ -64,18 +64,14 @@ export function BalanceHero({
             cents={amountCents}
             colorNegative={false}
             size="xl"
-            className={cn(
-              settled ? "text-fg-muted" : viewerBalanceCents > 0 ? "text-success" : "text-danger",
-            )}
+            className={cn(settled ? "text-fg-muted" : viewerBalanceCents > 0 ? "text-success" : "text-danger")}
           />
           <p className="text-base text-fg">
-            {settled ? (
-              t("finance.balance.settled")
-            ) : viewerBalanceCents > 0 ? (
-              t("finance.balance.owesYou", { name: otherName, amount: formatCurrency(amountCents) })
-            ) : (
-              t("finance.balance.youOwe", { name: otherName, amount: formatCurrency(amountCents) })
-            )}
+            {settled
+              ? t("finance.balance.settled")
+              : viewerBalanceCents > 0
+                ? t("finance.balance.owesYou", { name: otherName, amount: formatCurrency(amountCents) })
+                : t("finance.balance.youOwe", { name: otherName, amount: formatCurrency(amountCents) })}
           </p>
         </div>
       </div>

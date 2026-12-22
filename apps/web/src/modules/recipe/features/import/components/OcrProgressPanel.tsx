@@ -63,10 +63,7 @@ export function OcrProgressPanel({ phase, subject, mode = "ocr", className }: Oc
 
   return (
     <div
-      className={clsx(
-        "flex gap-3 rounded-xl border border-line bg-surface-2 p-4",
-        className,
-      )}
+      className={clsx("flex gap-3 rounded-xl border border-line bg-surface-2 p-4", className)}
       role="status"
       aria-live="polite"
     >
@@ -84,12 +81,8 @@ export function OcrProgressPanel({ phase, subject, mode = "ocr", className }: Oc
           {heading}
           {seconds >= 3 ? <span className="ml-2 tabular-nums text-fg-muted">{seconds}s</span> : null}
         </p>
-        {subject !== undefined ? (
-          <p className="truncate text-xs text-fg-muted">{subject}</p>
-        ) : null}
-        {phase === "processing" ? (
-          <p className="text-xs leading-5 text-fg-muted">{copy.body}</p>
-        ) : null}
+        {subject !== undefined ? <p className="truncate text-xs text-fg-muted">{subject}</p> : null}
+        {phase === "processing" ? <p className="text-xs leading-5 text-fg-muted">{copy.body}</p> : null}
         {phase === "processing" && seconds > 60 ? (
           <p className="text-xs leading-5 text-warning">{t("recipe.import.ocrProgress.longWait")}</p>
         ) : null}

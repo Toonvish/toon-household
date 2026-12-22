@@ -231,9 +231,7 @@ export class ImportCommit extends Context.Service<
               if (unknown.length > 0) {
                 return yield* new NotFound({
                   text:
-                    unknown.length === 1
-                      ? "server.import.collectionNotInGroup"
-                      : "server.import.collectionsNotInGroup",
+                    unknown.length === 1 ? "server.import.collectionNotInGroup" : "server.import.collectionsNotInGroup",
                 });
               }
               yield* database.use((db) =>
@@ -391,9 +389,7 @@ const loadRecipeDetail = Effect.fnUntraced(function* (database: DatabaseShape, i
   // The row is the session's own user, so the fallback is unreachable in practice;
   // it exists so a missing author cannot fail a committed recipe.
   const found = authorRows[0];
-  const author: PublicUser = found
-    ? toPublicUser(found)
-    : { id: input.userId, name: "", email: "", avatarUrl: null };
+  const author: PublicUser = found ? toPublicUser(found) : { id: input.userId, name: "", email: "", avatarUrl: null };
 
   const iso = toIso(input.createdAt);
   const parsed = input.parsed;

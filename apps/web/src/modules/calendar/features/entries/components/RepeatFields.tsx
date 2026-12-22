@@ -29,7 +29,9 @@ export function RepeatFields({
   const preview = series === null ? [] : nextDates(series, previewFrom(state, today), 3);
 
   function toggleWeekday(code: CalendarWeekday) {
-    const next = state.weekdays.includes(code) ? state.weekdays.filter((day) => day !== code) : [...state.weekdays, code];
+    const next = state.weekdays.includes(code)
+      ? state.weekdays.filter((day) => day !== code)
+      : [...state.weekdays, code];
     onChange({ weekdays: CALENDAR_WEEKDAYS.filter((day) => next.includes(day)) });
   }
 
@@ -89,7 +91,9 @@ export function RepeatFields({
               ? null
               : preview.length === 0
                 ? t("calendar.entries.repeat.previewNone")
-                : t("calendar.entries.repeat.preview", { dates: preview.map((date) => formatShortDate(date, today)).join(", ") })}
+                : t("calendar.entries.repeat.preview", {
+                    dates: preview.map((date) => formatShortDate(date, today)).join(", "),
+                  })}
           </p>
         </>
       )}

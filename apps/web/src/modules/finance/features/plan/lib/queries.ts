@@ -72,8 +72,7 @@ export function useHouseholdMembers(householdId: string): HouseholdMembers {
 export function useUpdatePlan(householdId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { enabled?: boolean; payerId?: string; startPeriod?: string }) =>
-      updatePlan(householdId, body),
+    mutationFn: (body: { enabled?: boolean; payerId?: string; startPeriod?: string }) => updatePlan(householdId, body),
     onSuccess: () => invalidate.plan(queryClient, householdId),
   });
 }

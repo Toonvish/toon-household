@@ -268,20 +268,22 @@ export class MealPlan extends Context.Service<
               updatedAt: now,
             };
             const inserted: PlanWrite = { row: newRow, created: true };
-            return yield* database.use((db) => db.insert(mealPlanEntries).values(newRow)).pipe(
-              Effect.as(inserted),
-              Effect.catchTag("DatabaseError", (error) =>
-                Effect.gen(function* () {
-                  if (!isUniqueViolation(error.cause)) return yield* error;
-                  // Race: another request planned the same (household, day, recipe) between our
-                  // pre-check and this insert. The loser applies the same patch the winner
-                  // would have got from a second POST, rather than surfacing the race.
-                  const race = yield* findPlanEntryForRecipeOnDay(householdId, input.recipeId, input.plannedOn);
-                  if (!race) return yield* error;
-                  return yield* restamp(race, input);
-                }),
-              ),
-            );
+            return yield* database
+              .use((db) => db.insert(mealPlanEntries).values(newRow))
+              .pipe(
+                Effect.as(inserted),
+                Effect.catchTag("DatabaseError", (error) =>
+                  Effect.gen(function* () {
+                    if (!isUniqueViolation(error.cause)) return yield* error;
+                    // Race: another request planned the same (household, day, recipe) between our
+                    // pre-check and this insert. The loser applies the same patch the winner
+                    // would have got from a second POST, rather than surfacing the race.
+                    const race = yield* findPlanEntryForRecipeOnDay(householdId, input.recipeId, input.plannedOn);
+                    if (!race) return yield* error;
+                    return yield* restamp(race, input);
+                  }),
+                ),
+              );
           }),
         );
 

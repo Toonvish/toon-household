@@ -150,7 +150,11 @@ describe("calendar contract: the routes the web client decodes", () => {
       });
       expect(archived.archived).toBe(true);
       expect(typeof archived.archivedAt).toBe("string");
-      await check(owner, { name: "fetchResources", path: base("/resources"), schema: CalendarResourceListResponseSchema });
+      await check(owner, {
+        name: "fetchResources",
+        path: base("/resources"),
+        schema: CalendarResourceListResponseSchema,
+      });
       const all = await check(owner, {
         name: "fetchResources (includeArchived)",
         path: base("/resources?includeArchived=true"),
@@ -164,7 +168,14 @@ describe("calendar contract: the routes the web client decodes", () => {
         name: "createEntry (event, all day, Alle)",
         method: "POST",
         path: base("/entries"),
-        body: { kind: "event", title: "Sommerfest", allDay: true, startDate: "2027-06-12", location: "Garten", notes: "Grill" },
+        body: {
+          kind: "event",
+          title: "Sommerfest",
+          allDay: true,
+          startDate: "2027-06-12",
+          location: "Garten",
+          notes: "Grill",
+        },
         status: 201,
         schema: CalendarEntrySchema,
       });
@@ -172,7 +183,14 @@ describe("calendar contract: the routes the web client decodes", () => {
         name: "createEntry (event, timed, no end)",
         method: "POST",
         path: base("/entries"),
-        body: { kind: "event", title: "Zahnarzt", allDay: false, startDate: "2027-06-10", startTime: "09:30", attendeeIds: [robin.id] },
+        body: {
+          kind: "event",
+          title: "Zahnarzt",
+          allDay: false,
+          startDate: "2027-06-10",
+          startTime: "09:30",
+          attendeeIds: [robin.id],
+        },
         status: 201,
         schema: CalendarEntrySchema,
       });
@@ -180,7 +198,14 @@ describe("calendar contract: the routes the web client decodes", () => {
         name: "createEntry (event, multi-day)",
         method: "POST",
         path: base("/entries"),
-        body: { kind: "event", title: "Urlaub", allDay: true, startDate: "2027-06-14", endDate: "2027-06-18", attendeeIds: [owner.id, placeholderId] },
+        body: {
+          kind: "event",
+          title: "Urlaub",
+          allDay: true,
+          startDate: "2027-06-14",
+          endDate: "2027-06-18",
+          attendeeIds: [owner.id, placeholderId],
+        },
         status: 201,
         schema: CalendarEntrySchema,
       });
@@ -266,7 +291,11 @@ describe("calendar contract: the routes the web client decodes", () => {
         schema: CalendarEntrySchema,
       });
       await check(owner, { name: "fetchEntry", path: base(`/entries/${rotation.id}`), schema: CalendarEntrySchema });
-      const entries = await check(owner, { name: "fetchEntries", path: base("/entries"), schema: CalendarEntryListResponseSchema });
+      const entries = await check(owner, {
+        name: "fetchEntries",
+        path: base("/entries"),
+        schema: CalendarEntryListResponseSchema,
+      });
       expect(entries.items.length).toBeGreaterThanOrEqual(7);
       const tasks = await check(owner, {
         name: "fetchEntries (kind=task, recurring=true)",
@@ -310,7 +339,11 @@ describe("calendar contract: the routes the web client decodes", () => {
 
       // waste: settings, preview and import from a link (the seam) and from an upload
       setWasteFlyerFetchForTests(makeTestWasteFlyerFetch(new Map([[URL_OK, FLYER]])));
-      const empty = await check(owner, { name: "fetchWaste (nothing imported)", path: base("/waste?from=2027-06-01"), schema: CalendarWasteOverviewResponseSchema });
+      const empty = await check(owner, {
+        name: "fetchWaste (nothing imported)",
+        path: base("/waste?from=2027-06-01"),
+        schema: CalendarWasteOverviewResponseSchema,
+      });
       expect(empty.settings).toBeNull();
       const preview = await check(owner, {
         name: "previewWasteFromUrl",
@@ -333,7 +366,13 @@ describe("calendar contract: the routes the web client decodes", () => {
         name: "putWasteSettings (rotate)",
         method: "PUT",
         path: base("/waste/settings"),
-        body: { provider: "hattingen", tour: 4, assigneeMode: "rotate", assigneeIds: [robin.id, owner.id], today: "2027-06-01" },
+        body: {
+          provider: "hattingen",
+          tour: 4,
+          assigneeMode: "rotate",
+          assigneeIds: [robin.id, owner.id],
+          today: "2027-06-01",
+        },
         schema: CalendarWasteSettingsSchema,
       });
       await check(owner, {
@@ -350,7 +389,11 @@ describe("calendar contract: the routes the web client decodes", () => {
         schema: CalendarWasteImportResponseSchema,
       });
       expect(fromFile.import.source).toBe("upload");
-      const overview = await check(owner, { name: "fetchWaste", path: base("/waste?from=2027-06-01"), schema: CalendarWasteOverviewResponseSchema });
+      const overview = await check(owner, {
+        name: "fetchWaste",
+        path: base("/waste?from=2027-06-01"),
+        schema: CalendarWasteOverviewResponseSchema,
+      });
       expect(overview.imports).toHaveLength(1);
       expect(overview.next.length).toBeGreaterThan(0);
       expect(overview.settings.assigneeMode).toBe("rotate");
@@ -365,7 +408,11 @@ describe("calendar contract: the routes the web client decodes", () => {
       expect([...kinds].sort()).toEqual(["car", "event", "task"]);
       expect(occurrences.items.some((o: { category: string | null }) => o.category === "waste_rest")).toBe(true);
       expect(occurrences.items.some((o: { status: string | null }) => o.status === "skipped")).toBe(true);
-      expect(occurrences.members.some((m: { userId: string; hasAccount: boolean }) => m.userId === placeholderId && !m.hasAccount)).toBe(true);
+      expect(
+        occurrences.members.some(
+          (m: { userId: string; hasAccount: boolean }) => m.userId === placeholderId && !m.hasAccount,
+        ),
+      ).toBe(true);
       await check(owner, {
         name: "fetchOccurrences (memberId, kind)",
         path: base(`/occurrences?from=2027-06-01&to=2027-06-30&memberId=${robin.id}&kind=task`),
@@ -379,7 +426,11 @@ describe("calendar contract: the routes the web client decodes", () => {
       expect(year.items.some((o: { categoryDetail: string | null }) => o.categoryDetail === "bio_cleaning")).toBe(true);
 
       // the subscription feed (M9): the member's own link, never the token outside the 201
-      const noFeed = await check(robin, { name: "fetchFeed (no link)", path: base("/feed"), schema: CalendarFeedResponseSchema });
+      const noFeed = await check(robin, {
+        name: "fetchFeed (no link)",
+        path: base("/feed"),
+        schema: CalendarFeedResponseSchema,
+      });
       expect(noFeed.feed).toBeNull();
       const created = await check(robin, {
         name: "createFeed",
@@ -391,7 +442,11 @@ describe("calendar contract: the routes the web client decodes", () => {
       });
       expect(created.url).toMatch(/\/api\/calendar\/feed\/[A-Za-z0-9_-]{43}\.ics$/);
       expect(created.lastUsedAt).toBeNull();
-      const withFeed = await check(robin, { name: "fetchFeed (a link)", path: base("/feed"), schema: CalendarFeedResponseSchema });
+      const withFeed = await check(robin, {
+        name: "fetchFeed (a link)",
+        path: base("/feed"),
+        schema: CalendarFeedResponseSchema,
+      });
       expect(withFeed.feed).toEqual({ scope: "mine", createdAt: created.createdAt, lastUsedAt: null });
       expect(JSON.stringify(withFeed)).not.toContain(created.url.split("/").pop()!.slice(0, 43));
       const changed = await check(robin, {
@@ -405,10 +460,24 @@ describe("calendar contract: the routes the web client decodes", () => {
       await check(robin, { name: "deleteFeed", method: "DELETE", path: base("/feed"), schema: null });
 
       // the void routes
-      await check(owner, { name: "deleteWasteImport", method: "DELETE", path: base(`/waste/imports/${fromFile.import.id}`), schema: null });
+      await check(owner, {
+        name: "deleteWasteImport",
+        method: "DELETE",
+        path: base(`/waste/imports/${fromFile.import.id}`),
+        schema: null,
+      });
       await check(owner, { name: "deleteEntry", method: "DELETE", path: base(`/entries/${event.id}`), schema: null });
-      await check(owner, { name: "deleteResource", method: "DELETE", path: base(`/resources/${spare.id}`), schema: null });
-      const after = await check(owner, { name: "fetchWaste (after delete)", path: base("/waste?from=2027-06-01"), schema: CalendarWasteOverviewResponseSchema });
+      await check(owner, {
+        name: "deleteResource",
+        method: "DELETE",
+        path: base(`/resources/${spare.id}`),
+        schema: null,
+      });
+      const after = await check(owner, {
+        name: "fetchWaste (after delete)",
+        path: base("/waste?from=2027-06-01"),
+        schema: CalendarWasteOverviewResponseSchema,
+      });
       expect(after.imports).toEqual([]);
     },
     SLOW,

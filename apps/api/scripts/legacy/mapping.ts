@@ -78,7 +78,9 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  */
 export function validateMappingOverride(override: MappingOverride, known: KnownIds): void {
   if (!isPlainObject(override)) {
-    throw new MappingError({ message: `--mapping: "finance" must be an object of <finance household id>: <group id> | "new"` });
+    throw new MappingError({
+      message: `--mapping: "finance" must be an object of <finance household id>: <group id> | "new"`,
+    });
   }
   const claimedBy = new Map<string, string>(); // group id -> finance id that named it first
   for (const [financeId, value] of Object.entries(override as Record<string, unknown>)) {
@@ -129,7 +131,9 @@ export function parseMappingFile(text: string, known: KnownIds): MappingOverride
   }
   const finance = parsed.finance;
   if (!isPlainObject(finance)) {
-    throw new MappingError({ message: `--mapping: "finance" must be an object of <finance household id>: <group id> | "new"` });
+    throw new MappingError({
+      message: `--mapping: "finance" must be an object of <finance household id>: <group id> | "new"`,
+    });
   }
   const override = finance as MappingOverride;
   validateMappingOverride(override, known);
@@ -281,11 +285,7 @@ export function proposeHouseholdMapping(
     }
     const second = free[1];
     const reason: DecisionReason =
-      second === undefined
-        ? "only-group"
-        : second.recipeCount === first.recipeCount
-          ? "tie-oldest"
-          : "most-recipes";
+      second === undefined ? "only-group" : second.recipeCount === first.recipeCount ? "tie-oldest" : "most-recipes";
     entries.set(household.id, {
       financeHouseholdId: household.id,
       decision: "merge",

@@ -19,7 +19,10 @@ export function calendarPath(householdId: string, rest = ""): string {
 
 /** Enables the calendar on an existing household (owner or admin); throws with the answer on anything but 200. */
 export async function enableCalendar(owner: TestUser, householdId: string): Promise<void> {
-  const response = await call(`/api/households/${householdId}/modules/calendar`, { method: "POST", cookie: owner.cookie });
+  const response = await call(`/api/households/${householdId}/modules/calendar`, {
+    method: "POST",
+    cookie: owner.cookie,
+  });
   if (response.status !== 200) throw new Error(`enableCalendar failed: ${response.status} ${await response.text()}`);
   const payload = await body<{ household: { modules: string[] } }>(response);
   if (!payload.household.modules.includes("calendar")) throw new Error("enableCalendar: calendar is not enabled");

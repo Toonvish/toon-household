@@ -141,11 +141,7 @@ export function Dialog({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex" role="presentation">
-      <div
-        className="absolute inset-0 bg-overlay animate-fade-in"
-        onClick={requestClose}
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-overlay animate-fade-in" onClick={requestClose} aria-hidden="true" />
       <div
         className={cn(
           "relative z-10 flex w-full flex-col bg-surface text-fg shadow-pop",
@@ -181,12 +177,7 @@ export function Dialog({
               ) : null}
             </div>
             {dismissable ? (
-              <IconButton
-                label={t("common.dialog.close")}
-                icon={<X />}
-                onClick={onClose}
-                className="-mt-1 -mr-2"
-              />
+              <IconButton label={t("common.dialog.close")} icon={<X />} onClick={onClose} className="-mt-1 -mr-2" />
             ) : null}
           </div>
         ) : null}

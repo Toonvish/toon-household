@@ -3,10 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <!-- viewport-fit=cover so the safe-area insets work under the notch / home indicator -->
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Haushalt</title>
     <meta name="color-scheme" content="light dark" />
     <!-- Updated at runtime by lib/theme.ts so the browser UI matches the rendered theme. -->
@@ -56,9 +53,7 @@
         if (pref === "dark" || pref === "light") {
           document.documentElement.setAttribute("data-theme", pref);
         }
-        var dark =
-          pref === "dark" ||
-          (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var dark = pref === "dark" || (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.style.backgroundColor = dark ? "#17120f" : "#faf5ee";
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", dark ? "#17120f" : "#faf5ee");
@@ -69,9 +64,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      Diese App benötigt JavaScript. Bitte aktiviere JavaScript in deinem Browser.
-    </noscript>
+    <noscript> Diese App benötigt JavaScript. Bitte aktiviere JavaScript in deinem Browser. </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

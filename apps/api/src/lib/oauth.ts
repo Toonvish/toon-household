@@ -94,11 +94,19 @@ export function callbackUrl(provider: OAuthProvider, settings: OAuthSettings = e
 }
 
 function googleClient(settings: OAuthSettings): Google {
-  return new Google(settings.GOOGLE_CLIENT_ID ?? "", settings.GOOGLE_CLIENT_SECRET ?? "", callbackUrl("google", settings));
+  return new Google(
+    settings.GOOGLE_CLIENT_ID ?? "",
+    settings.GOOGLE_CLIENT_SECRET ?? "",
+    callbackUrl("google", settings),
+  );
 }
 
 function githubClient(settings: OAuthSettings): GitHub {
-  return new GitHub(settings.GITHUB_CLIENT_ID ?? "", settings.GITHUB_CLIENT_SECRET ?? "", callbackUrl("github", settings));
+  return new GitHub(
+    settings.GITHUB_CLIENT_ID ?? "",
+    settings.GITHUB_CLIENT_SECRET ?? "",
+    callbackUrl("github", settings),
+  );
 }
 
 /** Builds the provider authorization URL plus the values to store in cookies. */

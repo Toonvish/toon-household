@@ -73,9 +73,7 @@ const ensureUser = Effect.fnUntraced(function* (email: string, name: string, pas
     }),
   );
   // The password only outside production: there it is the operator's own SEED_PASSWORD.
-  console.log(
-    env.isProduction ? `[seed] user ${email}` : `[seed] user ${email} / ${password}`,
-  );
+  console.log(env.isProduction ? `[seed] user ${email}` : `[seed] user ${email} / ${password}`);
   return id;
 });
 
@@ -177,11 +175,48 @@ export const seedFinanceDemo = Effect.fn("FinanceModule.seedDemo")(
     // The four kinds: MINE_SPLIT / THEIRS_SPLIT split 50:50 (the viewer or the other paid),
     // FOR_THEM is the payer covering the other person's cost, TRANSFER a plain money transfer.
     const before: DemoTransaction[] = [
-      { by: "demo", kind: "MINE_SPLIT", amountCents: 8_642, description: "Wocheneinkauf", category: "lebensmittel", tags: ["Supermarkt"], daysAgo: 21 },
-      { by: "robin", kind: "MINE_SPLIT", amountCents: 6_410, description: "Tankstelle", category: "mobilitaet", daysAgo: 17 },
-      { by: "demo", kind: "FOR_THEM", amountCents: 3_999, description: "Geschenk für Robins Geburtstag", category: "geschenke", daysAgo: 14 },
-      { by: "robin", kind: "THEIRS_SPLIT", amountCents: 4_820, description: "Kino und Popcorn", category: "freizeit", tags: ["Kino"], daysAgo: 12 },
-      { by: "demo", kind: "TRANSFER", amountCents: 5_000, description: "Bargeld für die Haushaltskasse", category: "sonstiges", daysAgo: 10 },
+      {
+        by: "demo",
+        kind: "MINE_SPLIT",
+        amountCents: 8_642,
+        description: "Wocheneinkauf",
+        category: "lebensmittel",
+        tags: ["Supermarkt"],
+        daysAgo: 21,
+      },
+      {
+        by: "robin",
+        kind: "MINE_SPLIT",
+        amountCents: 6_410,
+        description: "Tankstelle",
+        category: "mobilitaet",
+        daysAgo: 17,
+      },
+      {
+        by: "demo",
+        kind: "FOR_THEM",
+        amountCents: 3_999,
+        description: "Geschenk für Robins Geburtstag",
+        category: "geschenke",
+        daysAgo: 14,
+      },
+      {
+        by: "robin",
+        kind: "THEIRS_SPLIT",
+        amountCents: 4_820,
+        description: "Kino und Popcorn",
+        category: "freizeit",
+        tags: ["Kino"],
+        daysAgo: 12,
+      },
+      {
+        by: "demo",
+        kind: "TRANSFER",
+        amountCents: 5_000,
+        description: "Bargeld für die Haushaltskasse",
+        category: "sonstiges",
+        daysAgo: 10,
+      },
     ];
     for (const demo of before) yield* book(demo);
 
@@ -195,9 +230,31 @@ export const seedFinanceDemo = Effect.fn("FinanceModule.seedDemo")(
     }
 
     const after: DemoTransaction[] = [
-      { by: "robin", kind: "MINE_SPLIT", amountCents: 12_390, description: "Drogerie und Haushaltsbedarf", category: "drogerie", daysAgo: 5 },
-      { by: "demo", kind: "MINE_SPLIT", amountCents: 7_255, description: "Wocheneinkauf", category: "lebensmittel", tags: ["Supermarkt"], daysAgo: 2 },
-      { by: "demo", kind: "THEIRS_SPLIT", amountCents: 2_850, description: "Pizza vom Lieferdienst", category: "lebensmittel", daysAgo: 1 },
+      {
+        by: "robin",
+        kind: "MINE_SPLIT",
+        amountCents: 12_390,
+        description: "Drogerie und Haushaltsbedarf",
+        category: "drogerie",
+        daysAgo: 5,
+      },
+      {
+        by: "demo",
+        kind: "MINE_SPLIT",
+        amountCents: 7_255,
+        description: "Wocheneinkauf",
+        category: "lebensmittel",
+        tags: ["Supermarkt"],
+        daysAgo: 2,
+      },
+      {
+        by: "demo",
+        kind: "THEIRS_SPLIT",
+        amountCents: 2_850,
+        description: "Pizza vom Lieferdienst",
+        category: "lebensmittel",
+        daysAgo: 1,
+      },
     ];
     for (const demo of after) yield* book(demo);
     console.log(`[seed] ${before.length + after.length} transactions and 1 settlement`);
@@ -212,7 +269,11 @@ export const seedFinanceDemo = Effect.fn("FinanceModule.seedDemo")(
     yield* plan.createIncome(householdId, { personId: userId, amountCents: 320_000, validFrom: activeFrom });
     yield* plan.createIncome(householdId, { personId: robinId, amountCents: 240_000, validFrom: activeFrom });
     yield* plan.updatePlan(householdId, { enabled: true, startPeriod });
-    const run = yield* accrual.runCatchUp(householdId, { trigger: "manual", requireEnabled: false, throwOnIncomplete: false });
+    const run = yield* accrual.runCatchUp(householdId, {
+      trigger: "manual",
+      requireEnabled: false,
+      throwOnIncomplete: false,
+    });
     console.log(`[seed] Fixkostenplan from ${startPeriod}: ${run.bookedPeriods.length} period(s) booked`);
   },
   // TDZ (P5, P13): lambdas, so `HouseholdModules` and `withFinanceServices` are read when the hook runs, never at import.

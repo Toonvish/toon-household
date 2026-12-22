@@ -56,8 +56,14 @@ async function login(email: string): Promise<string> {
 }
 
 async function counts(householdId: string): Promise<Record<string, number>> {
-  const of = async (table: typeof financeTransactions | typeof financeParticipants | typeof financeFixedCostItems | typeof financeIncomes | typeof financeMutationClaims) =>
-    (await db.select().from(table).where(eq(table.householdId, householdId))).length;
+  const of = async (
+    table:
+      | typeof financeTransactions
+      | typeof financeParticipants
+      | typeof financeFixedCostItems
+      | typeof financeIncomes
+      | typeof financeMutationClaims,
+  ) => (await db.select().from(table).where(eq(table.householdId, householdId))).length;
   return {
     transactions: await of(financeTransactions),
     participants: await of(financeParticipants),

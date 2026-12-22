@@ -40,9 +40,7 @@ const user3 = crypto.randomUUID();
 const PINNED = Date.UTC(2026, 0, 15, 11, 0);
 
 /** Runs a finance program on the private DB, inside the app runtime. */
-function onPrivate<A, E>(
-  effect: Effect.Effect<A, E, FinanceParticipants | FinanceSettings | Database>,
-): Promise<A> {
+function onPrivate<A, E>(effect: Effect.Effect<A, E, FinanceParticipants | FinanceSettings | Database>): Promise<A> {
   return runTest(withFinanceServices(effect).pipe(Effect.provide(Database.layerFrom(created))));
 }
 
@@ -94,7 +92,9 @@ describe("FinanceParticipants on a private temp DB", () => {
       [user2, 2, "Zwei"],
     ]);
     expect(await onPrivate(FinanceParticipants.use((service) => service.slot1UserId(householdId)))).toBe(user1);
-    expect(await onPrivate(FinanceParticipants.use((service) => service.otherMemberId(householdId, user1)))).toBe(user2);
+    expect(await onPrivate(FinanceParticipants.use((service) => service.otherMemberId(householdId, user1)))).toBe(
+      user2,
+    );
 
     // The runtime's own copy reads the shared test DB, which has never heard of this household.
     const onShared = await runTest(FinanceParticipants.use((service) => service.listParticipants(householdId)));
@@ -103,12 +103,23 @@ describe("FinanceParticipants on a private temp DB", () => {
 
   test("assignParticipants refuses with the family's ApiFailure (422, same code and text), nothing written", async () => {
     const error = await onPrivate(
-      Effect.flip(FinanceParticipants.use((service) => service.assignParticipants(householdId, [{ userId: user1, memberSlot: 1 }]))),
+      Effect.flip(
+        FinanceParticipants.use((service) =>
+          service.assignParticipants(householdId, [{ userId: user1, memberSlot: 1 }]),
+        ),
+      ),
     );
     expect(error).toBeInstanceOf(ApiFailure);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 422, code: "finance_participants_required", text: "server.finance.participantsRequired" });
-    const rows = await created.db.select().from(financeParticipants).where(eq(financeParticipants.householdId, householdId));
+    expect(error).toMatchObject({
+      status: 422,
+      code: "finance_participants_required",
+      text: "server.finance.participantsRequired",
+    });
+    const rows = await created.db
+      .select()
+      .from(financeParticipants)
+      .where(eq(financeParticipants.householdId, householdId));
     expect(rows).toHaveLength(2);
   });
 
@@ -122,7 +133,10 @@ describe("FinanceParticipants on a private temp DB", () => {
         ]),
       ),
     );
-    const seats = await created.db.select().from(financeParticipants).where(eq(financeParticipants.householdId, householdId));
+    const seats = await created.db
+      .select()
+      .from(financeParticipants)
+      .where(eq(financeParticipants.householdId, householdId));
     const incoming = seats.find((row) => row.userId === user3);
     expect(incoming).toMatchObject({ memberSlot: 2, displayName: "Drei", joinedAt: PINNED });
 
@@ -180,6 +194,8 @@ describe("FinanceSettings on a private temp DB", () => {
 
     const onShared = await runTest(FinanceSettings.use((service) => service.loadHouseholdRow(householdId)));
     expect(onShared.householdId).toBe(householdId);
-    expect(await sharedDb.select().from(financeSettings).where(eq(financeSettings.householdId, householdId))).toEqual([]);
+    expect(await sharedDb.select().from(financeSettings).where(eq(financeSettings.householdId, householdId))).toEqual(
+      [],
+    );
   });
 });

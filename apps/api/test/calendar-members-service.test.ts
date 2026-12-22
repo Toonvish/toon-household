@@ -74,7 +74,9 @@ describe("CalendarMembers.assertMembers", () => {
     const owner = await createUser("Owner");
     const householdId = await createCalendarHousehold(owner, "Familie");
     const placeholder = await addPlaceholder(owner, householdId, "Kim");
-    await runTest(CalendarMembers.use((service) => service.assertMembers(householdId, [owner.id, placeholder], "attendeeIds")));
+    await runTest(
+      CalendarMembers.use((service) => service.assertMembers(householdId, [owner.id, placeholder], "attendeeIds")),
+    );
     await runTest(CalendarMembers.use((service) => service.assertMembers(householdId, [], "attendeeIds")));
   });
 
@@ -85,7 +87,11 @@ describe("CalendarMembers.assertMembers", () => {
     const error = await runTest(
       Effect.flip(
         CalendarMembers.use((service) =>
-          service.assertMembers(householdId, [owner.id, stranger.id, "00000000-0000-4000-8000-000000000000"], "assigneeIds"),
+          service.assertMembers(
+            householdId,
+            [owner.id, stranger.id, "00000000-0000-4000-8000-000000000000"],
+            "assigneeIds",
+          ),
         ),
       ),
     );
@@ -114,7 +120,9 @@ describe("CalendarMembers.assertMembers", () => {
     const b = await createUser("B");
     const householdA = await createCalendarHousehold(a, "A");
     await createCalendarHousehold(b, "B");
-    const error = await runTest(Effect.flip(CalendarMembers.use((service) => service.assertMembers(householdA, [b.id], "attendeeIds"))));
+    const error = await runTest(
+      Effect.flip(CalendarMembers.use((service) => service.assertMembers(householdA, [b.id], "attendeeIds"))),
+    );
     expect(error._tag).toBe("ValidationFailed");
   });
 });

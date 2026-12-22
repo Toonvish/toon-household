@@ -311,17 +311,11 @@ export const FinanceApi = {
   fetchFinanceParticipants: (householdId: string, options?: RequestOptions) =>
     getJson(FinanceParticipantListResponseSchema, participantsBase(householdId), options),
 
-  updateFinanceParticipants: (
-    householdId: string,
-    body: UpdateFinanceParticipantsRequest,
-    options?: RequestOptions,
-  ) => sendJson("PUT", FinanceParticipantListResponseSchema, participantsBase(householdId), body, options),
+  updateFinanceParticipants: (householdId: string, body: UpdateFinanceParticipantsRequest, options?: RequestOptions) =>
+    sendJson("PUT", FinanceParticipantListResponseSchema, participantsBase(householdId), body, options),
 
-  updateMyFinanceDisplayName: (
-    householdId: string,
-    body: UpdateFinanceDisplayNameRequest,
-    options?: RequestOptions,
-  ) => sendJson("PATCH", FinanceParticipantResponseSchema, `${participantsBase(householdId)}/me`, body, options),
+  updateMyFinanceDisplayName: (householdId: string, body: UpdateFinanceDisplayNameRequest, options?: RequestOptions) =>
+    sendJson("PATCH", FinanceParticipantResponseSchema, `${participantsBase(householdId)}/me`, body, options),
 
   renameParticipant: (
     householdId: string,

@@ -84,7 +84,11 @@ export async function createLegacyRun(options: LegacyRunOptions = {}): Promise<L
       households: { recipe: new Map(), finance: new Map() },
     },
     report: createReport(mode, target.url),
-    uploads: { ...(uploadsSource ? { sourceDir: uploadsSource } : {}), targetDir: uploadsTarget, copy: mode === "apply" },
+    uploads: {
+      ...(uploadsSource ? { sourceDir: uploadsSource } : {}),
+      targetDir: uploadsTarget,
+      copy: mode === "apply",
+    },
     ...(options.mapping ? { mapping: options.mapping } : {}),
     chunkSize: options.chunkSize ?? 500,
   };

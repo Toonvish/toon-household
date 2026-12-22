@@ -19,7 +19,11 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import type { WasteCategory } from "@toon/shared";
-import { type HattingenParse, parseHattingenFlyer, selectTour } from "../src/modules/calendar/services/waste/hattingen.ts";
+import {
+  type HattingenParse,
+  parseHattingenFlyer,
+  selectTour,
+} from "../src/modules/calendar/services/waste/hattingen.ts";
 import type { WasteTextItem } from "../src/modules/calendar/services/waste/pdf-text.ts";
 import { FLYER_ITEMS } from "./fixtures/calendar/record-items.ts";
 
@@ -38,7 +42,9 @@ const KEY: Record<keyof Row, WasteCategory> = {
 };
 
 /** Design §5.4, verbatim: [date, R, G, B, P, T] with `null` for "–"; `cleaning` marks "(cleaning)" on B. */
-const GOLDEN: ReadonlyArray<readonly [string, number | null, number | null, number | null, number | null, number | null, boolean?]> = [
+const GOLDEN: ReadonlyArray<
+  readonly [string, number | null, number | null, number | null, number | null, number | null, boolean?]
+> = [
   ["2027-01-01", null, null, null, null, null],
   ["2027-01-04", 9, 9, 4, 4, 4],
   ["2027-01-05", 1, 1, 5, 5, 5],
@@ -109,7 +115,12 @@ function sectionsWithMonth(month: string): number[] {
 function block(section: number, month: string) {
   const name = ITEMS.find((item) => item.section === section && item.str === month)!;
   const headerR = ITEMS.filter(
-    (item) => item.section === section && item.str === "R" && item.y < name.y && name.y - item.y < 25 && Math.abs(item.x - name.x) < 25,
+    (item) =>
+      item.section === section &&
+      item.str === "R" &&
+      item.y < name.y &&
+      name.y - item.y < 25 &&
+      Math.abs(item.x - name.x) < 25,
   ).sort((a, b) => Math.abs(a.x - name.x) - Math.abs(b.x - name.x))[0]!;
   const days = new Map<number, WasteTextItem>();
   for (const item of ITEMS) {
@@ -184,7 +195,9 @@ describe("parseHattingenFlyer: the golden spot checks of design §5.4", () => {
       const tour = row[3]!;
       const pickups = selectTour(result, tour).filter((pickup) => pickup.date === row[0]);
       expect(pickups.find((pickup) => pickup.category === "waste_bio")?.detail).toBe("bio_cleaning");
-      expect(pickups.filter((pickup) => pickup.category !== "waste_bio").every((pickup) => pickup.detail === null)).toBe(true);
+      expect(
+        pickups.filter((pickup) => pickup.category !== "waste_bio").every((pickup) => pickup.detail === null),
+      ).toBe(true);
     }
   });
 });
@@ -319,10 +332,12 @@ describe("parseHattingenFlyer: the traps of design §5.3", () => {
 
   test("the stale 2026 artwork (weekdays a day off) never contributes: its blocks are all discarded", () => {
     // Remove the two 2027 July-December copies: the 2026 copies are left, and July is missing.
-    const stale = new Set(julySections.filter((section) => {
-      const title = ITEMS.find((item) => item.section === section && item.str.startsWith("Abfallkalender"));
-      return title?.str === "Abfallkalender 2027";
-    }));
+    const stale = new Set(
+      julySections.filter((section) => {
+        const title = ITEMS.find((item) => item.section === section && item.str.startsWith("Abfallkalender"));
+        return title?.str === "Abfallkalender 2027";
+      }),
+    );
     expect(stale.size).toBe(2);
     expect(parseHattingenFlyer(ITEMS.filter((item) => !stale.has(item.section)))).toMatchObject({
       ok: false,
@@ -355,7 +370,9 @@ describe("parseHattingenFlyer: the traps of design §5.3", () => {
     // A second January grid inside the visible section, 1000 pt to the right, with the R of Jan 04 changed.
     const section = januarSections[0]!;
     const { name } = block(section, "Januar");
-    const own = ITEMS.filter((item) => item.section === section && item.x > name.x - 60 && item.x < name.x + 75 && item.y <= name.y + 1);
+    const own = ITEMS.filter(
+      (item) => item.section === section && item.x > name.x - 60 && item.x < name.x + 75 && item.y <= name.y + 1,
+    );
     const target = rowDigits(ITEMS, section, "Januar", 4).sort((a, b) => a.x - b.x)[0]!;
     const twin = own.map((item) => ({ ...item, x: item.x + 1000, str: item === target ? "7" : item.str }));
     const result = parseHattingenFlyer([...ITEMS, ...twin]);
@@ -371,23 +388,38 @@ describe("parseHattingenFlyer: the traps of design §5.3", () => {
 
   test("no quarter title (no year) is `year`; titles of two different years are `year`", () => {
     const titled = /^1\.\s*(Januar|April|Juli|Oktober)\s*-/;
-    expect(parseHattingenFlyer(ITEMS.filter((item) => !titled.test(item.str)))).toMatchObject({ ok: false, check: "year" });
-    const mixed = ITEMS.map((item) => (item.str.startsWith("1. April -") ? { ...item, str: item.str.replace("2027", "2028") } : item));
+    expect(parseHattingenFlyer(ITEMS.filter((item) => !titled.test(item.str)))).toMatchObject({
+      ok: false,
+      check: "year",
+    });
+    const mixed = ITEMS.map((item) =>
+      item.str.startsWith("1. April -") ? { ...item, str: item.str.replace("2027", "2028") } : item,
+    );
     expect(parseHattingenFlyer(mixed)).toMatchObject({ ok: false, check: "year" });
   });
 
   test("a tour on a Sunday (in every copy) is `sundays`", () => {
     const extra = januarSections.map((section) => digitInR(section, "Januar", 3, "4"));
-    expect(parseHattingenFlyer([...ITEMS, ...extra])).toMatchObject({ ok: false, check: "sundays", date: "2027-01-03" });
+    expect(parseHattingenFlyer([...ITEMS, ...extra])).toMatchObject({
+      ok: false,
+      check: "sundays",
+      date: "2027-01-03",
+    });
   });
 
   test("a tour on a holiday (in every copy) is `sundays`", () => {
     const extra = januarSections.map((section) => digitInR(section, "Januar", 1, "4"));
-    expect(parseHattingenFlyer([...ITEMS, ...extra])).toMatchObject({ ok: false, check: "sundays", date: "2027-01-01" });
+    expect(parseHattingenFlyer([...ITEMS, ...extra])).toMatchObject({
+      ok: false,
+      check: "sundays",
+      date: "2027-01-01",
+    });
   });
 
   test("a value outside 1-9 (in every copy) is `values`", () => {
-    const targets = new Set(januarSections.map((section) => rowDigits(ITEMS, section, "Januar", 4).sort((a, b) => a.x - b.x)[0]!));
+    const targets = new Set(
+      januarSections.map((section) => rowDigits(ITEMS, section, "Januar", 4).sort((a, b) => a.x - b.x)[0]!),
+    );
     const mutated = ITEMS.map((item) => (targets.has(item) ? { ...item, str: "0" } : item));
     expect(parseHattingenFlyer(mutated)).toMatchObject({ ok: false, check: "values", date: "2027-01-04" });
   });

@@ -109,9 +109,7 @@ export function CardDisplayDialog({ card, onClose }: CardDisplayDialogProps) {
           <div className={card.format === "qr" ? "aspect-square w-full max-w-64" : "h-28 w-full"}>
             <BarcodeImage format={card.format} value={card.value} label={card.label} />
           </div>
-          <p className="text-center font-mono text-lg font-semibold tracking-wide text-black">
-            {readable(card.value)}
-          </p>
+          <p className="text-center font-mono text-lg font-semibold tracking-wide text-black">{readable(card.value)}</p>
         </div>
 
         <dl className="flex items-center justify-between gap-3 text-sm">

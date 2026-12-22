@@ -111,7 +111,10 @@ export class CookLog extends Context.Service<
             if (entryRow) {
               const stampedId = entryRow.id;
               yield* database.use((db) =>
-                db.update(mealPlanEntries).set({ cookedAt, updatedAt: cookedAt }).where(eq(mealPlanEntries.id, stampedId)),
+                db
+                  .update(mealPlanEntries)
+                  .set({ cookedAt, updatedAt: cookedAt })
+                  .where(eq(mealPlanEntries.id, stampedId)),
               );
               entryRow = { ...entryRow, cookedAt, updatedAt: cookedAt };
             }
@@ -121,7 +124,9 @@ export class CookLog extends Context.Service<
             // `recipes.updated_at` is deliberately NOT touched: "Cooked" is not an edit of
             // the recipe, and bumping it would reorder `?sort=newest` and make every cook
             // look like a content change to the offline cache.
-            yield* database.use((db) => db.update(recipes).set({ lastCookedAt: cookedAt }).where(eq(recipes.id, recipeId)));
+            yield* database.use((db) =>
+              db.update(recipes).set({ lastCookedAt: cookedAt }).where(eq(recipes.id, recipeId)),
+            );
 
             return {
               recipeId,
@@ -175,7 +180,10 @@ export class CookLog extends Context.Service<
             }
 
             const [maxRow] = yield* database.use((db) =>
-              db.select({ value: max(recipeCookLog.cookedAt) }).from(recipeCookLog).where(eq(recipeCookLog.recipeId, recipeId)),
+              db
+                .select({ value: max(recipeCookLog.cookedAt) })
+                .from(recipeCookLog)
+                .where(eq(recipeCookLog.recipeId, recipeId)),
             );
             yield* database.use((db) =>
               db

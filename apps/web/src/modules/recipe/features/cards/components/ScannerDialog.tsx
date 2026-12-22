@@ -29,10 +29,7 @@ export interface ScannerDialogProps {
   onManualEntry: () => void;
 }
 
-type Phase =
-  | { state: "starting" }
-  | { state: "scanning" }
-  | { state: "failed"; failure: ScanError["failure"] };
+type Phase = { state: "starting" } | { state: "scanning" } | { state: "failed"; failure: ScanError["failure"] };
 
 export function ScannerDialog({ open, onClose, onDetected, onManualEntry }: ScannerDialogProps) {
   const t = useT();
@@ -115,11 +112,7 @@ export function ScannerDialog({ open, onClose, onDetected, onManualEntry }: Scan
           <Button variant="ghost" onClick={onClose}>
             {t("recipe.cards.action.cancel")}
           </Button>
-          <Button
-            variant="secondary"
-            leftIcon={<Keyboard className="size-4" />}
-            onClick={onManualEntry}
-          >
+          <Button variant="secondary" leftIcon={<Keyboard className="size-4" />} onClick={onManualEntry}>
             {t("recipe.cards.scan.manual")}
           </Button>
         </>

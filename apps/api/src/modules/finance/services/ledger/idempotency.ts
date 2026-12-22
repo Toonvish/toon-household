@@ -129,7 +129,9 @@ export class FinanceMutationClaims extends Context.Service<
         mutationId: string,
         transactionId: string,
       ) {
-        yield* database.use((db) => db.update(mutationClaims).set({ transactionId }).where(eq(mutationClaims.id, mutationId)));
+        yield* database.use((db) =>
+          db.update(mutationClaims).set({ transactionId }).where(eq(mutationClaims.id, mutationId)),
+        );
       });
 
       const peekMutationClaim = Effect.fn("FinanceMutationClaims.peekMutationClaim")(function* (

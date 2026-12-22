@@ -22,7 +22,10 @@ export function FeedSetupCard({
   return (
     <Card as="section" aria-labelledby="calendar-feed-setup-card" className="flex min-w-0 flex-col gap-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted"
+        >
           <CalendarSync className="size-5" />
         </span>
         <h2 id="calendar-feed-setup-card" className="font-display text-display-md font-medium text-fg">
@@ -31,7 +34,13 @@ export function FeedSetupCard({
       </div>
       <p className="text-sm text-fg-muted">{t("calendar.feed.intro")}</p>
       <ScopeChoice name="calendar-feed-scope-new" value={scope} onChange={setScope} disabled={creating} />
-      <Button className="self-start" loading={creating} disabled={!canMutate} title={reason} onClick={() => onCreate(scope)}>
+      <Button
+        className="self-start"
+        loading={creating}
+        disabled={!canMutate}
+        title={reason}
+        onClick={() => onCreate(scope)}
+      >
         {t("calendar.feed.create")}
       </Button>
     </Card>

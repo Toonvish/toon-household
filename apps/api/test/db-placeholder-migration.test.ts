@@ -40,7 +40,8 @@ function truncatedMigrations(count: number): string {
     entries: JournalEntry[];
   };
   const entries = journal.entries.slice(0, count);
-  for (const entry of entries) copyFileSync(join(MIGRATIONS_FOLDER, `${entry.tag}.sql`), join(folder, `${entry.tag}.sql`));
+  for (const entry of entries)
+    copyFileSync(join(MIGRATIONS_FOLDER, `${entry.tag}.sql`), join(folder, `${entry.tag}.sql`));
   writeFileSync(join(folder, "meta/_journal.json"), JSON.stringify({ ...journal, entries }));
   return folder;
 }
@@ -109,7 +110,9 @@ async function expectPlaceholdersAndClaims(client: Client, householdId: string, 
           VALUES ('claim-1', ?, NULL, 'member', 'claim-token-1', 'pending', ?, 9999999999999, 1, 'placeholder-1')`,
     args: [householdId, ownerId],
   });
-  expect(await scalar(client, "SELECT claims_user_id FROM household_invites WHERE id = 'claim-1'")).toBe("placeholder-1");
+  expect(await scalar(client, "SELECT claims_user_id FROM household_invites WHERE id = 'claim-1'")).toBe(
+    "placeholder-1",
+  );
   expect(await scalar(client, "SELECT email FROM household_invites WHERE id = 'claim-1'")).toBeNull();
 
   await client.execute("DELETE FROM users WHERE id = 'placeholder-1'");
@@ -126,7 +129,9 @@ describe("migration 0003_placeholder_members", () => {
     await expectHeadShape(client);
 
     await insertUser(client, "owner", "owner@toon.test", "Owner");
-    await client.execute("INSERT INTO households (id, name, created_by, created_at, updated_at) VALUES ('h1', 'Familie', 'owner', 1, 1)");
+    await client.execute(
+      "INSERT INTO households (id, name, created_by, created_at, updated_at) VALUES ('h1', 'Familie', 'owner', 1, 1)",
+    );
     await expectPlaceholdersAndClaims(client, "h1", "owner");
   });
 
@@ -144,7 +149,9 @@ describe("migration 0003_placeholder_members", () => {
 
     await insertUser(client, "owner", "owner@toon.test", "Owner");
     await insertUser(client, "member", "member@toon.test", "Member");
-    await client.execute("INSERT INTO households (id, name, created_by, created_at, updated_at) VALUES ('h1', 'Familie', 'owner', 1, 1)");
+    await client.execute(
+      "INSERT INTO households (id, name, created_by, created_at, updated_at) VALUES ('h1', 'Familie', 'owner', 1, 1)",
+    );
     await client.execute(
       "INSERT INTO household_members (id, household_id, user_id, role, created_at) VALUES ('m1', 'h1', 'owner', 'owner', 1), ('m2', 'h1', 'member', 'member', 1)",
     );
@@ -185,8 +192,8 @@ describe("migration 0003_placeholder_members", () => {
       )
       .filter((chunk) => chunk.length > 0);
     expect(statements).toEqual([
-      'ALTER TABLE `users` ALTER COLUMN `email` DROP NOT NULL;',
-      'ALTER TABLE `household_invites` ALTER COLUMN `email` DROP NOT NULL;',
+      "ALTER TABLE `users` ALTER COLUMN `email` DROP NOT NULL;",
+      "ALTER TABLE `household_invites` ALTER COLUMN `email` DROP NOT NULL;",
       "ALTER TABLE `household_invites` ADD `claims_user_id` text REFERENCES users(id) ON DELETE cascade;",
       "CREATE INDEX `household_invites_claims_user_id_idx` ON `household_invites` (`claims_user_id`);",
     ]);

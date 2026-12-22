@@ -14,7 +14,8 @@ import { CalendarOccurrences } from "./occurrences.service.ts";
 import { CalendarResources } from "./resources.service.ts";
 
 /** Every service `calendarEntriesAreaLayer()` provides. */
-export type CalendarEntriesAreaServices = CalendarResources | CalendarCarConflicts | CalendarEntries | CalendarOccurrences;
+export type CalendarEntriesAreaServices =
+  CalendarResources | CalendarCarConflicts | CalendarEntries | CalendarOccurrences;
 
 export function calendarEntriesAreaLayer() {
   return Layer.mergeAll(CalendarEntries.layer, CalendarOccurrences.layer).pipe(

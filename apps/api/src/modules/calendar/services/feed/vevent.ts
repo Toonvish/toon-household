@@ -53,7 +53,8 @@ export function feedUid(entryId: string, date: string): string {
 
 /** `X-WR-CALNAME`: "Household · <name>", scope `mine` with its marker. */
 export function feedCalendarName(householdName: string, scope: CalendarFeedScope, locale: Locale): string {
-  const key: ServerKey = scope === "mine" ? "server.calendar.feed.calendarNameMine" : "server.calendar.feed.calendarName";
+  const key: ServerKey =
+    scope === "mine" ? "server.calendar.feed.calendarNameMine" : "server.calendar.feed.calendarName";
   return serverText(locale, { key, values: { household: householdName } });
 }
 
@@ -88,7 +89,8 @@ export function feedEvent(input: FeedOccurrence, names: FeedNames, locale: Local
     const title = occurrence.title ?? text("server.calendar.feed.carDefaultTitle");
     summary = withPeople(text("server.calendar.feed.carSummary", { car, title }), occurrence.memberIds);
     lines.push(text("server.calendar.feed.car", { car }));
-    if (occurrence.memberIds.length > 0) lines.push(text("server.calendar.feed.for", { names: joined(occurrence.memberIds) }));
+    if (occurrence.memberIds.length > 0)
+      lines.push(text("server.calendar.feed.for", { names: joined(occurrence.memberIds) }));
   } else {
     summary = occurrence.title ?? "";
     const people =

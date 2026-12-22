@@ -24,13 +24,11 @@ export const householdEn: LocaleCatalog<HouseholdCatalog> = {
   "household.list.subtitle": "Recipes, tags and collections always belong to a group.",
   "household.list.create": "Create group",
   "household.list.emptyTitle": "No group yet",
-  "household.list.emptyDescription":
-    "Create a group, e.g. “Family”, and invite others by e-mail.",
+  "household.list.emptyDescription": "Create a group, e.g. “Family”, and invite others by e-mail.",
   "household.list.activate": "Activate",
   "household.list.manage": "Manage",
   "household.create.title": "New group",
-  "household.create.description":
-    "You'll automatically become the owner and can invite members afterwards.",
+  "household.create.description": "You'll automatically become the owner and can invite members afterwards.",
   "household.create.namePlaceholder": "Family",
   "household.create.descriptionPlaceholder": "Our collected family recipes.",
   "household.create.successTitle": "Group created",
@@ -55,8 +53,7 @@ export const householdEn: LocaleCatalog<HouseholdCatalog> = {
   "household.danger.warning":
     "All content and invites in this group will be permanently deleted. This cannot be undone.",
   "household.danger.confirmTitle": "Permanently delete group?",
-  "household.danger.confirmDescription":
-    "Type the group name “{name}” to confirm the deletion.",
+  "household.danger.confirmDescription": "Type the group name “{name}” to confirm the deletion.",
   "household.danger.confirmButton": "Delete permanently",
   "household.danger.nameLabel": "Group name",
   "household.danger.nameMismatch": "The name doesn't match yet.",
@@ -98,8 +95,7 @@ export const householdEn: LocaleCatalog<HouseholdCatalog> = {
   "household.invite.outcome.failed.hint":
     "Mail delivery is set up, but the message was rejected — the reason is in the server log. The invite itself is valid: please forward the link yourself.",
   "household.invite.outcome.unknown.title": "New invite link",
-  "household.invite.outcome.unknown.hint":
-    "No e-mail was sent. Please forward the link yourself.",
+  "household.invite.outcome.unknown.hint": "No e-mail was sent. Please forward the link yourself.",
   "household.invite.sentDescription": "An e-mail is on its way to {email}.",
   "household.invite.copiedHint": "The link is on your clipboard.",
   "household.invite.copyHint": "Copy the link below and share it.",
@@ -140,12 +136,10 @@ export const householdEn: LocaleCatalog<HouseholdCatalog> = {
   "household.placeholder.rename": "Rename",
   "household.placeholder.remove": "Remove person",
   "household.placeholder.nameLabel": "Display name",
-  "household.placeholder.removeConfirm":
-    'Really remove "{name}"? This person has no account and is deleted entirely.',
+  "household.placeholder.removeConfirm": 'Really remove "{name}"? This person has no account and is deleted entirely.',
   "household.claim.title": "Link an account for {name}",
   "household.claim.create": "Create link",
   "household.claim.hint":
     "The link creates the account for this person. Everything assigned to them in the group stays with them.",
-  "household.claim.linkHint":
-    "The link is valid for 14 days. Whoever opens it creates the account for this person.",
+  "household.claim.linkHint": "The link is valid for 14 days. Whoever opens it creates the account for this person.",
 };

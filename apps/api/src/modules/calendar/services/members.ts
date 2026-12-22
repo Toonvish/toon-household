@@ -53,14 +53,12 @@ export class CalendarMembers extends Context.Service<
             .orderBy(asc(householdMembers.createdAt), asc(householdMembers.userId)),
         );
         const colors = calendarPersonColors(rows);
-        return rows.map(
-          (row): CalendarMember => ({
-            userId: row.userId,
-            name: row.name,
-            colorIndex: colors.get(row.userId) ?? 1,
-            hasAccount: !isPlaceholderUser(row),
-          }),
-        );
+        return rows.map((row): CalendarMember => ({
+          userId: row.userId,
+          name: row.name,
+          colorIndex: colors.get(row.userId) ?? 1,
+          hasAccount: !isPlaceholderUser(row),
+        }));
       });
 
       const assertMembers = Effect.fn("CalendarMembers.assertMembers")(function* (

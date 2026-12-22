@@ -60,9 +60,7 @@ function modeOf(value: string): Mode {
 /** `MO,TH` -> `["MO", "TH"]` (unknown codes dropped, ISO order kept as stored). */
 export function weekdaysOf(stored: string | null): Array<CalendarWeekday> {
   if (stored === null || stored === "") return [];
-  return stored
-    .split(",")
-    .flatMap((code) => CALENDAR_WEEKDAYS.filter((weekday) => weekday === code));
+  return stored.split(",").flatMap((code) => CALENDAR_WEEKDAYS.filter((weekday) => weekday === code));
 }
 
 /** `["TH", "MO"]` -> `MO,TH` (ISO order), or null for none. */
@@ -72,7 +70,12 @@ export function weekdaysToColumn(weekdays: ReadonlyArray<string>): string | null
 }
 
 /** The view of a row the shared recurrence reads. */
-export function seriesOf(row: Pick<CalendarEntryRow, "startDate" | "endDate" | "repeatFreq" | "repeatInterval" | "repeatWeekdays" | "repeatUntil">): CalendarSeries {
+export function seriesOf(
+  row: Pick<
+    CalendarEntryRow,
+    "startDate" | "endDate" | "repeatFreq" | "repeatInterval" | "repeatWeekdays" | "repeatUntil"
+  >,
+): CalendarSeries {
   return {
     startDate: row.startDate,
     endDate: row.endDate,
@@ -198,7 +201,10 @@ export const loadEntryRecords = Effect.fnUntraced(function* (
   householdId: string,
   where?: SQL,
 ): Effect.fn.Return<Array<EntryRecord>, DatabaseError> {
-  const filter = where === undefined ? eq(calendarEntries.householdId, householdId) : and(eq(calendarEntries.householdId, householdId), where);
+  const filter =
+    where === undefined
+      ? eq(calendarEntries.householdId, householdId)
+      : and(eq(calendarEntries.householdId, householdId), where);
   const rows = yield* database.use((db) =>
     db
       .select()
@@ -274,9 +280,10 @@ export const loadStates = Effect.fnUntraced(function* (
   const states = new Map<string, CalendarOccurrenceStateRow>();
   for (let index = 0; index < entryIds.length; index += 500) {
     const chunk = entryIds.slice(index, index + 500);
-    const filter = where === undefined
-      ? inArray(calendarOccurrenceStates.entryId, chunk)
-      : and(inArray(calendarOccurrenceStates.entryId, chunk), where);
+    const filter =
+      where === undefined
+        ? inArray(calendarOccurrenceStates.entryId, chunk)
+        : and(inArray(calendarOccurrenceStates.entryId, chunk), where);
     const rows = yield* database.use((db) => db.select().from(calendarOccurrenceStates).where(filter));
     for (const row of rows) states.set(`${row.entryId}:${row.occurrenceDate}`, row);
   }

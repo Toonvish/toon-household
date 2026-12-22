@@ -18,8 +18,6 @@ export function buildPersistPolicy(modules: readonly PersistPolicySource[]): {
 } {
   return {
     shouldDehydrateQuery: createShouldPersistQuery(modules.flatMap((m) => m.persistQueryAllowList)),
-    shouldDehydrateMutation: createShouldPersistMutation(
-      modules.flatMap((m) => m.persistMutationNamespaces ?? []),
-    ),
+    shouldDehydrateMutation: createShouldPersistMutation(modules.flatMap((m) => m.persistMutationNamespaces ?? [])),
   };
 }

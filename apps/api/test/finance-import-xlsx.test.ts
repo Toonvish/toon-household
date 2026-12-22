@@ -40,7 +40,13 @@ import {
 } from "../../../packages/shared/test/fixtures/haushalt-xlsx.ts";
 import { AmountParseError, parseAmountCell } from "../scripts/finance-import/amounts.ts";
 import { categorize } from "../scripts/finance-import/categorize.ts";
-import { type CalendarDate, dateStartMsBerlin, resolveColumnDates, toIsoDate, toPeriod } from "../scripts/finance-import/dates.ts";
+import {
+  type CalendarDate,
+  dateStartMsBerlin,
+  resolveColumnDates,
+  toIsoDate,
+  toPeriod,
+} from "../scripts/finance-import/dates.ts";
 import { expandRentSeries, RENT_SERIES_START } from "../scripts/finance-import/rent.ts";
 import type { XlsxCell } from "../scripts/finance-import/xlsx-reader.ts";
 import { readWorkbook } from "../scripts/finance-import/xlsx-reader.ts";
@@ -53,7 +59,14 @@ import {
   financeIncomes as incomes,
   financeTransactions as transactions,
 } from "../src/modules/finance/schema.ts";
-import { body, call, createHousehold, createUser, joinAsSecondMember, type TestUser } from "./support/finance-harness.ts";
+import {
+  body,
+  call,
+  createHousehold,
+  createUser,
+  joinAsSecondMember,
+  type TestUser,
+} from "./support/finance-harness.ts";
 import { runTest } from "./support/effect.ts";
 import { writeSyntheticWorkbook } from "./support/finance-synthetic-workbook.ts";
 
@@ -81,31 +94,31 @@ function sharedStringCell(ref: string, idx: number): XlsxCell {
 }
 
 describe("parseAmountCell (docs/ledger-spec.md §6.2, §8.9)", () => {
-  test("#78 H79 shared string \"31,47\" -> 3147 ct", () => {
+  test('#78 H79 shared string "31,47" -> 3147 ct', () => {
     expect(parseAmountCell(sharedStringCell("H79", 0), ["31,47"])).toBe(3147);
   });
 
-  test("#79 B3 plain integer text \"1693\" -> 169300 ct", () => {
+  test('#79 B3 plain integer text "1693" -> 169300 ct', () => {
     expect(parseAmountCell(numericCell("B3", "1693"), [])).toBe(169300);
   });
 
-  test("#80 B66 float noise \"80.430000000000007\" -> 8043 ct", () => {
+  test('#80 B66 float noise "80.430000000000007" -> 8043 ct', () => {
     expect(parseAmountCell(numericCell("B66", "80.430000000000007"), [])).toBe(8043);
   });
 
-  test("#81 B56 formula cached \"-108.96999999999997\" -> -10897 ct", () => {
+  test('#81 B56 formula cached "-108.96999999999997" -> -10897 ct', () => {
     expect(parseAmountCell(formulaCell("B56", "-577.41 -H47", "-108.96999999999997"), [])).toBe(-10897);
   });
 
-  test("#82 H48 formula cached \"96.36\" -> 9636 ct", () => {
+  test('#82 H48 formula cached "96.36" -> 9636 ct', () => {
     expect(parseAmountCell(formulaCell("H48", "(67.36 + 29)", "96.36"), [])).toBe(9636);
   });
 
-  test("#83 H51 formula cached \"206.89\" -> 20689 ct", () => {
+  test('#83 H51 formula cached "206.89" -> 20689 ct', () => {
     expect(parseAmountCell(formulaCell("H51", "251.88 - 44.99", "206.89"), [])).toBe(20689);
   });
 
-  test("#84 B40 formula cached \"96\" -> 9600 ct", () => {
+  test('#84 B40 formula cached "96" -> 9600 ct', () => {
     expect(parseAmountCell(formulaCell("B40", "96", "96"), [])).toBe(9600);
   });
 
@@ -142,7 +155,7 @@ const MOVE_IN: CalendarDate = { year: 2021, month: 9, day: 1 };
 const IMPORT_DATE: CalendarDate = { year: 2026, month: 8, day: 9 };
 
 describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
-  test("#62 R1: \"Stempelmühle 10.07.2026\" -> 2026-07-10, day, anchor", () => {
+  test('#62 R1: "Stempelmühle 10.07.2026" -> 2026-07-10, day, anchor', () => {
     const result = resolveColumnDates([{ row: 1, label: "Stempelmühle 10.07.2026" }], MOVE_IN, IMPORT_DATE);
     const resolved = result.get(1)!;
     expect(toIsoDate(resolved)).toBe("2026-07-10");
@@ -150,36 +163,36 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(resolved.isAnchor).toBe(true);
   });
 
-  test("#63 R2: \"Fressnapf 23.09.25\" -> 2025-09-23, day", () => {
+  test('#63 R2: "Fressnapf 23.09.25" -> 2025-09-23, day', () => {
     const result = resolveColumnDates([{ row: 1, label: "Fressnapf 23.09.25" }], MOVE_IN, IMPORT_DATE);
     expect(toIsoDate(result.get(1)!)).toBe("2025-09-23");
   });
 
-  test("#64 R2 without a space: \"Amazon27.01.23\" -> 2023-01-27", () => {
+  test('#64 R2 without a space: "Amazon27.01.23" -> 2023-01-27', () => {
     const result = resolveColumnDates([{ row: 1, label: "Amazon27.01.23" }], MOVE_IN, IMPORT_DATE);
     expect(toIsoDate(result.get(1)!)).toBe("2023-01-27");
   });
 
-  test("#65 R3: \"Zalando 06.2024\" -> 2024-06-15, month", () => {
+  test('#65 R3: "Zalando 06.2024" -> 2024-06-15, month', () => {
     const result = resolveColumnDates([{ row: 1, label: "Zalando 06.2024" }], MOVE_IN, IMPORT_DATE);
     const resolved = result.get(1)!;
     expect(toIsoDate(resolved)).toBe("2024-06-15");
     expect(resolved.precision).toBe("month");
   });
 
-  test("#66 R4 (second number > 12): \"Lebensmittel 11.22\" -> 2022-11-15, month, anchor", () => {
+  test('#66 R4 (second number > 12): "Lebensmittel 11.22" -> 2022-11-15, month, anchor', () => {
     const result = resolveColumnDates([{ row: 1, label: "Lebensmittel 11.22" }], MOVE_IN, IMPORT_DATE);
     const resolved = result.get(1)!;
     expect(toIsoDate(resolved)).toBe("2022-11-15");
     expect(resolved.isAnchor).toBe(true);
   });
 
-  test("#67 R4: \"Holy 07.24\" -> 2024-07-15, month", () => {
+  test('#67 R4: "Holy 07.24" -> 2024-07-15, month', () => {
     const result = resolveColumnDates([{ row: 1, label: "Holy 07.24" }], MOVE_IN, IMPORT_DATE);
     expect(toIsoDate(result.get(1)!)).toBe("2024-07-15");
   });
 
-  test("#68 R5 with no anchor above: \"Obi 02.10\" -> 2021-10-02 (falls back to move-in bracket)", () => {
+  test('#68 R5 with no anchor above: "Obi 02.10" -> 2021-10-02 (falls back to move-in bracket)', () => {
     const result = resolveColumnDates([{ row: 1, label: "Obi 02.10" }], MOVE_IN, IMPORT_DATE);
     expect(toIsoDate(result.get(1)!)).toBe("2021-10-02");
   });
@@ -200,7 +213,7 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(resolved.precision).toBe("estimated");
   });
 
-  test("#70 R5 must not default to the wrong year: \"Ikea 10.09\" between 2024 anchors -> 2024-09-10", () => {
+  test('#70 R5 must not default to the wrong year: "Ikea 10.09" between 2024 anchors -> 2024-09-10', () => {
     const result = resolveColumnDates(
       [
         { row: 1, label: "Anchor 01.01.2024" },
@@ -213,7 +226,7 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(toIsoDate(result.get(2)!)).toBe("2024-09-10");
   });
 
-  test("#71 R6: \"Tier Futter April\" resolves within its bracket, month precision, day 15", () => {
+  test('#71 R6: "Tier Futter April" resolves within its bracket, month precision, day 15', () => {
     const result = resolveColumnDates(
       [
         { row: 1, label: "Anchor 01.2025" },
@@ -229,7 +242,7 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(resolved.precision).toBe("month");
   });
 
-  test("#72 R6 with a 5-digit year is ignored at pass 1 but inferred at pass 2: \"Prime day juni 20026\" -> 2026-06-15", () => {
+  test('#72 R6 with a 5-digit year is ignored at pass 1 but inferred at pass 2: "Prime day juni 20026" -> 2026-06-15', () => {
     const result = resolveColumnDates(
       [
         { row: 1, label: "Anchor 01.2026" },
@@ -242,7 +255,7 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(toIsoDate(result.get(2)!)).toBe("2026-06-15");
   });
 
-  test("#73 rejected out-of-range anchor salvages day/month for pass 2: \"Fressnapf 05.08.16\" -> 2026-08-05", () => {
+  test('#73 rejected out-of-range anchor salvages day/month for pass 2: "Fressnapf 05.08.16" -> 2026-08-05', () => {
     const result = resolveColumnDates(
       [
         { row: 1, label: "Anchor 01.07.2026" },
@@ -256,7 +269,7 @@ describe("resolveColumnDates (docs/ledger-spec.md §6.3, §8.8)", () => {
     expect(resolved.isAnchor).toBe(false);
   });
 
-  test("#74 a bare year is never a date rule: \"Kalender 2025\" carries the nearest anchor above, estimated", () => {
+  test('#74 a bare year is never a date rule: "Kalender 2025" carries the nearest anchor above, estimated', () => {
     const result = resolveColumnDates(
       [
         { row: 1, label: "Fressnapf 31.08.24" },
@@ -334,7 +347,7 @@ describe("categorize (docs/ledger-spec.md §7.2, §8.10)", () => {
     expect(result.matched).toBe(false);
   });
 
-  test("`gez` is a word, not a substring — the sheet's own \"Partner gezahlt\" is not a tax", () => {
+  test('`gez` is a word, not a substring — the sheet\'s own "Partner gezahlt" is not a tax', () => {
     expect(categorize("Partner gezahlt").slug).not.toBe("steuern_abgaben");
     expect(categorize("Sofa abgezogen").slug).not.toBe("steuern_abgaben");
     // …while the real thing still matches, bounded or hyphenated.
@@ -561,7 +574,10 @@ describe("writeImportRecords against a synthetic workbook (docs/spec.md §7.6)",
 
     // Idempotent: seeding an already-seeded household changes nothing.
     expect((await runTest(seedFixedCostPlan(householdId, result.planSeed))).seeded).toBe(false);
-    const itemsAfter = await db.select({ id: fixedCostItems.id }).from(fixedCostItems).where(eq(fixedCostItems.householdId, householdId));
+    const itemsAfter = await db
+      .select({ id: fixedCostItems.id })
+      .from(fixedCostItems)
+      .where(eq(fixedCostItems.householdId, householdId));
     expect(itemsAfter).toHaveLength(3);
 
     // And the seeded data really computes: share(P2) =
@@ -630,4 +646,3 @@ describe("writeImportRecords against a synthetic workbook (docs/spec.md §7.6)",
     }, 120_000);
   });
 });
-

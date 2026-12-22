@@ -198,7 +198,9 @@ export const CreateRecipeRequestSchema = Schema.Struct({
   tags: Schema.Array(Str.pipe(trim).check(minLength(1), maxLength(60)))
     .check(maxItems(30))
     .pipe(Schema.withDecodingDefaultType(Effect.sync(() => []))),
-  collectionIds: Schema.Array(IdSchema).check(maxItems(30)).pipe(Schema.withDecodingDefaultType(Effect.sync(() => []))),
+  collectionIds: Schema.Array(IdSchema)
+    .check(maxItems(30))
+    .pipe(Schema.withDecodingDefaultType(Effect.sync(() => []))),
   /**
    * The recipe's category — a tag NAME, created inside the household as `kind:'course'` if
    * it does not exist. German content; never a catalog key.
@@ -225,14 +227,7 @@ export const UpdateRecipeRequestSchema = partial(CreateRecipeRequestSchema);
 // zod's `.partial()` typed a defaulted key optional although decoding fills it; `Partial` keeps that type.
 export type UpdateRecipeRequest = Types.DeepMutable<Partial<typeof UpdateRecipeRequestSchema.Type>>;
 
-export const RecipeSortSchema = Enum([
-  "newest",
-  "oldest",
-  "title",
-  "rating",
-  "time",
-  "lastCooked",
-]);
+export const RecipeSortSchema = Enum(["newest", "oldest", "title", "rating", "time", "lastCooked"]);
 export type RecipeSort = Types.DeepMutable<typeof RecipeSortSchema.Type>;
 
 export const RecipeListQuerySchema = Schema.Struct({
@@ -281,7 +276,9 @@ export const CreateCollectionRequestSchema = Schema.Struct({
   name: Str.pipe(trim).check(minLength(1), maxLength(120)),
   description: Schema.optional(Schema.NullOr(Str.pipe(trim).check(maxLength(1000)))),
   coverImageUrl: Schema.optional(Schema.NullOr(Str.check(maxLength(1000)))),
-  recipeIds: Schema.Array(IdSchema).check(maxItems(500)).pipe(Schema.withDecodingDefaultType(Effect.sync(() => []))),
+  recipeIds: Schema.Array(IdSchema)
+    .check(maxItems(500))
+    .pipe(Schema.withDecodingDefaultType(Effect.sync(() => []))),
 });
 export type CreateCollectionRequest = Types.DeepMutable<typeof CreateCollectionRequestSchema.Type>;
 

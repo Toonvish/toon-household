@@ -142,7 +142,14 @@ describe("(a) migration", () => {
   test("creates the 11 finance_ tables and no unprefixed finance table", async () => {
     const tables = await tableNames();
     expect(tables.filter((name) => name.startsWith("finance_"))).toEqual(FINANCE_TABLES);
-    for (const unprefixed of ["transactions", "categories", "incomes", "fixed_cost_plans", "accrual_runs", "mutation_claims"]) {
+    for (const unprefixed of [
+      "transactions",
+      "categories",
+      "incomes",
+      "fixed_cost_plans",
+      "accrual_runs",
+      "mutation_claims",
+    ]) {
       expect(tables).not.toContain(unprefixed);
     }
   });
@@ -324,9 +331,21 @@ describe("(i) assignParticipants", () => {
     const before = await participantsOf(householdId);
 
     const invalid: [ParticipantAssignmentEntry[], string][] = [
-      [[{ userId: owner.id, memberSlot: 1 }, { userId: owner.id, memberSlot: 2 }], "server.finance.participantsRequired"],
+      [
+        [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: owner.id, memberSlot: 2 },
+        ],
+        "server.finance.participantsRequired",
+      ],
       [[{ userId: owner.id, memberSlot: 1 }], "server.finance.participantsRequired"],
-      [[{ userId: owner.id, memberSlot: 1 }, { userId: b.id, memberSlot: 1 }], "server.finance.participantsRequired"],
+      [
+        [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: b.id, memberSlot: 1 },
+        ],
+        "server.finance.participantsRequired",
+      ],
       [
         [
           { userId: owner.id, memberSlot: 1 },
@@ -335,7 +354,13 @@ describe("(i) assignParticipants", () => {
         ],
         "server.finance.participantsRequired",
       ],
-      [[{ userId: owner.id, memberSlot: 1 }, { userId: outsider.id, memberSlot: 2 }], "server.finance.participantNotMember"],
+      [
+        [
+          { userId: owner.id, memberSlot: 1 },
+          { userId: outsider.id, memberSlot: 2 },
+        ],
+        "server.finance.participantNotMember",
+      ],
     ];
     for (const [assignment, key] of invalid) {
       const error = await rejection(assignParticipants(db, householdId, assignment));
@@ -417,13 +442,22 @@ describe("(j) disable and re-enable", () => {
     const householdId = await createHousehold(owner, "Pause");
     const before = await participantsOf(householdId);
 
-    const disabled = await call(`/api/households/${householdId}/modules/finance`, { method: "DELETE", cookie: owner.cookie });
+    const disabled = await call(`/api/households/${householdId}/modules/finance`, {
+      method: "DELETE",
+      cookie: owner.cookie,
+    });
     expect(disabled.status).toBe(204);
     expect(await financeModuleRow(householdId)).toBeUndefined();
 
-    const enabled = await call(`/api/households/${householdId}/modules/finance`, { method: "POST", cookie: owner.cookie });
+    const enabled = await call(`/api/households/${householdId}/modules/finance`, {
+      method: "POST",
+      cookie: owner.cookie,
+    });
     expect(enabled.status).toBe(200);
-    expect((await body<{ household: { modules: string[] } }>(enabled)).household.modules).toEqual(["recipe", "finance"]);
+    expect((await body<{ household: { modules: string[] } }>(enabled)).household.modules).toEqual([
+      "recipe",
+      "finance",
+    ]);
     expect(await participantsOf(householdId)).toEqual(before);
   });
 });

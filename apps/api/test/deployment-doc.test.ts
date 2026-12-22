@@ -111,7 +111,7 @@ describe("docs/deployment.md", () => {
       "docker-compose.yml",
       "dig +short <hostname>",
       "ufw allow 443/udp",
-      "restrict,command=\"/usr/local/bin/toon-household-deploy\"",
+      'restrict,command="/usr/local/bin/toon-household-deploy"',
       "DEPLOY_SSH_KNOWN_HOSTS",
       "production",
       "sync-config",
@@ -320,7 +320,11 @@ describe("docs/deployment.md cutover from toon-edge", () => {
 
   test("the in-page anchors of the section exist as headings of the doc", () => {
     const anchors = DOC_LINES.filter((l) => /^#{2,3} /.test(l)).map((l) =>
-      l.replace(/^#+ /, "").toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"),
+      l
+        .replace(/^#+ /, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9 -]/g, "")
+        .replace(/ /g, "-"),
     );
     for (const [, anchor] of cutover().matchAll(/\]\(#([^)]+)\)/g)) {
       expect(anchors, `#${anchor}`).toContain(anchor as string);

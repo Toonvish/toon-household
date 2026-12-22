@@ -114,15 +114,11 @@ export function CookMode({ title, steps, ingredients, checked, onClose }: CookMo
               held ? "bg-success-soft text-success-soft-fg" : "bg-surface-2 text-fg-subtle",
             )}
             title={
-              held
-                ? t("recipe.recipes.cookMode.wakeLock.active")
-                : t("recipe.recipes.cookMode.wakeLock.inactiveTitle")
+              held ? t("recipe.recipes.cookMode.wakeLock.active") : t("recipe.recipes.cookMode.wakeLock.inactiveTitle")
             }
           >
             <Eye aria-hidden="true" className="size-3.5" />
-            {held
-              ? t("recipe.recipes.cookMode.wakeLock.active")
-              : t("recipe.recipes.cookMode.wakeLock.inactiveText")}
+            {held ? t("recipe.recipes.cookMode.wakeLock.active") : t("recipe.recipes.cookMode.wakeLock.inactiveText")}
           </span>
         ) : null}
         <button
@@ -146,9 +142,7 @@ export function CookMode({ title, steps, ingredients, checked, onClose }: CookMo
 
       {showIngredients ? (
         <div className="max-h-[40vh] overflow-y-auto border-b border-line bg-surface px-4 py-3">
-          <h3 className="eyebrow mb-2 text-fg-faint">
-            {t("recipe.recipes.ingredients.heading")}
-          </h3>
+          <h3 className="eyebrow mb-2 text-fg-faint">{t("recipe.recipes.ingredients.heading")}</h3>
           <ul className="flex flex-col gap-1 text-lg">
             {ingredients.map((ingredient, position) => (
               <li key={`${ingredient.name}-${position}`} className="flex gap-3">
@@ -169,9 +163,7 @@ export function CookMode({ title, steps, ingredients, checked, onClose }: CookMo
         <p aria-live="polite" className="text-base whitespace-pre-line text-fg-body">
           {step.text}
         </p>
-        {step.section ? (
-          <p className="mt-4 text-base text-fg-subtle">{step.section}</p>
-        ) : null}
+        {step.section ? <p className="mt-4 text-base text-fg-subtle">{step.section}</p> : null}
       </div>
 
       <div className="flex flex-col gap-2 border-t border-line px-3 py-3">
@@ -183,10 +175,7 @@ export function CookMode({ title, steps, ingredients, checked, onClose }: CookMo
           aria-valuenow={index + 1}
           aria-label={t("recipe.recipes.cookMode.progressAriaLabel")}
         >
-          <div
-            className="bg-brand transition-all"
-            style={{ width: `${((index + 1) / steps.length) * 100}%` }}
-          />
+          <div className="bg-brand transition-all" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
         </div>
         <div className="flex items-center gap-2">
           <button

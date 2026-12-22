@@ -50,12 +50,7 @@ import type { Membership } from "../../../../lib/types.ts";
 import { normalizeStoredUploadUrl } from "../../../../lib/uploadUrls.ts";
 import { toPublicUser } from "../../../../core/services/households/mappers.ts";
 import { checkCanModifyOwned } from "../../../../core/services/households/membership.ts";
-import {
-  foldText,
-  likeStoredFold,
-  toCountMap,
-  unique,
-} from "../../../../core/services/households/support.ts";
+import { foldText, likeStoredFold, toCountMap, unique } from "../../../../core/services/households/support.ts";
 import { toIngredientRecord, toRecipe, toStepRecord } from "./mappers.ts";
 import { RemoteImages } from "./remoteImage.ts";
 import { RecipeTags } from "./tags.service.ts";
@@ -65,7 +60,9 @@ import { RecipeTags } from "./tags.service.ts";
  * prep + cook, and NULL when the recipe carries no time information at all
  * (unknown must never satisfy a `maxMinutes` filter).
  */
-const effectiveMinutes = sql<number | null>`coalesce(${recipes.totalMinutes}, nullif(coalesce(${recipes.prepMinutes}, 0) + coalesce(${recipes.cookMinutes}, 0), 0))`;
+const effectiveMinutes = sql<
+  number | null
+>`coalesce(${recipes.totalMinutes}, nullif(coalesce(${recipes.prepMinutes}, 0) + coalesce(${recipes.cookMinutes}, 0), 0))`;
 
 /** ORDER BY for the documented sort values (NULLs always last). */
 function orderFor(sort: RecipeSort): SQL[] {
@@ -96,10 +93,7 @@ function orderFor(sort: RecipeSort): SQL[] {
 /* -------------------------------------------------------------------------- */
 
 /** Ingredient rows with contiguous positions (0..n-1) in array order. */
-export function buildIngredientRows(
-  recipeId: string,
-  inputs: readonly RecipeIngredientInput[],
-): RecipeIngredientRow[] {
+export function buildIngredientRows(recipeId: string, inputs: readonly RecipeIngredientInput[]): RecipeIngredientRow[] {
   return inputs.map((input, index) => {
     const row: RecipeIngredientRow = {
       id: crypto.randomUUID(),
@@ -122,10 +116,7 @@ export function buildIngredientRows(
 }
 
 /** Step rows with contiguous positions (0..n-1) in array order. */
-export function buildStepRows(
-  recipeId: string,
-  inputs: readonly RecipeStepInput[],
-): RecipeStepRow[] {
+export function buildStepRows(recipeId: string, inputs: readonly RecipeStepInput[]): RecipeStepRow[] {
   return inputs.map((input, index) => ({
     id: crypto.randomUUID(),
     recipeId,
@@ -311,14 +302,12 @@ export class Recipes extends Context.Service<
         const ingredientCounts = toCountMap(ingredientRows);
         const stepCounts = toCountMap(stepRows);
 
-        return rows.map(
-          (row): RecipeListItem => ({
-            ...toRecipe(row),
-            tags: tagMap.get(row.id) ?? [],
-            ingredientCount: ingredientCounts.get(row.id) ?? 0,
-            stepCount: stepCounts.get(row.id) ?? 0,
-          }),
-        );
+        return rows.map((row): RecipeListItem => ({
+          ...toRecipe(row),
+          tags: tagMap.get(row.id) ?? [],
+          ingredientCount: ingredientCounts.get(row.id) ?? 0,
+          stepCount: stepCounts.get(row.id) ?? 0,
+        }));
       });
 
       const listRecipes = Effect.fn("Recipes.listRecipes")(function* (
@@ -353,9 +342,7 @@ export class Recipes extends Context.Service<
         }
 
         if (query.maxMinutes !== undefined) {
-          conditions.push(
-            sql`${effectiveMinutes} is not null and ${effectiveMinutes} <= ${query.maxMinutes}`,
-          );
+          conditions.push(sql`${effectiveMinutes} is not null and ${effectiveMinutes} <= ${query.maxMinutes}`);
         }
 
         if (query.difficulty) conditions.push(eq(recipes.difficulty, query.difficulty));
@@ -411,7 +398,11 @@ export class Recipes extends Context.Service<
                 .orderBy(asc(recipeIngredients.position)),
             ),
             database.use((db) =>
-              db.select().from(recipeSteps).where(eq(recipeSteps.recipeId, recipeId)).orderBy(asc(recipeSteps.position)),
+              db
+                .select()
+                .from(recipeSteps)
+                .where(eq(recipeSteps.recipeId, recipeId))
+                .orderBy(asc(recipeSteps.position)),
             ),
             tagService.tagsByRecipe([recipeId]),
             database.use((db) =>
@@ -469,7 +460,10 @@ export class Recipes extends Context.Service<
               eq(recipeTags.recipeId, recipeId),
               inArray(
                 recipeTags.tagId,
-                db.select({ id: tags.id }).from(tags).where(and(eq(tags.householdId, householdId), eq(tags.kind, "free"))),
+                db
+                  .select({ id: tags.id })
+                  .from(tags)
+                  .where(and(eq(tags.householdId, householdId), eq(tags.kind, "free"))),
               ),
             ),
           ),
@@ -621,10 +615,7 @@ export class Recipes extends Context.Service<
         // keeps a figure nothing supports any more (prep 30 + cook 45 = 75, both cleared,
         // total stubbornly 75). The gate is what protects a total the user typed BY HAND —
         // prep and cook empty, total 90 — from being wiped by an unrelated PATCH.
-        if (
-          input.totalMinutes === undefined &&
-          (input.prepMinutes !== undefined || input.cookMinutes !== undefined)
-        ) {
+        if (input.totalMinutes === undefined && (input.prepMinutes !== undefined || input.cookMinutes !== undefined)) {
           patch.totalMinutes = deriveTotalMinutes(
             patch.prepMinutes === undefined ? row.prepMinutes : patch.prepMinutes,
             patch.cookMinutes === undefined ? row.cookMinutes : patch.cookMinutes,
