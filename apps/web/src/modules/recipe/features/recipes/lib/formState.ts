@@ -139,7 +139,8 @@ export function recipeToForm(recipe: RecipeDetail): RecipeFormValues {
         : [emptyIngredientRow()],
     steps:
       recipe.steps.length > 0 ? recipe.steps.map((step) => ({ ...stepToRow(step), key: step.id })) : [emptyStepRow()],
-    tags: recipe.tags.map((tag) => tag.name),
+    // The course has its own field; as a tag as well it would be sent twice.
+    tags: recipe.tags.filter((tag) => tag.kind !== "course").map((tag) => tag.name),
     collectionIds: [...recipe.collectionIds],
   };
 }

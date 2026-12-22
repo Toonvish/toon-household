@@ -194,6 +194,17 @@ describe("a recipe's course and free tags", () => {
     expect(patched.tags.find((tag) => tag.name === "Sommer")?.kind).toBe("free");
   });
 
+  test("PATCH {course, tags} with the course named in both links it once", async () => {
+    const user = await createUser();
+    const householdId = await createGroup(user, "WG Doppelt");
+    const recipe = await createRecipe(user, householdId, { title: "Zwiebelkuchen", course: "Hauptspeise" });
+    const patched = await patchRecipe(user, householdId, recipe.id, {
+      course: "Hauptspeise",
+      tags: ["Hauptspeise", "Herbst"],
+    });
+    expect(patched.tags.map((tag) => tag.name).sort()).toEqual(["Hauptspeise", "Herbst"]);
+  });
+
   test("PATCH {course:null} unlinks the course and leaves the tag row", async () => {
     const user = await createUser();
     const householdId = await createGroup(user, "WG Entfernen");

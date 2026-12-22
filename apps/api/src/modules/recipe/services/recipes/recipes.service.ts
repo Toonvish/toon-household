@@ -469,7 +469,13 @@ export class Recipes extends Context.Service<
           ),
         );
         if (tagIds.length > 0) {
-          yield* database.use((db) => db.insert(recipeTags).values(tagIds.map((tagId) => ({ recipeId, tagId }))));
+          // A name in `tags` may be the recipe's course, whose link is still there: keep that one.
+          yield* database.use((db) =>
+            db
+              .insert(recipeTags)
+              .values(tagIds.map((tagId) => ({ recipeId, tagId })))
+              .onConflictDoNothing(),
+          );
         }
       });
 
