@@ -8,7 +8,7 @@
  * - P4: `jsonBody` (no or a non-JSON content type decodes `{}`, malformed JSON is `400 bad_request`), a body read twice,
  *   `rawJsonOr` keeps the caller's refusal, `rawJsonOrDie` makes a malformed body a 500, `queryParams` / `queryParam` /
  *   `queryRecord`, `header`, `clientIp`, `requestLocale`;
- * - P3: a `params` schema naming every `:name` of the path matches, a partial one does not (`toRouterPath`'s `::`);
+ * - P3: a `params` schema naming every `:name` of the path matches, a partial one is refused at its declaration;
  * - P8: a cookie set before a failure is on the error response, with the attribute set of `apps/api/src/lib/cookies.ts`;
  * - P10: `created` with `Location`, `noContent`, `redirect`, `fromWeb`;
  * - P13: three apps in one process (two over the same API, one over another) answer only their own routes, no
@@ -164,7 +164,6 @@ const ProbeGroup = HttpApiGroup.make("foundation.probe").add(
   HttpApiEndpoint.get("getRedirect", "/redirect"),
   HttpApiEndpoint.get("getFromWeb", "/from-web"),
   HttpApiEndpoint.get("getItemsByAByB", "/items/:a/:b", { params: { a: Schema.String, b: Schema.String } }),
-  HttpApiEndpoint.get("getPartialByAByB", "/partial/:a/:b", { params: { a: Schema.String } }),
   HttpApiEndpoint.get("getDatabaseIdentity", "/database-identity"),
   HttpApiEndpoint.get("getSlowUninterruptible", "/slow-uninterruptible"),
   HttpApiEndpoint.get("getSlowInterruptible", "/slow-interruptible"),
@@ -301,13 +300,6 @@ const probeHandlers = HttpApiBuilder.group(ProbeApi, "foundation.probe", (handle
     .handle(
       "getItemsByAByB",
       Effect.fn("foundation.probe.getItemsByAByB")(function* ({ params }) {
-        return json(params);
-      }),
-      UNINTERRUPTIBLE,
-    )
-    .handle(
-      "getPartialByAByB",
-      Effect.fn("foundation.probe.getPartialByAByB")(function* ({ params }) {
         return json(params);
       }),
       UNINTERRUPTIBLE,
@@ -593,10 +585,11 @@ describe("P3: params name every :name of the full path", () => {
     expect(await response.json()).toEqual({ a: "one", b: "two" });
   });
 
-  test("a partial params schema turns the undeclared :b into a literal ':' and the route stops matching", async () => {
-    const response = await probe.request("/probe/partial/one/two");
-    expect(response.status).toBe(404);
-    expect(await response.text()).toBe("");
+  test("a partial params schema is refused where the endpoint is declared (Effect 4.2)", () => {
+    expect(() =>
+      // @ts-expect-error `:b` is missing: a type error as well
+      HttpApiEndpoint.get("getPartialByAByB", "/partial/:a/:b", { params: { a: Schema.String } }),
+    ).toThrow('missing path parameter ":b"');
   });
 });
 

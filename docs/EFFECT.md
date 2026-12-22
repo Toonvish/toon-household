@@ -17,15 +17,15 @@ every fixed decision of `docs/SPEC.md`, and every observable assertion of the 24
 Taken with the owner on 2026-10-16. Deviations follow the SPEC rule: smallest possible, recorded in the plan and
 in `docs/adr/`, the ADR edits this text in the same commit.
 
-- **E1 — Effect 4, one version, the stable packages only.** `effect@4.0.5` (the 4.x LTS line, npm tag
-  `latest` on 2026-10-16), `@effect/platform-bun` at the SAME exact version, pinned without `^`. Every
+- **E1 — Effect 4, one version, the stable packages only.** `effect@4.2.1` (the 4.x LTS line, npm tag
+  `latest` on 2026-12-22; 4.0.5 during the migration, ADR 0021), `@effect/platform-bun` at the SAME exact version, pinned without `^`. Every
   `@effect/*` package is bumped together (v4 ships synchronized versions). Never a v3 package or path:
   no `@effect/platform`, `@effect/schema`, `@effect/sql@0.x`, `@effect/sql-drizzle`, no
   `effect/unstable/*` import (v4 dropped the segment: `effect/http`, `effect/http-api`, `effect/sql`,
   `effect/testing`). `@effect/sql-libsql` is NOT installed (E5). `@effect/vitest` is not used (E9).
 - **E2 — The Effect source is vendored and is the documentation (the "one weird git trick").**
   `repos/effect` is a squashed `git subtree` of `github.com/Effect-TS/effect` at the release tag of the
-  installed `effect` version (`effect@4.0.5`; `main` only if the tag is missing), updated with `git subtree
+  installed `effect` version (`effect@4.2.1`; `main` only if the tag is missing), updated with `git subtree
   pull … --squash` in the same commit as a version bump. It is READ-ONLY reference material: nothing imports
   from `repos/`, nothing runs `bun install` or a test inside it, no file in it is edited. It is excluded from
   test discovery (`bunfig.toml` `[test] pathIgnorePatterns = ["repos/**"]`), from the image (`.dockerignore`),

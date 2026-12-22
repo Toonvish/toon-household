@@ -248,8 +248,8 @@ program.pipe(
   `Effect.catchTag("HttpClientError", ...)` and a `switch` on `error.reason._tag`. `apps/web/src/lib/api.ts`, the recipe and finance
   `lib/api.ts` and `apps/web/src/modules/recipe/features/import/lib/importApi.ts` describe each endpoint once on top of it. Facts found
   while building it:
-  - `FetchHttpClient.Fetch` is a `Context.Reference` whose default `() => globalThis.fetch` is evaluated ONCE and cached: provide it as
-    a wrapper that reads `globalThis.fetch` at CALL time (`lateBoundFetch`), or a test that stubs `fetch` per test sees only its first stub.
+  - `FetchHttpClient.Fetch` is provided as a wrapper that reads `globalThis.fetch` at CALL time (`lateBoundFetch`), so a test can stub
+    `fetch` per test. Up to 4.1.5 the default was evaluated ONCE and cached; since 4.1.6 it resolves `globalThis.fetch` per request too.
     The client hands `fetch` a `URL`; Bun's `typeof fetch` has an extra `preconnect`, so provide it with a cast.
   - A JSON body is `HttpBody.raw(JSON.stringify(body), { contentType: "application/json" })`, byte-identical to the old call and still a
     STRING at `fetch`; `bodyJson` / `bodyText` produce a `Uint8Array`, so a test asserting `typeof init.body === "string"` would see

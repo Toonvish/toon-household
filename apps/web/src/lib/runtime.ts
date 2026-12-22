@@ -2,8 +2,8 @@
  * The web app's ONE `ManagedRuntime` (docs/EFFECT.md E11, E7; plan docs/plans/e6-web-client.md P1, P2, P6, P16).
  *
  * `WebLayer` is `ApiClient.layer` over the transport: `FetchHttpClient` with `credentials: "include"` on every
- * request, a LATE-BOUND `Fetch` (the reference's default `() => globalThis.fetch` is evaluated once and cached, so a
- * test that replaces `globalThis.fetch` per test, or any later replacement, would never be seen) and trace
+ * request, a LATE-BOUND `Fetch` (read on every call, so a test can replace `globalThis.fetch`; Effect's own default
+ * cached the first one before 4.1.6) and trace
  * propagation off (no `b3` / `traceparent` header: the request headers stay exactly the app's, and the dev setup's
  * cross-origin calls get no new preflight header). No `filterStatusOk` (a status is mapped by `ApiClient`), no
  * `retryTransient` and no `followRedirects` (TanStack's `shouldRetry` owns retries; `fetch` follows redirects).

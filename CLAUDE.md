@@ -62,7 +62,8 @@ second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by t
 Vite, workbox, `sharp` and `@libsql/client`, and `bun run compile` builds one executable (D7, D11: no Turso, no AVIF/HEIC/TIFF decoding,
 no `db:studio`; what replaced what and what stays third-party is the ADR's table); 0020 the module-first design (replaces D5's look, reworks
 D6; supersedes 0010 and 0016's tab rule: one tone per module, a constant dock with Heute, three modules, Alle and +, section tabs in the header
-band, `ScreenHeader`, the manifest fields `tone`, `sections`, `createActions`, `quickAdd`, `todayBlocks`, `dayItems`, `statusLine`; dark and light).
+band, `ScreenHeader`, the manifest fields `tone`, `sections`, `createActions`, `quickAdd`, `todayBlocks`, `dayItems`, `statusLine`; dark and light);
+0021 Effect 4.2.1 (E1, E2: the version, nothing else).
 
 `docs/EFFECT.md` §1 (E1–E12) is fixed in the same way as D1–D15: it changes only through an ADR, and a task that
 forces a deviation makes the smallest one and records it (ADR 0012, `docs/adr/0012-effect-application-framework.md`).
@@ -82,8 +83,8 @@ follows "Conventions" and "Gotchas in use" directly, with its own plan under `do
 ## Vendored reference code
 
 `repos/effect` is the Effect source, vendored as a squashed `git subtree` of `https://github.com/Effect-TS/effect.git`
-at the release tag `effect@4.0.5` (squash commit `e54b8022a`, merge commit `60828f2e6`, subtree split `7f524e25c`,
-which IS the tag). It is the documentation: this repo's models remember Effect 3, and Effect 4 renamed a great
+at the release tag `effect@4.2.1` (squash commit `dfc41f908`, subtree split `97bb35b0d`, which IS the tag; the pattern files
+were distilled at 4.0.5). It is the documentation: this repo's models remember Effect 3, and Effect 4 renamed a great
 deal, so every Effect signature is looked up in the vendored source, never recalled and never fetched from the
 web (`docs/EFFECT.md` E2, §2).
 
@@ -753,8 +754,8 @@ ones; the module gotchas are indexed below and live in the module docs.
 
 - **One web runtime; API calls are described once (E6, plan `docs/plans/e6-web-client.md` P1 to P17, EFFECT.md E11).**
   `apps/web/src/lib/runtime.ts` is the only file that calls `ManagedRuntime.make` on the web and the only file with a `fetch(` call
-  (`lateBoundFetch`: `FetchHttpClient.Fetch`'s default reads `globalThis.fetch` once and caches it, so a test that stubs `fetch` per
-  test would never be seen; the layer also sets `credentials: "include"` and `TracerPropagationEnabled` false, so no `b3` /
+  (`lateBoundFetch` reads `globalThis.fetch` on every call, so a test can stub `fetch` per test; Effect's own default cached it before
+  4.1.6; the layer also sets `credentials: "include"` and `TracerPropagationEnabled` false, so no `b3` /
   `traceparent` header and no new preflight). Like the API's, it never runs at module scope: `WebLayer` is `Layer.suspend` over a
   hoisted function, and `apps/web/src/lib/runtime.test.ts` imports each file of the cycle `api-client` -> `i18n/store` -> `api` ->
   `runtime` FIRST in a fresh process. `runPromise(effect, { signal })` is the one way web code runs an API effect: an abort rejects

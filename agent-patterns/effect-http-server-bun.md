@@ -23,7 +23,7 @@ import {
 } from "effect/http"
 ```
 
-`effect/http` is the stable barrel (never `effect/unstable/http`). `@effect/platform-bun` is `4.0.5`, pinned with `effect`.
+`effect/http` is the stable barrel (never `effect/unstable/http`). `@effect/platform-bun` is `4.2.1`, pinned with `effect`.
 
 ## 2. Constructors and the call shapes this repo uses
 
