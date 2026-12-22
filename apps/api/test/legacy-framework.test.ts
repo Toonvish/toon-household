@@ -15,7 +15,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, test } from "bun:test";
-import { type Client, createClient } from "@libsql/client";
+import { type Client, createClient } from "../src/db/sqlite.ts";
 import { users } from "../src/db/schema.ts";
 import { createDatabase } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
@@ -67,7 +67,7 @@ function track(client: Client): Client {
   return client;
 }
 
-/** A plain libSQL file client (rollback journal unless the test switches it to WAL). */
+/** A plain SQLite file client (rollback journal unless the test switches it to WAL). */
 function plainClient(path: string): Client {
   return track(createClient({ url: `file:${path}` }));
 }

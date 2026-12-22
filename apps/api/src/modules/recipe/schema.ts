@@ -1,5 +1,5 @@
 /**
- * Drizzle (libSQL/SQLite) schema of the recipe module — toon-recipe's
+ * Drizzle (SQLite) schema of the recipe module — toon-recipe's
  * `apps/api/src/db/schema.ts` (recipes … cards, plus their relations and row types)
  * with the household renames of SPEC D1/D7 and plan M2 decision 2:
  *
@@ -43,7 +43,7 @@ const now = () => Date.now();
  * recipes: 32 ms for a search, of which 31.8 ms was that one `count(*)`, and 91 ms
  * for a term that matches nothing (the page half loses its early exit too). Cost
  * grows linearly with the library — 6 ms at 300 recipes, 34 ms at 2000 — and
- * because libSQL serialises a local file, one such query delays every other
+ * because SQLite serialises a local file, one such query delays every other
  * request behind it. With the fold stored, the same no-match search is ~9 ms.
  *
  * WHY NOT A GENERATED COLUMN. It would be the obvious fit and it does not work
@@ -110,7 +110,7 @@ export const recipes = sqliteTable(
      * supplies `[desc(lastCookedAt), desc(createdAt)]` with no `is null` leading term.
      *
      * MEASURED (2000 recipes in one household, ~6000 log rows over 400 of them, scratch
-     * FILE db through `@libsql/client`, median of 20 runs), list query only:
+     * FILE db through `src/db/sqlite.ts`, median of 20 runs), list query only:
      * correlated `max()` subquery 0.781 ms · grouped-max LEFT JOIN 1.091 ms ·
      * this stored column 0.049 ms. At that row count the absolute gap is
      * sub-millisecond; the durable signal is the PLAN, not the timing —

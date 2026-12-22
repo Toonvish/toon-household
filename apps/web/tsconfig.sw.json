@@ -1,0 +1,10 @@
+// The SERVICE WORKER program: sw/**, whose global scope is a ServiceWorkerGlobalScope and not
+// a window (see the header of tsconfig.json).
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker", "WebWorker.Iterable"],
+    "types": []
+  },
+  "include": ["sw/**/*.ts"]
+}

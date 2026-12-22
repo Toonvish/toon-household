@@ -7,7 +7,7 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "test": "bun test",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "bun check -p tsconfig.json --no-script --noEmit",
     "db:generate": "bunx drizzle-kit generate",
     "db:migrate": "bun scripts/migrate.ts",
     "seed": "bun scripts/seed.ts",
@@ -16,17 +16,14 @@
     "recipe:localize-images": "bun scripts/localize-images.ts",
     "plan:run": "bun scripts/plan-run.ts",
     "finance:import-xlsx": "bun scripts/finance-import-xlsx.ts",
-    "migrate:legacy": "bun scripts/migrate-legacy.ts",
-    "db:studio": "bunx drizzle-kit studio"
+    "migrate:legacy": "bun scripts/migrate-legacy.ts"
   },
   "dependencies": {
     "@effect/platform-bun": "4.0.5",
-    "@libsql/client": "^0.18.0",
     "@toon/shared": "workspace:*",
     "arctic": "^3.7.0",
     "drizzle-orm": "^0.45.2",
     "effect": "4.0.5",
-    "sharp": "^0.35.4",
     "unpdf": "^1.8.1"
   }
 }

@@ -19,8 +19,9 @@
  * a missing derivative on first request and caches it on disk; `Thumbnails.warm`
  * is only a head start for the common case.
  *
- * A FAILED CONVERSION SERVES THE ORIGINAL. sharp may be missing entirely, or built
- * without the HEIF plugin — an iPhone HEIC is the realistic case. Answering 404 there
+ * The conversion is `Bun.Image` (ADR 0019): JPEG, PNG, WebP, GIF and BMP. On Linux it decodes no HEIC, AVIF or TIFF.
+ *
+ * A FAILED CONVERSION SERVES THE ORIGINAL — an iPhone HEIC or an AVIF hero image is the realistic case. Answering 404 there
  * would turn a working recipe into a broken `<img>`, so the route falls back to the
  * full-size file and says so via a short max-age, which lets the answer heal itself
  * once the derivative can be built.
@@ -31,9 +32,6 @@ import { basename, join } from "node:path";
 import { Cause, Clock, Context, Deferred, Effect, Exit, Layer, Predicate, Semaphore } from "effect";
 import { AppConfig } from "../../../config.ts";
 import { normalizeStoredUploadUrl } from "../../../lib/uploadUrls.ts";
-
-/** sharp's callable default export (the namespace itself is not callable). */
-type SharpFactory = typeof import("sharp").default;
 
 const UPLOADS_PREFIX = "/uploads/";
 
@@ -49,8 +47,11 @@ export const THUMBNAIL_SUFFIX = ".thumb.webp";
  */
 export const THUMBNAIL_WIDTH = 480;
 
-/** Same ceiling the OCR preprocessor uses — a decompression bomb must not OOM us. */
-const MAX_INPUT_PIXELS = 400_000_000;
+/**
+ * A decompression bomb must not OOM us: `Bun.Image` holds a decoded image in memory at 4 bytes per pixel, so this is a
+ * ceiling of 480 MB, enough for a 108-megapixel phone photo. The OCR preprocessor uses the same one.
+ */
+export const MAX_INPUT_PIXELS = 120_000_000;
 
 /** Two at a time: a cold list of 24 images would otherwise fork 24 resizes at once. */
 const MAX_CONCURRENT = 2;
@@ -118,9 +119,9 @@ export interface ResolvedThumbnail {
 /**
  * The thumbnails as a service (docs/EFFECT.md E7; plan e2 P10). State lives in the layer: `inFlight` shares one
  * conversion between concurrent requests, `failedAt` is the failure cache (the `Clock`'s time, so a `TestClock` can
- * run out the TTL), a `Semaphore` is the two-at-a-time concurrency gate, and sharp loads lazily.
+ * run out the TTL) and a `Semaphore` is the two-at-a-time concurrency gate.
  *
- * Neither method fails: the generation keeps its catch-all (plan e2 P2), ANY failure of sharp or the disk, a
+ * Neither method fails: the generation keeps its catch-all (plan e2 P2), ANY failure of the codec or the disk, a
  * synchronous throw included, records the failure time and answers "fall back to the original".
  */
 export class Thumbnails extends Context.Service<
@@ -149,20 +150,16 @@ export class Thumbnails extends Context.Service<
         originalPath: string,
         thumbnailPath: string,
       ): Effect.fn.Return<boolean> {
-        const sharp = yield* loadSharp;
-        if (sharp === undefined) return false;
-
         // Written under a temp name and renamed: a concurrent reader must never be handed
         // a half-written WebP, and rename() within one directory is atomic.
         const temporaryPath = `${thumbnailPath}.${crypto.randomUUID().slice(0, 8)}.tmp`;
         return yield* Effect.tryPromise({
           try: async () => {
-            const bytes = await sharp(originalPath, { failOn: "none", limitInputPixels: MAX_INPUT_PIXELS })
-              // Phones store portrait as EXIF; without this the thumbnail lies on its side.
-              .rotate()
-              .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
+            // `autoOrient`: phones store portrait as EXIF; without it the thumbnail lies on its side.
+            const bytes = await new Bun.Image(originalPath, { maxPixels: MAX_INPUT_PIXELS, autoOrient: true })
+              .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
               .webp({ quality: 72 })
-              .toBuffer();
+              .bytes();
             await mkdir(config.uploadDir, { recursive: true });
             await Bun.write(temporaryPath, bytes);
             await rename(temporaryPath, thumbnailPath);
@@ -171,7 +168,7 @@ export class Thumbnails extends Context.Service<
         }).pipe(
           Effect.tap(() => Effect.sync(() => failedAt.delete(thumbnailPath))),
           Effect.as(true),
-          // The WHOLE cause: the old `try/catch` took everything sharp or the disk could throw (plan e2 P2).
+          // The WHOLE cause: the old `try/catch` took everything the codec or the disk could throw (plan e2 P2).
           Effect.catchCause((cause) =>
             Effect.gen(function* () {
               failedAt.set(thumbnailPath, yield* Clock.currentTimeMillis);
@@ -243,26 +240,3 @@ export class Thumbnails extends Context.Service<
     }),
   );
 }
-
-/* -------------------------------- internals ------------------------------- */
-
-let sharpModule: SharpFactory | undefined;
-let sharpMissing = false;
-
-/** Lazy, cached, and never fails: a server without sharp still serves originals. */
-const loadSharp: Effect.Effect<SharpFactory | undefined> = Effect.suspend(() => {
-  if (sharpModule !== undefined) return Effect.succeed(sharpModule);
-  if (sharpMissing) return Effect.succeed(undefined);
-  return Effect.tryPromise({ try: () => import("sharp"), catch: () => undefined }).pipe(
-    Effect.map((loaded) => {
-      sharpModule = loaded.default;
-      return sharpModule;
-    }),
-    Effect.catch(() =>
-      Effect.sync(() => {
-        sharpMissing = true;
-        return undefined;
-      }),
-    ),
-  );
-});

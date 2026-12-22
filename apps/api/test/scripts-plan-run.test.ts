@@ -43,7 +43,6 @@ function runScript(dir: string, script: string, args: string[] = []): Spawned {
     SESSION_SECRET: "0123456789abcdef0123456789abcdef",
   };
   delete env.TEST_DATABASE_URL;
-  delete env.DATABASE_AUTH_TOKEN;
   const proc = Bun.spawnSync({
     cmd: ["bun", join(SCRIPTS, script), ...args],
     cwd: REPO_ROOT,

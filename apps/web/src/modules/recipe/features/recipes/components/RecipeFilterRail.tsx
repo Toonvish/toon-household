@@ -24,7 +24,7 @@
  * see `CourseEyebrow`'s doc comment for the same split. Per-course `recipeCount`s are
  * whatever the household's tag listing already carries (household-wide, not recomputed per
  * filter state — that would be a `count(*)` per course per keystroke against a
- * serialised write lane, see CLAUDE.md's libSQL-is-one-lane gotcha).
+ * serialised write lane, see CLAUDE.md's SQLite-is-one-lane gotcha).
  */
 import { useState } from "react";
 import { ChevronDown, FilterX } from "lucide-react";

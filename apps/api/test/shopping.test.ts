@@ -2,7 +2,7 @@
  * Integration tests for /api/households/:householdId/recipe/shopping-lists.
  *
  * Same harness as test/recipes.test.ts: real Hono app, real session + household
- * middleware, in-memory libSQL database with the generated migrations applied.
+ * middleware, in-memory SQLite database with the generated migrations applied.
  * `withTransaction` degrades to sequential statements on a memory DB (see
  * core/services/households/support.ts), so the write ORDER is still covered here.
  */

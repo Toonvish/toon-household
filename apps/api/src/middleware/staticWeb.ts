@@ -12,7 +12,7 @@
  * SPA shell being returned for an API call, which surfaces as an unparseable JSON
  * error miles from the cause.
  *
- * THE CACHING RULES ARE THE POINT OF THIS FILE. Vite emits content-hashed asset
+ * THE CACHING RULES ARE THE POINT OF THIS FILE. The build (apps/web/build.ts) emits content-hashed asset
  * filenames, so those are immutable forever; `index.html` and `sw.js` are NOT
  * hashed, and if either is cached the app can never update itself again — the
  * browser keeps handing back a service worker that precaches the old bundle. That
@@ -31,7 +31,7 @@ import { errorResponse } from "../http/response.ts";
 import { routeUnknown } from "../lib/errors.ts";
 
 /**
- * Explicit content types for everything a vite + vite-plugin-pwa build emits.
+ * Explicit content types for everything the web build emits.
  *
  * `Bun.file().type` covers most of these, but it answers
  * `application/octet-stream` for `.webmanifest` — and a manifest served with the
@@ -74,7 +74,7 @@ function extensionOf(path: string): string {
 
 function cacheControl(pathname: string): string {
   if (NEVER_CACHE.has(pathname)) return "no-cache";
-  // Vite's hashed output: the name changes whenever the bytes do, so this is safe
+  // The hashed output: the name changes whenever the bytes do, so this is safe
   // and it is what makes a repeat visit instant on a phone.
   if (pathname.startsWith("/assets/")) return "public, max-age=31536000, immutable";
   return "public, max-age=86400";

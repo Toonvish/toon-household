@@ -61,7 +61,7 @@ describe("Dockerfile", () => {
     expect(m).toContain("COPY packages/shared/package.json ./packages/shared/");
   });
 
-  test("runtime copies the three node_modules trees (Bun 1.4 isolated linker)", () => {
+  test("runtime copies the three node_modules trees (Bun isolated linker)", () => {
     const rt = lines(dockerfile);
     expect(rt).toContain("COPY --from=deps /app/node_modules ./node_modules");
     expect(rt).toContain("COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules");
@@ -173,5 +173,21 @@ describe("German is gone from the deploy files", () => {
     for (const text of [dockerfile, dockerignore, entrypoint]) {
       expect(text).not.toMatch(pattern);
     }
+  });
+});
+
+describe("docker/Dockerfile.compiled (ADR 0019)", () => {
+  const compiled = read("docker/Dockerfile.compiled");
+
+  test("same Bun version, relative API URL and dev-URL guard as the published image", () => {
+    expect(compiled.match(/^ARG BUN_VERSION=(.+)$/m)?.[1]).toBe(read(".bun-version").trim());
+    expect(compiled).toContain('ENV PUBLIC_API_URL=""');
+    expect(compiled).toContain("! grep -rqF 'localhost:3001' apps/web/dist");
+  });
+
+  test("runs as uid 1000, migrates before it serves and stops on a failed migration", () => {
+    expect(compiled).toContain("useradd --uid 1000");
+    expect(compiled).toMatch(/^USER toon$/m);
+    expect(compiled).toContain("toon-household migrate; } && exec toon-household");
   });
 });

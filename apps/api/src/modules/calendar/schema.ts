@@ -1,5 +1,5 @@
 /**
- * Drizzle (libSQL/SQLite) schema of the calendar module (docs/modules/calendar.md §1.2, plan m8 P26, ADR 0016).
+ * Drizzle (SQLite) schema of the calendar module (docs/modules/calendar.md §1.2, plan m8 P26, ADR 0016).
  *
  * - Every SQL table, index and CHECK is prefixed `calendar_` (SQLite index names are global); the TS identifiers
  *   carry a `calendar` prefix too, because `db/schema.ts` re-exports every module schema FLAT.

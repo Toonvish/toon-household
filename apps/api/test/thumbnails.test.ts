@@ -6,7 +6,7 @@
  *  1. the derivative is BUILT ON DEMAND, because the URL is minted from the row and
  *     every recipe stored before this feature existed must still get one,
  *  2. it is signed and verified exactly like any other upload — no signature, no file,
- *  3. a conversion that FAILS serves the original instead of 404, so an image sharp
+ *  3. a conversion that FAILS serves the original instead of 404, so an image Bun
  *     cannot decode (HEIC without the HEIF plugin) is a big image, not a broken one.
  */
 import { existsSync } from "node:fs";
@@ -28,19 +28,20 @@ import {
   listImageUrlFor,
   thumbnailUrlFor,
 } from "../src/core/services/media/thumbnails.ts";
+import { solidPng } from "./support/png.ts";
 import { runTest } from "./support/effect.ts";
 import { removeUpload } from "./support/files.ts";
 
 const written: string[] = [];
 
 /**
- * Every test below that runs sharp (the route tests, and `storePng` inside them) gets this
+ * Every test below that converts an image (the route tests, and `storePng` inside them) gets this
  * budget instead of bun's 5 s default. The conversions take milliseconds on an idle machine,
  * but the full suite also runs under a loaded host (a gate run measured 354 s against the
  * usual 25 s, with `GET /uploads/<name>.thumb.webp` among the failures); a wall-clock limit
  * is the one assertion here that says nothing about the thumbnail logic.
  */
-const SHARP_TEST_TIMEOUT_MS = 60_000;
+const IMAGE_TEST_TIMEOUT_MS = 60_000;
 
 afterAll(async () => {
   for (const filename of written) await removeUpload(filename);
@@ -48,13 +49,7 @@ afterAll(async () => {
 
 /** Writes a real PNG of the given size into UPLOAD_DIR and returns its filename. */
 async function storePng(width: number, height: number): Promise<string> {
-  const sharp = (await import("sharp")).default;
-  const bytes = await sharp({
-    create: { width, height, channels: 3, background: "#c0553a" },
-  })
-    .png()
-    .toBuffer();
-  return await storeBytes(bytes, "png");
+  return await storeBytes(await solidPng(width, height), "png");
 }
 
 async function storeBytes(bytes: Uint8Array | Buffer, extension: string): Promise<string> {
@@ -140,8 +135,7 @@ describe("GET /uploads/<name>.thumb.webp", () => {
     expect(response.headers.get("cache-control")).toContain("immutable");
 
     const bytes = new Uint8Array(await response.arrayBuffer());
-    const sharp = (await import("sharp")).default;
-    const meta = await sharp(bytes).metadata();
+    const meta = await new Bun.Image(bytes).metadata();
     expect(meta.width).toBe(THUMBNAIL_WIDTH);
     expect(meta.format).toBe("webp");
 
@@ -150,7 +144,7 @@ describe("GET /uploads/<name>.thumb.webp", () => {
     const again = await app.request(signedPath(thumbnail));
     expect(again.status).toBe(200);
     expect(new Uint8Array(await again.arrayBuffer()).byteLength).toBe(bytes.byteLength);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("never enlarges: a small original comes back at its own size", async () => {
     const original = await storePng(120, 90);
@@ -159,14 +153,13 @@ describe("GET /uploads/<name>.thumb.webp", () => {
 
     const response = await app.request(signedPath(thumbnail));
     expect(response.status).toBe(200);
-    const sharp = (await import("sharp")).default;
-    const meta = await sharp(new Uint8Array(await response.arrayBuffer())).metadata();
+    const meta = await new Bun.Image(new Uint8Array(await response.arrayBuffer())).metadata();
     expect(meta.width).toBe(120);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("serves the ORIGINAL when the conversion fails, not a 404", async () => {
-    // Not an image at all — the same outcome as a HEIC on a server whose libvips
-    // has no HEIF plugin, which is the realistic case this protects.
+    // Not an image at all — the same outcome as a HEIC or AVIF, which Bun.Image
+    // does not decode on Linux: the realistic case this protects.
     const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "jpg");
     const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
 
@@ -176,7 +169,7 @@ describe("GET /uploads/<name>.thumb.webp", () => {
     // Deliberately NOT immutable: this is the wrong answer and has to heal.
     expect(response.headers.get("cache-control")).not.toContain("immutable");
     expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("404 without a valid signature, exactly like any other upload", async () => {
     const original = await storePng(800, 600);
@@ -190,7 +183,7 @@ describe("GET /uploads/<name>.thumb.webp", () => {
     expect(forged.status).toBe(404);
     // Nothing was built for the rejected requests.
     expect(existsSync(join(env.uploadDir, thumbnail))).toBe(false);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("404 when the original is gone — a signature does not conjure one", async () => {
     const thumbnail = `${crypto.randomUUID()}.jpg${THUMBNAIL_SUFFIX}`;
@@ -199,7 +192,7 @@ describe("GET /uploads/<name>.thumb.webp", () => {
       `/uploads/${thumbnail}?exp=${exp}&sig=${uploadSignature(thumbnail, exp)}`,
     );
     expect(response.status).toBe(404);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("concurrent first requests converge on one file", async () => {
     const original = await storePng(1000, 800);
@@ -214,10 +207,9 @@ describe("GET /uploads/<name>.thumb.webp", () => {
       expect(response.headers.get("content-type")).toContain("image/webp");
     }
     // A half-written temp file would have been left behind by a lost race.
-    const sharp = (await import("sharp")).default;
-    const onDisk = await sharp(join(env.uploadDir, thumbnail)).metadata();
+    const onDisk = await new Bun.Image(join(env.uploadDir, thumbnail)).metadata();
     expect(onDisk.width).toBe(THUMBNAIL_WIDTH);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 });
 
 /* -------------------------------------------------------------------------- */
@@ -235,7 +227,7 @@ describe("Thumbnails service", () => {
     const resolved = await runTest(resolve(thumbnail));
     expect(resolved).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
     expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("undefined for a name that is no derivative and for a vanished original", async () => {
     expect(await runTest(resolve("a.jpg"))).toBeUndefined();
@@ -249,16 +241,13 @@ describe("Thumbnails service", () => {
 
     const all = await runTest(Effect.all(Array.from({ length: 4 }, () => resolve(thumbnail)), { concurrency: "unbounded" }));
     expect(all.map((resolved) => resolved?.fallback)).toEqual([false, false, false, false]);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("ANY failure is remembered for ten minutes of Clock time, then the build is attempted again", async () => {
     const original = await storeBytes(Buffer.from("nicht wirklich ein Bild"), "png");
     const thumbnail = `${original}${THUMBNAIL_SUFFIX}`;
     written.push(thumbnail);
-    const sharp = (await import("sharp")).default;
-    const real = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#c0553a" } })
-      .png()
-      .toBuffer();
+    const real = await solidPng(800, 600);
 
     const outcome = await runTest(
       Effect.gen(function* () {
@@ -277,7 +266,7 @@ describe("Thumbnails service", () => {
     expect(outcome.failed).toEqual({ path: join(env.uploadDir, original), fallback: true });
     expect(outcome.cached?.fallback).toBe(true);
     expect(outcome.healed).toEqual({ path: join(env.uploadDir, thumbnail), fallback: false });
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 
   test("warm is a no-op under the test env and a detached fork of it returns a fiber at once", async () => {
     // The convention that replaced the sync bridge (plan e3 P20): a detached fork starts the warm and returns at once.
@@ -311,5 +300,5 @@ describe("Thumbnails service", () => {
       Thumbnails.use((thumbnails) => thumbnails.warm(original)).pipe(Effect.provide(layer)),
     );
     expect(existsSync(join(env.uploadDir, thumbnail))).toBe(true);
-  }, SHARP_TEST_TIMEOUT_MS);
+  }, IMAGE_TEST_TIMEOUT_MS);
 });

@@ -65,7 +65,7 @@ export const EMAIL_VERIFY_RULE: RateLimitRule = { limit: 5, windowMs: 15 * 60_00
 /**
  * 10 imports per user per minute. Keyed on the USER, not the IP: every import
  * endpoint is behind a session, and a single PDF/photo costs seconds of CPU
- * (sharp + tesseract) plus up to 15 MB of RAM, so without a ceiling one member
+ * (decode + tesseract) plus up to 15 MB of RAM, so without a ceiling one member
  * can flatten a self-hosted box. The OCR path additionally goes through a
  * process-wide concurrency gate (see services/ocr/index.ts).
  */

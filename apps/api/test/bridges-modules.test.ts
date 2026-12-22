@@ -17,7 +17,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Client } from "@libsql/client";
+import type { Client } from "../src/db/sqlite.ts";
 import { Effect } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { migrateHouseholdsEffect } from "../scripts/legacy/households.ts";

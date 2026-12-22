@@ -2,12 +2,11 @@
  * Migration 0003_placeholder_members (ADR 0006, plan m3b T01 step 2).
  *
  * `users.email` and `household_invites.email` lose their NOT NULL, `household_invites` gains
- * `claims_user_id REFERENCES users(id) ON DELETE cascade` plus its index. libSQL's ALTER COLUMN
- * only rewrites the column definition: no table is rebuilt (a `users` rebuild under the
+ * `claims_user_id REFERENCES users(id) ON DELETE cascade` plus its index. SQLite's ALTER COLUMN … DROP
+ * NOT NULL only rewrites the column definition: no table is rebuilt (a `users` rebuild under the
  * migrator's transaction would cascade-delete every row that references a user).
  *
- * Proven on temp `file:` databases through `@libsql/client` (never `bun:sqlite`, which is a
- * newer SQLite): (a) a fresh database migrated to the head, (b) a database migrated to
+ * Proven on temp `file:` databases through the app's own client (`src/db/sqlite.ts`): (a) a fresh database migrated to the head, (b) a database migrated to
  * `0002_finance` first, filled with an account, a household, a membership and a plain invite,
  * then migrated to the head, keeping every row. (c) pins the corrected SQL body (the generator
  * output dropped every index, created the new one before its column and lost the cascade).
@@ -16,9 +15,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, test } from "bun:test";
-import { type Client, createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
+import { type Client, createClient } from "../src/db/sqlite.ts";
+import { drizzle, migrate } from "../src/db/drizzle.ts";
 import { MIGRATIONS_FOLDER } from "../src/db/migrate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "toon-placeholder-migration-"));
@@ -187,8 +185,8 @@ describe("migration 0003_placeholder_members", () => {
       )
       .filter((chunk) => chunk.length > 0);
     expect(statements).toEqual([
-      'ALTER TABLE `users` ALTER COLUMN "email" TO "email" text;',
-      'ALTER TABLE `household_invites` ALTER COLUMN "email" TO "email" text;',
+      'ALTER TABLE `users` ALTER COLUMN `email` DROP NOT NULL;',
+      'ALTER TABLE `household_invites` ALTER COLUMN `email` DROP NOT NULL;',
       "ALTER TABLE `household_invites` ADD `claims_user_id` text REFERENCES users(id) ON DELETE cascade;",
       "CREATE INDEX `household_invites_claims_user_id_idx` ON `household_invites` (`claims_user_id`);",
     ]);

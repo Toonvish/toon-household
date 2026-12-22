@@ -216,8 +216,6 @@ export const serverDe = {
   "server.ocr.heicUnsupported":
     "HEIC-Bilder können auf diesem Server nicht gelesen werden. Bitte das Foto als JPEG oder PNG hochladen (iPhone: Einstellungen › Kamera › Formate › „Maximale Kompatibilität“).",
   "server.ocr.imageUnreadable": "Das Bild konnte nicht gelesen werden ({message}).",
-  "server.ocr.imageProcessingUnavailable":
-    "Die Bildverarbeitung ist auf diesem Server nicht verfügbar (sharp fehlt). Bitte den Administrator informieren.",
   "server.ocr.noTextDetected":
     "Auf dem Bild wurde kein Text erkannt. Bitte näher heranzoomen, für gutes Licht sorgen und das Blatt gerade fotografieren.",
   "server.ocr.pdfProcessingTimedOut":

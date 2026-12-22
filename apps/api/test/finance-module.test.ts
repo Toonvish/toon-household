@@ -5,7 +5,7 @@
  * M3-T03b's (`finance-participants.test.ts`).
  *
  * Shared `db` + `runMigrations(db)` (the routes read it; `file::memory:` is per client).
- * DDL and constraint checks go through the shared `@libsql/client`, never `bun:sqlite`.
+ * DDL and constraint checks go through the shared client.
  * The module clock is pinned per test and handed back in `afterEach` (F gotcha 4).
  */
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";

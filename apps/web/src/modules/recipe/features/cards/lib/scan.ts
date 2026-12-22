@@ -15,8 +15,8 @@
  *    decoder is zxing-wasm, ~1.1 MB, `import()`ed the first time the scanner opens
  *    and never before.
  *
- * The wasm is deliberately NOT in the service worker's precache (`globPatterns` in
- * vite.config.ts lists no `wasm`): it would add a megabyte to every install and
+ * The wasm is deliberately NOT in the service worker's precache (`isPrecached` in
+ * apps/web/sw/rules.ts lists no `wasm`): it would add a megabyte to every install and
  * every update for a feature used once per card, and it is the one part of this
  * feature that legitimately needs a connection. Typing the number always works
  * offline, which is what the scanner's error copy points at.
@@ -29,7 +29,7 @@
  * down from an effect's cleanup without a re-render in between.
  */
 import type { BarcodeFormat } from "@toon/shared";
-import wasmUrl from "zxing-wasm/reader/zxing_reader.wasm?url";
+import wasmUrl from "zxing-wasm/reader/zxing_reader.wasm" with { type: "file" };
 import { cardFormatFromScan } from "./formats.ts";
 
 /** What a successful scan yields — exactly the two fields the form needs. */
@@ -83,7 +83,7 @@ async function loadDecoder(): Promise<ReadBarcodes> {
       const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
       // Without this the module fetches its wasm from a CDN, which would be an
       // external request from an app that has none, and would break behind a
-      // strict CSP. `wasmUrl` is the hashed asset Vite emitted from our own
+      // strict CSP. `wasmUrl` is the hashed asset the build emitted from our own
       // node_modules copy, so the bytes are same-origin and version-locked to
       // the glue code that loads them.
       prepareZXingModule({ overrides: { locateFile: () => wasmUrl } });

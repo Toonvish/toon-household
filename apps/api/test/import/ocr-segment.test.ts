@@ -404,7 +404,7 @@ describe("importFromImage with a fake engine", () => {
     const result = await importFromImage(png, { mimeType: "image/png", store: false });
 
     expect(engine.calls).toBe(1);
-    // sharp preprocessing ran: the engine never sees the original bytes.
+    // preprocessing ran: the engine never sees the original bytes.
     expect(engine.callOptions[0]?.layout).toBe("page");
     expect(result.parsed.title).toBe("Milchreis");
     expect(result.parsed.ingredients).toHaveLength(3);
@@ -737,7 +737,7 @@ describe("PDF text handling", () => {
     expect(result.text).toBe("Seite eins Text\n\nSeite zwei Text");
     expect(result.confidence).toBeCloseTo(0.7, 5);
     expect(result.engine).toBe("fake-ocr");
-    // sharp preprocessing ran before every recognise call.
+    // preprocessing ran before every recognise call.
     expect(engine.callOptions).toHaveLength(2);
   });
 

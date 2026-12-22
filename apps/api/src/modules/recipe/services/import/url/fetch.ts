@@ -186,7 +186,8 @@ const imageRequest = (url: string, refererUrl: string | undefined): HttpClientRe
   HttpClientRequest.get(url, {
     headers: {
       "User-Agent": IMPORT_USER_AGENT,
-      Accept: "image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8",
+      // No image/avif: `Bun.Image` cannot decode it on Linux, so such a hero image would never get a thumbnail.
+      Accept: "image/webp,image/jpeg,image/png,*/*;q=0.8",
       "Accept-Language": "de-DE,de;q=0.9",
       ...(refererUrl === undefined ? {} : { Referer: refererUrl }),
     },

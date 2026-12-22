@@ -7,7 +7,7 @@
  * between calls — but it stays on the interface so an engine that DOES own a handle (a sidecar, a cloud client with a
  * keep-alive pool) can be dropped in without changing any caller.
  *
- * AS A SERVICE. `Ocr` has four methods. `recognize` preprocesses the image (sharp) and recognises it: with a test engine
+ * AS A SERVICE. `Ocr` has four methods. `recognize` preprocesses the image and recognises it: with a test engine
  * installed it calls that engine (a Promise seam, read AT CALL TIME); otherwise it runs the native `tesseract` program
  * (`tesseractRecognize`), whose child process and temp directory are scoped to that one run. `withOcrTimeout` is the hard
  * deadline and `withOcrSlot` the process-wide concurrency gate; both wrap an effect, and neither method's shape names a
@@ -83,7 +83,7 @@ export const OCR_SLOT_WAIT_MS = 30_000;
  * How many OCR/PDF pipelines may run at the same time, process-wide (`AppConfig.ocrConcurrency`, the variable
  * `IMPORT_OCR_CONCURRENCY`, overridden by {@link setOcrConcurrencyForTests}).
  *
- * Each one holds up to 15 MB of image bytes, runs sharp, and spawns a `tesseract`
+ * Each one holds up to 15 MB of image bytes, decodes them, and spawns a `tesseract`
  * process. SINCE THE ENGINE WENT NATIVE THIS IS THE ONLY BOUND ON OCR CONCURRENCY:
  * the tesseract.js engine also serialized internally, because one WASM worker
  * cannot run two recognitions at once, whereas separate processes can. So this
@@ -206,7 +206,7 @@ export class Ocr extends Context.Service<
   Ocr,
   {
     /**
-     * Preprocesses `bytes` (sharp) and recognises the text: the installed test engine when there is one (read at call
+     * Preprocesses `bytes` and recognises the text: the installed test engine when there is one (read at call
      * time), otherwise the native `tesseract` run. Fails `415` for an undecodable image and `422 ocr_failed` for a
      * recognition failure; an unexpected rejection of a test engine is a defect.
      */

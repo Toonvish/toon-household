@@ -12,14 +12,14 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createClient } from "@libsql/client";
+import { createClient } from "../src/db/sqlite.ts";
 import { Exit, Runtime } from "effect";
 import { createDatabase } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";
 import { isDatabaseError } from "../src/lib/errors.ts";
 import { makeScriptTeardown, ScriptExit } from "../scripts/support/main.ts";
 
-/** Subprocess budget: parallel worktrees put the host under heavy load (plan P13, CLAUDE.md "sharp" gotcha). */
+/** Subprocess budget: parallel worktrees put the host under heavy load (plan P13, CLAUDE.md "explicit time budget" gotcha). */
 const SPAWN_TIMEOUT_MS = 120_000;
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
@@ -52,7 +52,6 @@ function runMigrateScript(dir: string): Spawned {
     SESSION_SECRET: "0123456789abcdef0123456789abcdef",
   };
   delete env.TEST_DATABASE_URL;
-  delete env.DATABASE_AUTH_TOKEN;
   const proc = Bun.spawnSync({
     cmd: ["bun", MIGRATE_SCRIPT],
     cwd: REPO_ROOT,
@@ -147,7 +146,7 @@ describe("makeScriptTeardown (plan P1)", () => {
 
 describe("runMigrations, the Promise door of migrateDatabase (plan P8)", () => {
   test(
-    "migrates a createDatabase temp DB, then rejects with the raw libSQL error once the client is closed",
+    "migrates a createDatabase temp DB, then rejects with the raw SQLite error once the client is closed",
     async () => {
       const dir = tempDir();
       const created = createDatabase({ url: `file:${join(dir, "door.db")}` });

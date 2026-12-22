@@ -12,8 +12,8 @@ import { IconButton } from "@/components/ui/IconButton";
  *
  * THE COPY MUST NOT OVERPROMISE — OR UNDERPROMISE. It used to say "Rezepte brauchen
  * weiterhin eine Verbindung", which was true while `runtimeCaching` was empty. Then
- * read-only offline support shipped (lib/persist.ts + the workbox rules in
- * vite.config.ts) and it was changed to promise *already opened* recipes and no
+ * read-only offline support shipped (lib/persist.ts + the service-worker rules in
+ * apps/web/sw/rules.ts) and it was changed to promise *already opened* recipes and no
  * editing. The shopping list has since become editable offline
  * (features/shopping/lib/offline.ts), so the text now names that exception too:
  * claiming "Bearbeiten braucht Internet" would send someone to a supermarket without

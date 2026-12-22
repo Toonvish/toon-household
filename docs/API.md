@@ -696,7 +696,7 @@ authorisation travels in the URL.
 **List thumbnails** are derived, never uploaded and never stored. `<name>.thumb.webp` is the 480 px WebP
 derivative of `<name>`, one flat filename under `UPLOAD_DIR`, so it is signed, verified and swept like any
 other upload. `GET /uploads/<name>.thumb.webp` builds the file on the first request and caches it on disk.
-A conversion that fails (sharp missing, HEIC without the HEIF plugin) serves the **original** with a short
+A conversion that fails (HEIC, AVIF and TIFF, which `Bun.Image` does not decode on Linux) serves the **original** with a short
 `max-age` (`private, max-age=300`) instead of a `404`.
 
 **Import source scans** (the photo or PDF behind a recipe import draft) are the private half: no signature
@@ -709,7 +709,7 @@ younger than 24 hours, and deletes a `.thumb.webp` together with its original.
 
 ## Core tables
 
-SQLite through libSQL, `apps/api/src/db/schema/core.ts`; ids are text UUIDs, timestamps integer unix
+SQLite through `bun:sqlite` (`apps/api/src/db/sqlite.ts`), `apps/api/src/db/schema/core.ts`; ids are text UUIDs, timestamps integer unix
 milliseconds, booleans 0 or 1. Module tables are prefixed (`recipe_`, `finance_`) and described in their
 sections; core tables are not.
 
@@ -876,7 +876,7 @@ Notes
   (chefkoch.de, WP Recipe Maker for biancazapatka.com). Durations via `parseDuration`, yield via
   `parseServings`, ingredient lines via `parseIngredientLine`.
 - PDF pipeline: text layer first (`unpdf`), rasterize + OCR only as fallback (`pdftoppm` →
-  `sharp` → `tesseract`). If rasterization is unavailable, answer
+  `Bun.Image` → `tesseract`). If rasterization is unavailable, answer
   `422 { code: "pdf_no_text_layer" }` with an actionable message in the request's locale
   "Das PDF enthält keine Textebene. Bitte lade ein Foto der Seite hoch."
   BOTH OCR STEPS ARE NATIVE SUBPROCESSES, not libraries: `tesseract` and poppler's `pdftoppm` must be

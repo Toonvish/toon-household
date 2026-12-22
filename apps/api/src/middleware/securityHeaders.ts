@@ -33,11 +33,11 @@
  *     the variable is unset at build time, and such a bundle served from any other origin
  *     has every API call and every `/uploads` image blocked by this very header (a run at
  *     `localhost:3001` hides it). CI and the image build set it empty; do not widen the
- *     CSP for an absolute API URL. Dev is unaffected: Vite serves `index.html` there.
+ *     CSP for an absolute API URL. Dev is unaffected: the dev server serves `index.html` there.
  *   - `frame-ancestors 'none'` + `X-Frame-Options: DENY`: nothing here is meant to be
  *     embedded, and a framed ledger is a clickjacking target.
  *   - `Cross-Origin-Resource-Policy: same-site` instead of the pre-E7 Hono `same-origin` (H): the
- *     dev setup loads `<img src="http://localhost:3001/uploads/…">` from the Vite origin
+ *     dev setup loads `<img src="http://localhost:3001/uploads/…">` from the dev server's origin
  *     `:5173` (`PUBLIC_API_URL` in .env.example), a no-cors request that `same-origin`
  *     would block. Same-site still keeps every foreign site out, and uploads are signed
  *     capabilities anyway (lib/uploadUrls.ts).

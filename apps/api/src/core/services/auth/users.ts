@@ -336,7 +336,7 @@ const UNIQUE_VIOLATION_RE = /unique constraint|sqlite_constraint_unique|constrai
  * True for a SQLite UNIQUE constraint failure, whatever the driver wraps it in
  * — and it always wraps it in something. Drizzle turns EVERY query failure
  * into a `DrizzleQueryError` whose own `message` is only `Failed query: insert
- * into "…" …` and whose `code` is `undefined`; the driver's `LibsqlError`
+ * into "…" …` and whose `code` is `undefined`; the client's `SqliteClientError`
  * (`SQLITE_CONSTRAINT: UNIQUE constraint failed: …`) sits one level down in
  * `cause`. Inspecting just the top level therefore answers `false` for every
  * unique violation drizzle can produce and turns each 409 built on this helper

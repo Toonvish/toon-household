@@ -71,7 +71,7 @@ export const parsePayload = Effect.fn("parsePayload")((input: string) =>
 
 export const fetchUser = Effect.fn("fetchUser")((userId: number) =>
   Effect.tryPromise({
-    async try() { /* a Promise API: a drizzle query, fetch, sharp, ... */ },
+    async try() { /* a Promise API: a drizzle query, fetch, Bun.Image, ... */ },
     catch: (cause) => new UserLookupError({ userId, cause })
   })
 )

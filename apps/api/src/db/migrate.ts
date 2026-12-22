@@ -19,11 +19,11 @@
  * `src/env.ts`, and its import order is load-bearing"; `apps/api/test/import-order.test.ts` probes it first).
  */
 import { resolve } from "node:path";
-import { migrate } from "drizzle-orm/libsql/migrator";
 import { Effect } from "effect";
 import { API_MODULES } from "../modules/index.ts";
 import type { Database as DrizzleDatabase } from "./client.ts";
 import { Database } from "./database.ts";
+import { migrate } from "./drizzle.ts";
 
 /** Absolute path of the migrations folder, independent of process.cwd(). */
 export const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");

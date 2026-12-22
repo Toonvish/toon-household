@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ApiError } from "../support/bridges/api-error.ts";
+import { solidPng } from "../support/png.ts";
 import type { OcrEngine, OcrOptions, OcrResult } from "../../src/modules/recipe/services/ocr/types.ts";
 
 /**
@@ -153,17 +154,11 @@ export function createResolver(map: Record<string, string> = {}): (
 }
 
 /**
- * A REAL, decodable PNG produced by sharp — needed wherever the code under test
- * runs the sharp preprocessing step (a hand-written byte array would not decode).
+ * A REAL, decodable PNG — needed wherever the code under test
+ * runs the preprocessing step (a hand-written byte array would not decode).
  */
 export async function makeTestPng(width = 320, height = 200): Promise<Uint8Array> {
-  const sharp = (await import("sharp")).default;
-  const buffer = await sharp({
-    create: { width, height, channels: 3, background: { r: 250, g: 250, b: 250 } },
-  })
-    .png()
-    .toBuffer();
-  return new Uint8Array(buffer);
+  return await solidPng(width, height, 0xfafafa);
 }
 
 /** MediaBox of {@link makeTextlessPdf}, in PDF points. */

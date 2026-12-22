@@ -4,7 +4,7 @@
  * `apps/api/test/fixtures/legacy/README.md` and `facts.ts`.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { createClient, type Client } from "@libsql/client";
+import { createClient, type Client } from "../src/db/sqlite.ts";
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

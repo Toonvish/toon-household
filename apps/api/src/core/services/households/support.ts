@@ -21,7 +21,7 @@ export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type DbLike = Database | Tx;
 
 /**
- * KNOWN LIBSQL LIMITATION (verified with @libsql/client 0.17.4 + Bun 1.4.0; NOT
+ * KNOWN LIMITATION OF THE LIBSQL CLIENT BEFORE ADR 0019 (verified with @libsql/client 0.17.4 + Bun 1.4.0; NOT
  * reproducible on 0.18.0 + Bun 1.4.2, where the memory DB survives the commit —
  * the degradation below is kept anyway, it is free and guards a regression):
  * `client.transaction()` opens a SECOND connection, and for an in-memory URL
@@ -38,7 +38,7 @@ export type DbLike = Database | Tx;
  */
 export const transactionsSupported: boolean = !env.databaseUrl.includes(":memory:");
 
-/** Runs `work` inside a transaction wherever libSQL supports one (see above). */
+/** Runs `work` inside a transaction wherever the database supports one (see above). */
 export async function withTransaction<T>(
   db: Database,
   work: (tx: DbLike) => Promise<T>,

@@ -51,7 +51,7 @@ of this guide. Everything else here applies to a fresh install and to a migrated
   offline mode without it), publishes 80, 443 and 443/udp, and serves the optional redirects from the
   old hostnames. It is the stack's own Caddy (`docker/Caddyfile`, SPEC D11); there is no shared edge
   proxy.
-- **One volume to back up:** `toon-household_toon-data` (the libSQL database and the uploads). The
+- **One volume to back up:** `toon-household_toon-data` (the SQLite database and the uploads). The
   volume `toon-household_caddy-data` holds the certificates (and, in internal-CA mode, the CA's private
   key); `toon-household_caddy-config` holds Caddy's autosave. The compose project is named
   `toon-household`, which prefixes all three.
@@ -61,7 +61,7 @@ Two containers, and no API key is needed to start them. What was external before
 | before | now |
 | --- | --- |
 | Resend (`MAIL_API_KEY`) | optional. Without mail settings the app only logs the links; for delivery any provider's SMTP access is enough. Resend still works, by SMTP or by the HTTP adapter. |
-| Turso (`DATABASE_AUTH_TOKEN`) | optional, a libSQL file in the volume by default |
+| Turso | gone: the database is a SQLite file in the volume (ADR 0019) |
 | OCR | server-side and optional: only with `WITH_OCR=1` in the image (see [Variants](#variants)) |
 | Google and GitHub sign-in | stays external and is deliberately off. E-mail and password is the self-hosted way. |
 
@@ -75,7 +75,7 @@ login, invites, e-mail confirmation and password reset work completely.
 
 - **64-bit Linux with Docker**, `x86_64` or `arm64` (the image is published for both). `uname -m` must
   print `x86_64` or `aarch64`; there is no Bun for 32 bit.
-- **RAM depends on photo and PDF import.** Without it (the default) Bun, the libSQL file and the PWA
+- **RAM depends on photo and PDF import.** Without it (the default) Bun, the SQLite file and the PWA
   are all that runs: **512 MB to 1 GB** is enough. With photo import (no PDF) from **1 GB with swap**;
   with PDF import **2 GB at least, with reserve**: text recognition is the memory hog and a PDF is up to
   ten pages of it.
@@ -1055,7 +1055,7 @@ first. Everything else (image, deploy key, `space-miner-deploy`) lives in the ga
 
 Off by default, and the published image can do photos only. Import by web address and by pasted text
 is pure fetch-and-parse; OCR is the one part of this app with a real appetite: `tesseract` with the
-language packs is ~105 MB, `poppler-utils` another ~28 MB, and a running job holds `sharp`, a decoded
+language packs is ~105 MB, `poppler-utils` another ~28 MB, and a running job holds a decoded
 ~2000 px image and, for a PDF, the whole parsed document in memory. That is exactly why it can be
 switched off: so the app fits a 1 GB VPS.
 
@@ -1113,7 +1113,7 @@ IMPORT_OCR_CONCURRENCY=1    # one tesseract process: that is the memory ceiling
 | | |
 | --- | --- |
 | duration of one photo | 2.3 s on a fast desktop core |
-| memory peak of the whole job | 140 MB (Bun, sharp and the tesseract child together) |
+| memory peak of the whole job | 140 MB (Bun and the tesseract child together; measured with sharp, before ADR 0019) |
 | of which tesseract | ~44 MB (`deu`, 2000 px), ~59 MB with `deu+eng` |
 | image | 527 MB instead of 421 MB lean |
 
@@ -1267,7 +1267,7 @@ the `-p` is spelled out so that a copy of any of them can never aim at the produ
   provider's SMTP access it sends. A viewer for mail that goes nowhere is not part of the stack (the
   one safe way to add one for a test is in [Operations](#operations)).
 - **No path prefixes** (`example.org/recipe`, `example.org/finance` as separate apps). The modules
-  share one origin and one build; the path is baked into the build (Vite `base`, the manifest scope, the
+  share one origin and one build; the path is baked into the build (the bundler's public path, the manifest scope, the
   router, the session cookie's path), and a prefix would mean one image per path.
 - **No Content-Security-Policy in Caddy.** The app sends its own, hashed over the built `index.html`;
   a second, differing one at the proxy would silently turn the app into a blank page. The proxy adds

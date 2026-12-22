@@ -2,3 +2,16 @@
 # carries about 580 vitest files of its own, which are reference material, not this repo's tests.
 [test]
 pathIgnorePatterns = ["repos/**"]
+
+# `bun run lint` (ADR 0019): Bun's default rules. An error fails CI; the warnings are a to-do list, not a gate.
+[lint]
+ignorePatterns = ["repos/**", "**/dist/**", "**/.dev/**"]
+
+[lint.rules]
+# An `Effect.gen(function* () { … })` that yields nothing is a normal, lazy effect.
+"require-yield" = "off"
+
+# `bun run fmt <files>` (ADR 0019). The tree was written without a formatter: format the files you touch, not all of it.
+[fmt]
+printWidth = 120
+ignorePatterns = ["repos/**", "**/dist/**", "**/.dev/**", "**/fixtures/**", "apps/api/drizzle/**", "docs/**"]

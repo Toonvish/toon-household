@@ -57,7 +57,10 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      # No DATABASE_URL is set on purpose: env.ts forces file::memory: under
+      - name: Lint
+        run: bun run lint
+
+      # No DATABASE_URL is set on purpose: env.ts forces a throwaway file under
       # NODE_ENV=test, and a runner that could reach a real database would be a bug.
       - name: Test
         run: bun test

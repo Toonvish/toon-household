@@ -914,7 +914,7 @@ export function importFromUrl(
   return runPromise(RecipeApi.importFromUrl(householdId, body, options), options);
 }
 
-/** Photo of a recipe -> server-side OCR (sharp + native tesseract, deu+eng) -> draft. */
+/** Photo of a recipe -> server-side OCR (Bun.Image + native tesseract, deu+eng) -> draft. */
 export function importFromImage(
   householdId: string,
   file: File,

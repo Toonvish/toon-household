@@ -273,5 +273,5 @@ the JSON under `packages/shared/test/fixtures/schema-golden/` was generated once
 `test`. A known divergence is an id in an allow map with its reason, and the runner fails a listed id that does NOT diverge. Wire pins
 (`apps/api/test/validation-wire.test.ts`) drive a real route through `app.request` with a session cookie and `Accept-Language`.
 
-A test that runs `sharp` (`apps/api/test/thumbnails.test.ts`) takes an explicit budget, `SHARP_TEST_TIMEOUT_MS = 60_000`, as the third argument of
+A test that converts images (`apps/api/test/thumbnails.test.ts`) takes an explicit budget, `IMAGE_TEST_TIMEOUT_MS = 60_000`, as the third argument of
 `test(...)`; bun's 5 s default fails on a loaded host, and a failing gate log must keep its `(fail)` and `Unhandled error` lines.

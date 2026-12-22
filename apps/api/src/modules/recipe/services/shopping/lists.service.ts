@@ -54,7 +54,7 @@ export class ShoppingLists extends Context.Service<
      * All lists of a household, each with its open-item count plus the two overview-card
      * extras (SPEC § 6.6 / A03 § 2.2a): `boughtCount` ("4 bought today") and
      * `previewItems` (the item names the card shows before "+N"). THREE bounded
-     * queries total, never a per-list N+1 — a local libSQL file is one serialised
+     * queries total, never a per-list N+1 — a local SQLite file is one serialised
      * write lane, and eight parallel queries cost eight times one (CLAUDE.md).
      *
      * `sinceMs` is the already-clamped instant the route computed from `?since`

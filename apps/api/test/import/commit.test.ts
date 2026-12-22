@@ -1,5 +1,5 @@
 /**
- * Draft -> recipe commit, against an in-memory libSQL database.
+ * Draft -> recipe commit, against an in-memory SQLite database.
  *
  * The important assertion is TRANSACTIONALITY: when the collection check (which
  * deliberately runs last, inside the transaction) fails, the recipe and all of

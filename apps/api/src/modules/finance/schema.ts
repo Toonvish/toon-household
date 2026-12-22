@@ -1,5 +1,5 @@
 /**
- * Drizzle (libSQL/SQLite) schema of the finance module — toon-finance's
+ * Drizzle (SQLite) schema of the finance module — toon-finance's
  * `apps/api/src/db/schema.ts` (categories … accrual_runs, their relations and row
  * types) with the household renames of SPEC D3/D7 and plan M3 decision 2:
  *

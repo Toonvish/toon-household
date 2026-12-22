@@ -118,7 +118,7 @@ describe("claimMutation — the primitive", () => {
       const owner = await createUser("Owner");
       const householdId = await createHousehold(owner, "Wettlauf");
       // Created SEQUENTIALLY — only the two `claimMutation` calls below need
-      // to race; a local libSQL file is one serialized write track
+      // to race; a local SQLite file is one serialized write track
       // (docs/reference-architecture.md §3.2), and two concurrent HTTP
       // creates would just contend over that, not exercise anything this
       // test cares about.

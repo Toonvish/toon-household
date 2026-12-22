@@ -2,7 +2,7 @@
  * The I/O helpers of the `migrate:legacy` library on Effect (docs/EFFECT.md E6, E7, E10; plan
  * `docs/plans/e5-scripts.md` P5, P9).
  *
- * - `legacyTry(() => client.execute(...))`: every libSQL call of the library goes through it. A rejection (or a
+ * - `legacyTry(() => client.execute(...))`: every database call of the library goes through it. A rejection (or a
  *   synchronous throw of the thunk) becomes `DatabaseError({ cause })` with the RAW driver error as `cause`, so a
  *   step that recovers (the per-row retry of `writeEntries`, the schema gate's read) records exactly the text the
  *   old `catch (error)` saw, and one that does not lets it propagate.
@@ -29,7 +29,7 @@ export type LegacyTaggedError = LegacyInputError | MappingError | CopyProgrammin
 /** The tags of {@link LegacyTaggedError}. */
 export type LegacyTag = LegacyTaggedError["_tag"];
 
-/** A libSQL (or any Promise) call of the library: a rejection is `DatabaseError` with the raw error as `cause`. */
+/** A SQLite (or any Promise) call of the library: a rejection is `DatabaseError` with the raw error as `cause`. */
 export function legacyTry<A>(f: () => PromiseLike<A>): Effect.Effect<A, DatabaseError> {
   return Effect.tryPromise({ try: () => f(), catch: (cause) => new DatabaseError({ cause }) });
 }

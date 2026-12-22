@@ -2,7 +2,7 @@
  * Integration tests for /api/recipe/cards — the user's saved loyalty barcodes.
  *
  * Same harness as test/shopping.test.ts: real Hono app, real session middleware,
- * in-memory libSQL with the generated migrations applied.
+ * in-memory SQLite with the generated migrations applied.
  *
  * The thing this file exists to pin is ISOLATION BY USER. Cards are the only
  * user-owned entity in the app, so there is no household membership check standing

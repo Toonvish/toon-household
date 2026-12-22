@@ -52,7 +52,6 @@ describe("parseEnv: defaults", () => {
   test("unset optionals stay undefined", () => {
     const env = ok();
     for (const key of [
-      "DATABASE_AUTH_TOKEN",
       "PUBLIC_API_URL",
       "GOOGLE_CLIENT_ID",
       "GOOGLE_CLIENT_SECRET",
@@ -298,27 +297,20 @@ describe("parseEnv: derived fields", () => {
     expect(ok({ WEB_ORIGIN: undefined }).webOrigins).toEqual(["http://localhost:5173"]);
   });
 
-  const DATABASES: Array<[string, "file" | "remote", string]> = [
-    ["file:./data/x.db", "file", `file:${resolve(REPO_ROOT, "./data/x.db")}`],
-    ["file:data/y.db", "file", `file:${resolve(REPO_ROOT, "data/y.db")}`],
-    ["file:/var/lib/app.db", "file", "file:/var/lib/app.db"],
-    ["file::memory:", "file", "file::memory:"],
-    ["file:", "file", "file:"],
-    ["libsql://x.turso.io", "remote", "libsql://x.turso.io"],
-    ["LIBSQL://X.TURSO.IO", "remote", "LIBSQL://X.TURSO.IO"],
-    ["https://x.example/db", "remote", "https://x.example/db"],
-    ["http://x.example/db", "remote", "http://x.example/db"],
-    ["wss://x.example", "remote", "wss://x.example"],
-    ["ws://x.example", "remote", "ws://x.example"],
-    ["./relative.db", "file", "./relative.db"],
+  const DATABASES: Array<[string, string]> = [
+    ["file:./data/x.db", `file:${resolve(REPO_ROOT, "./data/x.db")}`],
+    ["file:data/y.db", `file:${resolve(REPO_ROOT, "data/y.db")}`],
+    ["file:/var/lib/app.db", "file:/var/lib/app.db"],
+    ["file::memory:", "file::memory:"],
+    ["file:", "file:"],
+    ["./relative.db", "./relative.db"],
   ];
-  for (const [url, kind, resolved] of DATABASES) {
-    test(`DATABASE_URL ${url} is ${kind}`, () => {
-      const env = ok({ DATABASE_URL: url, DATABASE_AUTH_TOKEN: "token" });
-      expect(env.databaseKind).toBe(kind);
+  for (const [url, resolved] of DATABASES) {
+    test(`DATABASE_URL ${url} is file`, () => {
+      const env = ok({ DATABASE_URL: url });
+      expect(env.databaseKind).toBe("file");
       expect(env.databaseUrl).toBe(resolved);
       expect(env.DATABASE_URL).toBe(url);
-      expect(env.DATABASE_AUTH_TOKEN).toBe("token");
     });
   }
 
@@ -441,7 +433,7 @@ describe("parseEnv: the failure line form", () => {
 
   test("a root issue is `  - (env): message`", () => {
     const lines = failLines({ ...BASE, DATABASE_URL: "libsql://x.turso.io" });
-    expect(lines).toEqual(["  - (env): DATABASE_AUTH_TOKEN is required for a remote libsql:// database"]);
+    expect(lines).toEqual(["  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)"]);
   });
 
   test("a field issue stops the cross-field refinements", () => {
@@ -459,7 +451,7 @@ describe("parseEnv: the failure line form", () => {
 describe("parseEnv: the six refinements", () => {
   const PLACEHOLDER =
     "  - (env): SESSION_SECRET is still the .env.example placeholder — generate one: openssl rand -hex 32";
-  const TOKEN = "  - (env): DATABASE_AUTH_TOKEN is required for a remote libsql:// database";
+  const REMOTE = "  - (env): DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)";
   const API_KEY = "  - (env): MAIL_API_KEY is required for MAIL_TRANSPORT=resend";
   const FROM = "  - (env): MAIL_FROM is required for a real MAIL_TRANSPORT (a verified sender domain)";
   const HOST =
@@ -483,11 +475,10 @@ describe("parseEnv: the six refinements", () => {
     );
   });
 
-  test("2. a remote database needs DATABASE_AUTH_TOKEN", () => {
-    for (const url of ["libsql://x.turso.io", "https://x.example", "wss://x.example"]) {
-      expect(failLines({ ...BASE, DATABASE_URL: url })).toEqual([TOKEN]);
-      expect(failLines({ ...BASE, DATABASE_URL: url, DATABASE_AUTH_TOKEN: "" })).toEqual([TOKEN]);
-      expect(ok({ DATABASE_URL: url, DATABASE_AUTH_TOKEN: "t" }).databaseKind).toBe("remote");
+  test("2. a remote database is refused, with or without the old token", () => {
+    for (const url of ["libsql://x.turso.io", "LIBSQL://X.TURSO.IO", "https://x.example", "http://x.example/db", "wss://x.example", "ws://x.example"]) {
+      expect(failLines({ ...BASE, DATABASE_URL: url })).toEqual([REMOTE]);
+      expect(failLines({ ...BASE, DATABASE_URL: url, DATABASE_AUTH_TOKEN: "t" })).toEqual([REMOTE]);
     }
     expect(ok({ DATABASE_URL: "file:./x.db" }).databaseKind).toBe("file");
   });
@@ -542,7 +533,7 @@ describe("parseEnv: the six refinements", () => {
         MAIL_SECURITY: "none",
         MAIL_USER: "u",
       }),
-    ).toEqual([PLACEHOLDER, TOKEN, FROM, HOST, CREDENTIALS]);
+    ).toEqual([PLACEHOLDER, REMOTE, FROM, HOST, CREDENTIALS]);
     expect(failLines({ ...BASE, MAIL_TRANSPORT: "resend" })).toEqual([API_KEY, FROM]);
   });
 });

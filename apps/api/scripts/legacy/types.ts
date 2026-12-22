@@ -7,7 +7,7 @@
  * the shared client at `env.DATABASE_URL`) before it has redirected `DATABASE_URL` to its
  * scratch copy (plan m5 decision 5).
  */
-import type { Client, InStatement, Value } from "@libsql/client";
+import type { Client, InStatement, Value } from "../../src/db/sqlite.ts";
 import type { Database } from "../../src/db/client.ts"; // import type ONLY (decision 5)
 
 export type LegacySource = "recipe" | "finance";

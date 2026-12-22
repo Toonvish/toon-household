@@ -5,7 +5,7 @@
  *
  * `shopping.test.ts` keeps every CRUD/merge/idempotency case that already
  * existed; this file is additive, same harness (real Hono app, real session +
- * household middleware, in-memory libSQL, migrations applied).
+ * household middleware, in-memory SQLite, migrations applied).
  */
 import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";

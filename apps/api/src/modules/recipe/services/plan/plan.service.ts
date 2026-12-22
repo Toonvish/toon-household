@@ -49,7 +49,7 @@ export class MealPlan extends Context.Service<
     /**
      * Entries in `[from, to]`, flat, `(plannedOn, position)` order — ONE query with an
      * `innerJoin` on `recipes`. A week is at most `7 × PLAN_LIMITS.entriesPerDay` rows
-     * and a local libSQL file is one serialised lane (CLAUDE.md), so one round trip
+     * and a local SQLite file is one serialised lane (CLAUDE.md), so one round trip
      * beats a second `inArray` query for the recipes.
      *
      * `recipe_meal_plan_entries_household_date_idx` (`household_id, planned_on, position`) supplies

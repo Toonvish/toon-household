@@ -9,7 +9,7 @@
  * lets the existing `NetworkOnly` service-worker rule cover it with no new rule.
  *
  * R23 refuses a `GET …/summary` endpoint by the same logic this file has to
- * respect for itself: a local libSQL file is ONE serialised lane, so the lever is
+ * respect for itself: a local SQLite file is ONE serialised lane, so the lever is
  * a MEASURED, BOUNDED query, never more concurrency. `PLAN_LIMITS.fromPlanEntries`
  * (60, earliest `plannedOn` first) is that bound — see the PR for the measured
  * median against a scratch file DB.

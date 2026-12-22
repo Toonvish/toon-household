@@ -1,5 +1,5 @@
 /**
- * Core Drizzle (libSQL/SQLite) schema for toon-household: users/auth, households with
+ * Core Drizzle (SQLite) schema for toon-household: users/auth, households with
  * their members and invites, household_modules and legacy_ids (SPEC §4). Module tables
  * live in `schema/<module>.ts` (SPEC D7).
  *

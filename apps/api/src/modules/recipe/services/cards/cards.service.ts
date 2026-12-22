@@ -60,7 +60,7 @@ export class Cards extends Context.Service<
      * The user's whole wallet, most recently USED first.
      *
      * SQLite sorts NULL as the smallest value, so `desc(lastUsedAt)` puts the
-     * never-shown cards last on its own — no `NULLS LAST` clause needed (libSQL's
+     * never-shown cards last on its own — no `NULLS LAST` clause needed (SQLite's
      * SQLite 3.45 supports it, but relying on the documented NULL ordering keeps the
      * `cards_user_last_used_idx` usable).
      */

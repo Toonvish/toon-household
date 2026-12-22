@@ -13,7 +13,7 @@ applyTheme(readThemePreference());
 // `initLocale` (not `applyDocumentLocale` alone), or the store would stay at
 // its DEFAULT_LOCALE initialiser while the document read a different locale.
 initLocale(resolveDeviceLocale());
-// Offline app shell (production only — a SW in front of vite dev breaks HMR).
+// Offline app shell (production only — a SW in front of the dev server breaks HMR).
 registerServiceWorker();
 
 const container = document.getElementById("root");

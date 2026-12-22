@@ -13,7 +13,7 @@
  * Setup is the pinned route tests' (`routes.test.ts`): user, session, household, membership and the `household_modules`
  * row in the shared `db` (what the module chain reads), the same FK rows in a file DB handed to the import routes with
  * `setImportDbForTests`. Every test carries an explicit timeout above the 10 s page budget, so a hang fails on the
- * route's own assertion rather than on bun's 5 s default (the stored hero image warms a thumbnail with `sharp`).
+ * route's own assertion rather than on bun's 5 s default (the stored hero image warms a thumbnail).
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

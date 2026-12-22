@@ -5,7 +5,7 @@
  * list has to render at a supermarket till: a webfont that 404s offline reflows every
  * screen from Newsreader/Figtree to Georgia/system-ui, which changes line counts and
  * therefore layout. The four files are precached by the service worker (see the
- * `woff2` entry in vite.config.ts globPatterns) so after the first install they are
+ * `isPrecached` in apps/web/sw/rules.ts) so after the first install they are
  * never fetched again.
  *
  * WEIGHT RANGES ARE DELIBERATE IN BOTH BLOCKS AND MEAN DIFFERENT THINGS:

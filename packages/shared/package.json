@@ -12,7 +12,7 @@
   },
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "bun check -p tsconfig.json --no-script --noEmit"
   },
   "dependencies": {
     "effect": "4.0.5"

@@ -245,7 +245,7 @@ are online only**: with `onlineManager` offline a write shows the core offline t
 three feed writes only `calendarKeys.feed`, through `useCalendarMutation`'s optional `invalidateKey`); the
 done toggle is optimistic over every cached occurrence list of the household and rolls back on error. The service
 worker has a `NetworkOnly` rule for `/api/households/<id>/calendar/…` after finance's and before the one `NetworkFirst`
-rule (`apps/web/vite.config.ts`, ADR 0011 order). The subscription link (`calendarKeys.feed`, M9) is NOT persisted and
+rule (`apps/web/sw/rules.ts`, ADR 0011 order). The subscription link (`calendarKeys.feed`, M9) is NOT persisted and
 never fresh (`staleTime: 0`: "Zuletzt abgerufen" must be the server's), and the feed URL `/api/calendar/feed/…` matches no
 runtime rule and lies outside the navigation fallback, so the service worker never caches it (M9 P18, read, not edited).
 

@@ -84,21 +84,18 @@ import { runPromise } from "./runtime.ts";
 /* base url                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const buildEnv = import.meta.env as unknown as Record<string, string | undefined>;
-
 /**
  * Base URL of the API without a trailing slash.
- * `PUBLIC_API_URL` is the documented name (root .env, inlined by vite);
- * `VITE_API_URL` is accepted as an alias.
+ * `PUBLIC_API_URL` comes from the root .env and is inlined by the bundler (apps/web/build.ts, apps/web/dev.ts), which
+ * replaces the literal `process.env.PUBLIC_API_URL` only: never read it through a variable.
  */
 export const API_BASE_URL: string = (
-  buildEnv.PUBLIC_API_URL ??
-  buildEnv.VITE_API_URL ??
+  process.env.PUBLIC_API_URL ??
   // Only a dev server falls back to the cross-origin API port. A production build that sets
   // neither variable is served by the API itself and must use relative URLs: the API's CSP says
   // `connect-src 'self'` (toon-finance gotcha 50), and the literal must not survive in the bundle.
-  // `import.meta.env.PROD` is replaced statically by Vite, so this branch is dropped from it.
-  (import.meta.env.PROD ? "" : "http://localhost:3001")
+  // `process.env.NODE_ENV` is replaced statically by the bundler, so this branch is dropped from it.
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:3001")
 ).replace(/\/+$/, "");
 
 /** Absolute URL for an API path (`/api/health` -> `http://localhost:3001/api/health`). */
@@ -224,7 +221,7 @@ type OnMismatch = "fail" | "passThrough";
 
 function warnMismatch(path: string, error: Schema.SchemaError): Effect.Effect<void> {
   return Effect.sync(() => {
-    if (import.meta.env.DEV) {
+    if (process.env.NODE_ENV === "development") {
       console.warn(`[api] response from ${path} does not match the schema`, error);
     }
   });
@@ -266,6 +263,7 @@ function decodeResponse<S extends ResponseSchema>(
 }
 
 function execute(request: ApiRequest): Effect.Effect<ApiResponse, ApiError, ApiClient> {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- `use` is the accessor of an Effect service, not a hook
   return ApiClient.use((client) => client.execute(request));
 }
 

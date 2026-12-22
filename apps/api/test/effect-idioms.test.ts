@@ -28,7 +28,7 @@ const SCAN_DIRS = [
   "packages/shared/test",
   "scripts",
 ];
-const SCAN_EXTRA_FILES = ["apps/web/vite.config.ts", "apps/web/pwa-manifest.ts"];
+const SCAN_EXTRA_FILES = ["apps/web/build.ts", "apps/web/dev.ts", "apps/web/bundler.ts", "apps/web/sw/sw.ts", "apps/web/sw/rules.ts", "apps/web/pwa-manifest.ts"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "repos"]);
 const SOURCE_EXT = /\.(ts|tsx|js|mjs)$/;
 
@@ -125,7 +125,7 @@ const isV3Package = (spec: string) =>
 describe("the scan covers the plan's files", () => {
   test("it sees the directories and files of E0-T06 and none of node_modules, dist, repos or itself", () => {
     const rels = ALL_FILES.map(rel);
-    for (const must of ["apps/api/src/index.ts", "apps/web/src/main.tsx", "packages/shared/src/index.ts", "scripts/typecheck.ts", "apps/web/vite.config.ts", "apps/web/pwa-manifest.ts"]) {
+    for (const must of ["apps/api/src/index.ts", "apps/web/src/main.tsx", "packages/shared/src/index.ts", "scripts/typecheck.ts", "apps/web/build.ts", "apps/web/dev.ts", "apps/web/bundler.ts", "apps/web/sw/sw.ts", "apps/web/sw/rules.ts", "apps/web/pwa-manifest.ts"]) {
       expect(rels).toContain(must);
     }
     expect(rels.filter((r) => /(^|\/)(node_modules|dist|repos)\//.test(r) || r === rel(SELF))).toEqual([]);

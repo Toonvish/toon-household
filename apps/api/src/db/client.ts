@@ -1,19 +1,19 @@
 /**
- * libSQL client + drizzle instance.
+ * The SQLite client (`./sqlite.ts`, over Bun's built-in `bun:sqlite`, ADR 0019) + drizzle instance.
  *
- * The driver choice is NEVER hardcoded: everything comes from DATABASE_URL.
+ * Everything comes from DATABASE_URL:
  *   file:./data/local.db      -> self-hosted local file (directory is created)
  *   file::memory:             -> in-memory (tests)
- *   libsql://xxx.turso.io     -> Turso cloud (requires DATABASE_AUTH_TOKEN)
+ * A remote `libsql://` URL is refused by `src/config.ts`: Bun has no libSQL client (ADR 0019).
  */
 import { mkdirSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
-import { type Client, createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
 import { env } from "../env.ts";
+import { drizzle, type DrizzleOver } from "./drizzle.ts";
 import * as schema from "./schema.ts";
+import { type Client, createClient } from "./sqlite.ts";
 
-export type Database = ReturnType<typeof drizzle<typeof schema>>;
+export type Database = DrizzleOver<typeof schema>;
 /**
  * The same drizzle type under a name that never collides with the `Database` SERVICE of
  * `src/db/database.ts` (docs/EFFECT.md E5, plan e2 P6). This file keeps the TYPE; the service is the one way services reach
@@ -41,7 +41,7 @@ function prepareUrl(url: string): string {
 /**
  * Connection PRAGMAs for a local `file:` database, in the order they are sent.
  *
- * WITHOUT THESE, EVERY WRITE COSTS A FULL fsync. libSQL's defaults are
+ * WITHOUT THESE, EVERY WRITE COSTS A FULL fsync. SQLite's defaults are
  * `journal_mode=delete` + `synchronous=FULL`, which measured (ext4, NVMe) at
  * **15.5 ms for a single-row INSERT**; WAL alone brings that to 5.2 ms and
  * WAL + `synchronous=NORMAL` to **0.04 ms**. On the slow storage a cheap VPS or an
@@ -66,26 +66,24 @@ function prepareUrl(url: string): string {
  * writes a day, not a few thousand per second, so it is unmeasurable in
  * practice. WAL still buys the bulk of the win over the 15.5 ms default.
  *
- * `synchronous` is still sent explicitly on every connection even though the
- * libSQL default is also `FULL`: the failure mode of forgetting the line is
+ * `synchronous` is still sent explicitly on every connection even though SQLite's
+ * default is also `FULL`: the failure mode of forgetting the line is
  * "invisible", never "wrong", and this comment exists so nobody "optimises" it
  * back to `NORMAL` without re-reading the trade-off above.
  *
- * NEVER SENT TO A REMOTE DATABASE. Against `libsql://…turso.io` these are
- * meaningless at best — the storage engine is not ours — so they are skipped, as
- * they are for `:memory:` (no journal, nothing to tune).
+ * Not sent to `:memory:` (no journal, nothing to tune).
  */
 /**
  * Busy timeout of every connection to a local `file:` database, in ms.
  *
- * @libsql/client 0.18 keeps a POOL of connections per client: an operation borrows an
+ * `./sqlite.ts` keeps a POOL of connections per client: an operation borrows an
  * idle one, a transaction holds its own until it settles, and the pool opens a new one
  * whenever every connection is borrowed (e.g. a statement while a `withTransaction` is
  * open). {@link LOCAL_FILE_PRAGMAS} run once, through the client, so they land on the
- * first connection only; a later one starts with libSQL's defaults (measured in M7-T02:
+ * first connection only; a later one starts with SQLite's defaults (measured in M7-T02:
  * `busy_timeout` 0, `cache_size` -2000, `mmap_size` 0; `synchronous` FULL, `foreign_keys`
  * ON and the persistent `journal_mode` WAL happen to match). The client's `timeout`
- * option is applied by libSQL to EVERY connection it opens, so the busy timeout never
+ * option is applied to EVERY connection it opens, like `foreign_keys = ON`, so the busy timeout never
  * depends on which connection a write borrows. The page-cache and mmap sizes are speed
  * only and stay first-connection settings (the client has no per-connection hook).
  * `test/db-pragmas.test.ts` pins the second connection's values.
@@ -96,8 +94,8 @@ const LOCAL_FILE_PRAGMAS: readonly string[] = [
   "journal_mode = WAL",
   "synchronous = FULL",
   // Every `onDelete: cascade/restrict` in the schema depends on this, and it is
-  // PER-CONNECTION and only a compile-time default of the bundled libsql (toon-finance
-  // 1715207, gotcha 74) — sent explicitly so the schema's guarantees never hinge on a
+  // PER-CONNECTION and OFF by default in `bun:sqlite` (toon-finance 1715207, gotcha 74;
+  // `./sqlite.ts` sets it on every connection) — sent explicitly so the schema's guarantees never hinge on a
   // build flag.
   "foreign_keys = ON",
   // Wait rather than throw SQLITE_BUSY when another connection holds the write
@@ -119,7 +117,6 @@ function isLocalFile(url: string): boolean {
 
 export interface CreateDatabaseOptions {
   url?: string;
-  authToken?: string;
 }
 
 export interface CreatedDatabase {
@@ -130,8 +127,8 @@ export interface CreatedDatabase {
   /**
    * Resolves once {@link LOCAL_FILE_PRAGMAS} have been applied.
    *
-   * The statements are QUEUED before this function returns, and libSQL serialises
-   * everything on a connection, so any query issued afterwards already runs with
+   * The statements are QUEUED before this function returns, and a connection serialises
+   * everything, so any query issued afterwards already runs with
    * them in effect — awaiting is belt and braces, and a place to see a failure.
    * `src/index.ts` awaits it before serving so a broken DB fails at boot.
    */
@@ -144,10 +141,8 @@ export interface CreatedDatabase {
  */
 export function createDatabase(options: CreateDatabaseOptions = {}): CreatedDatabase {
   const url = prepareUrl(options.url ?? env.databaseUrl);
-  const authToken = options.authToken ?? env.DATABASE_AUTH_TOKEN;
   const client = createClient({
     url,
-    ...(authToken ? { authToken } : {}),
     ...(isLocalFile(url) ? { timeout: BUSY_TIMEOUT_MS } : {}),
   });
   const db = drizzle(client, { schema, logger: env.DEBUG_SQL === true });
@@ -156,7 +151,7 @@ export function createDatabase(options: CreateDatabaseOptions = {}): CreatedData
 
 /**
  * Sends the tuning PRAGMAs. Never rejects for a reason that should not stop the
- * server: an old libSQL that rejects one of them must not take the API down, so a
+ * server: an SQLite that rejects one of them must not take the API down, so a
  * failure is logged and the process continues on the slow-but-correct defaults.
  */
 async function applyPragmas(client: Client, url: string): Promise<void> {
@@ -175,7 +170,7 @@ async function applyPragmas(client: Client, url: string): Promise<void> {
 
 const shared = createDatabase();
 
-/** Process-wide libSQL client. */
+/** Process-wide SQLite client. */
 export const client: Client = shared.client;
 /** Process-wide drizzle instance — import this in routes. */
 export const db: Database = shared.db;

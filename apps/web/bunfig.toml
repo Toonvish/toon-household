@@ -1,0 +1,4 @@
+# The dev server's bundler (dev.ts, ADR 0019); `bun run build` configures its own in build.ts.
+[serve.static]
+plugins = ["./bundler.ts", "bun-plugin-tailwind"]
+env = "PUBLIC_*"

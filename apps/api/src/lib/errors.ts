@@ -226,7 +226,7 @@ export function isApiError(u: unknown): u is ApiErrorFamily {
 }
 
 /**
- * A database failure (a libSQL or drizzle rejection), raised by the `Database` service. Deliberately OUTSIDE the
+ * A database failure (a SQLite or drizzle rejection), raised by the `Database` service. Deliberately OUTSIDE the
  * family: no `isApiError` mistakes it for a domain error; the boundary answers it
  * `500 internal_error` and logs its `cause`.
  */

@@ -1,0 +1,59 @@
+# syntax=docker/dockerfile:1.7
+# =============================================================================
+# toon-household as ONE compiled executable (`bun run compile`, ADR 0019).
+#
+#   docker build -f docker/Dockerfile.compiled -t toon-household:compiled .
+#
+# An alternative to the root Dockerfile, which stays the published image. Same
+# port, same volume, same variables, same non-root uid; there is no Bun, no
+# node_modules and no source in it. What differs for an operator:
+#
+#   - scripts are subcommands: `docker compose exec app toon-household seed`
+#     instead of `… bun apps/api/scripts/seed.ts`;
+#   - `migrate:legacy` and `finance:import-xlsx` are not in it (run them from the
+#     published image or a checkout);
+#   - it must be built ON the target architecture: the ahead-of-time compiler does
+#     not cross-compile, so a multi-arch release needs an arm64 runner.
+# =============================================================================
+ARG BUN_VERSION=1.5.0
+
+FROM oven/bun:${BUN_VERSION}-debian AS build
+WORKDIR /app
+COPY package.json bun.lock tsconfig.json ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY packages/shared/package.json ./packages/shared/
+RUN bun install --frozen-lockfile
+COPY packages/shared ./packages/shared
+COPY apps/web ./apps/web
+COPY apps/api ./apps/api
+# Empty on purpose: relative API URLs, see the root Dockerfile.
+ENV PUBLIC_API_URL="" NODE_ENV=production
+RUN bun run compile && ! grep -rqF 'localhost:3001' apps/web/dist
+
+FROM debian:trixie-slim
+ARG WITH_OCR=0
+ARG WITH_PDF=${WITH_OCR}
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y tini ca-certificates \
+ && if [ "$WITH_OCR" = "1" ]; then apt-get install --no-install-recommends -y tesseract-ocr tesseract-ocr-deu; fi \
+ && if [ "$WITH_PDF" = "1" ]; then apt-get install --no-install-recommends -y poppler-utils; fi \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 1000 --user-group --no-create-home toon \
+ && mkdir -p /app/data/uploads && chown -R toon:toon /app/data
+COPY --from=build /app/dist/toon-household /usr/local/bin/toon-household
+WORKDIR /app
+ENV NODE_ENV=production \
+    API_PORT=3001 \
+    DATABASE_URL="file:/app/data/local.db" \
+    UPLOAD_DIR=/app/data/uploads \
+    IMPORT_OCR_ENABLED=${WITH_OCR} \
+    IMPORT_PDF_ENABLED=${WITH_PDF} \
+    TESSERACT_LANGS="deu+eng"
+USER toon
+VOLUME ["/app/data"]
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 CMD ["toon-household", "health"]
+ENTRYPOINT ["/usr/bin/tini", "--"]
+# A failed migration must stop the container (see docker/entrypoint.sh).
+CMD ["sh", "-c", "{ [ \"${SKIP_MIGRATIONS:-}\" = 1 ] || toon-household migrate; } && exec toon-household"]

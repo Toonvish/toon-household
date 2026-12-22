@@ -237,7 +237,7 @@ failedAt.set(thumbnailPath, yield* Clock.currentTimeMillis);
 if (failure !== undefined && (yield* Clock.currentTimeMillis) - failure < FAILURE_TTL_MS) return false;
 ```
 `apps/api/test/thumbnails.test.ts` moves it with `TestClock.adjust("9 minutes")` and `TestClock.adjust("2 minutes")` inside ONE
-`runTest(..., { clock: "test" })` (a new `TestClock` per run, so fork-adjust-read has to be one effect). Real I/O (sharp, the disk) is unaffected by the
+`runTest(..., { clock: "test" })` (a new `TestClock` per run, so fork-adjust-read has to be one effect). Real I/O (an image conversion, the disk) is unaffected by the
 `TestClock`.
 
 `Clock.currentTimeMillis` inside an `Effect.fnUntraced`, state at module level (`apps/api/src/core/services/auth/rateLimit.ts`): `checkIn(key, rule)` reads

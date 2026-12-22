@@ -2,7 +2,7 @@
  * Integration tests for /api/households/:householdId/{recipes,tags,collections}.
  *
  * Same harness as test/households.test.ts: real Hono app, real session + household
- * middleware, in-memory libSQL database with the generated migrations applied.
+ * middleware, in-memory SQLite database with the generated migrations applied.
  */
 import { describe, expect, test } from "bun:test";
 import { asc, eq } from "drizzle-orm";

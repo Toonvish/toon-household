@@ -12,7 +12,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { createClient, type InStatement } from "@libsql/client";
+import { createClient, type InStatement } from "../src/db/sqlite.ts";
 import { openLegacy } from "./support/bridges/legacy-sources.ts";
 import {
   EXPECTED,

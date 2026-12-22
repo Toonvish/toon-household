@@ -2,7 +2,7 @@
  * Client-side image handling for photo imports — canvas only, no library.
  *
  * Why: phone cameras produce 4–12 MB, 4000 px wide JPEGs. The server OCRs at
- * ~2000 px anyway (sharp resize), so downscaling in the browser makes the upload
+ * ~2000 px anyway (server-side resize), so downscaling in the browser makes the upload
  * several times faster on mobile data and keeps us under the 15 MB limit.
  */
 import { MAX_UPLOAD_BYTES } from "@toon/shared";

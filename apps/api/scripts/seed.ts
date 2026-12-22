@@ -152,6 +152,7 @@ const seed = Effect.gen(function* () {
   }).pipe(Effect.provide(AppLayer));
 });
 
-if (import.meta.main) {
-  runScript(seed.pipe(Effect.provide(AppConfig.layer)));
-}
+/** Runs the script as the process; also the compiled executable's subcommand (`apps/api/main.ts`). */
+export const run = (): void => runScript(seed.pipe(Effect.provide(AppConfig.layer)));
+
+if (import.meta.main) run();

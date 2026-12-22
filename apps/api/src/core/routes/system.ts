@@ -98,7 +98,7 @@ export const uploadsHandlers = HttpApiBuilder.group(SystemApi, "uploads", (handl
               // max-age stays inside the signature's own lifetime.
               //
               // The fallback is deliberately NOT immutable: it is the wrong (full-size)
-              // answer, so it must expire quickly enough to heal once sharp can convert.
+              // answer, so it must expire quickly enough to heal once the image can be converted.
               "Cache-Control": derivedFallback ? "private, max-age=300" : "private, max-age=21600, immutable",
             },
           }),

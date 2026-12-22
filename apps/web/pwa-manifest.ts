@@ -1,9 +1,8 @@
 import { THEME_COLORS } from "./src/lib/theme-colors.ts";
 
 /**
- * The web app manifest, consumed by vite-plugin-pwa in vite.config.ts (kept free of any
- * plugin import so the test can load it under bun). SPEC D5/D9; shape from toon-recipe's
- * vite.config.ts. `theme_color` and `background_color` are the light `--bg`
+ * The web app manifest, written to `manifest.webmanifest` by build.ts. SPEC D5/D9; shape from
+ * toon-recipe. `theme_color` and `background_color` are the light `--bg`
  * (THEME_COLORS.light), the single source for every theme colour.
  *
  * Shortcut names are German copy taken byte-identical from the sources ("Rezept importieren",
@@ -54,16 +53,3 @@ export const PWA_MANIFEST = {
     },
   ],
 } as const;
-
-type DeepWritable<T> = T extends readonly (infer U)[]
-  ? DeepWritable<U>[]
-  : T extends object
-    ? { -readonly [K in keyof T]: DeepWritable<T[K]> }
-    : T;
-
-/**
- * The same manifest typed without `readonly`: vite-plugin-pwa's `ManifestOptions` declares mutable
- * arrays, which a deeply readonly `as const` object is not assignable to. The tests read the
- * literal-typed PWA_MANIFEST; vite.config.ts passes this one.
- */
-export const PWA_MANIFEST_OPTIONS = PWA_MANIFEST as unknown as DeepWritable<typeof PWA_MANIFEST>;

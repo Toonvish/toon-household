@@ -80,7 +80,7 @@ function run(request: string, env: Record<string, string> = {}, cwd = root): Run
     },
   });
   const calls = readFileSync(log, "utf8").split("\n").filter(Boolean);
-  return { code: proc.exitCode, out: proc.stdout.toString(), err: proc.stderr.toString(), calls };
+  return { code: proc.exitCode ?? -1, out: proc.stdout.toString(), err: proc.stderr.toString(), calls };
 }
 
 const envFile = () => readFileSync(join(appDir, ".env"), "utf8");

@@ -17,7 +17,8 @@ import { runScript } from "./support/main.ts";
 
 process.env.SESSION_SECRET ||= "db-migrate-does-not-use-the-session-secret";
 
-if (import.meta.main) {
+/** Runs the script as the process; also the compiled executable's subcommand (`apps/api/main.ts`). */
+export const run = (): void => {
   runScript(
     Effect.gen(function* () {
       const { AppLayer } = yield* Effect.promise(() => import("../src/runtime.ts"));
@@ -32,4 +33,6 @@ if (import.meta.main) {
       }).pipe(Effect.provide(AppLayer));
     }),
   );
-}
+};
+
+if (import.meta.main) run();

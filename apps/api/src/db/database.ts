@@ -1,7 +1,7 @@
 /**
  * The `Database` service (docs/EFFECT.md E5; plan `docs/plans/e2-api-core-services.md` P6).
  *
- * It wraps a drizzle executor (the libSQL client of `src/db/client.ts` under drizzle) and gives the services
+ * It wraps a drizzle executor (the SQLite client of `src/db/client.ts` under drizzle) and gives the services
  * of `src/core/services/**` three ways in:
  *
  * - `use(f)` runs one drizzle call on the CURRENT executor; a rejection (or a synchronous throw of `f`) becomes a
@@ -30,13 +30,13 @@
  * - `Database.layerFrom(created)`: an existing `createDatabase(...)` result; never closes it.
  * - `Database.layerFromExecutor(executor)`: a bare drizzle executor (a root or an open drizzle transaction, what the
  *   module-hook call sites hold); never closes anything; `transactionsSupported` is the process-wide rule.
- * - `Database.layerFromUrl(url, authToken?)`: fully scoped, `createDatabase` + the pragmas, closed on release.
+ * - `Database.layerFromUrl(url)`: fully scoped, `createDatabase` + the pragmas, closed on release.
  *
  * Import cycle (CLAUDE.md "API import cycle"): the static initializers read only `effect` exports, this module's
  * own `CurrentExecutor` and the class; `AppConfig` and the shared instance are read inside the generators, at
  * layer build.
  */
-import type { Client } from "@libsql/client";
+import type { Client } from "./sqlite.ts";
 import { Console, Context, Effect, Exit, Layer } from "effect";
 import { AppConfig } from "../config.ts";
 import { transactionsSupported as processTransactionsSupported } from "../core/services/households/support.ts";
@@ -68,7 +68,7 @@ export const CurrentExecutor = Context.Reference<CurrentExecutorValue | undefine
 export interface DatabaseShape {
   /** The root executor of this service. */
   readonly drizzle: DbExecutor;
-  /** The libSQL client; `undefined` only for `layerFromExecutor`. */
+  /** The SQLite client; `undefined` only for `layerFromExecutor`. */
   readonly client: Client | undefined;
   /** The URL the client was opened with; `undefined` only for `layerFromExecutor`. */
   readonly url: string | undefined;
@@ -187,13 +187,13 @@ export class Database extends Context.Service<Database, DatabaseShape>()("toon/a
   }
 
   /** A database of its own (docs/EFFECT.md E10): opened with the pragmas, closed when the layer's scope closes. */
-  static layerFromUrl(url: string, authToken?: string): Layer.Layer<Database, DatabaseError> {
+  static layerFromUrl(url: string): Layer.Layer<Database, DatabaseError> {
     return Layer.effect(
       Database,
       Effect.gen(function* () {
         const created = yield* Effect.acquireRelease(
           Effect.try({
-            try: () => createDatabase(authToken === undefined ? { url } : { url, authToken }),
+            try: () => createDatabase({ url }),
             catch: (cause) => new DatabaseError({ cause }),
           }),
           (opened) => Effect.sync(() => opened.client.close()),

@@ -97,6 +97,7 @@ const program = Effect.gen(function* () {
   return 0;
 });
 
-if (import.meta.main) {
-  runScript(program.pipe(Effect.provide(AppLayer)));
-}
+/** Runs the script as the process; also the compiled executable's subcommand (`apps/api/main.ts`). */
+export const run = (): void => runScript(program.pipe(Effect.provide(AppLayer)));
+
+if (import.meta.main) run();

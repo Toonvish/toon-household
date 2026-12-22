@@ -162,7 +162,7 @@ the test harness is the door `apps/api/test/support/bridges/finance-clock.ts` (E
 ### 1.5 Shared package
 
 `packages/shared/src/modules/finance/` is the pure ledger logic plus the wire contract, re-exported flat from
-`packages/shared/src/index.ts` (the one entry; the vite alias maps exactly `"@toon/shared"`).
+`packages/shared/src/index.ts` (the one entry).
 
 - Pure logic (F's, verbatim): `money.ts` (`halfForOther`, `halfForPayer`, `divRoundHalfAwayFromZero`,
   `parseGermanAmount`, `formatCents`), `ledger.ts` (`SplitMode`, `TxKind`, `kindToStorage`, `projectKind`, `isExpense`,
@@ -228,7 +228,7 @@ the test harness is the door `apps/api/test/support/bridges/finance-clock.ts` (E
   and participant mutations never are (F gotcha 9). `mutationDefaults` is `registerTransactionMutationDefaults`
   (`setMutationDefaults`, F gotcha 7), called by `app.tsx` before the persister restores. A booking carries a `mutationId`
   minted at the call site; the API applies one `mutationId` once (`finance_mutation_claims`).
-- **One service-worker rule** (`apps/web/vite.config.ts`): `NetworkOnly` for `/api/households/<id>/finance/...`, placed
+- **One service-worker rule** (`apps/web/sw/rules.ts`): `NetworkOnly` for `/api/households/<id>/finance/...`, placed
   before the recipe `NetworkFirst` rule (rules are first-match). The offline copy of the ledger IS the persisted TanStack
   cache, the store the paused mutations live in; a cached `NetworkFirst` body would overwrite the optimistic row with a
   stale one (F gotcha 11).
@@ -560,7 +560,7 @@ pointer to this section for the leaving rule and the greps.
   `NOSHADOW` (no bare `TagResponse`, `TagListResponse`, `UpdateTagRequest`, `PaginationQuery` imports from `@toon/shared` in
   `apps/web/src/modules/finance`, `apps/api/src/modules/finance`, `apps/api/scripts`) is a `grep -rnP`. Run them under bash: in
   zsh quote the `--include` globs, and `ls` is an alias in the user's zsh, so `NOSHADOW`'s directory list needs `command ls`.
-  The links hole behind `LINKS_FIN` (`AppLink` and `useAppNavigate` take a `to: string`, so `tsc` does not check a finance
+  The links hole behind `LINKS_FIN` (`AppLink` and `useAppNavigate` take a `to: string`, so the type check does not cover a finance
   target) is described in `CLAUDE.md` ("The route tree is strict, with one hole"); a headless pass that clicks the links is the
   second check.
 - **`FinanceGate` renders `PendingSyncNote` as a Fragment sibling of the outlet, never inside a wrapper `div`.** `<main>` is
@@ -604,14 +604,14 @@ the row only says where it lives in H.
 | F2 | `bun test` runs on a fresh temp file database (`TEST_DATABASE_URL` or a per-process temp file), never `file::memory:`, so `withTransaction` sees real transactions | module | Holds again since M7-T02 (GO): ADR 0009 (`docs/adr/0009-test-suite-on-a-temp-file-db.md`) supersedes ADR 0003, the M3 deviation with the shared memory database. Under `NODE_ENV=test` `apps/api/src/env.ts` picks `TEST_DATABASE_URL` or a fresh temp file per process; `transactionsSupported` (`apps/api/src/modules/finance/services/support.ts`) degrades only for an explicit `file::memory:`; `apps/api/test/finance-file-db.test.ts` case (d) proves rollback on the shared client. |
 | F3 | `apps/api/tsconfig.json` includes `test/**`, never `tests/` | core | Tests live in `apps/api/test/`; a `tests/` directory beside `src/` would be invisible to `bun run typecheck`, so none is created. |
 | F4 | `mock.module` leaks across test files and Bun never restores it; use an explicit setter seam handed back in `afterAll` | core | `setClockForTest` (`apps/api/src/modules/finance/lib/clock.ts`; a `TestClock` for the scheduler), `setMailer`, `setVerifiedEmailRequired`; never `mock.module`. |
-| F5 | Vite needs `envDir: "../../"` and `envPrefix: ["VITE_","PUBLIC_"]` | core | `apps/web/vite.config.ts`. |
+| F5 | Vite needs `envDir: "../../"` and `envPrefix: ["VITE_","PUBLIC_"]` | superseded | ADR 0019: `apps/web/bundler.ts` reads the root `.env`; only `PUBLIC_API_URL` is inlined. |
 | F6 | No `baseUrl` in tsconfig (removed in TypeScript 7); `paths` resolve per tsconfig and repeat per workspace | core | The tsconfig files of the three workspaces. |
 | F7 | `setMutationDefaults` instead of an inline `useMutation`: a restored mutation has its variables but no function, so the defaults must exist before the persister restores | module | `registerTransactionMutationDefaults` (`apps/web/src/modules/finance/features/transactions/lib/offline.ts`) is the manifest's `mutationDefaults`, called from `apps/web/src/app.tsx` before restore; the query client is module-scope in `apps/web/src/lib/query-client.ts`. |
 | F8 | `networkMode: "offlineFirst"` on the mutation and on the ledger reads, or a failed write fails instead of pausing and a cold offline start hangs in `pending` | module | The finance query options in `apps/web/src/modules/finance/lib/queries.ts` and the feature `lib/queries.ts` files. |
 | F9 | `shouldPersistMutation` persists ONLY paused mutations of a small allow-list; plan, category and auth mutations stay out | adapted | SPEC D9: `persistMutationNamespaces: [["finance","tx"]]` in the manifest, assembled by `apps/web/src/lib/persist.ts`; the namespace is `["toon","finance","tx"]`. |
 | F10 | The `mutationId` is minted AT THE CALL SITE; the server claim is an INSERT on the primary key with `onConflictDoNothing`; the second call answers 200 with the current state | module | `FinanceMutationClaims` (`apps/api/src/modules/finance/services/ledger/idempotency.ts`), `FinanceTransactions` (`transactions.service.ts`), `FinanceSettlements` (`settlements.service.ts`); section 1.9. |
-| F11 | `/api` never goes into a caching `runtimeCaching` rule and `navigateFallbackDenylist: [/^\/api\//]` stays: the offline copy of the ledger is the persisted TanStack cache | adapted | The one finance service-worker rule is `NetworkOnly`, before the recipe `NetworkFirst` rule (`apps/web/vite.config.ts`); section 1.7. |
-| F12 | `skipWaiting` stays off; `lib/pwa.ts` owns the swap with one guarded reload and no fallback timer | core | `apps/web/src/lib/pwa.ts`, `apps/web/vite.config.ts`. |
+| F11 | `/api` never goes into a caching `runtimeCaching` rule and `navigateFallbackDenylist: [/^\/api\//]` stays: the offline copy of the ledger is the persisted TanStack cache | adapted | The one finance service-worker rule is `NetworkOnly`, before the recipe `NetworkFirst` rule (`apps/web/sw/rules.ts`); section 1.7. |
+| F12 | `skipWaiting` stays off; `lib/pwa.ts` owns the swap with one guarded reload and no fallback timer | core | `apps/web/src/lib/pwa.ts`, `apps/web/sw/sw.ts`. |
 | F13 | The persisted cache is namespaced per user id, read at every call, purged on account switch; logout cleans in `onSettled` | core | `apps/web/src/lib/persist.ts`, `apps/web/src/lib/session.tsx`, `apps/web/src/lib/session-purge.test.ts`. |
 | F14 | `.px-safe` never next to `px-4`; use `.px-gutter` and the breakpoint gutter as a variable (`lg:[--gutter:2rem]`) | core | `apps/web/src/styles/index.css`; `CLAUDE.md` "Hand-written utilities beat breakpoint variants". |
 | F15 | Sticky bars use `.bottom-tabbar`, never `bottom-0`, with an unbroken flex chain; a page root repeats nothing of `<main>`'s padding | module | The "Buchen" bar of `/finance/new`; `FinanceGate` renders its siblings as a Fragment (section 4a); `apps/web/src/styles/design-system.test.ts` allows `bottom-0` only on the tab bar and the recipe hero overlay. |
@@ -697,7 +697,7 @@ d=$(command ls -d apps/web/src/modules/finance apps/api/src/modules/finance apps
 ```
 
 `LINKS_FIN` is the check for the links hole (the finance screens navigate through `AppLink` and `useAppNavigate`, whose `to` is a
-string, so `tsc` does not check it); a headless pass that clicks the links is the second check. NOSHADOW only searches
+string, so the type check does not cover it); a headless pass that clicks the links is the second check. NOSHADOW only searches
 directories that exist, so a missing one never turns grep's exit 2 into a pass.
 
 ### 5.2 Finance tests

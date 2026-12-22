@@ -12,16 +12,16 @@
  *   programming error and throws before the chunk is sent (no column is dropped silently).
  * - One `client.batch([...rowInserts, ...ledgerInserts], "write")` per chunk (atomic). A batch
  *   that fails is retried row by row; a row that still fails is recorded in `skipped` with
- *   `error: true` and `reason: "insert failed: <libSQL message>"`, gets no ledger entry, and the
+ *   `error: true` and `reason: "insert failed: <SQLite message>"`, gets no ledger entry, and the
  *   other rows proceed (the run then exits 1).
  *
  * On Effect (plan `docs/plans/e5-scripts.md` P5, P9): `writeEntries` and `copyTable` are Effects over the
- * context they are handed (libSQL calls through `legacyTry`, `./io.ts`); the statement builders and `recordSkip`
+ * context they are handed (database calls through `legacyTry`, `./io.ts`); the statement builders and `recordSkip`
  * stay pure, and a builder's `CopyProgrammingError` reaches the typed channel through the lift `liftTagged`.
  *
  * No module-scope code beyond imports and constants (decision 5).
  */
-import type { InStatement, Value } from "@libsql/client";
+import type { InStatement, Value } from "../../src/db/sqlite.ts";
 import { getTableConfig, type SQLiteTable } from "drizzle-orm/sqlite-core";
 import { Effect, Predicate, Result, Schema } from "effect";
 import type { DatabaseError } from "../../src/lib/errors.ts";

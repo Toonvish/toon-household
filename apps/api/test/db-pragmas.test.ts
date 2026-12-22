@@ -1,13 +1,13 @@
 /**
  * SPEC D7: a local `file:` database runs WAL + `synchronous = FULL` (the ledger
  * lives in this file), sent per connection by `createDatabase()`. `:memory:` gets
- * no pragmas (no journal, nothing to tune). Checked through `@libsql/client`.
+ * no pragmas (no journal, nothing to tune). Checked through `src/db/sqlite.ts`.
  *
  * M3b-T06 (toon-finance 1715207, gotcha 74): `foreign_keys = ON` is sent explicitly too, and the
  * data directory `createDatabase()` creates is 0700.
  *
  * M7-T02 (ADR 0009): the suite's own shared client is a temp `file:` DB with these pragmas, and
- * a SECOND pooled connection (the one @libsql/client opens while a transaction holds the first)
+ * a SECOND pooled connection (the one the client opens while a transaction holds the first)
  * waits on a lock too: before the `timeout` client option it ran with `busy_timeout = 0`.
  */
 import { afterAll, describe, expect, test } from "bun:test";

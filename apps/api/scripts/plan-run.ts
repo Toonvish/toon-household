@@ -69,6 +69,7 @@ export const planRun = Effect.fn("plan-run")(function* (targetId: string | undef
   return exitCode;
 });
 
-if (import.meta.main) {
-  runScript(planRun(process.argv[2]).pipe(Effect.provide(AppLayer)));
-}
+/** Runs the script as the process; also the compiled executable's subcommand (`apps/api/main.ts`). */
+export const run = (): void => runScript(planRun(process.argv[2]).pipe(Effect.provide(AppLayer)));
+
+if (import.meta.main) run();

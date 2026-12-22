@@ -181,7 +181,7 @@ function removeOptimisticRow(client: QueryClient, householdId: string, optimisti
 
 /**
  * Registers the three mutation defaults on `client`. Idempotent to call twice — `setMutationDefaults`
- * simply overwrites — which matters because Vite's dev server can re-run
+ * simply overwrites — which matters because the dev server can re-run
  * this module on a hot reload.
  */
 export function registerTransactionMutationDefaults(client: QueryClient): void {

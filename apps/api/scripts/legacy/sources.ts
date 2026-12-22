@@ -14,7 +14,7 @@
  * (`LEGACY_SCHEMAS`, plan m5 §1.2), else the run stops with exit 2 before anything is written.
  *
  * On Effect (docs/EFFECT.md E6, E7, E10; plan `docs/plans/e5-scripts.md` P5, P9): `openLegacyEffect` and `readAll`
- * are Effects over the client they are handed (libSQL calls through `legacyTry`, `./io.ts`); `snapshotDatabase`
+ * are Effects over the client they are handed (database calls through `legacyTry`, `./io.ts`); `snapshotDatabase`
  * stays pure and is called through the lift `liftTagged`, so its `LegacyInputError` is a typed failure.
  * The Promise form `openLegacy` is the test door `apps/api/test/support/bridges/legacy-sources.ts` (plan e8 P1).
  *
@@ -23,7 +23,7 @@
  */
 import { copyFileSync, existsSync, rmSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { type Client, createClient, type InArgs } from "@libsql/client";
+import { type Client, createClient, type InArgs } from "../../src/db/sqlite.ts";
 import { Effect, Predicate, Schema } from "effect";
 import type { DatabaseError } from "../../src/lib/errors.ts";
 import { legacyTry, liftTagged } from "./io.ts";

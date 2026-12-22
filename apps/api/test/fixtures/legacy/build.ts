@@ -8,16 +8,15 @@
  * `migrations/recipe/` and `migrations/finance/` are VERBATIM copies of toon-recipe's and
  * toon-finance's drizzle folders (no snapshots). Each database is made exactly the way the source
  * apps make theirs: a plain `createClient` (never H's `createDatabase`, which would switch the file
- * to WAL) and drizzle's libSQL migrator, which writes `__drizzle_migrations`. The anonymised rows
- * of Table F follow as plain parametrised INSERTs (libSQL enforces foreign keys, so the order is
+ * to WAL) and drizzle's migrator, which writes `__drizzle_migrations`. The anonymised rows
+ * of Table F follow as plain parametrised INSERTs (the client enforces foreign keys, so the order is
  * the FK order), then `VACUUM`. The journal mode stays `delete`: no `-wal` / `-shm` file exists.
  *
  * Everything is fixed: ids come from `facts.ts` (`fixtureId`), timestamps from `ms()`, password
  * hashes are precomputed constants. Two builds are byte-for-byte the same logical dump.
  */
-import { createClient, type Client, type InStatement, type InValue } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
+import { createClient, type Client, type InStatement, type InValue } from "../../../src/db/sqlite.ts";
+import { drizzle, migrate } from "../../../src/db/drizzle.ts";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -102,10 +101,26 @@ async function freshClient(path: string): Promise<Client> {
   return client;
 }
 
+/**
+ * The archived migrations are verbatim and one of them uses libSQL's own `ALTER COLUMN "c" TO "c" text`, which SQLite
+ * does not parse (ADR 0019). The statement is translated on its way to the database, so the files, and with them the
+ * hashes in `__drizzle_migrations`, stay what the source app shipped.
+ */
+function translating(client: Client): Client {
+  const translate = (statement: InStatement): InStatement => {
+    const sql = (typeof statement === "string" ? statement : statement.sql).replace(
+      /ALTER COLUMN "(\w+)" TO "\1" text;?/,
+      "ALTER COLUMN `$1` DROP NOT NULL;",
+    );
+    return typeof statement === "string" ? sql : { ...statement, sql };
+  };
+  return { ...client, migrate: (statements) => client.migrate(statements.map(translate)) };
+}
+
 async function migrateAndFill(path: string, migrationsFolder: string, statements: InStatement[]): Promise<void> {
   const client = await freshClient(path);
   try {
-    await migrate(drizzle(client), { migrationsFolder });
+    await migrate(drizzle(translating(client)), { migrationsFolder });
     await client.batch(statements, "write");
     await client.execute("VACUUM");
     const mode = await client.execute("PRAGMA journal_mode");
@@ -1014,7 +1029,9 @@ export async function dumpDatabase(path: string): Promise<string> {
     for (const row of master.rows) {
       const type = String(row.type);
       const name = String(row.name);
-      dump.schema.push({ type, name, sql: row.sql === null ? null : String(row.sql) });
+      dump.schema.push({ type, name, // libSQL's ALTER COLUMN wrote "c" where the CREATE TABLE had `c`: the same schema.
+        sql: row.sql === null ? null : String(row.sql).replaceAll('"', "`"),
+      });
       if (type !== "table") continue;
       const rows = await client.execute(`SELECT * FROM \`${name}\` ORDER BY rowid`);
       dump.tables[name] = rows.rows.map((r) => {

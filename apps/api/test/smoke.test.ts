@@ -1,10 +1,9 @@
 /**
  * Foundation smoke test + the TEMPLATE for every API integration test:
- * spin up an in-memory libSQL DB, run the generated migrations, hit `app`.
+ * spin up an in-memory SQLite DB, run the generated migrations, hit `app`.
  *
  * Copy the `createDatabase` + `runMigrations` pattern below into your own test file.
- * DDL is checked through `@libsql/client`, never `bun:sqlite` (a newer SQLite than
- * the one the app runs on — toon-recipe CLAUDE.md).
+ * DDL is checked through `src/db/sqlite.ts` (the client the app runs on).
  */
 import { HealthResponseSchema } from "@toon/shared";
 import { afterAll, describe, expect, test } from "bun:test";

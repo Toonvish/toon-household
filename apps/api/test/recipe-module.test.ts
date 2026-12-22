@@ -3,8 +3,8 @@
  * generated migration, the `afterMigrate` fold backfill, the household cascade, the
  * upload-reference collection behind `uploads:gc`, and the health capability flags.
  *
- * DDL is read through `@libsql/client` (`sqlite_master`), never `bun:sqlite` — a newer
- * SQLite than the one the app runs on (toon-recipe CLAUDE.md).
+ * DDL is read through `src/db/sqlite.ts` (`sqlite_master`), the client
+ * the app runs on.
  */
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";

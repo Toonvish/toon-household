@@ -40,8 +40,17 @@ import {
   Struct,
 } from "effect";
 
-/** Monorepo root (apps/api/src/config.ts -> ../../..). */
-export const REPO_ROOT = resolve(import.meta.dir, "../../..");
+/**
+ * What relative paths and `.env` resolve against: the monorepo root (apps/api/src/config.ts -> ../../..), or the working
+ * directory of the compiled executable (ADR 0019).
+ */
+export const REPO_ROOT = Bun.isStandaloneExecutable ? process.cwd() : resolve(import.meta.dir, "../../..");
+
+/**
+ * The web app inside the compiled executable, which serves it unless `WEB_DIST_DIR` names another; `null` in the repo.
+ * Relative to this file on purpose: the executable keeps the layout below `apps/`, not the path from the repo root.
+ */
+const EMBEDDED_WEB_DIST = Bun.isStandaloneExecutable ? resolve(import.meta.dir, "../../web/dist") : null;
 
 /**
  * Bun only auto-loads .env from the current working directory, but the API is
@@ -117,12 +126,10 @@ const EnvFields = Schema.Struct({
       Schema.withDecodingDefaultType(Effect.succeed("development" as const)),
     ),
 
-    /** "file:./data/local.db" (self-hosted) or "libsql://xxx.turso.io" (Turso cloud). */
+    /** A local SQLite file, "file:./data/local.db"; a remote database is refused below (ADR 0019). */
     DATABASE_URL: Schema.String.check(
       Schema.isMinLength(1, { message: "DATABASE_URL fehlt (z. B. file:./data/local.db)" }),
     ),
-    /** Only needed for remote libsql:// / https:// URLs. */
-    DATABASE_AUTH_TOKEN: Schema.optional(Schema.String),
 
     API_PORT: coercedInt(1, 65535).pipe(Schema.withDecodingDefaultType(Effect.succeed(3001))),
     /**
@@ -156,7 +163,7 @@ const EnvFields = Schema.Struct({
     /**
      * FEATURE FLAG for PHOTO import. **Off unless set**, which is the whole
      * point: URL import is pure fetch-and-parse, while OCR needs the `tesseract`
-     * binary (~105 MB with the language packs Debian pulls in) plus `sharp`
+     * binary (~105 MB with the language packs Debian pulls in) plus an image decode
      * resident whenever a job runs. A small VPS runs the app comfortably without
      * it; turning this on is an explicit decision to pay for it. See
      * services/import/capabilities.ts for what it gates.
@@ -208,7 +215,7 @@ const EnvFields = Schema.Struct({
      * Directory of the built web app (`apps/web/dist`). When set, the API also
      * serves the PWA from its own port — which is how the Docker image runs, and
      * the reason a container needs no CORS, no second origin and no API URL baked
-     * into the bundle at build time. Unset in dev, where vite serves it.
+     * into the bundle at build time. Unset in dev, where the dev server serves it.
      */
     WEB_DIST_DIR: Schema.optional(Schema.String),
 
@@ -279,7 +286,7 @@ function deriveEnv(value: typeof EnvFields.Type) {
     webOrigins: value.WEB_ORIGIN.split(",")
       .map((origin) => origin.trim())
       .filter((origin) => origin.length > 0),
-    /** "remote" for Turso cloud, "file" for a local libSQL file / memory DB. */
+    /** "file" for a local SQLite file / memory DB; "remote" never passes {@link EnvSchema}. */
     databaseKind: (isRemoteDb ? "remote" : "file") as "remote" | "file",
     /** DATABASE_URL with relative file: paths resolved against the repo root. */
     databaseUrl: resolveDatabaseUrl(value.DATABASE_URL),
@@ -327,7 +334,7 @@ function deriveEnv(value: typeof EnvFields.Type) {
     mailPort: value.MAIL_PORT ?? (value.MAIL_SECURITY === "tls" ? 465 : 587),
     /** Absolute path of the built web app, or null when the API serves no UI. */
     webDistDir:
-      value.WEB_DIST_DIR === undefined ? null : resolve(REPO_ROOT, value.WEB_DIST_DIR),
+      value.WEB_DIST_DIR === undefined ? EMBEDDED_WEB_DIST : resolve(REPO_ROOT, value.WEB_DIST_DIR),
     /** The locale `requestLocale(c)` and mail fall back to. See DEFAULT_LOCALE above. */
     defaultLocale: value.DEFAULT_LOCALE,
   };
@@ -379,8 +386,8 @@ const EnvSchema = EnvFields.pipe(
         "SESSION_SECRET is still the .env.example placeholder — generate one: openssl rand -hex 32",
       ),
       refinement(
-        (value) => value.databaseKind === "file" || (value.DATABASE_AUTH_TOKEN ?? "").length > 0,
-        "DATABASE_AUTH_TOKEN is required for a remote libsql:// database",
+        (value) => value.databaseKind === "file",
+        "DATABASE_URL must be a local file: URL; remote libsql:// databases are no longer supported (ADR 0019)",
       ),
       // Fail at boot rather than at the first invite: a deployment that asked for a
       // real transport but forgot the key would otherwise look fine and silently
@@ -503,7 +510,7 @@ function processIsAlive(pid: number): boolean {
 
 function rawEnv(): Record<string, string | undefined> {
   const source: Record<string, string | undefined> = {};
-  // Empty strings in .env ("DATABASE_AUTH_TOKEN=") mean "not set", so that
+  // Empty strings in .env ("MAIL_API_KEY=") mean "not set", so that
   // .default()/.optional() kick in instead of failing a min(1) check.
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value === "string" && value.trim().length === 0) continue;
@@ -511,7 +518,6 @@ function rawEnv(): Record<string, string | undefined> {
   }
   if (source.NODE_ENV === "test") {
     source.DATABASE_URL = source.TEST_DATABASE_URL ?? defaultTestDatabaseUrl();
-    source.DATABASE_AUTH_TOKEN = source.TEST_DATABASE_URL ? source.DATABASE_AUTH_TOKEN : undefined;
     source.SESSION_SECRET ??= "test-secret-test-secret-test-secret";
   }
   return source;

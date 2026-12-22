@@ -11,7 +11,7 @@
  * Effects over the client they are handed (`legacyTry`, `./io.ts`; plan `docs/plans/e5-scripts.md` P9);
  * `ledgerStatement` stays pure. No module-scope code beyond imports and constants.
  */
-import type { Client, InStatement } from "@libsql/client";
+import type { Client, InStatement } from "../../src/db/sqlite.ts";
 import { Effect } from "effect";
 import type { DatabaseError } from "../../src/lib/errors.ts";
 import { legacyTry } from "./io.ts";

@@ -198,8 +198,6 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.ocr.heicUnsupported":
     "HEIC images cannot be read on this server. Please upload the photo as JPEG or PNG (iPhone: Settings › Camera › Formats › “Most Compatible”).",
   "server.ocr.imageUnreadable": "The image could not be read ({message}).",
-  "server.ocr.imageProcessingUnavailable":
-    "Image processing is not available on this server (sharp is missing). Please inform the administrator.",
   "server.ocr.noTextDetected":
     "No text was detected in the image. Try zooming in closer, using good light, and photographing the sheet flat.",
   "server.ocr.pdfProcessingTimedOut": "Processing the PDF took too long. Please upload only the pages with the recipe.",

@@ -190,7 +190,7 @@ describe("ImportHttp.fetchImage", () => {
     expect(bytes).toEqual(png);
     const [request] = recorder.seen;
     expect(request?.redirect).toBe("follow");
-    expect(request?.headers.get("accept")).toBe("image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8");
+    expect(request?.headers.get("accept")).toBe("image/webp,image/jpeg,image/png,*/*;q=0.8");
     expect(request?.headers.get("accept-language")).toBe("de-DE,de;q=0.9");
     expect(request?.headers.get("referer")).toBe("https://ok.example/r");
     expect(request?.headers.has("traceparent")).toBe(false);

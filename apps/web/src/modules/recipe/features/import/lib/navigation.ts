@@ -45,6 +45,7 @@ export function useImportNavigation(): ImportNavigation {
 export function useDraftIdFromRoute(explicit?: string): string | undefined {
   let params: Record<string, string | undefined> = {};
   try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- called on every render; only its throw is caught
     params = useParams({ strict: false }) as unknown as Record<string, string | undefined>;
   } catch {
     params = {};

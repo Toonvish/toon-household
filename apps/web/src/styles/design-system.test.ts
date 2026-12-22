@@ -169,7 +169,7 @@ describe("(b) fonts are self-hosted", () => {
   test("no fonts.googleapis / fonts.gstatic in the web package", () => {
     const files = [
       join(WEB_ROOT, "index.html"),
-      join(WEB_ROOT, "vite.config.ts"),
+      join(WEB_ROOT, "build.ts"),
       join(WEB_ROOT, "pwa-manifest.ts"),
       ...ALL_FILES.filter((f) => f !== SELF),
     ];

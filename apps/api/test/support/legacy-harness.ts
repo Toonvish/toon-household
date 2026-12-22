@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Client } from "@libsql/client";
+import type { Client } from "../../src/db/sqlite.ts";
 import { createDatabase } from "../../src/db/client.ts";
 import { runMigrations } from "./bridges/migrate.ts";
 import { createReport } from "../../scripts/legacy/report.ts";

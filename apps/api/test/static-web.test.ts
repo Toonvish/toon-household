@@ -2,7 +2,7 @@
  * Serving the built PWA from the API's own port (the single-container setup).
  *
  * The middleware is exercised against a throwaway `dist` directory rather than a
- * real vite build, so these tests are fast and pin behaviour instead of build
+ * real web build, so these tests are fast and pin behaviour instead of build
  * output. What matters here and is easy to regress:
  *
  *   - `/api/*` and `/uploads/*` are NEVER answered by the static layer,

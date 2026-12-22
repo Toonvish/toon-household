@@ -12,11 +12,8 @@
 #  1. TARGETS ARE linux/amd64 AND linux/arm64, 64-bit only. There is no Bun build
 #     for 32-bit anything, so `uname -m` on the host has to say `x86_64` or
 #     `aarch64`; a 32-bit userland cannot run this image at all.
-#  2. DEBIAN, NOT ALPINE. `sharp` ships prebuilt glibc binaries for both targets;
-#     on musl it would be rebuilt from source on the target, which takes the
-#     better part of an hour when it works. Debian also has `tesseract-ocr` and
-#     `poppler-utils` as ordinary packages, which is what the OCR and PDF
-#     pipelines shell out to — installed only for `--build-arg WITH_OCR=1` /
+#  2. DEBIAN, NOT ALPINE. Debian has `tesseract-ocr` and `poppler-utils` as
+#     ordinary packages, which is what the OCR and PDF pipelines shell out to — installed only for `--build-arg WITH_OCR=1` /
 #     `WITH_PDF=1`.
 #
 # PHOTO AND PDF IMPORT ARE OPT-IN, AND SEPARATELY SO. The default build omits
@@ -31,7 +28,7 @@
 #     node_modules are installed for the target architecture.
 # =============================================================================
 
-ARG BUN_VERSION=1.4.2
+ARG BUN_VERSION=1.5.0
 
 # -----------------------------------------------------------------------------
 # base — the workspace manifests and the lockfile, shared by every stage below.
@@ -41,16 +38,15 @@ ARG BUN_VERSION=1.4.2
 FROM oven/bun:${BUN_VERSION}-debian AS manifests
 WORKDIR /app
 COPY package.json bun.lock ./
-# The ROOT tsconfig.json is not optional for the web build: vite/rolldown resolves
-# it for the `@toon/shared` path mapping, and its absence fails the build with
-# "Tsconfig not found" rather than anything about paths.
+# The ROOT tsconfig.json is not optional for the web build: the bundler reads
+# it for the `@toon/shared` path mapping, which apps/web/tsconfig.json extends.
 COPY tsconfig.json ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
 COPY packages/shared/package.json ./packages/shared/
 
 # -----------------------------------------------------------------------------
-# web-build — vite build, ALWAYS on the build platform (output is portable JS).
+# web-build — apps/web/build.ts, ALWAYS on the build platform (output is portable JS).
 #
 # PUBLIC_API_URL is deliberately EMPTY: it makes lib/api.ts emit relative URLs
 # ("/api/…"), which is what lets one image work behind any hostname. Baking an
@@ -74,9 +70,8 @@ RUN bun --filter @toon/web build && test -f apps/web/dist/index.html && test -f 
 # -----------------------------------------------------------------------------
 # deps — production node_modules FOR THE TARGET ARCHITECTURE.
 #
-# The only stage that must run under emulation when cross-building, because this
-# is where sharp's arm64 binary is fetched. No compilation happens (it is
-# prebuilt), so QEMU is tolerable here.
+# Runs under emulation when cross-building. No production dependency is a native
+# binary any more (ADR 0019), and nothing is compiled, so QEMU is tolerable here.
 #
 # There is no `tessdata` stage any more: OCR language data used to be downloaded at
 # build time because tesseract.js fetches its ~15 MB `.traineddata` over HTTPS on
@@ -172,13 +167,13 @@ COPY apps/api ./apps/api
 COPY --from=web-build /app/apps/web/dist ./apps/web/dist
 
 # --- node_modules: THREE directories, not one -------------------------------
-# Bun 1.4 uses the ISOLATED linker for workspaces. The real packages live in the
+# Bun uses the ISOLATED linker for workspaces. The real packages live in the
 # store at `node_modules/.bun/<pkg>@<version>/`, and each workspace gets its OWN
 # `node_modules` full of symlinks into it — `/app/node_modules` itself contains
 # nothing but `.bun`.
 #
 # Copying only the root therefore produces an image that builds, starts, and dies
-# on the first import with "Cannot find module '@libsql/client'". All three paths
+# on the first import with "Cannot find module 'drizzle-orm'". All three paths
 # have to come across for the symlinks to resolve. apps/web is absent on purpose:
 # its bundle is already built.
 COPY --from=deps /app/node_modules ./node_modules
@@ -196,7 +191,7 @@ USER bun
 VOLUME ["/app/data"]
 EXPOSE 3001
 
-# Uses the API's own health endpoint, so "healthy" means Hono is answering and the
+# Uses the API's own health endpoint, so "healthy" means the server is answering and the
 # env validated — not merely that the process exists.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD bun -e "const r = await fetch('http://127.0.0.1:'+(process.env.API_PORT??3001)+'/api/health'); process.exit(r.ok ? 0 : 1)"

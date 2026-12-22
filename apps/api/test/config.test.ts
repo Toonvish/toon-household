@@ -81,8 +81,6 @@ describe("AppConfig.layerFrom: explicit values", () => {
     expect(config.NODE_ENV).toBe("development");
     expect(config.API_PORT).toBe(3001);
 
-    const remote = decoded({ ...BASE, DATABASE_URL: "libsql://x.turso.io", DATABASE_AUTH_TOKEN: "t" });
-    expect(remote.databaseKind).toBe("remote");
     expect(decoded(BASE).mailPort).toBe(587);
     expect(decoded({ ...BASE, IMPORT_OCR_ENABLED: "1", IMPORT_PDF_ENABLED: "0" }).pdfImportEnabled).toBe(false);
   });
@@ -114,7 +112,7 @@ describe("AppConfig.layerFrom: explicit values", () => {
       },
     ],
     ["resend without key and sender", { ...BASE, MAIL_TRANSPORT: "resend" }],
-    ["a remote database with an empty token", { ...BASE, DATABASE_URL: "wss://x.example", DATABASE_AUTH_TOKEN: "" }],
+    ["a remote database", { ...BASE, DATABASE_URL: "wss://x.example" }],
   ];
   for (const [name, source] of BAD) {
     test(`fails with a ConfigError whose lines equal parseEnv's: ${name}`, () => {
@@ -184,7 +182,6 @@ describe("the process value in a fresh process", () => {
       const production: Source = {
         NODE_ENV: "production",
         DATABASE_URL: `file:${join(dir, "app.db")}`,
-        DATABASE_AUTH_TOKEN: undefined,
         TEST_DATABASE_URL: undefined,
         SESSION_SECRET: "change-me-to-a-32-byte-random-hex-string-0000000",
         UPLOAD_DIR: join(dir, "uploads"),

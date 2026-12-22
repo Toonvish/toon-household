@@ -4,7 +4,7 @@
  * WHY THIS EXISTS. URL and text import are pure fetch-and-parse: no native
  * binaries, nothing large resident. Photo and PDF import are the opposite — they
  * need `tesseract` and `pdftoppm` installed (~120 MB of packages plus language
- * data), and while a job runs they hold `sharp`, a preprocessed bitmap and, for a
+ * data), and while a job runs they hold a preprocessed bitmap and, for a
  * PDF, `unpdf`'s whole parsed document in memory. On a small VPS that is the
  * difference between comfortable and swapping, so it is opt-in: `IMPORT_OCR_ENABLED`
  * is **off unless set**.
@@ -19,7 +19,7 @@
  * else is untouched: `/imports/url`, `/imports/text`, drafts, review and commit all
  * work, and a draft created earlier by OCR stays reviewable and committable. The
  * services themselves are NOT gated — they keep their unit tests, and a route that
- * is never reached never loads sharp, unpdf or spawns tesseract.
+ * is never reached never decodes an image, loads unpdf or spawns tesseract.
  *
  * IT IS A CAPABILITY, NOT AN AUTHORISATION CHECK. The client is told the answer up
  * front (`features.ocrImport` on `/api/health`) so the UI can stop offering photo

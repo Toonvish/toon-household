@@ -15,7 +15,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createClient } from "@libsql/client";
+import { createClient } from "../src/db/sqlite.ts";
 import { migrateHouseholds } from "./support/bridges/legacy-households.ts";
 import { migrateRecipe } from "./support/bridges/legacy-recipe.ts";
 import { exitCodeFor, totalWritten } from "../scripts/legacy/report.ts";

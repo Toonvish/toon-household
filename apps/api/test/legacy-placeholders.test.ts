@@ -14,7 +14,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createClient } from "@libsql/client";
+import { createClient } from "../src/db/sqlite.ts";
 import { INVITE_TTL_MS } from "../src/core/services/auth/invites.ts";
 import { client as sharedClient, db as sharedDb } from "../src/db/client.ts";
 import { runMigrations } from "./support/bridges/migrate.ts";

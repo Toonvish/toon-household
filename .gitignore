@@ -13,8 +13,8 @@ data/
 !.env.local-stack
 .DS_Store
 *.log
-.vite/
-dev-dist/
+# the page apps/web/dev.ts generates
+apps/web/.dev/
 coverage/
 # migration inputs and outputs live outside the tree
 migration-in/

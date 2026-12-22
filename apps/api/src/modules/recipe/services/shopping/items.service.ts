@@ -407,8 +407,8 @@ export class ShoppingItems extends Context.Service<
      *  3. the race — two members checking the same item at the same instant used to
      *     both see a row and both bump `use_count` (a pre-existing bug); `DELETE …
      *     RETURNING` makes exactly one of them see a row, so exactly one log row is
-     *     written. `RETURNING` on DELETE needs SQLite >= 3.35 — libSQL ships 3.45.1,
-     *     verified through `@libsql/client` (never `bun:sqlite`, which is newer).
+     *     written. `RETURNING` on DELETE needs SQLite >= 3.35,
+     *     verified through `src/db/sqlite.ts` (the client the app runs on).
      *
      * Needs no `mutationId` to be safe (gate 2 above covers a plain retry), though one
      * is accepted so the client can queue every mutation the same way.

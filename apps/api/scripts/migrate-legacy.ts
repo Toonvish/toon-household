@@ -244,7 +244,7 @@ const refuse = Effect.fnUntraced(function* (message: string, usageHint: boolean)
   return 2;
 });
 
-/** Closes a libSQL client; a second close (or a failing one) is ignored, as the old `closers` loop did. */
+/** Closes a database client; a second close (or a failing one) is ignored, as the old `closers` loop did. */
 function closeQuietly(close: () => void): Effect.Effect<void> {
   return Effect.ignoreCause(Effect.sync(close));
 }

@@ -1,7 +1,7 @@
 /**
  * Integration tests for /api/households: households, members, roles, invites.
  *
- * They run against the process-wide in-memory libSQL database (env forces
+ * They run against the process-wide in-memory SQLite database (env forces
  * DATABASE_URL=file::memory: under NODE_ENV=test) and go through the real Hono
  * app, i.e. through the auth agent's session + household middleware. Sessions are
  * created by inserting a `sessions` row and sending the documented

@@ -1,21 +1,19 @@
 /**
- * sharp-based image preprocessing. Tesseract's accuracy on phone photos of
+ * Image preprocessing with `Bun.Image` (ADR 0019). Tesseract's accuracy on phone photos of
  * cookbook pages depends far more on this step than on any engine parameter:
  *
- *   rotate()      honour the EXIF orientation (phones store portrait as EXIF)
- *   grayscale()   colour is noise for OCR
- *   normalize()   stretch contrast — fixes the typical dim kitchen photo
+ *   autoOrient    honour the EXIF orientation (phones store portrait as EXIF)
+ *   saturation 0  colour is noise for OCR
  *   resize(2000)  Tesseract wants ~300 dpi; upscaling tiny images helps, and
  *                 downscaling huge ones saves seconds per page
  *   png()         lossless hand-off, no JPEG ringing around glyphs
+ *
+ * There is no contrast stretch: `Bun.Image` has none, and Tesseract binarises with a threshold of its own (Otsu), so
+ * dim and low-contrast pages read the same with and without one.
  */
 import { Effect, Predicate } from "effect";
-import { ApiFailure, UnsupportedMediaType } from "../../../../lib/errors.ts";
-
-/** sharp's callable default export (the namespace itself is not callable). */
-type SharpFactory = typeof import("sharp").default;
-type SharpInstance = ReturnType<SharpFactory>;
-type SharpMetadata = Awaited<ReturnType<SharpInstance["metadata"]>>;
+import { MAX_INPUT_PIXELS } from "../../../../core/services/media/thumbnails.ts";
+import { UnsupportedMediaType } from "../../../../lib/errors.ts";
 
 /** Target width in pixels — the sweet spot for a full A5/A4 cookbook page. */
 export const TARGET_WIDTH = 2000;
@@ -27,7 +25,7 @@ export interface PreprocessResult {
   bytes: Uint8Array;
   width: number;
   height: number;
-  /** Input format as detected by sharp ("jpeg", "heif", …). */
+  /** Input format as detected from the bytes ("jpeg", "png", …). */
   inputFormat: string;
 }
 
@@ -35,46 +33,23 @@ export interface PreprocessResult {
  * Normalises an arbitrary photo for OCR (docs/EFFECT.md E7; plan `docs/plans/e3-recipe-services.md` P11: a service-free
  * effect, R = never).
  *
- * Fails with `UnsupportedMediaType` (415) and an actionable message when sharp cannot decode the input. HEIC/HEIF is the
- * realistic case: libvips is frequently built without the HEIF plugin, so the user is told to convert/re-shoot instead of
- * getting a generic 500. A missing sharp binary is the `422 ocr_failed` `ApiFailure`.
+ * Fails with `UnsupportedMediaType` (415) and an actionable message when the input cannot be decoded. HEIC/HEIF is the
+ * realistic case: `Bun.Image` has no decoder for it on Linux (nor for AVIF and TIFF), so the user is told to
+ * convert/re-shoot instead of getting a generic 500.
  */
 export const preprocessImage = Effect.fnUntraced(function* (
   input: Uint8Array,
-): Effect.fn.Return<PreprocessResult, ApiFailure | UnsupportedMediaType> {
-  const sharp = yield* loadSharp;
-
-  const opened = yield* Effect.tryPromise({
-    try: async () => {
-      const pipeline = sharp(Buffer.from(input), { failOn: "none", limitInputPixels: 400_000_000 });
-      return { pipeline, metadata: await pipeline.metadata() };
-    },
-    catch: (error) => decodeError(error, input),
-  });
-  const { pipeline, metadata }: { pipeline: SharpInstance; metadata: SharpMetadata } = opened;
-
-  const sourceWidth = metadata.width ?? 0;
-  // Rotating by EXIF can swap width/height, so decide the target from the
-  // longest edge rather than from `width` alone.
-  const longestEdge = Math.max(sourceWidth, metadata.height ?? 0);
-  const resizeWidth = longestEdge === 0 ? TARGET_WIDTH : longestEdge > TARGET_WIDTH ? TARGET_WIDTH : undefined;
-  const upscaleWidth = longestEdge > 0 && longestEdge < MIN_WIDTH ? MIN_WIDTH : undefined;
-
+): Effect.fn.Return<PreprocessResult, UnsupportedMediaType> {
   return yield* Effect.tryPromise({
     try: async () => {
-      let work = pipeline.rotate().grayscale().normalize();
-      if (resizeWidth !== undefined) {
-        work = work.resize({ width: resizeWidth, fit: "inside", withoutEnlargement: true });
-      } else if (upscaleWidth !== undefined) {
-        work = work.resize({ width: upscaleWidth, fit: "inside", kernel: "lanczos3" });
-      }
-      const { data, info } = await work.png({ compressionLevel: 6 }).toBuffer({ resolveWithObject: true });
-      return {
-        bytes: new Uint8Array(data),
-        width: info.width,
-        height: info.height,
-        inputFormat: metadata.format ?? "unknown",
-      };
+      const image = new Bun.Image(input, { maxPixels: MAX_INPUT_PIXELS, autoOrient: true });
+      const metadata = await image.metadata();
+      // The target is decided from the longest edge, so a portrait and a landscape photo of one page end up alike.
+      const longestEdge = Math.max(metadata.width, metadata.height);
+      if (longestEdge > TARGET_WIDTH) image.resize(TARGET_WIDTH, undefined, { withoutEnlargement: true });
+      else if (longestEdge < MIN_WIDTH) image.resize(MIN_WIDTH, undefined, { filter: "lanczos3" });
+      const bytes = await image.modulate({ saturation: 0 }).png({ compressionLevel: 6 }).bytes();
+      return { bytes, width: image.width, height: image.height, inputFormat: metadata.format };
     },
     catch: (error) => decodeError(error, input),
   });
@@ -93,22 +68,11 @@ function looksLikeHeic(input: Uint8Array): boolean {
 
 function decodeError(error: unknown, input: Uint8Array): UnsupportedMediaType {
   const message = Predicate.isError(error) ? error.message : String(error);
-  if (looksLikeHeic(input) || /heif|heic/i.test(message)) {
+  // Asked of the bytes, never of the message: Bun's text names HEIC for an unsupported AVIF or TIFF too.
+  if (looksLikeHeic(input)) {
     return new UnsupportedMediaType({ text: "server.ocr.heicUnsupported" });
   }
   return new UnsupportedMediaType({
     text: { key: "server.ocr.imageUnreadable", values: { message: message.slice(0, 120) } },
   });
 }
-
-/** Lazily loads sharp so a missing native binary fails as a clean 422/415. */
-const loadSharp: Effect.Effect<SharpFactory, ApiFailure> = Effect.tryPromise({
-  try: () => import("sharp"),
-  catch: (error) =>
-    new ApiFailure({
-      status: 422,
-      code: "ocr_failed",
-      text: "server.ocr.imageProcessingUnavailable",
-      details: { cause: Predicate.isError(error) ? error.message : String(error) },
-    }),
-}).pipe(Effect.map((module) => module.default));

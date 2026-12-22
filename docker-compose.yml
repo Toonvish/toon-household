@@ -23,7 +23,7 @@
 # you want delivery to a real inbox; the adapter is the same either way. There used
 # to be a third service here, a Mailpit container acting as a local SMTP sink — it
 # was only ever a viewer for mail that went nowhere, so a deployment with a relay
-# configured carried it for nothing. The database was always a local libSQL file,
+# configured carried it for nothing. The database was always a local SQLite file,
 # so there is still no third-party account NEEDED to run this.
 # =============================================================================
 
@@ -131,7 +131,7 @@ services:
       - "3001"
     networks:
       - toon
-    # Without photo/PDF import this container is Bun, a libSQL file and the static
+    # Without photo/PDF import this container is Bun, a SQLite file and the static
     # PWA — a few hundred MB is plenty, and a limit below the machine's RAM is what
     # keeps a runaway request from taking the Docker daemon with it. With OCR on,
     # raise it: a tesseract worker on a 12 MP photo is the one thing here that can

@@ -315,7 +315,7 @@ export function describeError(error: unknown): DescribedImportError {
 function parseOrPassThrough<S extends Decodable>(schema: S, payload: unknown, label: string): Decoded<S> {
   const decoded = Schema.decodeUnknownResult(schema as Schema.ConstraintDecoder<unknown>)(payload);
   if (Result.isSuccess(decoded)) return decoded.success as Decoded<S>;
-  if (import.meta.env.DEV) {
+  if (process.env.NODE_ENV === "development") {
     console.warn(`[import] response from ${label} does not match the schema`, decoded.failure);
   }
   return payload as Decoded<S>;

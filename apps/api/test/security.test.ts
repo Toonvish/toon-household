@@ -18,7 +18,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createClient } from "@libsql/client";
+import { createClient } from "../src/db/sqlite.ts";
 import { Effect } from "effect";
 import { HttpApi, HttpApiBuilder, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 import { db } from "../src/db/client.ts";
@@ -353,7 +353,6 @@ function productionEnv(dir: string): Record<string, string | undefined> {
   return {
     NODE_ENV: "production",
     DATABASE_URL: `file:${join(dir, "data", "seed.db")}`,
-    DATABASE_AUTH_TOKEN: undefined,
     TEST_DATABASE_URL: undefined,
     SESSION_SECRET: "0123456789abcdef0123456789abcdef",
     UPLOAD_DIR: join(dir, "uploads"),

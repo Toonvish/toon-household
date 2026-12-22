@@ -1,8 +1,8 @@
 # Keep the build context small and — more importantly — keep secrets and host
 # artefacts out of it. Anything listed here can never end up in an image layer.
 
-# Host node_modules are the WRONG ARCHITECTURE for an arm64 image (sharp and
-# @napi-rs/canvas ship native binaries), so they must never be copied in. The
+# Host node_modules are the WRONG ARCHITECTURE for an arm64 image (bun-plugin-tailwind
+# ships native binaries), so they must never be copied in. The
 # `deps` stage installs them for the target platform instead.
 node_modules
 **/node_modules
@@ -25,9 +25,7 @@ data
 # Build output — the image builds its own.
 dist
 **/dist
-dev-dist
-**/dev-dist
-.vite
+**/.dev
 coverage
 
 # Tests never run inside the image, but apps/api/tsconfig.json only includes

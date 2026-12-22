@@ -88,7 +88,7 @@ changes none of them.
   sidebar-only and creating as the one header action of each tab screen. Profil is shared and is the fourth tab of every module. Each module's
   reachability rule ("everything sidebar-only must be reachable from a tab screen") carries over.
   The nav items stay catalog keys, never labels.
-- **D7 — One database, ledger-grade durability.** One libSQL file, one Drizzle schema, one
+- **D7 — One database, ledger-grade durability.** One local SQLite file through `bun:sqlite` (ADR 0019; no remote database), one Drizzle schema, one
   migration set. Connection pragmas: WAL + `synchronous = FULL` — toon-finance's choice wins
   because the ledger is in the file now (toon-recipe's `NORMAL` was justified by "a recipe box, not
   a ledger"). Core tables are unprefixed; module tables are prefixed `recipe_`, `finance_` and
@@ -146,6 +146,7 @@ changes none of them.
   volumes kept until the owner deletes them (`docs/deployment.md` "Cutover from toon-edge"). The same
   Caddy also serves the separate space-miner game stack on its own optional `SPACE_MINER_HOSTNAME`,
   proxied to `space-miner:8080` on the `toon` network (ADR 0018).
+  The app can also be built as one executable (`docker/Dockerfile.compiled`, ADR 0019); the published image is the root `Dockerfile`.
 - **D12 — Migration = one idempotent CLI, dry-run by default.** `bun run migrate:legacy` reads the
   two old libSQL files and the recipe uploads directory and writes into the household DB (§6).
   Users are matched by `email_normalized`; every recipe group becomes a household; a finance
@@ -290,7 +291,7 @@ Rules:
   `CalendarServices`) and `apps/api/src/runtime.ts` adds it to
   `AppServices`, nesting `Layer.mergeAll(Layer.empty, ...moduleLayers())` over `coreServicesLayer()` over
   `infraLayer()`. The manifest's annotation is the compile-time guard: recipe's `layer: Layer.suspend(recipeLayer)`
-  (`apps/api/src/modules/recipe/layer.ts`, the areas nested by dependency) fails `tsc` when the composition leaves a
+  (`apps/api/src/modules/recipe/layer.ts`, the areas nested by dependency) fails the type check when the composition leaves a
   requirement outside `ModuleRequirements` open or does not output a service `RecipeServices` names. The registry
   lists the manifests as plain `ApiModule`s (a layer's output is contravariant), and `moduleLayers()` holds the one
   cast to `ModuleServices`. `healthFeatures` is an Effect over `AppConfig` since E3.
@@ -349,7 +350,7 @@ Rules:
 
 ```
 package.json             workspaces apps/*, packages/*; scripts: dev, build, start, test, typecheck,
-                         i18n:check, db:generate, db:migrate, db:studio, seed, migrate:legacy,
+                         i18n:check, db:generate, db:migrate, lint, fmt, compile, seed, migrate:legacy,
                          auth:reset-password, uploads:gc, plan:run, finance:import-xlsx
 scripts/                 dev.ts, typecheck.ts, i18n-check.ts (both from toon-recipe, extended)
 packages/shared/src/
@@ -512,7 +513,7 @@ inputs included, resolve against the repository root. Exit codes: `0` success, `
 (balance, failed insert, upload conflict, an unconfirmed target account), `2` usage, mapping or input
 error, detected before anything is written.
 
-1. **Load** both legacy DBs read-only (`@libsql/client` over `file:` URLs; never `bun:sqlite`). The
+1. **Load** both legacy DBs read-only (`apps/api/src/db/sqlite.ts` over `file:` URLs). The
    inputs are never opened in place: each file and its `-wal` (never `-shm`) is copied into a scratch
    directory and the copy is opened with `PRAGMA query_only = 1`, so the operator's files are
    byte-identical after any run. A schema gate refuses (exit 2) a database that is not at the last
@@ -575,9 +576,9 @@ All must be clean before anything is called done:
 
 ```bash
 bun install
-bun run typecheck     # packages/shared, apps/api, apps/web (three web tsconfigs, as in toon-recipe)
+bun run typecheck     # packages/shared, apps/api, apps/web (four web tsconfigs)
 bun test              # api + shared + web unit tests; the migration has fixture-based tests
-bun run build         # vite build + PWA
+bun run build         # web bundle + service worker
 bun run i18n:check    # parity + leftover-German, read its output not its exit code
 ```
 

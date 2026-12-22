@@ -1,5 +1,5 @@
 /**
- * The ONE Drizzle schema of toon-household (SPEC D7): one libSQL file, one schema,
+ * The ONE Drizzle schema of toon-household (SPEC D7): one SQLite file, one schema,
  * one migration journal. It is split per owner and re-exported from here, so
  * `db/client.ts`, `drizzle.config.ts` and every service import this file only.
  *

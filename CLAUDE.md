@@ -58,7 +58,9 @@ namespace, an exact-host outbound fetch of the waste flyer); 0017 the calendar's
 D4, D8, SPEC §2: `ApiModule.publicApi` built with `publicModuleApi`, served at `/api/<id>/feed/…` behind `ApiErrorBoundary` only, the
 token in the URL as the credential like the signed `/uploads` URLs, every feed path redacted in the logs by `logPathOf`);
 0018 the stack's Caddy also fronts the separate space-miner game stack on its own optional `SPACE_MINER_HOSTNAME` (D11: a
-second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by the Caddyfile guard test).
+second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by the Caddyfile guard test); 0019 Bun 1.5 replaces `tsc`,
+Vite, workbox, `sharp` and `@libsql/client`, and `bun run compile` builds one executable (D7, D11: no Turso, no AVIF/HEIC/TIFF decoding,
+no `db:studio`; what replaced what and what stays third-party is the ADR's table).
 
 `docs/EFFECT.md` §1 (E1–E12) is fixed in the same way as D1–D15: it changes only through an ADR, and a task that
 forces a deviation makes the smallest one and records it (ADR 0012, `docs/adr/0012-effect-application-framework.md`).
@@ -103,12 +105,12 @@ web (`docs/EFFECT.md` E2, §2).
   The full map is `repos/effect/migration/v3-to-v4.md`; read it whenever an API you remember is v3.
 - **Rules (`docs/EFFECT.md` §2.4, pinned by `apps/api/test/effect-idioms.test.ts`).** `repos/` is read-only
   reference: nothing in `apps/`, `packages/` or `scripts/` imports from it, it is not a workspace, `bun install`,
-  `bun test` and `tsc` are never run inside it, no file in it is edited, and `git status --porcelain repos/` is
+  `bun test` and `bun check` are never run inside it, no file in it is edited, and `git status --porcelain repos/` is
   empty after every task.
 - **The fences (E2).** `bunfig.toml` (`[test] pathIgnorePatterns = ["repos/**"]`, test discovery), `.dockerignore`
   (the line `repos`, the image), `.vscode/settings.json` (`search.exclude`, `files.watcherExclude`,
-  `typescript.preferences.autoImportFileExcludePatterns`: the editor) and `server.watch.ignored` in
-  `apps/web/vite.config.ts` (Vite's watcher).
+  `typescript.preferences.autoImportFileExcludePatterns`: the editor), and `ignorePatterns` of `[lint]` and `[fmt]` in
+  `bunfig.toml`.
 - **Updating it.** Bump `effect` in the three `package.json` that name it (`packages/shared`, `apps/api`,
   `apps/web`) and `@effect/platform-bun` in `apps/api` together, as the same exact version, then in the SAME commit
   run `git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git effect@<version> --squash`,
@@ -138,12 +140,13 @@ Gates: `bun run typecheck` OK; `bun test` 15854 pass, 1 skip (the snapshot sweep
 after its review fixes and the fix round, `docs/plans/m9-calendar-feed.md` section 9.6; M8's was 15695 in 216 files, E8's 15236 in 183, and 11357 of the cases are the golden
 parity cases of `packages/shared/test/parity/`); `bun run i18n:check` exits 1 by design with 148 classified false positives (`docs/open-work.md` O-5; none in
 the calendar); the gzipped web JS is 470.31 kB in 102 chunks (M9; 462.95 kB at M8, 419.99 kB at E6); `git status --porcelain repos/` is empty.
+After ADR 0019 (Bun 1.5, 2026-12-22): `bun test` 15888 pass, 1 skip, 0 fail; the web JS is 462 kB gzipped in 53 files; `bun run lint` exits 0 with warnings.
 
 ## Layout (as built)
 
 Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-household`. Paths per SPEC §3.
 
-- `packages/shared/src/index.ts` is the ONLY entry (the vite alias maps exactly `"@toon/shared"`; never import a
+- `packages/shared/src/index.ts` is the ONLY entry (the `paths` of the tsconfigs map it; never import a
   subpath). `packages/shared/src/core/` holds `i18n/` (runtime plus
   `packages/shared/src/core/i18n/catalogs/server.{de,en}.ts`, and `packages/shared/src/core/i18n/issues.ts`, the
   `SchemaIssue` adapter `toValidationIssues`), `schemas/{common,household,user,auth}.ts` plus the Effect `Schema`
@@ -175,7 +178,7 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
   `apps/api/src/core/services/{auth,households,mail,media}/`;
   `apps/api/src/core/services/households/modules.ts` holds `enabledModulesFor`, `initializeHousehold`,
   `enableModule`, `disableModule`; `apps/api/src/core/services/media/` holds the uploads, the module reference
-  scan and the sharp thumbnails.
+  scan and the thumbnails (`Bun.Image`).
 - Module APIs: `apps/api/src/modules/recipe/` and `apps/api/src/modules/finance/` (manifest `index.ts`,
   `schema.ts`, `routes/`, `services/`, seed; details in the module docs). Each `routes/X.ts` has a leaf `routes/X.api.ts`
   (the `HttpApiGroup` and its `HttpApi`: method, path, `params`, middleware; no payload or success schema) and `routes/index.ts` holds the
@@ -297,23 +300,28 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
 
 ## Commands
 
-Run from the repo root. Bun 1.4.2 (`.bun-version`); `bun install --frozen-lockfile` first.
+Run from the repo root. Bun 1.5.0 (`.bun-version`); `bun install --frozen-lockfile` first.
 
-- `bun run dev`: API (`:3001`, `bun --watch`) and Vite web (`:5173`, proxies `/api`); `dev:api` / `dev:web` one
+- `bun run dev`: API (`:3001`, `bun --watch`) and the web dev server (`apps/web/dev.ts`, `:5173`, HMR, proxies `/api`); `dev:api` / `dev:web` one
   at a time. Needs `DATABASE_URL` and `SESSION_SECRET` (16+ chars) in the environment or a root `.env` (copy
   `.env.example`) and a migrated DB, e.g. `DATABASE_URL=file:./data/m2.db SESSION_SECRET=<32 hex> bun run dev`.
 - `bun run start`: the API without watch (production); with `WEB_DIST_DIR=./apps/web/dist` it also serves the
   built shell (needs `bun run build` first).
-- `bun run typecheck`: `tsc --noEmit` over packages/shared, apps/api and the three apps/web projects.
+- `bun run typecheck`: `bun check` over packages/shared, apps/api and the four apps/web projects (browser, tests, build scripts, service worker).
+- `bun run lint`: `bun lint` with its default rules; errors fail CI, the about 35 warnings are a to-do list. `bun run fmt <files>`: formats
+  the files you touched; the tree as a whole was never formatted, so never run it without paths in a feature commit.
 - `bun test`: all unit and API tests, on a fresh temp file DB per process (ADR 0009; `TEST_DATABASE_URL`
   overrides it). `bunfig.toml` keeps the vendored `repos/` out of discovery.
-- `bun run build`: Vite build plus the generated PWA service worker into `apps/web/dist`.
+- `bun run build`: `apps/web/build.ts` (`Bun.build` plus the service worker `apps/web/sw/sw.ts`) into `apps/web/dist`.
+- `bun run compile`: the build, then `bun compile` of `apps/api/main.ts` into `dist/toon-household`, one executable with the web app and the
+  migrations inside and the operator scripts as subcommands (`toon-household migrate`, `seed`, …). It runs on the platform it was built on.
+  `docker/Dockerfile.compiled` is its image; the published one is the root `Dockerfile` (ADR 0019, `docs/open-work.md` D-8).
 - `bun run i18n:check`: German catalog parity plus no German left in ported source. Exits 1 by design: parity
   OK, and about 148 leftover-German hits, all false positives (German quoted in doc comments and 10 lines of recipe
   content vocabulary; a line that merely contains a German stopword such as "die" is one too). Classify each hit, never suppress the check. `apps/api/scripts` is not scanned.
 - `bun run db:generate`: drizzle-kit generates a migration from `apps/api/src/db/schema`.
 - `bun run db:migrate`: applies the migrations to `DATABASE_URL` (e.g. `file:./data/m2.db`) and every build
-  module's `afterMigrate`. `bun run db:studio`: drizzle-kit studio on the configured DB.
+  module's `afterMigrate`.
 - `bun run seed`: idempotent demo data on `DATABASE_URL` (migrates first; needs `SESSION_SECRET`). One password
   for every login: `SEED_PASSWORD`, else `demo1234`; under `NODE_ENV=production` it refuses (exit 1) unless
   `ALLOW_SEED=1` and a 10+ character `SEED_PASSWORD` are set; modules get it in the `seedDemo` context
@@ -322,7 +330,7 @@ Run from the repo root. Bun 1.4.2 (`.bun-version`); `bun install --frozen-lockfi
   bookings, events, rotating tasks and a synthetic tour-4 waste import) is written but the module is NOT enabled: press
   "Aktivieren" on the Kalender card on Home (`docs/modules/calendar.md` section 1.8).
 - `bun run icons`: regenerates the PNGs in `apps/web/public/icons/` from `apps/web/public/favicon.svg` with
-  `sharp` (`rsvg-convert` is the fallback). Committed; CI never runs it; only when the mark changes.
+  `rsvg-convert` (package librsvg). Committed; CI never runs it; only when the mark changes.
 - `bun run plan:run [householdId]`: the fixed-cost catch-up by hand (the API runs it at boot and every 6 hours);
   without an argument every household with finance enabled; a disabled or incomplete plan is reported.
 - `bun run finance:import-xlsx -- <Haushalt.xlsx> [--household <id>] [--dry-run] [--excel-text-quirk]`:
@@ -452,7 +460,7 @@ ones; the module gotchas are indexed below and live in the module docs.
 - **One composition point, evaluated lazily, siblings nested explicitly (E2, plan P3).** `AppLayer` is
   `Layer.suspend(appLayer)` over hoisted functions only (`infraLayer()`, `coreServicesLayer()`, `baseServicesLayer()`,
   `authServicesLayer()`, `householdServicesLayer()`, `moduleLayers()`), annotated `Layer.Layer<AppServices,
-  AppLayerError, never>` so a requirement left open is a `tsc` error in `apps/api/src/runtime.ts`. `Layer.mergeAll`
+  AppLayerError, never>` so a requirement left open is a type error in `apps/api/src/runtime.ts`. `Layer.mergeAll`
   feeds no member's output into another member's input: a service that needs a service of the same step goes in an
   outer step, `Layer.provideMerge`d, never beside it. **A service's static `layer` references no imported binding but
   `effect` exports and its own class**: its dependencies are yielded inside the generator at build time, because a
@@ -597,11 +605,18 @@ ones; the module gotchas are indexed below and live in the module docs.
 
 - **D7 pragmas.** `apps/api/src/db/client.ts` sends WAL + `synchronous = FULL` (finance's ledger choice, not
   recipe's `NORMAL`), `foreign_keys = ON` and the busy timeout on every connection to a local `file:` DB, never
-  to `libsql://` or `:memory:`; the busy timeout also goes to `createClient` as `timeout`, because libSQL's pool
-  runs the pragmas on its first connection only (ADR 0009). `apps/api/test/db-pragmas.test.ts` pins it,
+  to `:memory:`; the busy timeout also goes to `createClient` as `timeout`, because the pragmas run on the pool's first
+  connection only (ADR 0009). `apps/api/test/db-pragmas.test.ts` pins it,
   including a second pooled connection. Do not "optimise" it back.
+- **The database client is ours (ADR 0019).** `apps/api/src/db/sqlite.ts` puts libSQL's asynchronous interface and pool over the synchronous
+  `bun:sqlite`; never switch to `drizzle-orm/bun-sqlite`, whose `transaction` commits before an async callback has finished. A connection
+  opened anywhere else has foreign keys OFF. Write DDL in SQLite's dialect, not libSQL's (`ALTER COLUMN … DROP NOT NULL`, never `… TO …`).
+  Pinned by `apps/api/test/sqlite-client.test.ts`.
+- **Paths in the compiled executable (ADR 0019).** A file the executable embeds (`apps/api/drizzle`, `apps/web/dist`) is found relative to the
+  module that reads it, never through `REPO_ROOT`, which is the working directory there. A script reaches the executable through its
+  exported `run()` and a line in `apps/api/main.ts`.
 - **Migrations are generated.** `apps/api/drizzle/0000_core.sql` comes from `bun run db:generate`, never by
-  hand; DDL is verified through `@libsql/client` (`bun:sqlite` is a newer SQLite). `db:migrate` needs only
+  hand; DDL is verified through `apps/api/src/db/sqlite.ts`, the client the app runs on. `db:migrate` needs only
   `DATABASE_URL`: it supplies a placeholder `SESSION_SECRET` (never overriding a real one) and imports the db
   modules dynamically so `apps/api/src/env.ts` validates after that.
   `apps/api/test/db-placeholder-migration.test.ts` pins `0003`'s corrected body.
@@ -655,8 +670,8 @@ ones; the module gotchas are indexed below and live in the module docs.
   diverge fails. Consequence for forms: a struct-level error (the card `value` check) shows one submit later.
   A construct the vocabulary lacks is added to `checks.ts` with a `primitives.json` case, never worked round.
 - **Uploads are signed, not cookie-checked.** `/uploads/:filename` answers 404 for an unsigned, forged or expired
-  URL (`apps/api/src/lib/uploadUrls.ts`); `<name>.thumb.webp` is built with `sharp` on first request and falls
-  back to the original (short cache) when sharp cannot convert.
+  URL (`apps/api/src/lib/uploadUrls.ts`); `<name>.thumb.webp` is built with `Bun.Image` on first request and falls
+  back to the original (short cache) when that cannot decode it (HEIC, AVIF and TIFF on Linux).
   Pinned by `apps/api/test/uploads.test.ts` and `apps/api/test/thumbnails.test.ts`.
 - **Cross-household guard (D8).** The household comes from `:householdId` only. Every by-id lookup in a module
   service filters by `membership.householdId` and answers `404 not_found` for another household's id;
@@ -785,7 +800,7 @@ ones; the module gotchas are indexed below and live in the module docs.
   mutation carries its variables, not its function). `PERSIST_BUSTER = "household-v1"`. The persisted cache is
   keyed per user id and purged on account switch (toon-recipe's data-leak guard, unchanged).
   Pinned by `apps/web/src/lib/persist.test.ts` and `apps/web/src/modules/persist.test.ts`.
-- **Service worker.** `apps/web/vite.config.ts` rules, first match wins, so every `NetworkOnly` rule precedes the
+- **Service worker.** `apps/web/sw/rules.ts` (applied by `apps/web/sw/sw.ts`, ADR 0019), first match wins, so every `NetworkOnly` rule precedes the
   one `NetworkFirst` rule: `/api/auth/`, the recipe `imports`, `shopping-lists`, `plan` and `/api/recipe/cards`,
   and finance's `/api/households/<id>/finance/…` (toon-finance gotcha 11: the offline ledger IS the persisted
   TanStack cache; a `NetworkFirst` hit would overwrite an optimistic row) and the calendar's
@@ -794,14 +809,15 @@ ones; the module gotchas are indexed below and live in the module docs.
   `/api` and `/uploads` stay out of the navigation fallback; `skipWaiting` is off. The dev server has no service
   worker: check offline behaviour on the built app (`bun run build`, then `WEB_DIST_DIR=./apps/web/dist bun run
   start`).
-  No test pins the order: read `apps/web/vite.config.ts` against ADR 0011.
+  The runtime cache names must not change: installed apps keep their offline pictures through them. Pinned by
+  `apps/web/src/sw-rules.test.ts`; the worker itself only by a headless run (install, update, offline).
 - **The route tree is strict, with one hole.** `WEB_MODULES = [recipeModule, financeModule, calendarModule] as const satisfies
   readonly WebModule[]` and no manifest carries a type annotation (`satisfies WebModule<"…">` only), so
   `router.tsx`'s `WEB_MODULES.map((m) => m.route)` keeps the concrete route types and a raw
-  `<Link to="/recipe/nope">` fails `tsc`. The hole: module screens navigate through `AppLink` / `useAppNavigate`
-  (`apps/web/src/lib/nav.tsx`, `to: string`) and template-string helpers, which `tsc` does NOT check; an
+  `<Link to="/recipe/nope">` fails the type check. The hole: module screens navigate through `AppLink` / `useAppNavigate`
+  (`apps/web/src/lib/nav.tsx`, `to: string`) and template-string helpers, which the type check does NOT cover; an
   unprefixed target (`/plan` instead of `/recipe/plan`) compiles and lands on `NotFoundPage`. The LINKS greps are
-  the check, not `tsc`: recipe's in `docs/modules/recipe.md` section 5, `LINKS_FIN` with `NOROUTER`, `NOCORE`
+  the check, not the compiler: recipe's in `docs/modules/recipe.md` section 5, `LINKS_FIN` with `NOROUTER`, `NOCORE`
   and `NOSHADOW` in `docs/modules/finance.md` section 5.1, the calendar's LINKS in `docs/modules/calendar.md` section 5.1. Run them after every web port; a headless pass that
   clicks the links is the second check.
 - **A module owns its layout route and its static import graph stays shell-free (SPEC §2).** `WebModule.route`
@@ -862,10 +878,10 @@ ones; the module gotchas are indexed below and live in the module docs.
 
 - **`repos/` is fenced off, not deleted.** The vendored Effect source carries about 580 vitest files of its own, which
   are reference material and not this repo's tests. `bunfig.toml` `[test] pathIgnorePatterns = ["repos/**"]` keeps
-  them out of `bun test` (Bun 1.4.2 and 1.4.3 both honour it). The proof is `bun test repos`: it prints "The
+  them out of `bun test` (Bun 1.4.2 to 1.5.0 honour it). The proof is `bun test repos`: it prints "The
   following filters did not match any test files" and exits 1, by design; a path filter that matches `repos/`
-  finds nothing, so never "fix" it. `.dockerignore`, `.vscode/settings.json` and Vite's `server.watch.ignored`
-  fence the rest; the idioms test reads all four.
+  finds nothing, so never "fix" it. `.dockerignore` and `.vscode/settings.json`
+  fence the rest; the idioms test reads them.
 - **The idioms test is the E12 gate.** `apps/api/test/effect-idioms.test.ts` makes the greps of `docs/EFFECT.md` E12
   permanent, in the shape of the design-system gate: a comment-free line scan (or a documented multi-line scan), one `describe`
   per rule, a regex self-check, a failure of `file:line: code`, and a pinned allow list (file or path prefix to reason) whose stale
@@ -887,8 +903,8 @@ ones; the module gotchas are indexed below and live in the module docs.
   snapshot, and prints routes decoded and failures per schema and issue PATH, never a value); the default run prints its skip. A new web
   read route gets a row in the same commit; a new `lenient` row needs its `lenient(X)` in the client, the two-way grep checks both
   directions.
-- **A test that runs `sharp` carries an explicit time budget.** `apps/api/test/thumbnails.test.ts` gives its route tests
-  `SHARP_TEST_TIMEOUT_MS` (60 s) as the `test(...)` timeout: under the load of parallel worktrees (354 s for a suite that
+- **A test that converts images carries an explicit time budget.** `apps/api/test/thumbnails.test.ts` gives its route tests
+  `IMAGE_TEST_TIMEOUT_MS` (60 s) as the `test(...)` timeout: under the load of parallel worktrees (354 s for a suite that
   takes 25 s alone) bun's 5 s default failed four of them. A gate that fails keeps its `(fail)` lines and any `Unhandled
   error` block in the log; a bare count hides which test it was.
 - **Headless runs.** Install Playwright in a scratch directory outside the repo (a `bun add` log ending in
@@ -991,10 +1007,10 @@ ones; the module gotchas are indexed below and live in the module docs.
 - **The Dockerfile refuses a bundle with the dev API URL (M6).** The web-build stage sets `PUBLIC_API_URL=""`
   (set and empty) and its `RUN` ends in `! grep -rqF 'localhost:3001' apps/web/dist`, so an image whose bundle
   carries the dev fallback of `apps/web/src/lib/api.ts` cannot be built (the CSP's `connect-src 'self'`,
-  toon-finance gotcha 50). Bun 1.4's isolated linker needs THREE `node_modules` copies in the runtime stage
+  toon-finance gotcha 50). Bun's isolated linker needs THREE `node_modules` copies in the runtime stage
   (`/app/node_modules`, `/app/apps/api/node_modules`, `/app/packages/shared/node_modules`; `apps/web` is
   absent on purpose): copying only the root builds, starts and dies with "Cannot find module
-  '@libsql/client'". The runtime user is `bun` (uid 1000) with no capability (`cap_drop: [ALL]`,
+  'drizzle-orm'". The runtime user is `bun` (uid 1000) with no capability (`cap_drop: [ALL]`,
   `no-new-privileges`); a volume PRE-FILLED by a root container (the migration's copy-in) keeps root
   ownership, which is why `docs/migration.md` step 6 ends in `chown -R 1000:1000 /data`.
   Pinned by `apps/api/test/deploy-dockerfile.test.ts`.
@@ -1117,9 +1133,9 @@ is a credential in a URL."; "Every feed refusal is the same 404."; "The feed's b
 ## Open work
 
 What is deliberately not done lives in `docs/open-work.md`: owner actions (A1 to A11, among them the cutover, the first
-`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-6: "Gruppe" vs
+`release.yml` / `deploy.yml` runs and the E6 decode sweep over a production snapshot), owner decisions (D-1 to D-9: "Gruppe" vs
 "Haushalt", the pinned design exceptions, finance print styles, a per-household PWA name or icon, `@effect/sql-libsql`,
 `@effect/atom-react`), items deferred by design (X-1 to X-14: the N-person ledger, D3; the member-leaves veto beyond finance; the
 declared HttpApi schemas, a typed `HttpApiClient`, the request log format; the calendar's per-occurrence edits, reminders, ICS import,
-offline writes, other waste providers, sharing outside the household and the next year's flyer) and recorded observations (O-1 to O-12). New open items
+offline writes, other waste providers, sharing outside the household and the next year's flyer) and recorded observations (O-1 to O-13). New open items
 go there, not here.

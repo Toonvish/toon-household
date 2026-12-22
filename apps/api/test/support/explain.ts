@@ -1,7 +1,7 @@
 /**
  * `EXPLAIN` / `EXPLAIN QUERY PLAN` for the index and opcode assertions (M7-T02, ADR 0009).
  *
- * libSQL 0.5.29 (the native driver under @libsql/client 0.18.0) leaves an EXPLAIN statement
+ * Written for libSQL 0.5.29 (before ADR 0019; `bun:sqlite` was not checked for it), which left an EXPLAIN statement
  * BUSY after `all()` has returned every row: `sqlite_stmt` lists it with `busy = 1` until the
  * statement is garbage-collected. While it is busy the connection never leaves its read
  * transaction, so on a `file:` database that pooled connection keeps an ever older WAL
@@ -15,7 +15,7 @@
  * `TEST_DATABASE_URL=file::memory:`) has no second connection to the same data, so it uses the
  * shared client, where a stale snapshot cannot exist.
  */
-import { type InArgs, type ResultSet, createClient } from "@libsql/client";
+import { type InArgs, type ResultSet, createClient } from "../../src/db/sqlite.ts";
 import { client as sharedClient } from "../../src/db/client.ts";
 import { env } from "../../src/env.ts";
 

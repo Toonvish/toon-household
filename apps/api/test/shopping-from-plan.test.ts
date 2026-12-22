@@ -7,7 +7,7 @@
  *  - the plan-entry range scan and the ingredient lookup use their real indexes,
  *    with no `TEMP B-TREE` — the same shape as `plan.test.ts`'s and
  *    `recipes-search.test.ts`'s `explain query plan` assertions, and the bound
- *    `PLAN_LIMITS.fromPlanEntries` exists to protect (R23: a local libSQL file is
+ *    `PLAN_LIMITS.fromPlanEntries` exists to protect (R23: a local SQLite file is
  *    one serialised lane, so the lever is cheaper queries, never more
  *    concurrency).
  */

@@ -15,7 +15,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-/** Subprocess budget: parallel worktrees put the host under heavy load (plan P13, CLAUDE.md "sharp" gotcha). */
+/** Subprocess budget: parallel worktrees put the host under heavy load (plan P13, CLAUDE.md "explicit time budget" gotcha). */
 const SPAWN_TIMEOUT_MS = 120_000;
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
@@ -50,7 +50,6 @@ function runScript(script: string, dir: string, extraEnv: Record<string, string>
     ...extraEnv,
   };
   delete env.TEST_DATABASE_URL;
-  delete env.DATABASE_AUTH_TOKEN;
   delete env.ALLOW_SEED;
   delete env.SEED_PASSWORD;
   for (const [key, value] of Object.entries(extraEnv)) env[key] = value;

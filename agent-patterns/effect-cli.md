@@ -173,7 +173,7 @@ taking the name from the command) is the v4 source; do not port a v3 call shape 
 - **A handler returns `void`.** `Command.make`'s handler type is `Effect<void, E, R>`; put the exit code on a failure (section 4), never on
   a return value.
 - **`Effect.log` is not `console.log`** (section 3). Use `Console.log` / `Console.error` for every line a doc or test pins.
-- **Do not call `process.exit` inside a handler.** It skips finalizers (the `Database` release that closes the libSQL client). Fail with a
+- **Do not call `process.exit` inside a handler.** It skips finalizers (the `Database` release that closes the database client). Fail with a
   marked error instead; `runMain` exits after the scope has closed. Conversely a script that leaves a client open keeps the event loop
   alive on success: close resources through layers.
 - **Layers build at the edge, not at import.** The E5 rule for `migrate-legacy.ts` (nothing may load `src/env.ts` or `src/db/client.ts`

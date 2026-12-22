@@ -39,23 +39,8 @@ function resolvePlural(entry: PluralForms, locale: Locale, count: number): strin
 const warnedMissingKeys = new Set<string>();
 
 function isDev(): boolean {
-  // Web (Vite) exposes import.meta.env.DEV; the API sets NODE_ENV=development.
-  // Neither global exists in the other runtime, so both checks stay guarded.
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const meta = import.meta as unknown as { env?: { DEV?: boolean } };
-    if (meta?.env?.DEV) return true;
-  } catch {
-    /* not bundled by Vite */
-  }
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const proc = (globalThis as any).process as { env?: { NODE_ENV?: string } } | undefined;
-    if (proc?.env?.NODE_ENV === "development") return true;
-  } catch {
-    /* no `process` in the browser */
-  }
-  return false;
+  // The literal read is what the web bundler replaces with its value; a browser has no `process`.
+  return process.env.NODE_ENV === "development";
 }
 
 /**

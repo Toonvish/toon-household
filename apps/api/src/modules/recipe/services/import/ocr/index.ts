@@ -111,7 +111,7 @@ export class OcrImporter extends Context.Service<
   OcrImporter,
   {
     /**
-     * Photo -> draft payload: store, preprocess (sharp), OCR, segment. Fails `415` when the image cannot be decoded,
+     * Photo -> draft payload: store, preprocess, OCR, segment. Fails `415` when the image cannot be decoded,
      * `422 ocr_failed` when recognition fails or yields nothing usable, `504` on the OCR timeout; the stored upload is
      * deleted on ANY failure, a defect or an interruption included. The engine is the `setOcrEngine` seam's.
      */

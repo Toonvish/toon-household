@@ -2,20 +2,15 @@
  * Runs the API and the web dev server concurrently without extra dependencies.
  * Usage: bun run dev
  */
-import { existsSync } from "node:fs";
-
 type Child = { name: string; proc: Bun.Subprocess };
 
 const apiDir = new URL("../apps/api/", import.meta.url).pathname;
 const webDir = new URL("../apps/web/", import.meta.url).pathname;
 
-const targets = [{ name: "api", cwd: apiDir, cmd: ["bun", "run", "dev"] }];
-
-if (existsSync(`${webDir}vite.config.ts`)) {
-  targets.push({ name: "web", cwd: webDir, cmd: ["bun", "run", "dev"] });
-} else {
-  console.warn("[dev] apps/web/vite.config.ts fehlt — starte nur die API (bun run dev:web sobald das Web-App-Setup steht).");
-}
+const targets = [
+  { name: "api", cwd: apiDir, cmd: ["bun", "run", "dev"] },
+  { name: "web", cwd: webDir, cmd: ["bun", "run", "dev"] },
+];
 
 const children: Child[] = targets.map(({ name, cwd, cmd }) => ({
   name,

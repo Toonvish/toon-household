@@ -1,7 +1,7 @@
 # effect-services: Context.Service, Layer, ManagedRuntime, memo map, Scope (Effect 4.0.5)
 
-Project-local distillation of the vendored source (`repos/effect/`), for an implementer in this repo (Bun 1.4,
-`bun test`, `effect/http-api` on `BunHttpServer`, drizzle + `@libsql/client`, TanStack Query on the web). Every name below was grepped
+Project-local distillation of the vendored source (`repos/effect/`), for an implementer in this repo (Bun 1.5,
+`bun test`, `effect/http-api` on `BunHttpServer`, drizzle + `bun:sqlite`, TanStack Query on the web). Every name below was grepped
 in `repos/effect/packages/effect/src` or `repos/effect/packages/platform/bun/src`. Where a signature matters,
 look it up there, not in memory: memory is Effect v3. Spec: `docs/EFFECT.md` E5, E7, E10.
 
@@ -74,7 +74,7 @@ interrupted). Signature: `Effect.acquireRelease(acquire, (a, exit) => release, o
 ```ts
 static readonly layer = Layer.effect(Database, Effect.gen(function*() {
   const client = yield* Effect.acquireRelease(
-    Effect.sync(() => createClient({ url })),          // acquire (adapted: our libsql client)
+    Effect.sync(() => createClient({ url })),          // acquire (adapted: our SQLite client)
     (client) => Effect.sync(() => client.close())      // release, never fails (error type never)
   )
   return Database.of({ /* … */ })
@@ -180,7 +180,7 @@ Sources: `repos/effect/migration/services.md`, `layer-memoization.md`, `scope.md
   `Layer.fresh` and `{ local: true }` are for deliberate isolation, e.g. one DB per test file (ADR 0009 stays in force).
 - **Share the memo map.** A `ManagedRuntime` made without `memoMap` gets its own; pass `appMemoMap` when scripts,
   tests and the server runtime must share layers (`10_managed-runtime.ts`).
-- **Dispose the runtime** on SIGTERM/SIGINT: that closes the layer scope (libsql client, background forks); it cannot
+- **Dispose the runtime** on SIGTERM/SIGINT: that closes the layer scope (database client, background forks); it cannot
   be reused after disposal. Keep the signal handlers in one place (today `apps/api/src/index.ts` runs each module's
   `shutdown` effect, then disposes the runtime).
 - **No module-scope runs.** Layers are values; do not call

@@ -12,7 +12,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createClient } from "@libsql/client";
+import { createClient } from "../src/db/sqlite.ts";
 
 /** Subprocess budget: parallel worktrees put the host under heavy load (plan P13). */
 const SPAWN_TIMEOUT_MS = 120_000;
@@ -46,7 +46,6 @@ function runScript(script: string, dir: string, args: string[] = []): Spawned {
     SESSION_SECRET: "0123456789abcdef0123456789abcdef",
   };
   delete env.TEST_DATABASE_URL;
-  delete env.DATABASE_AUTH_TOKEN;
   delete env.IMPORT_ALLOW_PRIVATE_HOSTS;
   const proc = Bun.spawnSync({
     cmd: ["bun", join(SCRIPTS, script), ...args],
