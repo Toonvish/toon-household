@@ -1051,6 +1051,14 @@ container joins the `toon-household_toon` network as `space-miner`, so this stac
 first. Everything else (image, deploy key, `space-miner-deploy`) lives in the game's repository,
 `docs/deployment.md` there.
 
+### The Nuzlocke tracker on the same server
+
+The same arrangement for a second separate stack (`Toonvish/nutzelock-tracker`, installed in
+`/opt/nuzlocke-tracker`, [ADR 0018](adr/0018-caddy-fronts-space-miner.md)): point a DNS record at this
+server, run `toon-household-deploy sync-config`, set `NUZLOCKE_HOSTNAME=<name>` in this stack's `.env`,
+then `docker compose up -d caddy`. Its container joins the `toon-household_toon` network as `nuzlocke`.
+Everything else lives in that repository, `docs/deployment.md` there.
+
 ### Photo and PDF import are optional
 
 Off by default, and the published image can do photos only. Import by web address and by pasted text

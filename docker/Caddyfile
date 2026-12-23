@@ -169,6 +169,23 @@
 }
 
 # -----------------------------------------------------------------------------
+# The Nuzlocke tracker (optional, ADR 0018): the same arrangement as space-miner.
+#
+# Its own compose project (/opt/nuzlocke-tracker, repository
+# Toonvish/nutzelock-tracker) joins the `toon` network under the name `nuzlocke`.
+# Live sync is a WebSocket on the same port.
+# -----------------------------------------------------------------------------
+{$NUZLOCKE_HOSTNAME:http://nuzlocke.unset.invalid} {
+	encode zstd gzip
+
+	reverse_proxy nuzlocke:3001 {
+		import fwd
+	}
+
+	import hardening
+}
+
+# -----------------------------------------------------------------------------
 # The old hostnames (ADR 0008): the self-retiring service worker.
 #
 # An installed old PWA asks for /sw.js on its update check. A redirect there is a

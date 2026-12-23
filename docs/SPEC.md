@@ -141,7 +141,8 @@ changes none of them.
   with a forced-command SSH key, as toon-recipe does. The old stacks are stopped at cutover, their
   volumes kept until the owner deletes them (`docs/deployment.md` "Cutover from toon-edge"). The same
   Caddy also serves the separate space-miner game stack on its own optional `SPACE_MINER_HOSTNAME`,
-  proxied to `space-miner:8080` on the `toon` network (ADR 0018).
+  proxied to `space-miner:8080` on the `toon` network, and the Nuzlocke tracker stack on
+  `NUZLOCKE_HOSTNAME`, proxied to `nuzlocke:3001` (ADR 0018).
   The app can also be built as one executable (`docker/Dockerfile.compiled`, ADR 0019); the published image is the root `Dockerfile`.
 - **D12 — Migration = one idempotent CLI, dry-run by default.** `bun run migrate:legacy` reads the
   two old libSQL files and the recipe uploads directory and writes into the household DB (§6).

@@ -58,7 +58,8 @@ namespace, an exact-host outbound fetch of the waste flyer); 0017 the calendar's
 D4, D8, SPEC §2: `ApiModule.publicApi` built with `publicModuleApi`, served at `/api/<id>/feed/…` behind `ApiErrorBoundary` only, the
 token in the URL as the credential like the signed `/uploads` URLs, every feed path redacted in the logs by `logPathOf`);
 0018 the stack's Caddy also fronts the separate space-miner game stack on its own optional `SPACE_MINER_HOSTNAME` (D11: a
-second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by the Caddyfile guard test); 0019 Bun 1.5 replaces `tsc`,
+second `reverse_proxy`, to `space-miner:8080` on the `toon` network, pinned by the Caddyfile guard test), and since
+2026-12-23 the Nuzlocke tracker stack the same way (`NUZLOCKE_HOSTNAME`, `nuzlocke:3001`); 0019 Bun 1.5 replaces `tsc`,
 Vite, workbox, `sharp` and `@libsql/client`, and `bun run compile` builds one executable (D7, D11: no Turso, no AVIF/HEIC/TIFF decoding,
 no `db:studio`; what replaced what and what stays third-party is the ADR's table); 0020 the module-first design (replaces D5's look, reworks
 D6; supersedes 0010 and 0016's tab rule: one tone per module, a constant dock with Heute, three modules, Alle and +, section tabs in the header

@@ -35,3 +35,11 @@ and a shared edge proxy is exactly what D11 retired (toon-edge).
   the game.
 - Removing the game: unset `SPACE_MINER_HOSTNAME` (the site becomes the inert placeholder) or delete the
   block together with its test.
+
+## Addendum, 2026-12-23: the Nuzlocke tracker
+
+The same decision applies to a second stack, the Nuzlocke tracker (repository `Toonvish/nutzelock-tracker`,
+`/opt/nuzlocke-tracker`, image `ghcr.io/toonvish/nutzelock-tracker`, forced command
+`/usr/local/bin/nuzlocke-deploy`). The Caddyfile gets the site
+`{$NUZLOCKE_HOSTNAME:http://nuzlocke.unset.invalid}`, proxied to `nuzlocke:3001`; the guard test now allows
+exactly three upstreams. Every consequence above holds for it too.

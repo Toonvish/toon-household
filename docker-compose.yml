@@ -175,6 +175,8 @@ services:
       FINANCE_HOSTNAME: ${FINANCE_HOSTNAME:-http://old-finance-hostname.unset.invalid}
       # The space-miner game stack on this machine (ADR 0018); unset = no site.
       SPACE_MINER_HOSTNAME: ${SPACE_MINER_HOSTNAME:-http://space-miner.unset.invalid}
+      # The Nuzlocke tracker stack on this machine (ADR 0018); unset = no site.
+      NUZLOCKE_HOSTNAME: ${NUZLOCKE_HOSTNAME:-http://nuzlocke.unset.invalid}
     ports:
       - "80:80"
       - "443:443"
