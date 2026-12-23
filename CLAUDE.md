@@ -876,6 +876,11 @@ ones; the module gotchas are indexed below and live in the module docs.
   A floating bar adds `.bar-fade`, which hides the rows behind and below it (the home-indicator area); a bar with its own background goes in a
   wrapper that carries the class.
   No test pins the cascade; `apps/web/src/styles/index.css` holds the utilities.
+- **One element wider than the phone breaks the whole page on Android.** Chrome there zooms out to it (`overflow-x: hidden` on the body does not
+  stop that): the page moves sideways and the fixed dock lies below the screen, while Safari only cuts the element off. It hides on iOS and in a
+  desktop window, because Safari hyphenates long German words and Chrome on Android often does not. So a grid with breakpoint columns names
+  its phone column too (`grid-cols-1`; design-system test rule (k)), and `#root` has `overflow-x: clip` as the net. Check a layout change at
+  360x780 with a phone context (`isMobile: true`), long titles and a 1.3 font: `innerWidth` must stay 360.
 - **Theme colour has one source.** `apps/web/src/lib/theme-colors.ts` `THEME_COLORS = { light: "#f2f3f1", dark:
   "#0f1115" }` (the light and dark `--bg`; a coloured header band repaints the browser's bar through `paintBrowserBar`); `apps/web/index.html`'s inline pre-paint script keeps the literals
   (it cannot import), `apps/web/src/lib/theme.ts` and the manifest import the module;

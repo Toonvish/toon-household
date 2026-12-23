@@ -65,7 +65,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
         ))}
       </datalist>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-display-md font-bold">{t("recipe.recipes.steps.heading")}</h2>
         <Button
           type="button"
@@ -129,7 +129,7 @@ export function StepsEditor({ rows, onChange, errors = {}, disabled = false }: S
                 error={errors[`${prefix}.text`]}
               />
 
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="pl-1 text-xs text-fg-muted tabular-nums">
                   {t("recipe.recipes.editor.positionOf", { index: index + 1, total: rows.length })}
                 </span>

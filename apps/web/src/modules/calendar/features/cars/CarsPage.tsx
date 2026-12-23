@@ -61,7 +61,7 @@ export function CarsPage() {
   return (
     <div className="flex flex-col gap-5">
       <CalendarPageHeader actions={<NewEntryLink date={today} kind="car" />} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           {cars.isPending ? (
             <Skeleton lines={4} />

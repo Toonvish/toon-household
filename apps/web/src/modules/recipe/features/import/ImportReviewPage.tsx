@@ -339,7 +339,7 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
       {/* `min-w-0` on both panes: a grid item's automatic minimum is its content's
           min-content width, so one wide child (a form row, a long raw-text line) would
           otherwise stretch the track past the viewport instead of wrapping. */}
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         <div
           className={clsx(
             "min-w-0 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col",
@@ -369,7 +369,7 @@ export default function ImportReviewPage({ draftId: draftIdProp }: ImportReviewP
           content needs no clearance of its own; the spacer keeps it at the bottom under a short draft. */}
       <div className="flex-1" />
       <div className="bar-fade sticky bottom-tabbar z-20">
-        <div className="flex items-center gap-2 rounded-full bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-block bg-bg-elevated p-1.5 shadow-pop dark:bg-surface-2">
           <Button
             type="button"
             variant="ghost"

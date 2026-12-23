@@ -36,7 +36,7 @@ export function RecipeDetailBottomBar({
         disabled={cookModeDisabled}
         onClick={onCookMode}
         leftIcon={<ChefHat className="size-5.5" />}
-        className="shadow-pop"
+        className="min-w-0 shadow-pop max-sm:px-4"
       >
         {t("recipe.recipes.detail.cookModeAction")}
       </Button>

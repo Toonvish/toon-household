@@ -58,10 +58,10 @@ export function Tabs<Value extends string = string>({
         }
       }}
       className={cn(
-        "flex gap-1",
+        // Labels that do not fit (a large system font) scroll inside the strip; they never widen the page.
+        "no-scrollbar flex gap-1 overflow-x-auto",
         variant === "segmented" && "rounded-full bg-well p-1",
         variant === "underline" && "border-b border-line",
-        scrollable && "no-scrollbar overflow-x-auto",
         className,
       )}
     >

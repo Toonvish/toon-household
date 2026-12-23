@@ -74,7 +74,7 @@ export function WasteSettingsForm({
       </h2>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {errors._form ? <p className="text-sm text-danger">{errors._form}</p> : null}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <p className="text-sm font-semibold text-fg">{t("calendar.waste.settings.provider")}</p>
             <p className="flex min-h-12 items-center">{WASTE_PROVIDERS.hattingen.name}</p>

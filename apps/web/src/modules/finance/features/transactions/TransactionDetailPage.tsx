@@ -117,7 +117,7 @@ export function TransactionDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <Card className="flex flex-col">
           <dl className="flex flex-col">
             <DetailRow label={t("finance.transactions.form.kind")}>
@@ -220,7 +220,7 @@ export function TransactionDetailPage() {
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4">
+    <div className="flex flex-wrap min-h-11 items-center justify-between gap-4">
       <dt className="shrink-0 text-sm text-fg-muted">{label}</dt>
       <dd className="min-w-0 text-right text-item font-semibold text-fg">{children}</dd>
     </div>

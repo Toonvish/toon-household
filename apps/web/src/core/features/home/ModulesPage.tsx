@@ -32,7 +32,7 @@ export function ModulesPage() {
       <ScreenHeader title={t("home.modules.title")} />
 
       {enabled.length > 0 ? (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {enabled.map((module) => (
             <ModuleTile key={module.id} module={module} />
           ))}

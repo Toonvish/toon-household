@@ -33,7 +33,7 @@ export function FeedView(props: FeedViewProps) {
   const { state } = props;
   if (state.kind === "none") {
     return (
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <FeedSetupCard
             onCreate={props.onCreate}
@@ -48,7 +48,7 @@ export function FeedView(props: FeedViewProps) {
   }
   if (state.kind === "created") {
     return (
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <FeedLinkCard url={state.url} onCopy={props.onCopy} />
           <FeedSetupGuide order={props.order} />
@@ -61,7 +61,7 @@ export function FeedView(props: FeedViewProps) {
     );
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <Manage {...props} feed={state.feed} showLinkHint />
       </div>

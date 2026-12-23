@@ -387,7 +387,7 @@ export function RecipeForm({
               {offlineReason}
             </p>
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
               {t("recipe.recipes.form.cancel")}
             </Button>
@@ -396,8 +396,7 @@ export function RecipeForm({
               loading={pending}
               disabled={!canMutate}
               title={offlineReason}
-              fullWidth
-              className="max-sm:px-3 max-sm:whitespace-nowrap"
+              className="flex-1 max-sm:px-3 max-sm:whitespace-nowrap"
               leftIcon={<Save className="size-5 max-sm:hidden" />}
             >
               {submitLabel}

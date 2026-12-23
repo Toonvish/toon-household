@@ -122,7 +122,7 @@ export function OccurrenceDetailPage() {
     <div className="flex flex-col gap-5">
       <CalendarPageHeader title={title} back={back} actions={canMutate ? editLink : undefined} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           {picked?.askedMissing ? (
             <p className="rounded-card bg-warning-soft p-4 text-warning-soft-fg">
@@ -130,7 +130,7 @@ export function OccurrenceDetailPage() {
             </p>
           ) : null}
           <Card>
-            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <Item label={t("calendar.entries.detail.when")}>
                 {formatShortDate(date, today)}
                 {" · "}

@@ -280,6 +280,20 @@ describe("Table D string-literal rules", () => {
     );
   });
 
+  test("(k) a grid with columns from a breakpoint names its phone column", () => {
+    // Without `grid-cols-1` (minmax(0, 1fr)) the phone's one column is `auto`: it grows with its longest word, and
+    // Chrome on Android zooms the whole page out to it (the dock ends up below the screen).
+    expectNone(
+      "grid without a phone column: add grid-cols-1",
+      scan(SOURCE_FILES, (l) =>
+        hasLiteral(
+          l,
+          (s) => /(^|\s)grid(\s|$)/.test(s) && /(^|\s)(sm|md|lg|xl):grid-cols-/.test(s) && !/(^|\s)grid-cols-/.test(s),
+        ),
+      ),
+    );
+  });
+
   test("(j) data-app-shell only on header/nav/aside, and print.css still hides them", () => {
     const hits: Line[] = [];
     for (const f of SOURCE_FILES) {

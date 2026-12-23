@@ -156,6 +156,15 @@
     overscroll-behavior-y: none;
   }
 
+  /*
+   * `hidden` on the body is not enough on Android: Chrome still zooms out to the widest element, the page then moves
+   * sideways and the fixed dock lies below the screen. `clip` takes the overhang out of the page and, unlike `hidden`,
+   * makes no scroll container, so sticky bars keep working.
+   */
+  #root {
+    overflow-x: clip;
+  }
+
   /* Visible, brand-coloured focus ring for keyboard users only. */
   :focus-visible {
     outline: 2px solid var(--ring);

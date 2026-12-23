@@ -82,7 +82,7 @@ export function CategoriesPage() {
       </Card>
 
       <Card padding="none" className="py-2">
-        <ul className="grid md:grid-cols-2">
+        <ul className="grid grid-cols-1 md:grid-cols-2">
           {items.map((category) => (
             <CategoryRow
               key={category.id}

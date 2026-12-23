@@ -47,7 +47,7 @@ export function ImageCaptureButton({
   };
 
   return (
-    <div className={clsx("grid gap-2.5 sm:grid-cols-2", className)}>
+    <div className={clsx("grid grid-cols-1 gap-2.5 sm:grid-cols-2", className)}>
       <input
         ref={cameraRef}
         id={cameraId}

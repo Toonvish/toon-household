@@ -44,7 +44,7 @@ export function ListSwitcher({
         <button
           type="button"
           {...trigger}
-          className="-ml-1 flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
+          className="-ml-1 flex min-h-11 max-w-full min-w-0 items-center gap-1.5 rounded-full px-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
         >
           <span className="min-w-0 font-display text-display-md font-bold break-words">{current.name}</span>
           <ChevronDown aria-hidden="true" className="size-5 shrink-0" />

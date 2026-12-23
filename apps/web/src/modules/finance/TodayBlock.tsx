@@ -35,7 +35,7 @@ export function BalanceBlock(): ReactElement | null {
               ? t("finance.today.settled")
               : t(cents > 0 ? "finance.today.owesYou" : "finance.today.youOwe", { name: otherName })}
         </span>
-        <span className="mt-1 block font-display text-display-lg font-bold tabular-nums lg:text-display-2xl">
+        <span className="mt-1 block font-display text-display-md font-bold break-words tabular-nums sm:text-display-lg lg:text-display-2xl">
           {cents === undefined ? "\u00a0" : formatCurrency(Math.abs(cents))}
         </span>
       </span>

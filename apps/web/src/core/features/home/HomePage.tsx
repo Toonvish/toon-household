@@ -57,7 +57,7 @@ export function HomePage() {
       <InstallPrompt />
 
       {enabled.length > 0 ? (
-        <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
           <Blocks blocks={blocksOf(enabled, "wide")} className="flex flex-col gap-3" />
           <div className="flex flex-col gap-3 lg:gap-4">
             <Blocks blocks={blocksOf(enabled, "small")} className="flex gap-3 empty:hidden lg:flex-col lg:gap-4" />
@@ -78,7 +78,7 @@ function Blocks({ blocks, className }: { blocks: readonly PlacedBlock[]; classNa
   return (
     <div className={className}>
       {blocks.map((block) => (
-        <div key={block.key} data-tone={block.tone} className="flex min-w-0 flex-1 empty:hidden">
+        <div key={block.key} data-tone={block.tone} className="flex min-w-0 flex-1 *:min-w-0 empty:hidden">
           <block.component />
         </div>
       ))}

@@ -39,7 +39,7 @@ export function ModuleCards({ modules }: ModuleCardsProps) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <SectionHeader id={headingId} title={t("home.modules.availableTitle")} />
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {available.map((module) => (
           <Card as="li" key={module.id} className="flex items-center gap-3">
             <span

@@ -41,7 +41,7 @@ export function PlanPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader />
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <PlanSummary householdId={householdId} plan={plan.data} members={members} />
           <PlanPeriodList

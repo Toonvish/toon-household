@@ -45,7 +45,7 @@ export function Chip({
   // emits same-property utilities alphabetically, so a stacked `bg-surface` would
   // silently win over `bg-brand-soft` and a selected chip would look unselected.
   const classes = cn(
-    "inline-flex items-center gap-1.5 rounded-full px-4 text-control font-semibold",
+    "inline-flex max-w-full items-center gap-1.5 rounded-full px-4 text-left text-control font-semibold wrap-anywhere",
     "transition-colors duration-150",
     sizes[size],
     selected ? "bg-brand text-brand-fg" : "bg-well text-fg-body hover:bg-line",

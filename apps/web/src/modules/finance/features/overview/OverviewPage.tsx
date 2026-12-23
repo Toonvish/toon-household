@@ -119,7 +119,7 @@ export function OverviewPage() {
         />
       </PageHeader>
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <MonthSummaryCard householdId={householdId} />
           <SpendByCategoryCard

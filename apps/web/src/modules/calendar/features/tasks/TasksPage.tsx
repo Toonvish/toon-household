@@ -32,7 +32,7 @@ export function TasksPage() {
   return (
     <div className="flex flex-col gap-5">
       <CalendarPageHeader actions={<NewEntryLink date={today} kind="task" />} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           {occurrences.isPending ? (
             <Skeleton lines={6} />

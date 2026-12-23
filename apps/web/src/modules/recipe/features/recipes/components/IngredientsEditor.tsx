@@ -96,7 +96,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
         ))}
       </datalist>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-display-md font-bold">{t("recipe.recipes.ingredients.heading")}</h2>
         <Button
           type="button"
@@ -202,7 +202,7 @@ export function IngredientsEditor({ rows, onChange, errors = {}, disabled = fals
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="pl-1 text-xs text-fg-muted tabular-nums">
                   {t("recipe.recipes.editor.positionOf", { index: index + 1, total: rows.length })}
                 </span>
