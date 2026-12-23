@@ -25,6 +25,7 @@ import { recipeDe, recipeEn } from "./catalogs/index.ts";
 import { registerShoppingMutationDefaults } from "./features/shopping/lib/offline";
 import { recipeDayItems } from "./lib/day-items";
 import { recipeRouteTree } from "./routes";
+import { useRecipeShoppingTarget } from "./shopping-target";
 import { ShoppingQuickAdd } from "./ShoppingQuickAdd";
 import { RecipeStatusLine } from "./StatusLine";
 import { DinnerBlock, ShoppingBlock } from "./TodayBlocks";
@@ -61,6 +62,7 @@ export const recipeModule = {
     { id: "shopping", size: "row", component: ShoppingBlock },
   ],
   dayItems: recipeDayItems,
+  useShoppingTarget: useRecipeShoppingTarget,
   statusLine: RecipeStatusLine,
   /**
    * What is persisted for offline reading (SPEC D9; R `lib/persist.ts`

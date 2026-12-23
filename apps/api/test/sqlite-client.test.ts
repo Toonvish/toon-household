@@ -80,6 +80,58 @@ describe("transactions", () => {
     await tx.rollback();
     expect((await client.execute("SELECT 1 AS one")).rows[0]?.one).toBe(1);
   });
+
+  test("two transactions of one client take turns instead of blocking the thread", async () => {
+    const client = await open({ timeout: 2000 });
+    await client.execute("INSERT INTO p VALUES ('n', 0)");
+    const order: number[] = [];
+    const started = performance.now();
+    await Promise.all(
+      Array.from({ length: 30 }, async (_, index) => {
+        const tx = await client.transaction("write");
+        order.push(index);
+        const n = Number((await tx.execute("SELECT n FROM p WHERE id = 'n'")).rows[0]?.n);
+        await Bun.sleep(1);
+        await tx.execute({ sql: "UPDATE p SET n = ? WHERE id = 'n'", args: [n + 1] });
+        await tx.commit();
+      }),
+    );
+    expect((await client.execute("SELECT n FROM p")).rows[0]?.n).toBe(30);
+    expect(order).toEqual(Array.from({ length: 30 }, (_, index) => index));
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+
+  test("a write beside an open transaction waits for it; a read does not", async () => {
+    const client = await open({ timeout: 2000 });
+    const tx = await client.transaction("write");
+    await tx.execute("INSERT INTO p VALUES ('a', 1)");
+    const done: string[] = [];
+    const writes = [
+      client.execute("INSERT INTO p VALUES ('b', 1)").then(() => done.push("b")),
+      client
+        .batch(["INSERT INTO p VALUES ('c', 1)", "INSERT INTO p VALUES ('d', 1)"], "write")
+        .then(() => done.push("c")),
+    ];
+    await Bun.sleep(5);
+    expect(done).toEqual([]);
+    expect(await ids(client)).toEqual([]);
+    await tx.commit();
+    await Promise.all(writes);
+    expect((await ids(client)).sort()).toEqual(["a", "b", "c", "d"]);
+    expect((await client.execute("PRAGMA busy_timeout")).rows[0]?.[0]).toBe(2000);
+  });
+
+  test("the wait ends after the busy timeout, and the next caller still gets its turn", async () => {
+    const client = await open({ timeout: 30 });
+    const tx = await client.transaction("write");
+    expect((await failure(client.transaction("write")))?.code).toBe("SQLITE_BUSY");
+    expect((await failure(client.execute("INSERT INTO p VALUES ('a', 1)")))?.code).toBe("SQLITE_BUSY");
+    await tx.rollback();
+    const next = await client.transaction("write");
+    await next.execute("INSERT INTO p VALUES ('a', 1)");
+    await next.commit();
+    expect(await ids(client)).toEqual(["a"]);
+  });
 });
 
 describe("connections", () => {

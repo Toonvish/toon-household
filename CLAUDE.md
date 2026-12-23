@@ -14,14 +14,14 @@ the cross-cutting rules; each module's knowledge lives in its own doc (`docs/mod
    the target architecture and the milestones E0–E8. Read it before any Effect work. Before writing Effect code
    read `repos/effect/LLMS.md` and the pattern files under `agent-patterns/` first ("Vendored reference code"
    below).
-3. Before touching a module, its doc: `docs/modules/recipe.md`, `docs/modules/finance.md` or `docs/modules/calendar.md`
-   (what the module owns, its source's locked decisions with their status here, its gotchas, the source's gotchas mapped
-   one by one; the calendar has no source repository).
+3. Before touching a module, its doc: `docs/modules/recipe.md`, `docs/modules/finance.md`, `docs/modules/calendar.md`,
+   `docs/modules/contracts.md`, `docs/modules/notes.md` or `docs/modules/pantry.md` (what the module owns, its source's locked decisions with their status here, its gotchas, the source's gotchas mapped
+   one by one; the calendar and the three after it have no source repository).
 4. The two source repos are archived on GitHub (`Toonvish/toon-recipe`, `Toonvish/toon-finance`) and this repo
    no longer reads them: their locked decisions and gotchas are mapped one by one in the module docs (step 3)
    and stay binding inside the module that inherits them (SPEC D13). Consult an archive only as history.
 5. `docs/API.md` — the HTTP contract: conventions, error codes, middleware chain and mount order, security, every
-   core endpoint, then the sections "Recipe module" and "Finance module" (one table row per served route).
+   core endpoint, then one section per module (one table row per served route).
 6. `docs/migration.md` — the operator's guide to `migrate:legacy` (inputs, rules, report, cutover order).
 7. `docs/deployment.md` — the operator's guide to the stack (fresh install, operations, the cutover from
    toon-edge, variants, the local stack test).
@@ -64,7 +64,8 @@ Vite, workbox, `sharp` and `@libsql/client`, and `bun run compile` builds one ex
 no `db:studio`; what replaced what and what stays third-party is the ADR's table); 0020 the module-first design (replaces D5's look, reworks
 D6; supersedes 0010 and 0016's tab rule: one tone per module, a constant dock with Heute, three modules, Alle and +, section tabs in the header
 band, `ScreenHeader`, the manifest fields `tone`, `sections`, `createActions`, `quickAdd`, `todayBlocks`, `dayItems`, `statusLine`; dark and light);
-0021 Effect 4.2.1 (E1, E2: the version, nothing else).
+0021 Effect 4.2.1 (E1, E2: the version, nothing else); 0022 three modules, `contracts`, `notes` and `pantry` (M11; D2, D6, D7, D10, SPEC §2: the
+manifest's `useShoppingTarget`; shared date, form and write helpers in the core).
 
 `docs/EFFECT.md` §1 (E1–E12) is fixed in the same way as D1–D15: it changes only through an ADR, and a task that
 forces a deviation makes the smallest one and records it (ADR 0012, `docs/adr/0012-effect-application-framework.md`).
@@ -137,8 +138,9 @@ changed vs plan"): `docs/plans/m0-scaffold.md`, `docs/plans/m1-core.md`, `docs/p
 `docs/plans/m6-deploy.md`, `docs/plans/m7-harden.md`, `docs/plans/e0-foundation.md`, `docs/plans/e1-shared-schema.md`,
 `docs/plans/e2-api-core-services.md`, `docs/plans/e3-recipe-services.md`, `docs/plans/e4-finance-services.md`,
 `docs/plans/e5-scripts.md`, `docs/plans/e6-web-client.md`, `docs/plans/e7-http-api.md`, `docs/plans/e8-harden.md`,
-`docs/plans/m8-calendar-module.md`, `docs/plans/m9-calendar-feed.md`. Three modules are built (`API_MODULES` and `WEB_MODULES` are `[recipe, finance, calendar]`,
-`/api/health` reports `modules: ["recipe","finance","calendar"]`).
+`docs/plans/m8-calendar-module.md`, `docs/plans/m9-calendar-feed.md`. M11 contracts, notes and
+pantry (2026-12-23, ADR 0022, `docs/plans/m11-contracts-notes-pantry.md`). Six modules are built (`API_MODULES` and `WEB_MODULES` are
+`[recipe, finance, calendar, contracts, notes, pantry]`, and `/api/health` reports them in that order).
 
 Gates: `bun run typecheck` OK; `bun test` 15854 pass, 1 skip (the snapshot sweep's `describe.skipIf`), 0 fail in 224 files (84.2 s; the final count of M9
 after its review fixes and the fix round, `docs/plans/m9-calendar-feed.md` section 9.6; M8's was 15695 in 216 files, E8's 15236 in 183, and 11357 of the cases are the golden
@@ -149,6 +151,8 @@ After M10 (module-first design, ADR 0020, 2026-12-22; `docs/plans/m10-module-fir
 `bun run i18n:check` 152 leftover-German lines, all in comments and recipe vocabulary; the web JS is 474 kB gzipped in 60 files.
 After the version updates (Effect 4.2.1, ADR 0021, unpdf 3, React 19.3, Caddy 2.11.9; 2026-12-22): `bun test` 15926 pass, 1 skip, 0 fail in 237
 files; the web JS is 493 kB gzipped in 57 files.
+After M11 (contracts, notes, pantry; ADR 0022, 2026-12-23): `bun test` 16084 pass, 1 skip, 0 fail in 253 files; `bun run i18n:check` 174 leftover-German lines; the web
+JS is 532 kB gzipped in 84 files.
 
 ## Layout (as built)
 
@@ -193,10 +197,10 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
   hoisted `…HouseholdApis()` / `…HouseholdHandlers()` (and recipe's `…UserApis()` / `…UserHandlers()`) the manifest reads lazily;
   finance's gate is `apps/api/src/modules/finance/http.ts` (the leaf tag `RequireFinanceParticipant`, `CurrentFinanceParticipant`) with its
   layer in `apps/api/src/modules/finance/middleware.ts`.
-- Migrations: `apps/api/drizzle/{0000_core,0001_recipe,0002_finance,0003_placeholder_members,0004_calendar,0005_calendar_feed,0006_shopping_primary}.sql`, generated by
+- Migrations: `apps/api/drizzle/{0000_core,0001_recipe,0002_finance,0003_placeholder_members,0004_calendar,0005_calendar_feed,0006_shopping_primary,0007_contracts_notes_pantry}.sql`, generated by
   drizzle-kit (`0003` has three generator defects corrected by hand, ADR 0006).
 - Calendar module (M8, ADR 0016; details and the service table in `docs/modules/calendar.md`): shared
-  `packages/shared/src/modules/calendar/` (`dates.ts` date math without `Date`, `recurrence.ts`, `people.ts`, `limits.ts`, `waste.ts`,
+  `packages/shared/src/modules/calendar/` (`recurrence.ts`, `people.ts`, `limits.ts`, `waste.ts`,
   `schemas/`), API `apps/api/src/modules/calendar/` (manifest `index.ts`, `schema.ts`, `layer.ts` (`calendarLayer()`, `CalendarServices`),
   `hooks.ts`, `seed.ts`, `routes/` with `core.index.ts`, `waste.index.ts` and `feed.index.ts`, `services/members.ts`, `services/entries/`,
   `services/waste/` with the pure parser `services/waste/hattingen.ts`, `services/feed/` (M9: `tokens.service.ts`, `feed.service.ts`, the pure
@@ -208,6 +212,13 @@ Package names are `@toon/shared`, `@toon/api`, `@toon/web`; the root is `toon-ho
   co-located tests plus `apps/web/src/styles/calendar-tokens.test.ts`. The feed (M9) adds `apps/api/test/calendar-feed-ics.test.ts`,
   `apps/api/test/calendar-feed-service.test.ts`, `apps/api/test/calendar-feed-routes.test.ts`, `apps/api/test/modules-public.test.ts` (the
   `publicApi` assertions and `logPathOf`), `apps/api/test/db-calendar-feed-migration.test.ts` and the helpers `apps/api/test/support/calendar-feed.ts`.
+- Contracts, notes and pantry (M11, ADR 0022; details in the module docs): `packages/shared/src/modules/{contracts,notes,pantry}/`,
+  `apps/api/src/modules/{contracts,notes,pantry}/`, `apps/web/src/modules/{contracts,notes,pantry}/`; for every module
+  `packages/shared/src/core/{dates,money}.ts` (date math without `Date`, the amount parser), `apps/web/src/lib/online-write.ts`,
+  `apps/web/src/lib/use-draft-form.tsx`, `apps/web/src/modules/shopping.ts`. Tests: `apps/api/test/{contracts,notes,pantry}-module.test.ts` on
+  `apps/api/test/support/module-harness.ts`, `packages/shared/test/{contracts,notes,pantry}.test.ts`,
+  `packages/shared/test/{contracts,notes,pantry}-schemas.test.ts` and `apps/web/src/modules/module-contract.test.ts` (what a module without
+  special cases promises).
 - Scripts:
   `apps/api/scripts/{migrate,seed,reset-password,uploads-gc,plan-run,localize-images,finance-import-xlsx,migrate-legacy}.ts`;
   `apps/api/scripts/legacy/` is the `migrate:legacy` library (`claims.ts` is the placeholders' claim-invite step; `io.ts` the
@@ -620,6 +631,10 @@ ones; the module gotchas are indexed below and live in the module docs.
   `bun:sqlite`; never switch to `drizzle-orm/bun-sqlite`, whose `transaction` commits before an async callback has finished. A connection
   opened anywhere else has foreign keys OFF. Write DDL in SQLite's dialect, not libSQL's (`ALTER COLUMN … DROP NOT NULL`, never `… TO …`).
   Pinned by `apps/api/test/sqlite-client.test.ts`.
+- **Write transactions of one process take turns.** SQLite's own wait for the lock blocks the thread, so two transactions of this process would
+  stop each other until both fail. `WriteTurns` in `apps/api/src/db/sqlite.ts` queues them, and a statement that meets an open one waits for it, at
+  most the busy timeout. A statement of the ROOT client inside a transaction's callback therefore waits on itself and fails after 5 s: inside
+  `Database.transaction` everything goes through the current executor. Pinned by the same test.
 - **Paths in the compiled executable (ADR 0019).** A file the executable embeds (`apps/api/drizzle`, `apps/web/dist`) is found relative to the
   module that reads it, never through `REPO_ROOT`, which is the working directory there. A script reaches the executable through its
   exported `run()` and a line in `apps/api/main.ts`.
@@ -812,14 +827,14 @@ ones; the module gotchas are indexed below and live in the module docs.
   one `NetworkFirst` rule: `/api/auth/`, the recipe `imports`, `shopping-lists`, `plan` and `/api/recipe/cards`,
   and finance's `/api/households/<id>/finance/…` (toon-finance gotcha 11: the offline ledger IS the persisted
   TanStack cache; a `NetworkFirst` hit would overwrite an optimistic row) and the calendar's
-  `/api/households/<id>/calendar/…` (M8: the persisted cache is its offline copy) are `NetworkOnly`; then
+  `/api/households/<id>/calendar/…` (M8) and those of contracts, notes and pantry (the persisted cache is their offline copy) are `NetworkOnly`; then
   `recipes|tags|collections` (`NetworkFirst`, cache `toon-api-recipes`) and `/uploads/` (`CacheFirst`), ADR 0011.
   `/api` and `/uploads` stay out of the navigation fallback; `skipWaiting` is off. The dev server has no service
   worker: check offline behaviour on the built app (`bun run build`, then `WEB_DIST_DIR=./apps/web/dist bun run
   start`).
   The runtime cache names must not change: installed apps keep their offline pictures through them. Pinned by
   `apps/web/src/sw-rules.test.ts`; the worker itself only by a headless run (install, update, offline).
-- **The route tree is strict, with one hole.** `WEB_MODULES = [recipeModule, financeModule, calendarModule] as const satisfies
+- **The route tree is strict, with one hole.** `WEB_MODULES = [recipeModule, financeModule, calendarModule, …] as const satisfies
   readonly WebModule[]` and no manifest carries a type annotation (`satisfies WebModule<"…">` only), so
   `router.tsx`'s `WEB_MODULES.map((m) => m.route)` keeps the concrete route types and a raw
   `<Link to="/recipe/nope">` fails the type check. The hole: module screens navigate through `AppLink` / `useAppNavigate`
@@ -949,7 +964,7 @@ ones; the module gotchas are indexed below and live in the module docs.
 - **i18n-check is self-contained.** Its parity half greps the commit the branch forked from on main
   (`I18N_CHECK_BASE=<sha>` overrides it) and nothing outside this repo: since the port every source string is in
   the repo's own history. A genuinely new German string still goes to `NEW_GERMAN`; a module without a source
-  repository is admitted by namespace instead (`NEW_GERMAN_NAMESPACES`: `calendar.` and `server.calendar.`, ADR 0016).
+  repository is admitted by namespace instead (`NEW_GERMAN_NAMESPACES`, ADR 0016 and 0022).
   The check is `scripts/i18n-check.ts`.
 - **Long commands** (cold `bun install`, docker build, headless browser) go to the background with one log
   ending in `exit=$?`. A `docker build` is judged by `$?` written to its log, never through a pipe (`docker build
@@ -1114,6 +1129,10 @@ the refusal is the service's."; "A car booking can lose its person."; "The calen
 answer."; "Imported waste entries are read-mostly"; "API sub-paths are built from segments on the web."; "A header action is an icon with a full name (ADR 0020)."; "The week strip shows what is loaded, nothing
 more."; "A member who leaves keeps nobody on their waste days."; "The feed token
 is a credential in a URL."; "Every feed refusal is the same 404."; "The feed's bytes change only with the data or the window."
+
+`docs/modules/contracts.md`, `docs/modules/notes.md` and `docs/modules/pantry.md` hold theirs under "Gotchas". The one that reaches across modules: a
+module never imports `modules/recipe` to reach the shopping list, it reads `useShoppingTarget()` of `apps/web/src/modules/shopping.ts`, and only in a
+lazy screen (ADR 0022).
 
 ### Retired gotchas
 

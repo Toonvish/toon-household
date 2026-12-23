@@ -40,14 +40,14 @@ changes none of them.
   Besides R's e-mail invites, a claim invite (no e-mail, naming a placeholder member) turns that
   placeholder into an account; it is redeemed only by registration (ADR 0006).
 - **D2 — Modules.** The app is a core plus modules. Core: auth, users, households, members,
-  invites, mail, uploads, i18n runtime, the shell, Home, Settings. Modules: `recipe`, `finance`
-  and `calendar` (ADR 0016, M8: the first module without a source repository); more later. A module is a directory with a manifest on both sides of the wire (§2). **Modules
+  invites, mail, uploads, i18n runtime, the shell, Home, Settings. Modules: `recipe`, `finance`,
+  `calendar` (ADR 0016, M8: the first module without a source repository), and `contracts`, `notes` and `pantry` (ADR 0022, M11); more later. A module is a directory with a manifest on both sides of the wire (§2). **Modules
   are enabled per household**: `household_modules(household_id, module_id, enabled_at, settings)`.
   The shell hides a disabled module, its routes redirect to Home, and the API answers
   `404 module_disabled` for that household. `recipe` is enabled by default on a new household;
   `finance` is enabled when its two slots are assigned (D3) (a household migrated from a one-person
-  toon-finance ledger keeps its one seat, ADR 0005); `calendar` needs no setup and is enabled by an
-  owner or admin on Home (ADR 0016; `DEFAULT_ENABLED_MODULES` stays `["recipe"]`).
+  toon-finance ledger keeps its one seat, ADR 0005); `calendar`, `contracts`, `notes` and `pantry` need no setup and are enabled by an
+  owner or admin on Home (ADR 0016, 0022; `DEFAULT_ENABLED_MODULES` stays `["recipe"]`).
 - **D3 — Finance keeps the two-person ledger.** `toon-finance` decision 1 (exactly two people,
   `member_slot ∈ {1,2}`, symmetric `payer_id` + `split_mode`, four viewer-projected kinds, slot 1 as
   the balance anchor) is kept as is. In a household with more than two members, **the finance
@@ -81,14 +81,16 @@ changes none of them.
   recipe: Rezepte `/recipe` · Wochenplan `/recipe/plan` · Einkauf `/recipe/shopping` · Sammlungen
   `/recipe/collections` · Tags `/recipe/tags`; finance: Übersicht `/finance` · Buchungen `/finance/transactions` ·
   Fixkosten `/finance/plan` · Kategorien `/finance/categories`; calendar: Agenda `/calendar` · Monat `/calendar/month` ·
-  Aufgaben `/calendar/tasks` · Autos `/calendar/cars` · Müllabfuhr `/calendar/waste` · Kalender-Abo `/calendar/feed`.
+  Aufgaben `/calendar/tasks` · Autos `/calendar/cars` · Müllabfuhr `/calendar/waste` · Kalender-Abo `/calendar/feed`; contracts: Fristen `/contracts` ·
+  Verträge `/contracts/list` · Geräte `/contracts/devices`; notes: Alle `/notes` · Listen `/notes/lists` · Archiv
+  `/notes/archive`; pantry: Vorrat `/pantry` · Läuft ab `/pantry/expiring` · Nachkaufen `/pantry/restock`.
   Gruppen and Profil are behind Alle. Every module and every section is reachable on a phone. The nav items stay catalog
   keys, never labels.
 - **D7 — One database, ledger-grade durability.** One local SQLite file through `bun:sqlite` (ADR 0019; no remote database), one Drizzle schema, one
   migration set. Connection pragmas: WAL + `synchronous = FULL` — toon-finance's choice wins
   because the ledger is in the file now (toon-recipe's `NORMAL` was justified by "a recipe box, not
-  a ledger"). Core tables are unprefixed; module tables are prefixed `recipe_`, `finance_` and
-  `calendar_` (both source apps have a `tags` table, which is the reason; ADR 0016 for the calendar).
+  a ledger"). Core tables are unprefixed; module tables are prefixed `recipe_`, `finance_`,
+  `calendar_`, `contracts_`, `notes_` and `pantry_` (both source apps have a `tags` table, which is the reason; ADR 0016 for the calendar).
   The Drizzle schema is split per module (`db/schema/core.ts`, `modules/recipe/schema.ts`,
   `modules/finance/schema.ts`, `modules/calendar/schema.ts`) and re-exported from one `db/schema.ts`.
   Timestamps stay integer unix ms; `recipe_meal_plan_entries.planned_on` and finance periods stay
@@ -124,7 +126,7 @@ changes none of them.
   over and gains the finance tree; finance's "typecheck is the gate" rule is subsumed. Content
   language (German recipe vocabulary, finance's stored descriptions) is a separate axis and is
   never routed through `t()`. The calendar (ADR 0016) has no source: every `calendar.*` web key and
-  every `server.calendar.*` server key is new German, admitted by namespace
+  every `server.calendar.*` server key is new German, as are those of `contracts`, `notes` and `pantry` (ADR 0022), admitted by namespace
   (`NEW_GERMAN_NAMESPACES` in `scripts/i18n-check.ts`) rather than key by key.
 - **D11 — Deployment: one stack with its own Caddy, a new hostname, toon-edge retired.**
   `docker-compose.yml` has the shape toon-recipe had before toon-edge (commit `a369217^`: `app` +
@@ -183,7 +185,7 @@ directories knows its tables, routes or screens except through the manifest.
 
 ```ts
 // packages/shared/src/modules/registry.ts
-export const MODULE_IDS = ["recipe", "finance", "calendar"] as const   // calendar since M8 (ADR 0016)
+export const MODULE_IDS = ["recipe", "finance", "calendar", "contracts", "notes", "pantry"] as const   // ADR 0016, ADR 0022
 export type ModuleId = (typeof MODULE_IDS)[number]
 
 // apps/api/src/modules/types.ts (since E2: the hooks are Effects; docs/EFFECT.md E7; since E7 the routes are HttpApis, E8)
@@ -250,6 +252,8 @@ export interface WebModule {
   quickAdd?: ComponentType        // a one-field quick entry on top of that sheet (recipe: the shopping list)
   todayBlocks: TodayBlock[]       // { id, size: "wide" | "small" | "row", component } on Heute; null when nothing to say
   dayItems?(range): DayItemsQuery // the module's entries of Heute's "Demnächst" (dayItemsQuery of modules/day-items.ts)
+  useShoppingTarget?(householdId | null): ShoppingTarget | null   // a hook: the list other modules may put things on
+                                  // (recipe; read through useShoppingTarget() of modules/shopping.ts, ADR 0022)
   statusLine: ComponentType       // one line under the module's name on Alle Module
   persistQueryAllowList: QueryKeyPrefix[]
   mutationDefaults?(queryClient): void   // offline outbox registration, called before the persister restores
@@ -342,7 +346,7 @@ Rules:
   each build module's `onHouseholdCreated` runs after it.
 - A module's drizzle migration is a normal file in `apps/api/drizzle/`; the module prefix is the
   namespace. There is one migration journal.
-- `/api/health` reports `modules: ["recipe", "finance", "calendar"]` (the build's modules) and the merged
+- `/api/health` reports `modules: ["recipe", "finance", "calendar", "contracts", "notes", "pantry"]` (the build's modules) and the merged
   `features` map; the UI treats an unknown module in the household's enabled set as disabled.
 
 ## 3. Target repository layout
@@ -354,6 +358,7 @@ package.json             workspaces apps/*, packages/*; scripts: dev, build, sta
 scripts/                 dev.ts, typecheck.ts, i18n-check.ts (both from toon-recipe, extended)
 packages/shared/src/
   core/                  i18n runtime + server catalogs, schemas for auth/households/modules, calendar.ts,
+                         dates.ts (date math on YYYY-MM-DD text, no Date), money.ts (parseGermanAmount),
                          text.ts (foldText, FOLD_PAIRS), http url schema, the list envelope
   modules/registry.ts
   modules/recipe/        units, ingredients, numbers, duration, tags, shopping.ts, barcode.ts, qr.ts,
@@ -361,9 +366,10 @@ packages/shared/src/
   modules/finance/       money.ts, ledger.ts, period.ts, plan.ts, categories.ts, tags.ts,
                          schemas/{common,transactions,categories,tags,plan,balance,settlements,participants}.ts,
                          index.ts barrel (finance tag schemas and pagination are exported as Finance…)
-  modules/calendar/      dates.ts (date math on YYYY-MM-DD text, no Date), recurrence.ts, people.ts, limits.ts,
+  modules/calendar/      recurrence.ts, people.ts, limits.ts,
                          waste.ts (WASTE_PROVIDERS), schemas/{common,entries,occurrences,resources,waste}.ts,
                          index.ts barrel (every name Calendar…/Waste… prefixed; ADR 0016)
+  modules/{contracts,notes,pantry}/   limits.ts, schemas.ts and the pure logic: terms.ts, search.ts, stock.ts (ADR 0022)
 apps/api/src/
   index.ts               wiring: health, uploads, /api/auth, /api/households, module mounts, staticWeb LAST
   env.ts  db/{client,migrate,schema.ts,schema/core.ts}
@@ -388,6 +394,7 @@ apps/api/src/
                          services/ members.ts, entries/ (entries, occurrences, resources, car conflicts) and
                          waste/ (the PDF text, the flyer fetch, the Hattingen parser, the import); tables
                          `calendar_*` (ADR 0016)
+  modules/{contracts,notes,pantry}/{index.ts,schema.ts,layer.ts,seed.ts,routes/,services/}   (ADR 0022)
 apps/api/scripts/        migrate, seed, reset-password, uploads-gc, plan-run, finance-import-xlsx.ts + finance-import/,
                          migrate-legacy.ts (the CLI), legacy/{types,sources,ledger,copy,report,users,mapping,
                          households,recipe,uploads,finance,claims,balance,run}.ts (the library; not a module hook, §6;
@@ -421,11 +428,13 @@ apps/web/src/
                          features/{agenda,month,tasks,entries,cars,waste}/; components/{CalendarPageHeader,
                          OccurrenceRow,PersonDot,WasteDot,DayHeading,MemberFilterChips,PickupList}; lib/ shims
                          like finance's plus format, group, rhythm, people (ADR 0016)
+  modules/{contracts,notes,pantry}/{index.ts,routes.tsx,TodayBlock.tsx,StatusLine.tsx,features/,components/,catalogs/,lib/}
+                         (ADR 0022); modules/shopping.ts: useShoppingTarget
   styles/{index.css,theme.css}   the tokens, tones and utilities (ADR 0020)
   public/fonts/          Bricolage Grotesque + Figtree woff2 + licences
 docker/                  Caddyfile, entrypoint.sh, env.example, toon-deploy.sh
 docker-compose.yml  Dockerfile  .github/workflows/{ci,release,deploy}.yml
-docs/                    SPEC.md (this), API.md, deployment.md, i18n.md, migration.md, modules/{recipe,finance,calendar}.md,
+docs/                    SPEC.md (this), API.md, deployment.md, i18n.md, migration.md, modules/{recipe,finance,calendar,contracts,notes,pantry}.md,
                          open-work.md, design/recipe-redesign/ (copied record), plans/, adr/
 ```
 

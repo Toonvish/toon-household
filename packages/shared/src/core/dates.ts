@@ -1,7 +1,8 @@
 /**
  * Calendar arithmetic on `YYYY-MM-DD` and `HH:MM` strings (plan m8 P2), with Howard Hinnant's days-from-civil
  * algorithm (proleptic Gregorian calendar): no `Date`, no clock and no local time zone anywhere, so the API's
- * services and the parser may use it (CLAUDE.md idioms rules (11), (19)) and the web gets the same answers.
+ * services and the parser may use it (CLAUDE.md idioms rules (11), (19)) and the web gets the same answers. Written for
+ * the calendar module, core since three more modules count days with it (ADR 0022).
  *
  * A day number counts days since 1970-01-01 (that day is 0). Every function takes a REAL date; feed it only
  * values that passed `isCalendarDate` (the shared schemas do that on the wire).
@@ -40,6 +41,11 @@ export function isCalendarDate(value: string): boolean {
   const month = Number(match[2]);
   const day = Number(match[3]);
   return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= daysInCalendarMonth(year, month);
+}
+
+/** A real date inside the range every module accepts on the wire (`CALENDAR_DATE_MIN` … `CALENDAR_DATE_MAX`). */
+export function isAcceptedDate(value: string): boolean {
+  return isCalendarDate(value) && value >= CALENDAR_DATE_MIN && value <= CALENDAR_DATE_MAX;
 }
 
 /** True for `HH:MM` between 00:00 and 23:59. */
@@ -99,6 +105,15 @@ export function fromDayNumber(dayNumber: number): CalendarDateString {
 /** `date` plus `days` (negative goes back). */
 export function addCalendarDays(date: CalendarDateString, days: number): CalendarDateString {
   return fromDayNumber(calendarDayNumber(date) + days);
+}
+
+/** `date` plus `months` (negative goes back); a day the month does not have becomes its last day (31 January + 1 = 28 or 29 February). */
+export function addCalendarMonths(date: CalendarDateString, months: number): CalendarDateString {
+  const { year, month, day } = calendarDateParts(date);
+  const index = year * 12 + (month - 1) + months;
+  const targetYear = Math.floor(index / 12);
+  const targetMonth = index - targetYear * 12 + 1;
+  return formatCalendarDate(targetYear, targetMonth, Math.min(day, daysInCalendarMonth(targetYear, targetMonth)));
 }
 
 /** The number of days from `from` to `to` (negative when `to` is earlier); `calendarDaysBetween(d, d)` is 0. */

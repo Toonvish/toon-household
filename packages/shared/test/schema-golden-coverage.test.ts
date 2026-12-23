@@ -72,26 +72,26 @@ for (const entry of allCases) {
 }
 
 /**
- * The calendar module's schemas (plan m8 P22): they never had a Zod form, so the golden corpus (made once from
- * Zod 4.5.4, ADR 0013) cannot cover them. Their names are read from the calendar SOURCE files, and each must have an
- * ok and a not-ok case in `calendar-schemas.test.ts` instead (asserted below): a stricter guard, not a relaxed one.
+ * The modules written after the move to Effect (the calendar, plan m8 P22; ADR 0022's three): their schemas never had a
+ * Zod form, so the golden corpus (made once from Zod 4.5.4, ADR 0013) cannot cover them. Their names are read from the
+ * module's SOURCE files, and each must have an ok and a not-ok case in `<module>-schemas.test.ts` instead (asserted
+ * below): a stricter guard, not a relaxed one.
  */
-const CALENDAR_DIR = join(import.meta.dir, "../src/modules/calendar");
-const CALENDAR_SCHEMA_TEST = join(import.meta.dir, "calendar-schemas.test.ts");
-function calendarSourceFiles(dir: string): string[] {
+const MODULES_WITHOUT_GOLDEN = ["calendar", "contracts", "notes", "pantry"] as const;
+function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
-      ? calendarSourceFiles(join(dir, entry.name))
+      ? sourceFiles(join(dir, entry.name))
       : entry.name.endsWith(".ts")
         ? [join(dir, entry.name)]
         : [],
   );
 }
-const calendarSchemaNames = new Set(
-  calendarSourceFiles(CALENDAR_DIR).flatMap((file) =>
+const schemaNamesOf = (module: string): string[] =>
+  sourceFiles(join(import.meta.dir, "../src/modules", module)).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(/^export const (\w+Schema)\b/gm)].map((match) => match[1]!),
-  ),
-);
+  );
+const excludedNames = new Set(MODULES_WITHOUT_GOLDEN.flatMap(schemaNamesOf));
 
 /** Every export whose name ends in `Schema` and whose value is an object (a zod schema) or a function (an Effect schema). */
 const allSchemaExports = Object.keys(shared)
@@ -102,9 +102,8 @@ const allSchemaExports = Object.keys(shared)
       shared[name] !== null,
   )
   .sort();
-/** The E1 schemas the golden corpus covers: every exported `*Schema` not declared under `src/modules/calendar/`. */
-const schemaExports = allSchemaExports.filter((name) => !calendarSchemaNames.has(name));
-const excludedSchemaExports = allSchemaExports.filter((name) => calendarSchemaNames.has(name));
+/** The E1 schemas the golden corpus covers: every exported `*Schema` those modules do not declare. */
+const schemaExports = allSchemaExports.filter((name) => !excludedNames.has(name));
 
 const NUMBER_LEAVES = ["CentsSchema", "PositiveCentsSchema", "ConfidenceSchema", "MemberSlotSchema"] as const;
 const OTHER_LEAVES = [
@@ -258,12 +257,13 @@ describe("coverage of the exported schemas", () => {
     expect(schemaExports).toHaveLength(217);
   });
 
-  test("the excluded schemas are exactly the calendar module's, each with cases in calendar-schemas.test.ts (P22)", () => {
-    expect(excludedSchemaExports.length).toBeGreaterThan(30);
-    expect(excludedSchemaExports).toEqual([...calendarSchemaNames].sort());
-    const calendarTest = readFileSync(CALENDAR_SCHEMA_TEST, "utf8");
-    for (const name of excludedSchemaExports) {
-      expect(calendarTest.includes(`  ${name}: {`), `${name} has no CASES row in calendar-schemas.test.ts`).toBe(true);
+  test.each(MODULES_WITHOUT_GOLDEN)("every %s schema is exported and has cases in its own test", (module) => {
+    const names = schemaNamesOf(module);
+    const source = readFileSync(join(import.meta.dir, `${module}-schemas.test.ts`), "utf8");
+    expect(names.length).toBeGreaterThan(5);
+    for (const name of names) {
+      expect(allSchemaExports, name).toContain(name);
+      expect(source.includes(`  ${name}: {`), `${name} has no CASES row in ${module}-schemas.test.ts`).toBe(true);
     }
   });
 

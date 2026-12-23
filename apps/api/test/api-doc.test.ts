@@ -28,10 +28,10 @@ import { users } from "../src/db/schema.ts";
 import { httpApiRoutes } from "../src/http/app.ts";
 import { app } from "../src/index.ts";
 import { createHousehold, createUser } from "./support/finance-harness.ts";
-import { enableCalendar } from "./support/calendar-harness.ts";
+import { enableModule } from "./support/module-harness.ts";
 
 /** Module ids whose routes must all have a row (grows with each module section). */
-const REQUIRED_MODULE_SECTIONS: string[] = ["recipe", "finance", "calendar"];
+const REQUIRED_MODULE_SECTIONS: string[] = ["recipe", "finance", "calendar", "contracts", "notes", "pantry"];
 
 /** Rows that document a route `httpApiRoutes()` cannot list (a derived URL of an existing route). */
 const DOC_ONLY = ["GET /uploads/:filename.thumb.webp"];
@@ -41,6 +41,9 @@ const MODULE_PREFIXES: Record<string, string[]> = {
   recipe: ["/api/households/:householdId/recipe", "/api/recipe/"],
   finance: ["/api/households/:householdId/finance"],
   calendar: ["/api/households/:householdId/calendar", "/api/calendar/"],
+  contracts: ["/api/households/:householdId/contracts"],
+  notes: ["/api/households/:householdId/notes"],
+  pantry: ["/api/households/:householdId/pantry"],
 };
 
 const DOC_PATH = join(import.meta.dir, "..", "..", "..", "docs", "API.md");
@@ -145,8 +148,8 @@ describe("docs/API.md marks +verified on exactly the module writes that gate on 
   test("the +verified rows are the writes that answer 403 email_unverified", async () => {
     const owner = await createUser("Unconfirmed");
     const householdId = await createHousehold(owner, "Doc gate");
-    // The calendar too (M8-T06 shared-fix): a disabled module answers 404 module_disabled before the gate.
-    await enableCalendar(owner, householdId);
+    // Every module (M8-T06 shared-fix): a disabled one answers 404 module_disabled before the gate.
+    for (const module of ["calendar", "contracts", "notes", "pantry"]) await enableModule(owner, householdId, module);
     await db.update(users).set({ emailVerified: false, emailVerifiedAt: null }).where(eq(users.id, owner.id));
 
     const gated: string[] = [];

@@ -7,7 +7,7 @@ package, and only additively. Where finance's flat barrel renamed a schema, the 
 is the one written here.
 
 This file has three parts: the cross-cutting contract and the **core** API (everything up to
-"Core tables"), then `## Recipe module` and `## Finance module`, one section per module. Routes
+"Core tables"), then one section per module (`## Recipe module` to `## Pantry module`). Routes
 and error codes are kept in step with this file by `apps/api/test/api-doc.test.ts`: a served core
 route without a row, a row without a served route, an error code that no inline-code span names, and
 a row documented twice all fail `bun test`.
@@ -155,6 +155,10 @@ means that module's routes (the module section lists which).
 | `calendar_waste_source_refused` | 400 | calendar | The flyer URL is not `https`, or its host, or a redirect hop's, is not one of the provider's hosts (P17). Nothing is requested from a refused host. |
 | `calendar_waste_fetch_failed` | 502 | calendar | Fetching the flyer failed (P17): `details: [{ reason }]` with `reason` one of `network`, `status`, `redirects`, `timeout`, `tooLarge`. Uploading the PDF is the alternative. |
 | `calendar_waste_unparseable` | 422 | calendar | The PDF is not a flyer the parser understands (P18, P19): `details: [{ check, … }]` names the failed check (`notPdf`, `encrypted`, `pages`, `timeout`, `year`, `months`, `consensus`, `values`, `tourCount`, `sundays`, `noTourDates`). |
+| `contracts_photo_limit` | 409 | contracts | The contract or device has 12 photos already. |
+| `notes_changed` | 409 | notes | The note's content changed after `expectedUpdatedAt`; the client asks whose version to keep. |
+| `notes_list_full` | 409 | notes | The list would hold more than 200 entries. |
+| `notes_not_a_list` | 409 | notes | Entries were added to, or ticks taken from, a note of kind `text`. |
 
 Notes on the codes the core answers in more than one shape:
 
@@ -364,7 +368,7 @@ refuses the `change-me…` `SESSION_SECRET`.
 | GET | `/api/health` | public | – | `HealthResponse` | 200 |
 
 `HealthResponse` is `{ ok: true, status: "ok", version, time, database: "file" | "remote", modules,
-features }`. `modules` is the ids of the modules this **build** contains (`["recipe","finance"]`), not
+features }`. `modules` is the ids of the modules this **build** contains (`["recipe","finance","calendar","contracts","notes","pantry"]`), not
 what a household enabled. `features` merges the core's flags with each module's `healthFeatures()`, so a
 client can stop offering what the server cannot do instead of discovering it through an error. It needs
 no session and the service worker never caches `/api`, so the answer is always the running server's.
@@ -1359,7 +1363,7 @@ Eleven tables, all prefixed `finance_` (the drizzle identifiers carry a `finance
 
 ## Calendar module
 
-The household's shared calendar (ADR 0016; the design is `docs/modules/calendar.md`, the build plan `docs/plans/m8-calendar-module.md`): events for everybody or for named members, car bookings with a conflict check, chores with a rotating assignee, and the import of the city's waste collection flyer. Request and response names are exports of `@toon/shared` (`packages/shared/src/modules/calendar/`); every colliding name carries a `Calendar` prefix. Recurrence and the date arithmetic are pure and shared (`packages/shared/src/modules/calendar/recurrence.ts`, `packages/shared/src/modules/calendar/dates.ts`): the web computes the same occurrences the API answers.
+The household's shared calendar (ADR 0016; the design is `docs/modules/calendar.md`, the build plan `docs/plans/m8-calendar-module.md`): events for everybody or for named members, car bookings with a conflict check, chores with a rotating assignee, and the import of the city's waste collection flyer. Request and response names are exports of `@toon/shared` (`packages/shared/src/modules/calendar/`); every colliding name carries a `Calendar` prefix. Recurrence and the date arithmetic are pure and shared (`packages/shared/src/modules/calendar/recurrence.ts`, `packages/shared/src/core/dates.ts`): the web computes the same occurrences the API answers.
 
 ### Mount and access
 
@@ -1459,3 +1463,95 @@ Notes
 - **The link.** One per member and household (`calendar_feed_tokens`, unique `(household_id, user_id)`). The token is 32 random bytes in base64url (43 characters); only its SHA-256 hex is stored, and the feed looks the row up by that hash. `POST { scope }` creates the link or REPLACES it in one upsert (a new token; the old one stops working at once) and answers `201 { url, scope, createdAt, lastUsedAt: null }`, where `url` is the first `WEB_ORIGIN` + `/api/calendar/feed/<token>.ics` (the claim links' origin rule). This answer is the ONLY place the token ever appears. `GET` answers `{ feed: null }` or `{ feed: { scope, createdAt, lastUsedAt } }`, never the token or the url. `PATCH { scope }` changes the scope and keeps the token (`404 not_found` without a link). `DELETE` ends the link (`204`, also without one). `scope` is `all` (every entry of the household) or `mine` (the `memberId` rule of `GET …/occurrences`: an occurrence naming nobody is for everybody; otherwise the member is an attendee, the person of a car booking, or the assignee of THAT occurrence with the rotation resolved; a waste pickup assigned to someone else is not "mine"). A member who leaves loses the link (the member-removal hook deletes the row); deleting the account or the household cascades.
 - **The feed** (`GET /api/calendar/feed/<token>.ics`; `HEAD` reaches the same handler through the router's `HEAD` → `GET` fallback and carries no body). The checks run in this order: `:file` against `CALENDAR_FEED_FILE_PATTERN`, the hash, the row, the row's user still a member of the row's household, the household with the calendar enabled, then the rate limit (60 fetches per token hash and hour, `429 rate_limited` with `Retry-After`; last, so an unknown or refused token opens no bucket in the process-wide limiter store and a 429 never tells a refused token from an unknown one). EVERY refusal is the same `404 not_found` with the generic `server.error.notFound` body. `200` sends `Content-Type: text/calendar; charset=utf-8`, `Content-Disposition: inline; filename="haushalt.ics"`, `Cache-Control: private, max-age=300` and a strong `ETag` (`"` + the SHA-256 hex of the body + `"`). An `If-None-Match` that names it (a comma list, a weak `W/` tag, or `*`) answers `304` with `ETag` and `Cache-Control` and no body. A `304` counts against the rate limit and is a use. `last_used_at` is written at most once per hour (the web shows it as "Zuletzt abgerufen"). Another method on the path is the fallback's `404`. The global security headers and CORS apply as to every response. The request log and the boundary's log print the path as `/api/calendar/feed/<redacted>.ics`, and `docker/Caddyfile` keeps no access log.
 - **The calendar** (RFC 5545): CRLF lines folded at 75 octets without splitting a UTF-8 sequence, TEXT escaping of `\`, `;`, `,` and line breaks. `VCALENDAR` carries `VERSION:2.0`, `PRODID:-//toon-household//Kalender//DE`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME` ("Haushalt · <household>", with "(meine Termine)" for scope `mine`), `X-WR-TIMEZONE:Europe/Berlin`, `REFRESH-INTERVAL;VALUE=DURATION:PT1H`, `X-PUBLISHED-TTL:PT1H` and a static `VTIMEZONE` for Europe/Berlin (CET/CEST, EU rules). The occurrences are EXPANDED (no `RRULE`) over `[today - 30 days, today + 365 days]`, where today is the server Clock's date in Europe/Berlin. This is the one place the calendar decides today, because a subscribed calendar has no client to send a date. They are the same items `GET …/occurrences` answers for that range, skipped ones left out. Each occurrence is one `VEVENT`: `UID:<entryId>-<date>@toon-household` (stable across fetches); `DTSTAMP` and `LAST-MODIFIED` = the entry's `updated_at` in UTC (an unchanged calendar keeps its bytes and its ETag); an all-day occurrence is `DTSTART;VALUE=DATE` with an exclusive `DTEND;VALUE=DATE`; a timed one is `DTSTART;TZID=Europe/Berlin`, with `DTEND;TZID=Europe/Berlin` only when it has an end time; `TRANSP:TRANSPARENT` for an all-day task (every waste pickup is one), `OPAQUE` otherwise; `LOCATION` when set. `SUMMARY` and `DESCRIPTION` use the server catalog `server.calendar.feed.*` in the link user's `users.locale`, else `DEFAULT_LOCALE`. Content (titles, notes, names) is never translated. An event's `SUMMARY` is its title. A task's is its title + " · <assignee of that occurrence>", with "✓ " before a done one. A car booking's is "<car>: <title> · <person>". A waste pickup's is its label ("Biotonne + Reinigung" with the cleaning detail), with "✓ " before a done one. `DESCRIPTION` holds "Für: …", "Zuständig: …" or "Auto: …" lines, then an empty line and the notes.
+
+## Contracts module
+
+Verträge & Geräte (ADR 0022; `docs/modules/contracts.md`): contracts with their term and notice, devices with warranty and maintenance, and photos of the papers of both. Request and response names are exports of `@toon/shared` (`packages/shared/src/modules/contracts/`). The deadlines and the costs are not on the wire: they are computed from the overview (`contractDeadlines`, `contractTerm`, `contractCosts` in `packages/shared/src/modules/contracts/terms.ts`).
+
+**`404 module_disabled`** while the household has not enabled it (`POST /api/households/:householdId/modules/contracts`, no settings), **`404 not_found`** for an id of another household (SPEC D8), **`403 email_unverified`** for a write from an unconfirmed account. Any member may read and write. Dates are `YYYY-MM-DD` text, timestamps ISO-8601; the server never decides "today". A nullable field is `null`, never absent; in a request an absent field of a `PATCH` stays as it is and an empty text is stored as `null`. Money is integer cents.
+
+### Contracts and devices — apps/api/src/modules/contracts/routes/{contracts,devices}.ts
+
+| Method | Path | Auth | Request | Response | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/households/:householdId/contracts/overview` | household:member+module:contracts | – | `ContractOverviewResponse` | 200, 401, 403, 404 |
+| POST | `/api/households/:householdId/contracts/contracts` | household:member+module:contracts+verified | `CreateContractRequest` | `Contract` | 201, 401, 403, 403 `email_unverified`, 404, 422 |
+| PATCH | `/api/households/:householdId/contracts/contracts/:contractId` | household:member+module:contracts+verified | `UpdateContractRequest` | `Contract` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| DELETE | `/api/households/:householdId/contracts/contracts/:contractId` | household:member+module:contracts+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/contracts/contracts/:contractId/photos` | household:member+module:contracts+verified | multipart `file` | `ContractPhoto` | 201, 401, 403, 403 `email_unverified`, 404, 400 `bad_request`, 409 `contracts_photo_limit`, 413, 415 |
+| DELETE | `/api/households/:householdId/contracts/contracts/:contractId/photos/:photoId` | household:member+module:contracts+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/contracts/devices` | household:member+module:contracts+verified | `CreateContractDeviceRequest` | `ContractDevice` | 201, 401, 403, 403 `email_unverified`, 404, 422 |
+| PATCH | `/api/households/:householdId/contracts/devices/:deviceId` | household:member+module:contracts+verified | `UpdateContractDeviceRequest` | `ContractDevice` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| DELETE | `/api/households/:householdId/contracts/devices/:deviceId` | household:member+module:contracts+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/contracts/devices/:deviceId/maintenance` | household:member+module:contracts+verified | `CreateContractMaintenanceRequest` | `ContractDevice` | 201, 401, 403, 403 `email_unverified`, 404, 422 |
+| PATCH | `/api/households/:householdId/contracts/devices/:deviceId/maintenance/:maintenanceId` | household:member+module:contracts+verified | `UpdateContractMaintenanceRequest` | `ContractDevice` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| DELETE | `/api/households/:householdId/contracts/devices/:deviceId/maintenance/:maintenanceId` | household:member+module:contracts+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/contracts/devices/:deviceId/photos` | household:member+module:contracts+verified | multipart `file` | `ContractPhoto` | 201, 401, 403, 403 `email_unverified`, 404, 400 `bad_request`, 409 `contracts_photo_limit`, 413, 415 |
+| DELETE | `/api/households/:householdId/contracts/devices/:deviceId/photos/:photoId` | household:member+module:contracts+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+
+Notes
+
+- **One read.** The overview holds every contract and device by name, each with its photos (signed `url` and `thumbnailUrl`, see "Uploads and signed URLs") and a device with its maintenance by due date.
+- **Cancelling** a contract is `PATCH { endsOn }` with its last day, taking it back `{ endsOn: null }`. `termEnd: null` is an open-ended contract; `renewalMonths: 0` ends by itself.
+- **Maintenance done** is `PATCH { lastDoneOn, nextDueOn }`: the client computes the next date from the day it was done.
+- **Photos**: image files as in every upload (`400` without a file field, `413`, `415`), at most 12 per contract or device. Deleting a photo or its owner deletes the row; the file goes with `bun run uploads:gc`.
+
+### Tables (SQLite, `apps/api/src/modules/contracts/schema.ts`)
+
+`contracts_contracts` (`name`, `provider`, `category`, `amount_cents`, `interval`, `customer_number`, `term_end`, `notice_value`, `notice_unit`, `renewal_months`, `ends_on`, `notes`), `contracts_devices` (`name`, `category`, `model`, `location`, `purchased_on`, `price_cents`, `warranty_months`, `serial_number`, `notes`), `contracts_maintenance` (`device_id`, `title`, `interval_months`, `next_due_on`, `last_done_on`) and `contracts_photos` (`url` and exactly one of `contract_id` and `device_id`, CHECK `contracts_photos_owner`). Everything cascades from `households`. Migration `apps/api/drizzle/0007_contracts_notes_pantry.sql`.
+
+## Notes module
+
+Notizen & Listen (ADR 0022; `docs/modules/notes.md`): a note is a text or a list of entries to tick. Names are exports of `@toon/shared` (`packages/shared/src/modules/notes/`).
+
+**`404 module_disabled`** while the household has not enabled it (`POST /api/households/:householdId/modules/notes`, no settings), **`404 not_found`** for an id of another household (SPEC D8), **`403 email_unverified`** for a write from an unconfirmed account. Any member may read and write. Dates are `YYYY-MM-DD` text, timestamps ISO-8601; the server never decides "today". A nullable field is `null`, never absent; in a request an absent field of a `PATCH` stays as it is and an empty text is stored as `null`.
+
+### Notes and their entries — apps/api/src/modules/notes/routes/notes.ts
+
+| Method | Path | Auth | Request | Response | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/households/:householdId/notes/entries` | household:member+module:notes | – | `NoteListResponse` | 200, 401, 403, 404 |
+| POST | `/api/households/:householdId/notes/entries` | household:member+module:notes+verified | `CreateNoteRequest` | `Note` | 201, 401, 403, 403 `email_unverified`, 404, 422 |
+| PATCH | `/api/households/:householdId/notes/entries/:noteId` | household:member+module:notes+verified | `UpdateNoteRequest` | `Note` | 200, 401, 403, 403 `email_unverified`, 404, 422, 409 `notes_changed`, 409 `notes_list_full` |
+| DELETE | `/api/households/:householdId/notes/entries/:noteId` | household:member+module:notes+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/notes/entries/:noteId/items` | household:member+module:notes+verified | `AddNoteItemsRequest` | `Note` | 200, 401, 403, 403 `email_unverified`, 404, 422, 409 `notes_not_a_list`, 409 `notes_list_full` |
+| PATCH | `/api/households/:householdId/notes/entries/:noteId/items/:itemId` | household:member+module:notes+verified | `UpdateNoteItemRequest` | `Note` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| POST | `/api/households/:householdId/notes/entries/:noteId/uncheck` | household:member+module:notes+verified | – | `Note` | 200, 401, 403, 403 `email_unverified`, 404, 409 `notes_not_a_list` |
+
+Notes
+
+- **The list** holds every note, archived ones too, pinned first and then by `updatedAt` (`sortNotes`).
+- **`updatedAt` is the version of the content**: a change of title, body or entries moves it; ticking, pinning and archiving do not. `PATCH` with `expectedUpdatedAt` is refused with `409 notes_changed` when somebody changed the content since; without it the last write wins.
+- **`PATCH { items }`** replaces the entries in the order sent. An entry with the `id` of one of this note's entries keeps its tick; any other `id` is a new entry.
+- **`POST …/items`** adds at the end, **`POST …/uncheck`** takes every tick away. A list holds at most 200 entries.
+
+### Tables (SQLite, `apps/api/src/modules/notes/schema.ts`)
+
+`notes_notes` (`kind`, `title`, `body`, `pinned`, `archived`) and `notes_items` (`note_id`, `text`, `done`, `position`; cascades with the note). Migration `apps/api/drizzle/0007_contracts_notes_pantry.sql`.
+
+## Pantry module
+
+Vorrat (ADR 0022; `docs/modules/pantry.md`): what is in the freezer, the fridge, the pantry and the cellar. Names are exports of `@toon/shared` (`packages/shared/src/modules/pantry/`).
+
+**`404 module_disabled`** while the household has not enabled it (`POST /api/households/:householdId/modules/pantry`, no settings), **`404 not_found`** for an id of another household (SPEC D8), **`403 email_unverified`** for a write from an unconfirmed account. Any member may read and write. Dates are `YYYY-MM-DD` text, timestamps ISO-8601; the server never decides "today". A nullable field is `null`, never absent; in a request an absent field of a `PATCH` stays as it is and an empty text is stored as `null`.
+
+### Items — apps/api/src/modules/pantry/routes/items.ts
+
+| Method | Path | Auth | Request | Response | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/households/:householdId/pantry/items` | household:member+module:pantry | – | `PantryItemListResponse` | 200, 401, 403, 404 |
+| POST | `/api/households/:householdId/pantry/items` | household:member+module:pantry+verified | `CreatePantryItemRequest` | `PantryItem` | 201, 401, 403, 403 `email_unverified`, 404, 422 |
+| PATCH | `/api/households/:householdId/pantry/items/:itemId` | household:member+module:pantry+verified | `UpdatePantryItemRequest` | `PantryItem` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| DELETE | `/api/households/:householdId/pantry/items/:itemId` | household:member+module:pantry+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| POST | `/api/households/:householdId/pantry/items/:itemId/adjust` | household:member+module:pantry+verified | `AdjustPantryItemRequest` | `PantryItemChangeResponse` | 200, 401, 403, 403 `email_unverified`, 404, 422 |
+| POST | `/api/households/:householdId/pantry/items/:itemId/use-up` | household:member+module:pantry+verified | – | `PantryItemChangeResponse` | 200, 401, 403, 403 `email_unverified`, 404 |
+
+Notes
+
+- **`adjust { delta }`** adds to (or takes from) what the database holds, so two phones may tap at once; **`use-up`** takes everything. Both answer `{ item }`: when nothing is left the entry is deleted and `item` is `null`, unless it has a `minQuantity`: then it stays with `quantity` 0 and without `bestBefore` and `storedOn`.
+- **An entry with nothing of it and no `minQuantity`** would be on no screen: `422` at `quantity` with `server.pantry.quantityRequired`, on `POST` and on a `PATCH` that would lead there.
+- Quantities are real numbers rounded to three decimals.
+
+### Tables (SQLite, `apps/api/src/modules/pantry/schema.ts`)
+
+`pantry_items` (`name`, `quantity`, `unit`, `place`, `best_before`, `stored_on`, `min_quantity`, `note`). Migration `apps/api/drizzle/0007_contracts_notes_pantry.sql`.

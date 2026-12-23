@@ -409,6 +409,15 @@ export const serverDe = {
   "server.calendar.feed.waste.waste_paper": "Papiertonne",
   "server.calendar.feed.waste.waste_tree": "Tannenbaum",
   "server.calendar.feed.waste.withCleaning": "{label} + Reinigung",
+
+  /* ---------- contracts, notes and pantry modules (M11, ADR 0022) ---------- */
+  "server.contracts.invalidDate": "Bitte gib ein gültiges Datum an.",
+  "server.contracts.photoLimit": "Mehr als 12 Fotos passen hier nicht. Lösche zuerst eins.",
+  "server.notes.changed": "Jemand hat diese Notiz inzwischen geändert. Lade sie neu, bevor du speicherst.",
+  "server.notes.listFull": "Mehr als 200 Einträge passen nicht auf eine Liste.",
+  "server.notes.notAList": "Diese Notiz ist keine Liste.",
+  "server.pantry.invalidDate": "Bitte gib ein gültiges Datum an.",
+  "server.pantry.quantityRequired": "Gib eine Menge an oder wie viel immer da sein soll.",
 } as const satisfies NamespaceCatalog<"server">;
 
 export type ServerCatalog = typeof serverDe;

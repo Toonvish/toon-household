@@ -383,4 +383,13 @@ export const serverEn: LocaleCatalog<ServerCatalog> = {
   "server.calendar.feed.waste.waste_paper": "Paper bin",
   "server.calendar.feed.waste.waste_tree": "Christmas tree",
   "server.calendar.feed.waste.withCleaning": "{label} + cleaning",
+
+  /* ---------- contracts, notes and pantry modules (M11, ADR 0022) ---------- */
+  "server.contracts.invalidDate": "Please enter a valid date.",
+  "server.contracts.photoLimit": "No more than 12 photos fit here. Delete one first.",
+  "server.notes.changed": "Somebody has changed this note in the meantime. Reload it before you save.",
+  "server.notes.listFull": "A list holds no more than 200 entries.",
+  "server.notes.notAList": "This note is not a list.",
+  "server.pantry.invalidDate": "Please enter a valid date.",
+  "server.pantry.quantityRequired": "Enter a quantity, or how much should always be there.",
 };

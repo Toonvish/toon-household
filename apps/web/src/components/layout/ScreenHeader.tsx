@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
+import { hasLongWord } from "@/lib/long-word";
 import { AppLink } from "@/lib/nav";
 import { paintBrowserBar } from "@/lib/theme";
 import { linkTo, sectionRoot } from "./nav-items";
@@ -77,7 +78,9 @@ export function ScreenHeader({ title, meta, description, back, actions, children
           <h1
             className={cn(
               "font-display font-bold break-words hyphens-auto",
-              back ? "text-display-lg lg:text-display-xl" : "text-display-2xl lg:text-display-3xl",
+              !back && "text-display-2xl lg:text-display-3xl",
+              back && "lg:text-display-xl",
+              back && (typeof title === "string" && hasLongWord(title, 12) ? "text-display-md" : "text-display-lg"),
             )}
           >
             {title ?? (module ? t(module.nameKey) : null)}

@@ -10,7 +10,14 @@
  * from inside it, so it reads the ambient locale directly rather than using
  * `useT()`/`useLocale()` (see docs/i18n.md §7 for the two-entry-point rule).
  */
-import { INTL_LOCALE, isPlanDate, planDateToDate, type Locale } from "@toon/shared";
+import {
+  CENTS_PER_EURO,
+  INTL_LOCALE,
+  calendarDaysBetween,
+  isPlanDate,
+  planDateToDate,
+  type Locale,
+} from "@toon/shared";
 import { getLocale, translate } from "@/lib/i18n/store.ts";
 
 interface Formatters {
@@ -28,6 +35,11 @@ interface Formatters {
   dayMonthLong: Intl.DateTimeFormat;
   /** The history panel's day header — see `formatShortWeekdayDate`. */
   shortWeekdayDate: Intl.DateTimeFormat;
+  dayMonthShort: Intl.DateTimeFormat;
+  dateLong: Intl.DateTimeFormat;
+  dateMedium: Intl.DateTimeFormat;
+  currency: Intl.NumberFormat;
+  number: Intl.NumberFormat;
 }
 
 const cache = new Map<Locale, Formatters>();
@@ -54,11 +66,15 @@ function build(intlLocale: string): Formatters {
       day: "numeric",
       month: "short",
     }),
+    dayMonthShort: new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "short" }),
+    dateLong: new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long", year: "numeric" }),
+    dateMedium: new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "short", year: "numeric" }),
+    currency: new Intl.NumberFormat(intlLocale, { style: "currency", currency: "EUR" }),
+    number: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 3 }),
   };
 }
 
-function formatters(): Formatters {
-  const locale = getLocale();
+function formatters(locale: Locale = getLocale()): Formatters {
   let entry = cache.get(locale);
   if (!entry) {
     entry = build(INTL_LOCALE[locale]);
@@ -191,6 +207,41 @@ export function formatPlanDateNear(value: string, relativeTo: string): string {
   const date = toDate(value);
   if (Number.isNaN(date.getTime())) return translate("common.common.dash");
   return formatters().date.format(date);
+}
+
+/** "31. Dez." ("de") / "31 Dec" ("en"): the date column of a short list. */
+export function formatDayMonth(iso: string, locale?: Locale): string {
+  const date = toDate(iso);
+  if (Number.isNaN(date.getTime())) return translate("common.common.dash");
+  return formatters(locale).dayMonthShort.format(date);
+}
+
+/** "31. Januar 2027" ("de") / "31 January 2027" ("en"). */
+export function formatDateLong(iso: string): string {
+  const date = toDate(iso);
+  if (Number.isNaN(date.getTime())) return translate("common.common.dash");
+  return formatters().dateLong.format(date);
+}
+
+/** Half a year around `relativeTo` the day and the month say it all ("31. Dez."); farther away the year too ("30. Aug. 2027"). */
+export function formatDayNear(value: string, relativeTo: string): string {
+  if (Math.abs(calendarDaysBetween(relativeTo, value)) <= 183) return formatDayMonth(value);
+  return formatters().dateMedium.format(toDate(value));
+}
+
+/** "heute", "morgen", "in 8 Tagen", "vor 3 Tagen" ("de"): how far `value` is from `today`. */
+export function formatDaysFrom(value: string, today: string): string {
+  return formatters().relative.format(calendarDaysBetween(today, value), "day");
+}
+
+/** Signed integer cents: "12,50 €" ("de") / "€12.50" ("en"). Always EUR, the app has one currency. */
+export function formatCurrency(cents: number, locale?: Locale): string {
+  return formatters(locale).currency.format(cents / CENTS_PER_EURO);
+}
+
+/** "1,5" ("de") / "1.5" ("en"), at most three decimals. */
+export function formatNumber(value: number): string {
+  return formatters().number.format(value);
 }
 
 /** "1,5 MB" ("de") / "1.5 MB" ("en") */

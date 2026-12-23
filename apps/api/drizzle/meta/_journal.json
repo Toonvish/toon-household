@@ -50,6 +50,13 @@
       "when": 1794826289486,
       "tag": "0006_shopping_primary",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798017784976,
+      "tag": "0007_contracts_notes_pantry",
+      "breakpoints": true
     }
   ]
 }

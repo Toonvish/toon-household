@@ -42,6 +42,13 @@ function sourceFilesUnder(dir: string, keep: (name: string) => boolean = () => t
 const CALENDAR_ROUTE_FILES = sourceFilesUnder("src/modules/calendar/routes", (name) => !name.endsWith(".api.ts"));
 /** The calendar service files (M8): everything under `services/`. */
 const CALENDAR_SERVICE_FILES = sourceFilesUnder("src/modules/calendar/services");
+/** The modules of M11 (ADR 0022): manifest, composition and seed, then every route and service file, read from the tree. */
+const M11_MODULES = ["contracts", "notes", "pantry"];
+const M11_FILES = M11_MODULES.flatMap((id) => [
+  ...["index", "layer", "seed"].map((name) => `./src/modules/${id}/${name}.ts`),
+  ...sourceFilesUnder(`src/modules/${id}/routes`, (name) => !name.endsWith(".api.ts")),
+  ...sourceFilesUnder(`src/modules/${id}/services`),
+]);
 
 async function importThenBuildInFreshProcess(specifier: string): Promise<{ code: number; stderr: string }> {
   const script = [
@@ -156,6 +163,7 @@ describe("import order does not matter for the Effect composition", () => {
     "./src/modules/calendar/layer.ts",
     "./src/modules/calendar/hooks.ts",
     "./src/modules/calendar/seed.ts",
+    ...M11_FILES,
     ...CALENDAR_ROUTE_FILES,
     ...CALENDAR_SERVICE_FILES,
   ]) {
@@ -209,6 +217,7 @@ describe("import order does not matter for the HTTP app's route layer", () => {
     "./src/modules/finance/index.ts",
     "./src/modules/calendar/routes/index.ts",
     "./src/modules/calendar/index.ts",
+    ...M11_MODULES.flatMap((id) => [`./src/modules/${id}/routes/index.ts`, `./src/modules/${id}/index.ts`]),
   ]) {
     test(`${entry} loads first in a fresh process and app.request("/api/health") answers 200 after it`, async () => {
       const { code, stdout, stderr } = await importThenServeInFreshProcess(entry);

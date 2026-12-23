@@ -6,13 +6,9 @@
 import { Schema, type Types } from "effect";
 import { IdSchema } from "../../../core/schemas/common.ts";
 import { Bool, Enum, Int, Str, keyed, max, min } from "../../../core/schemas/checks.ts";
-import { CALENDAR_DATE_MAX, CALENDAR_DATE_MIN, isCalendarDate, isCalendarTime } from "../dates.ts";
+import { isAcceptedDate, isCalendarTime } from "../../../core/dates.ts";
 import { CALENDAR_PERSON_COLORS, CALENDAR_WEEKDAYS } from "../limits.ts";
 import { WASTE_CATEGORIES, WASTE_DETAILS, WASTE_PROVIDER_IDS } from "../waste.ts";
-
-function isAcceptedDate(value: string): boolean {
-  return isCalendarDate(value) && value >= CALENDAR_DATE_MIN && value <= CALENDAR_DATE_MAX;
-}
 
 /** A real wall-clock date `YYYY-MM-DD` between 1900-01-01 and 2199-12-31 (`2027-02-29` is refused). */
 export const CalendarDateSchema = Str.check(keyed(isAcceptedDate, "server.calendar.invalidDate"));

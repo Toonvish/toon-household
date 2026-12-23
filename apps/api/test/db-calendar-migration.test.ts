@@ -68,7 +68,7 @@ async function refused(insert: Promise<unknown>, constraint: string): Promise<vo
 }
 
 describe("migration 0004_calendar", () => {
-  test("it is the journal's fifth entry and creates the seven tables and their indexes (plus 0005's feed table, M9; 0006 follows)", async () => {
+  test("it is the journal's fifth entry and creates the seven tables and their indexes (plus 0005's feed table, M9; the later ones follow)", async () => {
     const journal = JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, "meta/_journal.json"), "utf8")) as {
       entries: Array<{ tag: string }>;
     };
@@ -80,6 +80,7 @@ describe("migration 0004_calendar", () => {
       "0004_calendar",
       "0005_calendar_feed",
       "0006_shopping_primary",
+      "0007_contracts_notes_pantry",
     ]);
     const tables = (
       await client.execute(

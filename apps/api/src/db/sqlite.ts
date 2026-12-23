@@ -10,6 +10,10 @@
  *   until it settles, so a statement of another request never runs inside someone else's transaction. An in-memory
  *   database has exactly one connection (a second one would be a different, empty database).
  * - `transaction()` and a `"write"` batch start with `BEGIN IMMEDIATE`.
+ * - SQLite has one writer, and its own wait for the lock (`busy_timeout`) BLOCKS the thread: against a transaction of
+ *   this very process it would stop the event loop the transaction needs to finish, and both would fail after the full
+ *   timeout. So this client's write transactions take turns (`WriteTurns`), and a statement refused because one of them
+ *   is open runs again once it has settled. Only another process's lock is waited for inside SQLite.
  * - EVERY connection gets `foreign_keys = ON` and the busy timeout when it is opened. libSQL compiled foreign keys on;
  *   `bun:sqlite` starts with them OFF, and every `onDelete` of the schema depends on them.
  * - Integers are read as BigInt and refused beyond the safe range rather than rounded; a BLOB comes back as an
@@ -81,6 +85,9 @@ const BEGIN: Record<TransactionMode, string> = {
   read: "BEGIN DEFERRED",
   deferred: "BEGIN DEFERRED",
 };
+
+/** A statement that only reads: under WAL it never waits for a writer. Anything unsure (`WITH …`) counts as a write. */
+const READS = /^\s*(?:select|pragma|explain)\b/i;
 
 /** SQLite's primary result codes this app can meet; anything else is `SQLITE_UNKNOWN_<n>`. */
 const BASE_CODES: Record<number, string> = {
@@ -233,6 +240,64 @@ interface Waiter {
   readonly reject: (error: unknown) => void;
 }
 
+/**
+ * Whose turn it is to write, among the transactions of one client. Every wait ends after the client's busy timeout with
+ * the `SQLITE_BUSY` SQLite would have answered: a transaction that waits on itself (a statement of the root client
+ * inside its callback) fails instead of hanging.
+ */
+class WriteTurns {
+  #open = false;
+  readonly #waiting: Array<{ readonly takesTurn: boolean; readonly go: () => void }> = [];
+
+  constructor(private readonly timeout: number) {}
+
+  get open(): boolean {
+    return this.#open;
+  }
+
+  /** Waits for the open transaction; with `takesTurn` the caller is the next one and must call `end`. */
+  async #wait(takesTurn: boolean, deadline: number): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      const waiter = {
+        takesTurn,
+        go: () => {
+          clearTimeout(timer);
+          resolve();
+        },
+      };
+      const timer = setTimeout(
+        () => {
+          this.#waiting.splice(this.#waiting.indexOf(waiter), 1);
+          reject(clientError("SQLITE_BUSY", "database is locked"));
+        },
+        Math.max(0, deadline - performance.now()),
+      );
+      this.#waiting.push(waiter);
+    });
+  }
+
+  async begin(): Promise<void> {
+    if (this.#open) await this.#wait(true, this.deadline());
+    this.#open = true;
+  }
+
+  deadline(): number {
+    return performance.now() + this.timeout;
+  }
+
+  async settled(deadline: number): Promise<void> {
+    if (this.#open) await this.#wait(false, deadline);
+  }
+
+  /** The turn is over: every statement that waited runs again, then the next transaction has its turn. */
+  end(): void {
+    const next = this.#waiting.findIndex((waiter) => waiter.takesTurn);
+    // `#open` stays true when a transaction follows, so nobody gets in between.
+    this.#open = next !== -1;
+    for (const waiter of this.#waiting.splice(0, next === -1 ? this.#waiting.length : next + 1)) waiter.go();
+  }
+}
+
 class ConnectionPool {
   readonly #idle: Connection[] = [];
   readonly #borrowed = new Set<Connection>();
@@ -326,12 +391,36 @@ export function createClient(config: ClientConfig): Client {
     path === ":memory:" ? 1 : Math.max(1, config.concurrency ?? 20),
   );
 
+  const timeout = Math.trunc(config.timeout ?? 0);
+  const turns = new WriteTurns(timeout);
+
   const using = async <A>(work: (connection: Connection) => A): Promise<A> => {
     const connection = await pool.acquire();
     try {
       return work(connection);
     } finally {
       pool.release(connection);
+    }
+  };
+
+  /** `using` for work that leaves nothing behind when it fails, so it may run again after an open transaction. */
+  const usingAgain = async <A>(work: (connection: Connection) => A): Promise<A> => {
+    const deadline = turns.deadline();
+    for (;;) {
+      if (!turns.open) return using(work);
+      try {
+        return await using((connection) => {
+          connection.run("PRAGMA busy_timeout = 0");
+          try {
+            return work(connection);
+          } finally {
+            connection.run(`PRAGMA busy_timeout = ${timeout}`);
+          }
+        });
+      } catch (error) {
+        if ((error as Partial<SqliteClientError>).code !== "SQLITE_BUSY" || performance.now() >= deadline) throw error;
+      }
+      await turns.settled(deadline);
     }
   };
 
@@ -352,8 +441,11 @@ export function createClient(config: ClientConfig): Client {
     get closed() {
       return pool.closed;
     },
-    execute: (statement) => using((connection) => run(connection, statement)),
-    batch: (statements, mode = "deferred") => using((connection) => inTransaction(connection, statements, mode)),
+    execute: (statement) => {
+      const work = (connection: Connection) => run(connection, statement);
+      return READS.test(typeof statement === "string" ? statement : statement.sql) ? using(work) : usingAgain(work);
+    },
+    batch: (statements, mode = "deferred") => usingAgain((connection) => inTransaction(connection, statements, mode)),
     migrate: (statements) =>
       using((connection) => {
         // The pragma is a no-op inside a transaction, so it is switched around it.
@@ -367,14 +459,21 @@ export function createClient(config: ClientConfig): Client {
       }),
     executeMultiple: (sql) => using((connection) => runScript(connection, sql)),
     transaction: async (mode = "write") => {
-      const connection = await pool.acquire(true);
+      const writes = mode === "write";
+      if (writes) await turns.begin();
+      let connection: Connection | undefined;
+      const settle = () => {
+        if (connection !== undefined) pool.release(connection);
+        if (writes) turns.end();
+      };
       try {
+        connection = await pool.acquire(true);
         run(connection, BEGIN[mode]);
       } catch (error) {
-        pool.release(connection);
+        settle();
         throw error;
       }
-      return openTransaction(pool, connection);
+      return openTransaction(pool, connection, settle);
     },
     close: () => pool.close(),
   };
@@ -383,7 +482,7 @@ export function createClient(config: ClientConfig): Client {
   return client;
 }
 
-function openTransaction(pool: ConnectionPool, connection: Connection): Transaction {
+function openTransaction(pool: ConnectionPool, connection: Connection, onSettled: () => void): Transaction {
   let settled = false;
   const closed = () => settled || pool.closed || !connection.inTransaction;
   const active = (): Connection => {
@@ -393,7 +492,7 @@ function openTransaction(pool: ConnectionPool, connection: Connection): Transact
   const settle = () => {
     if (settled) return;
     settled = true;
-    pool.release(connection);
+    onSettled();
   };
   return {
     get closed() {

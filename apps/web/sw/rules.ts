@@ -46,7 +46,7 @@ export const RUNTIME_RULES: readonly RuntimeRule[] = [
   { pattern: /\/api\/households\/[^/]+\/recipe\/plan/, handler: "network-only" },
   { pattern: /\/api\/recipe\/cards/, handler: "network-only" },
   { pattern: /\/api\/households\/[^/]+\/finance\//, handler: "network-only" },
-  { pattern: /\/api\/households\/[^/]+\/calendar\//, handler: "network-only" },
+  { pattern: /\/api\/households\/[^/]+\/(calendar|contracts|notes|pantry)\//, handler: "network-only" },
   {
     // Fresh when there is a connection, cached when the wifi in the kitchen gives up. The short timeout is what makes
     // that feel fast rather than like a hang.

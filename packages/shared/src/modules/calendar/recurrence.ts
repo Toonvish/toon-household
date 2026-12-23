@@ -16,7 +16,7 @@
  * The first ordinal of a window is computed arithmetically for daily and weekly series and by month or year
  * stepping (bounded by the series' age) for monthly and yearly ones, never by walking the series day by day.
  */
-import type { CalendarDateString } from "./dates.ts";
+import type { CalendarDateString } from "../../core/dates.ts";
 import {
   calendarDayNumber,
   calendarDateParts,
@@ -24,7 +24,7 @@ import {
   formatCalendarDate,
   fromDayNumber,
   weekdayOfDayNumber,
-} from "./dates.ts";
+} from "../../core/dates.ts";
 import { CALENDAR_LIMITS, CALENDAR_WEEKDAYS } from "./limits.ts";
 
 type Weekday = (typeof CALENDAR_WEEKDAYS)[number];

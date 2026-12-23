@@ -17,14 +17,7 @@
  * write invalidates `[...all]` when it settles. The done toggle is optimistic over EVERY cached occurrence list of
  * the household and rolls back on error.
  */
-import {
-  onlineManager,
-  queryOptions,
-  useMutation,
-  useQueryClient,
-  type QueryClient,
-  type QueryKey,
-} from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import type {
   CalendarEntry,
   CalendarEntryListQuery,
@@ -45,9 +38,8 @@ import type {
   UpdateCalendarFeedRequest,
   UpdateCalendarResourceRequest,
 } from "@toon/shared";
-import { useCallback } from "react";
 import { useToast } from "@/components/ui";
-import { useT } from "@/lib/i18n";
+import { useOfflineGuard, useOnlineMutation } from "@/lib/online-write";
 import { filterKey, STALE_TIME } from "@/lib/queries";
 import { runPromise } from "@/lib/runtime";
 import {
@@ -72,6 +64,7 @@ import {
 } from "./api";
 
 export * from "@/lib/queries";
+export { canWriteNow, useOfflineGuard } from "@/lib/online-write";
 
 const ROOT = "toon" as const;
 
@@ -167,50 +160,13 @@ export const feedQuery = (householdId: string) =>
 /* writes: online only                                                        */
 /* -------------------------------------------------------------------------- */
 
-/** Whether a calendar write may be sent now (P24). The argument is the test seam; the app reads `onlineManager`. */
-export function canWriteNow(isOnline: boolean = onlineManager.isOnline()): boolean {
-  return isOnline;
-}
-
-/** `() => boolean`: true when online; when offline it shows the core offline toast and answers false. */
-export function useOfflineGuard(): () => boolean {
-  const toast = useToast();
-  const t = useT();
-  return useCallback(() => {
-    if (canWriteNow()) return true;
-    toast.toast({ title: t("common.session.offlineSaveBlocked"), variant: "warning" });
-    return false;
-  }, [toast, t]);
-}
-
-interface MutateCallbacks<TData> {
-  onSuccess?: (data: TData) => void;
-  onError?: (error: unknown) => void;
-  onSettled?: () => void;
-}
-
-/**
- * A calendar write: guarded (offline sends nothing), `networkMode: "always"` (a write is never paused into a queue
- * that no outbox would keep), and invalidating every calendar query of the household when it settles (or only
- * `invalidateKey` when given: the feed writes touch no entry).
- */
+/** A calendar write: online only (`@/lib/online-write`), invalidating the household's calendar unless told otherwise. */
 function useCalendarMutation<TVars, TData>(
   mutationFn: (vars: TVars) => Promise<TData>,
   householdId: string,
   invalidateKey: QueryKey = calendarKeys.all(householdId),
 ) {
-  const queryClient = useQueryClient();
-  const guard = useOfflineGuard();
-  const mutation = useMutation<TData, unknown, TVars>({
-    mutationFn,
-    networkMode: "always",
-    onSettled: () => queryClient.invalidateQueries({ queryKey: invalidateKey }),
-  });
-  const mutate = (vars: TVars, callbacks: MutateCallbacks<TData> = {}): void => {
-    if (!guard()) return;
-    mutation.mutate(vars, callbacks);
-  };
-  return { ...mutation, mutate };
+  return useOnlineMutation(mutationFn, invalidateKey);
 }
 
 export function useCreateEntry(householdId: string) {

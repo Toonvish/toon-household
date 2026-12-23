@@ -7,7 +7,6 @@
 
 // --- pure domain logic -------------------------------------------------------
 export * from "./limits.ts";
-export * from "./dates.ts";
 export * from "./recurrence.ts";
 export * from "./people.ts";
 export * from "./waste.ts";

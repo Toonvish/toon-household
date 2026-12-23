@@ -115,6 +115,13 @@ export const commonDe = {
   /* ---------------------------------- Skeleton.tsx --------------------------- */
   "common.skeletonList.loadingRecipes": "Rezepte werden geladen",
 
+  /* --------------------- FormBar.tsx, lib/use-draft-form.ts ------------------ */
+  "common.form.cancel": "Abbrechen",
+  "common.form.invalidAmount": "Bitte gib einen Betrag wie 12,50 ein.",
+  "common.form.invalidNumber": "Bitte gib eine Zahl ein.",
+  "common.form.unsavedTitle": "Ungespeicherte Änderungen verwerfen?",
+  "common.form.discard": "Verwerfen",
+
   /* ----------------------------------- Label.tsx ----------------------------- */
   "common.label.optional": "(optional)",
 

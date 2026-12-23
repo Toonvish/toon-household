@@ -167,6 +167,14 @@ export const ERROR_CODES = [
   "calendar_waste_fetch_failed",
   /** Calendar (P18, P19): the PDF is not a flyer the parser understands; `details: [{ check, … }]` names the failed check. 422. */
   "calendar_waste_unparseable",
+  /** Contracts (M11): a contract or a device holds at most `CONTRACT_LIMITS.photosMax` photos. 409. */
+  "contracts_photo_limit",
+  /** Notes (M11): somebody saved the note since the editor loaded it (`expectedUpdatedAt`). 409. */
+  "notes_changed",
+  /** Notes (M11): a list holds at most `NOTE_LIMITS.itemsMax` entries. 409. */
+  "notes_list_full",
+  /** Notes (M11): entries belong to a list, not to a text note. 409. */
+  "notes_not_a_list",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

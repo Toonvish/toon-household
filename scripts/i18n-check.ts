@@ -199,6 +199,13 @@ const NEW_GERMAN = new Set<string>([
 const NEW_GERMAN_NAMESPACES = new Map<string, string>([
   ["calendar.", "M8 calendar module, no source repository (ADR 0016)"],
   ["server.calendar.", "M8 calendar module's server messages, no source repository (ADR 0016)"],
+  ["contracts.", "M11 contracts module, no source repository (ADR 0022)"],
+  ["server.contracts.", "M11 contracts module's server messages (ADR 0022)"],
+  ["notes.", "M11 notes module, no source repository (ADR 0022)"],
+  ["server.notes.", "M11 notes module's server messages (ADR 0022)"],
+  ["pantry.", "M11 pantry module, no source repository (ADR 0022)"],
+  ["server.pantry.", "M11 pantry module's server messages (ADR 0022)"],
+  ["common.form.", "M11 the shared form bar and draft form (ADR 0022)"],
 ]);
 
 function isNewGermanKey(key: string): boolean {

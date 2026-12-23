@@ -39,7 +39,14 @@ describe("calendarModule — identity", () => {
   test("the registry lists it third, after recipe and finance", async () => {
     const { WEB_MODULES } = await import("@/modules");
     expect(WEB_MODULES).toContain(calendarModule);
-    expect(WEB_MODULES.map((module) => module.id)).toEqual(["recipe", "finance", "calendar"]);
+    expect(WEB_MODULES.map((module) => module.id)).toEqual([
+      "recipe",
+      "finance",
+      "calendar",
+      "contracts",
+      "notes",
+      "pantry",
+    ]);
   });
 
   test("no outbox and no core hooks: writes are online only, the module needs no setup", () => {

@@ -2,7 +2,7 @@
  * The finance module's display formatters: F `lib/format.ts`, whole (M3 decision 10). Its
  * `formatDate` / `formatDateTime` (locale parameter, `"–"` fallback, `Date` input) and
  * `initials` shadow the core's of the same names inside this module; every other core
- * formatter is re-exported unchanged.
+ * formatter is re-exported unchanged (`formatCurrency` and `formatDayMonth` are core since ADR 0022).
  */
 export * from "@/lib/format";
 
@@ -19,11 +19,10 @@ export * from "@/lib/format";
  * constructing an `Intl` formatter costs tens of µs, and a transaction list
  * formats dozens of amounts and dates per screen.
  */
-import { CENTS_PER_EURO, formatQuote, INTL_LOCALE, type Locale } from "@toon/shared";
+import { formatQuote, INTL_LOCALE, type Locale } from "@toon/shared";
 import { getLocale } from "@/lib/i18n/store.ts";
 
 interface Formatters {
-  currency: Intl.NumberFormat;
   date: Intl.DateTimeFormat;
   dayHeading: Intl.DateTimeFormat;
   dateTime: Intl.DateTimeFormat;
@@ -34,7 +33,6 @@ const cache = new Map<Locale, Formatters>();
 
 function build(intlLocale: string): Formatters {
   return {
-    currency: new Intl.NumberFormat(intlLocale, { style: "currency", currency: "EUR" }),
     date: new Intl.DateTimeFormat(intlLocale, { day: "2-digit", month: "2-digit", year: "numeric" }),
     dayHeading: new Intl.DateTimeFormat(intlLocale, {
       weekday: "long",
@@ -60,11 +58,6 @@ function formatters(locale: Locale = getLocale()): Formatters {
     cache.set(locale, entry);
   }
   return entry;
-}
-
-/** Signed integer cents -> `"12,50 €"` (de-DE) / `"€12.50"` (en-GB). Always EUR — the app has one currency. */
-export function formatCurrency(cents: number, locale: Locale = getLocale()): string {
-  return formatters(locale).currency.format(cents / CENTS_PER_EURO);
 }
 
 /** `"09.08.2026"` (de) / `"09/08/2026"` (en, en-GB order). */
@@ -112,13 +105,6 @@ export function formatPeriodMonth(period: string, locale: Locale = getLocale()):
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1)),
   );
-}
-
-/** `"21. Dez."` (de) / `"21 Dec"` (en): the date column of a short list. */
-export function formatDayMonth(iso: string, locale: Locale = getLocale()): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "–";
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short" }).format(date);
 }
 
 /** `quoteNumerator/quoteDenominator` -> `"23,75 %"` — never an intermediate float. */

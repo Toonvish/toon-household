@@ -31,7 +31,14 @@ beforeAll(async () => {
 describe("the calendar manifest", () => {
   test("id calendar, registered third, every table prefixed calendar_", () => {
     expect(calendarModule.id).toBe("calendar");
-    expect(API_MODULES.map((module) => module.id)).toEqual(["recipe", "finance", "calendar"]);
+    expect(API_MODULES.map((module) => module.id)).toEqual([
+      "recipe",
+      "finance",
+      "calendar",
+      "contracts",
+      "notes",
+      "pantry",
+    ]);
     const names = Object.values(calendarTables)
       .map((table) => getTableName(table))
       .sort();
@@ -76,7 +83,14 @@ describe("the calendar in the app", () => {
   test("/api/health lists calendar among the build's modules", async () => {
     const response = await call("/api/health");
     expect(response.status).toBe(200);
-    expect((await body<{ modules: string[] }>(response)).modules).toEqual(["recipe", "finance", "calendar"]);
+    expect((await body<{ modules: string[] }>(response)).modules).toEqual([
+      "recipe",
+      "finance",
+      "calendar",
+      "contracts",
+      "notes",
+      "pantry",
+    ]);
   });
 
   test("a new household does not have it; enabling needs no settings and answers 200", async () => {

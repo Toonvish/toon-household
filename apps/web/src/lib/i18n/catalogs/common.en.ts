@@ -88,6 +88,13 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
 
   "common.skeletonList.loadingRecipes": "Loading recipes",
 
+  /* --------------------- FormBar.tsx, lib/use-draft-form.ts ------------------ */
+  "common.form.cancel": "Cancel",
+  "common.form.invalidAmount": "Please enter an amount like 12.50.",
+  "common.form.invalidNumber": "Please enter a number.",
+  "common.form.unsavedTitle": "Discard unsaved changes?",
+  "common.form.discard": "Discard",
+
   "common.label.optional": "(optional)",
 
   "common.session.offlineSaveBlocked": "Offline — changes cannot be saved right now.",

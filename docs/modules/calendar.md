@@ -166,7 +166,7 @@ or admin enables Kalender on Home), no `start` / `shutdown`, no `uploadReference
 Re-exported FLAT from `packages/shared/src/index.ts`; every name carries a `Calendar` / `Waste` / `CALENDAR_` prefix.
 None of it uses `Date` (idioms rules (11), (19); the parser under `services/` needs weekdays too).
 
-- `packages/shared/src/modules/calendar/dates.ts`: date math on `YYYY-MM-DD` text with the days-from-civil algorithm
+- `packages/shared/src/core/dates.ts`: date math on `YYYY-MM-DD` text with the days-from-civil algorithm
   (`calendarDayNumber`, `fromDayNumber`, `addCalendarDays`, `calendarDaysBetween`, `calendarWeekday` 0 = Monday,
   `daysInCalendarMonth`, `isLeapYear`, `isCalendarDate` (a REAL date between 1900-01-01 and 2199-12-31),
   `isCalendarTime`, `compareDateTime` (a `null` time sorts first), `calendarDateParts`, `formatCalendarDate`).

@@ -21,6 +21,9 @@ describe("runtime rules", () => {
       "/api/recipe/cards",
       "/api/households/h1/finance/transactions",
       "/api/households/h1/calendar/occurrences",
+      "/api/households/h1/contracts/overview",
+      "/api/households/h1/notes/entries",
+      "/api/households/h1/pantry/items",
       // A path that also contains a cached word: the network-only rule comes first.
       "/api/households/h1/recipe/imports?from=/recipe/recipes",
     ]) {

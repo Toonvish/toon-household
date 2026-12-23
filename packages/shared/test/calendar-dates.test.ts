@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   addCalendarDays,
+  addCalendarMonths,
   calendarDayNumber,
   calendarDaysBetween,
   calendarWeekday,
@@ -134,4 +135,13 @@ describe("compareDateTime", () => {
     expect(compareDateTime("2027-01-02", "09:00", "2027-01-02", "09:00")).toBe(0);
     expect(compareDateTime("2027-01-02", null, "2027-01-02", null)).toBe(0);
   });
+});
+
+test("addCalendarMonths keeps the day, or takes the month's last one; back and across years too", () => {
+  expect(addCalendarMonths("2026-12-23", 1)).toBe("2027-01-23");
+  expect(addCalendarMonths("2027-01-31", 1)).toBe("2027-02-28");
+  expect(addCalendarMonths("2028-01-31", 1)).toBe("2028-02-29");
+  expect(addCalendarMonths("2027-01-31", -1)).toBe("2026-12-31");
+  expect(addCalendarMonths("2027-03-31", -13)).toBe("2026-02-28");
+  expect(addCalendarMonths("2026-12-23", 0)).toBe("2026-12-23");
 });

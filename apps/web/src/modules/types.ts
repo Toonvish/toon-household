@@ -46,6 +46,14 @@ export interface TodayBlock {
   component: ComponentType;
 }
 
+/** A list other modules may put things on (ADR 0022): the pantry's "Nachkaufen" and the recipe module's shopping list. */
+export interface ShoppingTarget {
+  listName: string;
+  /** Whether an open line of that name is on the list already. */
+  has: (name: string) => boolean;
+  add: (items: ReadonlyArray<{ name: string; quantity: number; unit: string | null }>) => void;
+}
+
 export interface WebModule<Id extends ModuleId = ModuleId> {
   id: Id;
   /** Catalog key of the module's display name, e.g. `"recipe.module.name"`. */
@@ -76,6 +84,12 @@ export interface WebModule<Id extends ModuleId = ModuleId> {
   quickAdd?: ComponentType;
   /** The module's blocks on Heute. A block that has nothing to say renders `null`. */
   todayBlocks: TodayBlock[];
+  /**
+   * The household's shopping list, for other modules' screens (`useShoppingTarget` of `./shopping`). A HOOK: called on
+   * every render, with `null` while the household has not enabled this module; `null` when there is no list. At most one
+   * module offers it. Part of the manifest's static import graph.
+   */
+  useShoppingTarget?: (householdId: string | null) => ShoppingTarget | null;
   /** The module's entries in Heute's "Demnächst" list (`dayItemsQuery` of `./day-items`). */
   dayItems?: (range: DayRange) => DayItemsQuery;
   /** One line under the module's name on Alle Module, e.g. "71 Rezepte, 6 Sachen einzukaufen". */
