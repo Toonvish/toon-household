@@ -59,6 +59,7 @@ functions, which the manifest reads lazily as its two `ModuleHttpApi` fields:
 | Manifest field | Served at | Files | Middleware |
 | --- | --- | --- | --- |
 | `householdApi` (`recipeHouseholdApis()`, `recipeHouseholdHandlers()`) | `/api/households/:householdId/recipe/…` | `routes/imports.api.ts` + `imports.ts` (`/imports`), `routes/shopping.api.ts` + `shopping.ts` (`/shopping-lists`), `routes/plan.api.ts` + `plan.ts` (`/plan`), `routes/recipes.api.ts` + `recipes.ts` (recipes, tags, collections, cook log) | `ApiErrorBoundary`, `RequireSession`, `RequireHouseholdMember`, `RequireModule` from `householdModuleApi("recipe", …)` (asserted by `moduleRoutesLayer` in `apps/api/src/modules/mount.ts`); each group adds `RequireVerifiedEmail` itself (non-GET only); `RequireHouseholdAdmin` per endpoint where needed (tag delete) |
+| `publicApi` (`recipePublicApis()`, `recipePublicHandlers()`) | `/api/recipe/shared/:token` | `routes/share.api.ts` + `share.ts` (which also hold the household's `/recipes/:recipeId/share`) | `ApiErrorBoundary` alone (ADR 0023) |
 | `userApi` (`recipeUserApis()`, `recipeUserHandlers()`) | `/api/recipe/cards/…` | `routes/cards.api.ts` + `cards.ts` | `ApiErrorBoundary` from `userModuleApi("recipe", …)`; `RequireSession` and `RequireVerifiedEmail` on the group; NOT behind `RequireModule`: a card follows its owner (decision RD11) |
 
 Toon-recipe's mount order (imports, shopping and plan BEFORE the catch-all recipe router, SPEC D8) is kept in the lists,
@@ -279,8 +280,12 @@ named.
   text sizes, `←` back links) went with the redrawn screens.
 - **H11. The phone detail's print action row (M7).** The servings scaler and "Zur Einkaufsliste" of the
   phone ingredients panel carry `data-print="hide"` like the desktop branch
-  (`apps/web/src/modules/recipe/features/recipes/RecipeDetailPage.tsx`, guarded by `print-css.test.ts`);
+  (`apps/web/src/modules/recipe/features/recipes/components/RecipeBody.tsx`, guarded by `print-css.test.ts`);
   `print.css` is unchanged.
+- **H13. A recipe by link (ADR 0023).** `/shared/recipe/$token` (`SharedRecipePage`) shows the hero and the `RecipeBody` of the household's page
+  without anything that needs a household. What a visitor may see is `toSharedRecipe`
+  (`apps/api/src/modules/recipe/services/recipes/mappers.ts`), named field by field: a new column stays private until it is listed there. "Teilen" on
+  the detail opens the link dialog; it used to send the address of the page behind the login.
 - **H12. The whole shopping row checks off.** `ShoppingItemRow` is one button from edge to edge, because it is tapped
   one-handed in a shop; the circle is only the sign. Details open with a press-and-hold (`useLongPress`), a right click, or a
   button that is visible from `sm` and for screen readers only on a phone. Never shrink the target to the circle.

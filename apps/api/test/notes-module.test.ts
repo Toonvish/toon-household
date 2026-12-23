@@ -151,7 +151,8 @@ test("no route reaches another household's notes", async () => {
       "PATCH /entries/:noteId/items/:itemId": { done: true },
     },
   );
-  expect(probed).toBe(5);
+  // Three of them are the share link's: get, create, end.
+  expect(probed).toBe(8);
   const list = await other.ok<NoteListResponse>(200, "GET", "/entries");
   expectWire(NoteListResponseSchema, list);
   expect(list.items).toEqual([note]);

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { CreateSheet } from "./CreateSheet";
 import { Dock } from "./Dock";
 import { OfflineBanner } from "./OfflineBanner";
@@ -6,6 +6,7 @@ import { SideRail } from "./SideRail";
 import { UnverifiedEmailBanner } from "./UnverifiedEmailBanner";
 import { UpdateBanner } from "./UpdateBanner";
 import { useShellNav } from "./use-nav-items";
+import { usePageTone } from "./use-page-tone";
 
 /**
  * Application frame (ADR 0020):
@@ -16,20 +17,12 @@ import { useShellNav } from "./use-nav-items";
  * doubled `pb-tabbar` leaves a screenful of dead space under every screen). It has NO top padding: every screen starts
  * with `ScreenHeader`, whose band reaches the physical top edge. The wider desktop gutter is `--gutter`, NOT `lg:px-8`:
  * hand-written utilities are emitted after everything Tailwind generates, so `.px-gutter` would win.
- *
- * The page's tone goes on <html>, not on a wrapper: sheets and toasts are portals beside the app root.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { dock, tone, isTop, pathname } = useShellNav();
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const openCreate = useCallback(() => setCreatedAt(pathname), [pathname]);
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.tone = tone;
-    return () => {
-      delete document.documentElement.dataset.tone;
-    };
-  }, [tone]);
+  usePageTone(tone);
 
   return (
     <div className="min-h-dvh bg-bg" data-dock={isTop ? "on" : "off"}>

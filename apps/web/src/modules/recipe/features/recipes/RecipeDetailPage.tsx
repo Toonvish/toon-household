@@ -1,42 +1,15 @@
 /**
  * RecipeDetailPage.
  *
- * Two markup branches on `useIsWideViewport()`, never both at once: a phone switches between ingredients and method, a
- * tablet shows them side by side. Data, mutations and derived values are computed once above the branch.
- *
- *  - SERVINGS SCALER: rescales every quantity live with `scaleIngredients` from @toon/shared (the exact function the
- *    API's /scale endpoint uses).
- *  - COOK MODE: full-screen, large-type step-by-step view with a screen wake lock.
+ *  - Ingredients, method, servings scaler and cook mode are `RecipeBody`, which the page behind a share link shows too.
  *  - "Gekocht" POSTs the cook log, then becomes "Rückgängig" for `COOK_UNDO_WINDOW_MS`; the success toast offers the
  *    same undo, so it survives either of them going away.
  *  - The hero owns the top edge instead of `ScreenHeader`.
- *  - On a phone both panels stay mounted and are toggled with the `hidden` attribute, never a conditional render:
- *    printing from a phone must still print both (print.css), and they stay direct children of `.recipe-print`.
  */
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  CalendarDays,
-  ChefHat,
-  Check,
-  Copy,
-  ExternalLink,
-  ListPlus,
-  Pencil,
-  Printer,
-  RotateCcw,
-  Share2,
-  Trash2,
-} from "lucide-react";
-import {
-  addPlanDays,
-  isPlanDate,
-  planWeek,
-  scaleIngredients,
-  startOfPlanWeek,
-  todayPlanDate,
-  type RecipeDetail,
-} from "@toon/shared";
+import { CalendarDays, ChefHat, Check, Copy, Pencil, Printer, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { addPlanDays, isPlanDate, planWeek, startOfPlanWeek, todayPlanDate, type RecipeDetail } from "@toon/shared";
 import {
   ActionMenu,
   type ActionMenuItem,
@@ -49,21 +22,14 @@ import {
   IconButton,
   Input,
   LoadingBlock,
-  Tabs,
   buttonClasses,
   useToast,
 } from "@/components/ui";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { ShareLinkDialog } from "@/components/share/ShareLinkDialog";
 import { markRecipeCooked, mediaUrl } from "@/modules/recipe/lib/api";
 import { invalidate } from "@/modules/recipe/lib/queries";
-import {
-  formatDayOfMonth,
-  formatPlanDateNear,
-  formatRelative,
-  formatWeekdayShort,
-  hostFromUrl,
-  safeHttpUrl,
-} from "@/modules/recipe/lib/format";
+import { formatDayOfMonth, formatPlanDateNear, formatRelative, formatWeekdayShort } from "@/modules/recipe/lib/format";
 import { storageKeys, writeStorage } from "@/lib/storage";
 import { useT } from "@/lib/i18n";
 import { useActiveHousehold, useCanMutate, useCurrentUser, useEmailVerificationBlock, useSession } from "@/lib/session";
@@ -71,17 +37,13 @@ import { useIsWideViewport } from "@/lib/viewport";
 import "./print.css";
 import { AppLink, useAppNavigate, useRouteParam } from "@/lib/nav";
 import { canModifyOwn } from "./lib/permissions";
-import { useCheckedSteps } from "./lib/hooks";
-import { copyToClipboard, shareOrCopy } from "@/lib/share";
+import { useRecipeReader } from "./lib/reader";
+import { copyToClipboard } from "@/lib/share";
 import { recipeToPlainText } from "./lib/format";
-import { duplicatePayload, useCreateRecipe, useDeleteRecipe, useRecipe } from "./lib/queries";
-import { IngredientList } from "./components/IngredientList";
-import { StepList } from "./components/StepList";
-import { ServingsScaler } from "./components/ServingsScaler";
-import { CookMode } from "./components/CookMode";
+import { duplicatePayload, useCreateRecipe, recipeShareSource, useDeleteRecipe, useRecipe } from "./lib/queries";
+import { RecipeBody } from "./components/RecipeBody";
 import { RecipeFacts } from "./components/RecipeFacts";
 import { RecipeHero } from "./components/RecipeHero";
-import { RecipeDetailBottomBar } from "./components/RecipeDetailBottomBar";
 import { AddRecipeToListDialog } from "@/modules/recipe/features/shopping/components/AddRecipeToListDialog";
 import {
   useAddRecipeToShoppingList,
@@ -130,11 +92,9 @@ export default function RecipeDetailPage() {
     : undefined;
 
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [cookMode, setCookMode] = useState(false);
-  const [servingsOverride, setServingsOverride] = useState<number | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [shoppingOpen, setShoppingOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"ingredients" | "steps">("ingredients");
   // Own-tap undo window (R18): only this session's own successful "Gekocht" tap
   // offers the undo affordance — the server enforces "own row" separately.
   const [cookedJustNowAt, setCookedJustNowAt] = useState<number | null>(null);
@@ -149,26 +109,7 @@ export default function RecipeDetailPage() {
   // dialog can create the first one.
   const createShoppingList = useCreateShoppingList(householdId);
 
-  const checked = useCheckedSteps(recipeId);
-
-  const baseServings =
-    typeof loaded?.servingsAmount === "number" && loaded.servingsAmount > 0 ? loaded.servingsAmount : null;
-  const servings = servingsOverride ?? baseServings ?? 1;
-  const factor = baseServings ? servings / baseServings : 1;
-
-  /**
-   * Local scaling: `scaleIngredients` throws RangeError for factor <= 0, which the
-   * stepper can never produce (it clamps at 0.5), but guard anyway.
-   */
-  const scaledIngredients = useMemo(() => {
-    if (!loaded) return [];
-    if (!baseServings || Math.abs(factor - 1) < 0.0001) return loaded.ingredients;
-    try {
-      return scaleIngredients(loaded.ingredients, factor, { keepNonScalingUnits: true });
-    } catch {
-      return loaded.ingredients;
-    }
-  }, [loaded, baseServings, factor]);
+  const reader = useRecipeReader(loaded, recipeId);
 
   function runUndoCooked() {
     undoCooked.mutate(
@@ -238,10 +179,6 @@ export default function RecipeDetailPage() {
   // form itself is what refuses to save there.
   const canEdit = canModifyOwn(role, user.id, recipe.createdBy) && unverified === undefined;
   const image = mediaUrl(recipe.imageUrl);
-  const host = hostFromUrl(recipe.sourceUrl);
-  // Never render a server-supplied link straight into an href — see safeHttpUrl.
-  const sourceHref = safeHttpUrl(recipe.sourceUrl);
-  const scaled = Math.abs(factor - 1) > 0.0001;
   // The course already stands above the title.
   const freeTags = recipe.tags.filter((tag) => tag.kind === "free");
 
@@ -249,24 +186,14 @@ export default function RecipeDetailPage() {
     recipeToPlainText({
       title: recipe.title,
       description: recipe.description,
-      servingsAmount: servings,
+      servingsAmount: reader.servings,
       servingsUnit: recipe.servingsUnit,
       totalMinutes: recipe.totalMinutes,
-      ingredients: scaledIngredients,
+      ingredients: reader.ingredients,
       steps: recipe.steps,
       notes: recipe.notes,
       sourceUrl: recipe.sourceUrl,
     });
-
-  async function share() {
-    const result = await shareOrCopy({
-      title: recipe.title,
-      text: plainText(),
-      url: window.location.href,
-    });
-    if (result === "copied") toast.success(t("recipe.recipes.detail.shareCopiedToast"));
-    else if (result === "unavailable") toast.error(t("recipe.recipes.detail.shareUnavailableToast"));
-  }
 
   async function copyIngredients() {
     const lines = plainText();
@@ -274,7 +201,7 @@ export default function RecipeDetailPage() {
     if (ok) {
       toast.success(
         t("recipe.recipes.detail.copiedToast"),
-        scaled ? t("recipe.recipes.detail.copiedScaledDetail", { servings }) : undefined,
+        reader.scaled ? t("recipe.recipes.detail.copiedScaledDetail", { servings: reader.servings }) : undefined,
       );
     } else toast.error(t("recipe.recipes.detail.copyUnavailableToast"));
   }
@@ -349,29 +276,6 @@ export default function RecipeDetailPage() {
     </Card>
   ) : null;
 
-  // A licence-adjacent obligation on an imported recipe — must survive on every
-  // breakpoint, and still only ever an href that passed safeHttpUrl().
-  const sourceCard =
-    sourceHref || recipe.sourceName ? (
-      <Card padding="md">
-        <h2 className="mb-1 font-display text-display-md font-bold">{t("recipe.recipes.detail.sourceHeading")}</h2>
-        {sourceHref ? (
-          <a
-            href={sourceHref}
-            target="_blank"
-            rel="noreferrer noopener"
-            data-print-url=""
-            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-text hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {recipe.sourceName ?? host ?? sourceHref}
-            <ExternalLink aria-hidden="true" className="size-4" />
-          </a>
-        ) : (
-          <p className="text-fg">{recipe.sourceName}</p>
-        )}
-      </Card>
-    ) : null;
-
   const byline = (
     <p className="px-1 text-sm text-fg-muted">
       {/* Tag names are CONTENT; only the "von …" frame is a key. */}
@@ -379,26 +283,6 @@ export default function RecipeDetailPage() {
       {t("recipe.recipes.detail.byline", { author: recipe.author.name, date: formatRelative(recipe.createdAt) })}
     </p>
   );
-
-  const scaledNote = scaled ? (
-    <p role="status" className="text-sm text-brand-text">
-      {t("recipe.recipes.detail.scaledNote", { factor: Math.round(factor * 100) / 100 })}
-    </p>
-  ) : null;
-
-  const resetChecked =
-    checked.doneCount > 0 ? (
-      <Button
-        data-print="hide"
-        variant="ghost"
-        className="min-h-11 px-3!"
-        size="sm"
-        onClick={checked.reset}
-        leftIcon={<RotateCcw className="size-4" />}
-      >
-        {t("recipe.recipes.detail.resetChecked", { count: checked.doneCount })}
-      </Button>
-    ) : null;
 
   return (
     <article className="recipe-print flex flex-1 flex-col gap-4">
@@ -413,7 +297,7 @@ export default function RecipeDetailPage() {
               label={t("recipe.recipes.detail.actions.share")}
               icon={<Share2 />}
               variant="scrim"
-              onClick={() => void share()}
+              onClick={() => setSharing(true)}
             />
             <ActionMenu
               label={t("recipe.recipes.detail.actionsMenuLabel")}
@@ -431,7 +315,7 @@ export default function RecipeDetailPage() {
         {wide ? (
           <div data-print="hide" className="mt-2 flex flex-wrap gap-2.5">
             {recipe.steps.length > 0 ? (
-              <Button size="lg" onClick={() => setCookMode(true)} leftIcon={<ChefHat className="size-5.5" />}>
+              <Button size="lg" onClick={() => reader.setCooking(true)} leftIcon={<ChefHat className="size-5.5" />}>
                 {t("recipe.recipes.detail.cookModeAction")}
               </Button>
             ) : null}
@@ -461,126 +345,19 @@ export default function RecipeDetailPage() {
         ) : null}
       </RecipeHero>
 
-      {wide ? (
-        <div className="relative -mt-12 bleed-gutter-inset grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-7 rounded-t-sheet bg-bg pt-6 lg:mt-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10 lg:pt-0">
-          <Card className="flex flex-col gap-3 lg:sticky lg:top-6">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <h2 className="font-display text-display-lg font-bold">{t("recipe.recipes.ingredients.heading")}</h2>
-              {baseServings ? (
-                <div data-print="hide">
-                  <ServingsScaler
-                    value={servings}
-                    baseValue={baseServings}
-                    unit={recipe.servingsUnit}
-                    onChange={(value) => setServingsOverride(value)}
-                    size="md"
-                  />
-                </div>
-              ) : null}
-            </div>
-            {scaledNote}
-            <IngredientList ingredients={scaledIngredients} />
-            {recipe.ingredients.length > 0 ? (
-              <Button
-                data-print="hide"
-                variant="secondary"
-                fullWidth
-                leftIcon={<ListPlus className="size-5" />}
-                disabled={unverified !== undefined}
-                title={unverified}
-                onClick={() => setShoppingOpen(true)}
-              >
-                {t("recipe.recipes.detail.addToShoppingList")}
-              </Button>
-            ) : null}
-          </Card>
-
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex min-h-11 items-center justify-between gap-3">
-              <h2 className="font-display text-display-lg font-bold">{t("recipe.recipes.steps.heading")}</h2>
-              {resetChecked}
-            </div>
-            <StepList steps={recipe.steps} checked={checked} />
-            {notesCard}
-            {sourceCard}
-            {byline}
-          </div>
-        </div>
-      ) : (
-        <>
-          <div data-print="hide" className="relative -mt-12 bleed-gutter-inset rounded-t-sheet bg-bg pt-5">
-            <Tabs
-              variant="segmented"
-              aria-label={recipe.title}
-              value={activeTab}
-              onChange={setActiveTab}
-              items={[
-                {
-                  value: "ingredients",
-                  label: t("recipe.recipes.detail.tabs.ingredients", { count: recipe.ingredients.length }),
-                },
-                {
-                  value: "steps",
-                  label: t("recipe.recipes.detail.tabs.steps", { count: recipe.steps.length }),
-                },
-              ]}
-            />
-          </div>
-
-          <div hidden={activeTab !== "ingredients"} className="flex flex-col gap-3.5">
-            {baseServings ? (
-              <div data-print="hide" className="flex justify-center">
-                <ServingsScaler
-                  value={servings}
-                  baseValue={baseServings}
-                  unit={recipe.servingsUnit}
-                  onChange={(value) => setServingsOverride(value)}
-                  size="md"
-                />
-              </div>
-            ) : null}
-            {scaledNote}
-            <IngredientList ingredients={scaledIngredients} />
-            {notesCard}
-            {sourceCard}
-            {byline}
-          </div>
-
-          <div hidden={activeTab !== "steps"} className="flex flex-col gap-2">
-            {resetChecked}
-            <StepList steps={recipe.steps} checked={checked} />
-          </div>
-
-          <div className="flex-1" />
-
-          <div data-print="hide" className="contents">
-            <RecipeDetailBottomBar
-              onCookMode={() => setCookMode(true)}
-              cookModeDisabled={recipe.steps.length === 0}
-              addToListLabel={t("recipe.recipes.detail.addToShoppingList")}
-              onAddToList={() => setShoppingOpen(true)}
-              addToListDisabled={unverified !== undefined || recipe.ingredients.length === 0}
-              addToListReason={unverified}
-            />
-          </div>
-        </>
-      )}
-
-      {cookMode ? (
-        <CookMode
-          title={recipe.title}
-          steps={recipe.steps}
-          ingredients={scaledIngredients}
-          checked={checked}
-          onClose={() => setCookMode(false)}
-        />
-      ) : null}
+      <RecipeBody
+        recipe={recipe}
+        reader={reader}
+        addToList={{ onSelect: () => setShoppingOpen(true), blocked: unverified }}
+        notes={notesCard}
+        byline={byline}
+      />
 
       <AddRecipeToListDialog
         open={shoppingOpen}
         onClose={() => setShoppingOpen(false)}
         recipe={recipe}
-        initialServings={servings}
+        initialServings={reader.servings}
         lists={shoppingLists.data ?? []}
         listsLoading={shoppingLists.isPending}
         submitting={addToShoppingList.isPending}
@@ -611,6 +388,14 @@ export default function RecipeDetailPage() {
             toast.fromError(error, t("recipe.recipes.detail.addToListFailedToast"));
           }
         }}
+      />
+
+      <ShareLinkDialog
+        open={sharing}
+        onClose={() => setSharing(false)}
+        name={recipe.title}
+        description={t("recipe.share.about")}
+        source={recipeShareSource(householdId ?? "", recipe.id)}
       />
 
       <PlanForDayDialog

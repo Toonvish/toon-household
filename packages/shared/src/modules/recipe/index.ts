@@ -1,4 +1,5 @@
 export * from "./schemas/recipe.ts";
+export * from "./schemas/shared.ts";
 export * from "./schemas/plan.ts";
 export * from "./schemas/import.ts";
 export * from "./schemas/shopping.ts";

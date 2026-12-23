@@ -1,5 +1,5 @@
 import type { Note } from "@toon/shared";
-import { Circle, CircleCheck, Pin } from "lucide-react";
+import { Circle, CircleCheck, Link2, Pin } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { hasLongWord } from "@/lib/long-word";
@@ -31,6 +31,9 @@ export function NoteCard({ note }: { note: Note }) {
         {/* Floated, so only the first line of the title is shorter: words are long and the columns narrow. */}
         {strong ? (
           <Pin role="img" aria-label={t("notes.board.pinned")} className="float-right mt-0.5 ml-1 size-4.5" />
+        ) : null}
+        {note.shared ? (
+          <Link2 role="img" aria-label={t("notes.board.shared")} className="float-right mt-0.5 ml-1 size-4.5" />
         ) : null}
         {note.title}
       </span>

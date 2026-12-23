@@ -8,8 +8,10 @@ import {
   NoteKindSchema,
   NoteListResponseSchema,
   NoteSchema,
+  SharedNoteSchema,
   UpdateNoteItemRequestSchema,
   UpdateNoteRequestSchema,
+  UpdateSharedNoteRequestSchema,
 } from "../src/index.ts";
 import { testSchemaCases } from "./support/cases.ts";
 import { parse } from "./support/schema.ts";
@@ -25,6 +27,7 @@ const note = {
   items: [item],
   pinned: true,
   archived: false,
+  shared: false,
   createdAt: ISO,
   updatedAt: ISO,
 };
@@ -37,6 +40,11 @@ const CASES = {
     schema: NoteSchema,
     ok: [note, { ...note, kind: "text", items: [] }],
     bad: [{ ...note, pinned: null }],
+  },
+  SharedNoteSchema: {
+    schema: SharedNoteSchema,
+    ok: [{ kind: "list", title: "Packliste", body: "", items: [item], updatedAt: ISO }],
+    bad: [{ kind: "list", title: "Packliste", body: "", updatedAt: ISO }],
   },
   NoteListResponseSchema: { schema: NoteListResponseSchema, ok: [{ items: [note] }], bad: [[note], { items: null }] },
   CreateNoteRequestSchema: {
@@ -59,6 +67,11 @@ const CASES = {
     ok: [{}, { items: [{ id: ID, text: "a" }, { text: "b" }] }, { archived: true, expectedUpdatedAt: ISO }],
     bad: [{ items: ["a"] }, { items: [{ id: "1", text: "a" }] }, { expectedUpdatedAt: "now" }, { title: "" }],
   },
+  UpdateSharedNoteRequestSchema: {
+    schema: UpdateSharedNoteRequestSchema,
+    ok: [{}, { items: [{ id: ID, text: "a" }, { text: "b" }], expectedUpdatedAt: ISO }],
+    bad: [{ items: ["a"] }, { title: "" }],
+  },
   AddNoteItemsRequestSchema: {
     schema: AddNoteItemsRequestSchema,
     ok: [{ items: ["Leiter"] }],
@@ -73,6 +86,10 @@ const CASES = {
 
 describe("notes schemas", () => {
   testSchemaCases(CASES);
+
+  test("a share link cannot pin or archive: the fields are not taken over", () => {
+    expect(parse(UpdateSharedNoteRequestSchema, { title: "a", pinned: true, archived: true })).toEqual({ title: "a" });
+  });
 
   test("titles and entries are trimmed, a text is stored as typed", () => {
     expect(parse(CreateNoteRequestSchema, { kind: "list", title: " Liste ", items: [" a "], body: " x\n" })).toEqual({

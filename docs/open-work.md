@@ -74,6 +74,7 @@ Left out on purpose. Each is a decision in SPEC or an ADR, not an oversight.
 | X-13 | Calendar sharing outside the household (a guest, a second household). | The household is the access unit of every module (D1, D8). | `docs/modules/calendar.md` section 6 | A sharing decision (an ADR) and a cross-household test that still refuses everything not shared. |
 | X-14 | A new year's waste flyer. The 2027 flyer is the only one the parser has seen; the 2028 one may change the layout. | Unknown until the city publishes it; the parser refuses with a named check instead of guessing. | `docs/modules/calendar.md` section 4a "Hidden copies may be older drafts." | A preview of the new flyer passes, its tour-4 counts are pinned like 2027's, and the fixture is committed beside the 2027 one. |
 | X-15 | A search across modules (drawn in the design, not built). | Each module has its own search; a shared one needs a server route per module and a result contract in the manifest. | ADR 0020 | A `search` member of the module contract, with a row per module in the route tests. |
+| X-17 | A history of a shared note, a link that only shows a note, an expiry date, a preview picture of a shared recipe in messengers. | Not asked for; the preview needs HTML rendered by the server. | ADR 0023 | The owner asks for one. |
 | X-16 | The meal plan in the calendar module. Heute's "Demnächst" merges both; the calendar shows only its own entries. | A module never reads another module's data (SPEC §2). | ADR 0020 | A contract for it in SPEC §2. |
 
 ## Recorded observations

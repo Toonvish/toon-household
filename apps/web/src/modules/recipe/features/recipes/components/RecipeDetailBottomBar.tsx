@@ -12,21 +12,17 @@ import { useT } from "@/lib/i18n";
 export interface RecipeDetailBottomBarProps {
   onCookMode: () => void;
   cookModeDisabled: boolean;
-  addToListLabel: string;
-  onAddToList: () => void;
-  addToListDisabled: boolean;
-  /** Why not, as the tooltip. */
-  addToListReason: string | undefined;
+  /** Absent on the page behind a share link: a visitor has no list. */
+  addToList?: {
+    label: string;
+    onSelect: () => void;
+    disabled: boolean;
+    /** Why not, as the tooltip. */
+    reason: string | undefined;
+  };
 }
 
-export function RecipeDetailBottomBar({
-  onCookMode,
-  cookModeDisabled,
-  addToListLabel,
-  onAddToList,
-  addToListDisabled,
-  addToListReason,
-}: RecipeDetailBottomBarProps) {
+export function RecipeDetailBottomBar({ onCookMode, cookModeDisabled, addToList }: RecipeDetailBottomBarProps) {
   const t = useT();
   return (
     <div data-print="hide" className="bar-fade sticky bottom-tabbar z-20 flex items-center gap-2.5">
@@ -40,15 +36,17 @@ export function RecipeDetailBottomBar({
       >
         {t("recipe.recipes.detail.cookModeAction")}
       </Button>
-      <IconButton
-        label={addToListLabel}
-        title={addToListReason ?? addToListLabel}
-        icon={<ListPlus />}
-        variant="scrim"
-        disabled={addToListDisabled}
-        onClick={onAddToList}
-        className="size-15! shadow-pop"
-      />
+      {addToList ? (
+        <IconButton
+          label={addToList.label}
+          title={addToList.reason ?? addToList.label}
+          icon={<ListPlus />}
+          variant="scrim"
+          disabled={addToList.disabled}
+          onClick={addToList.onSelect}
+          className="size-15! shadow-pop"
+        />
+      ) : null}
     </div>
   );
 }

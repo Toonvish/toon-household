@@ -276,6 +276,30 @@ export const householdModules = sqliteTable(
 );
 
 /**
+ * Share links (ADR 0023): one per shared thing, a recipe or a note. The raw token is kept, as an invite's is: every member
+ * may see and send the link again, and whoever can read this table can read the shared content beside it.
+ *
+ * `entity_id` belongs to the module, so there is no foreign key: the module ends the link when it deletes the thing, and a
+ * link whose thing is gone answers 404.
+ */
+export const shareLinks = sqliteTable(
+  "share_links",
+  {
+    token: text("token").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    moduleId: text("module_id").notNull(),
+    entityId: text("entity_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("share_links_entity_unique").on(table.moduleId, table.entityId),
+    index("share_links_household_idx").on(table.householdId, table.moduleId),
+  ],
+);
+
+/**
  * The idempotency ledger of `bun run migrate:legacy` (SPEC D12, §6): every row the
  * migration writes records where it came from, and a second run skips what is
  * already mapped.

@@ -17,6 +17,8 @@ export const todayEn: LocaleCatalog<TodayCatalog> = {
   "recipe.today.more": { one: "and 1 more dish", other: "and {count} more dishes" },
   "recipe.today.toBuy": { one: "1 thing to buy", other: "{count} things to buy" },
   "recipe.today.nothingToBuy": "Nothing to buy",
+  "recipe.share.about":
+    "Anyone with the link can view the recipe without signing in. Rating, notes and your group stay private.",
   "recipe.status.recipes": { one: "1 recipe", other: "{count} recipes" },
   "recipe.status.toBuy": { one: "1 thing to buy", other: "{count} things to buy" },
 };

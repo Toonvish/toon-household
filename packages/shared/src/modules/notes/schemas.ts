@@ -30,11 +30,23 @@ export const NoteSchema = Schema.Struct({
   items: Schema.Array(NoteItemSchema),
   pinned: Bool,
   archived: Bool,
+  /** Whether a share link opens it to people without an account (ADR 0023). */
+  shared: Bool,
   createdAt: IsoDateSchema,
   /** The last change of title, text or entries. Ticking, pinning and archiving do not move it. */
   updatedAt: IsoDateSchema,
 });
 export type Note = Types.DeepMutable<typeof NoteSchema.Type>;
+
+/** What a share link shows of a note (ADR 0023): its content, nothing about the household. */
+export const SharedNoteSchema = Schema.Struct({
+  kind: NoteKindSchema,
+  title: Str,
+  body: Str,
+  items: Schema.Array(NoteItemSchema),
+  updatedAt: IsoDateSchema,
+});
+export type SharedNote = Types.DeepMutable<typeof SharedNoteSchema.Type>;
 
 export const NoteListResponseSchema = Schema.Struct({ items: Schema.Array(NoteSchema) });
 export type NoteListResponse = Types.DeepMutable<typeof NoteListResponseSchema.Type>;
@@ -48,11 +60,7 @@ export const CreateNoteRequestSchema = Schema.Struct({
 });
 export type CreateNoteRequest = Types.DeepMutable<typeof CreateNoteRequestSchema.Type>;
 
-/**
- * PATCH. `items` is the whole list in its new order: an entry with its `id` keeps its tick, one without is new, one left out
- * is gone. `expectedUpdatedAt` is the version the editor loaded; a newer one is `409 notes_changed`.
- */
-export const UpdateNoteRequestSchema = Schema.Struct({
+const ContentChange = {
   title: Schema.optional(Title),
   body: Schema.optional(Body),
   items: Schema.optional(
@@ -60,9 +68,21 @@ export const UpdateNoteRequestSchema = Schema.Struct({
       maxItems(NOTE_LIMITS.itemsMax),
     ),
   ),
+  expectedUpdatedAt: Schema.optional(IsoDateSchema),
+};
+
+/** PATCH through a share link: the content only. Pinning, archiving and deleting stay with the household. */
+export const UpdateSharedNoteRequestSchema = Schema.Struct(ContentChange);
+export type UpdateSharedNoteRequest = Types.DeepMutable<typeof UpdateSharedNoteRequestSchema.Type>;
+
+/**
+ * PATCH. `items` is the whole list in its new order: an entry with its `id` keeps its tick, one without is new, one left out
+ * is gone. `expectedUpdatedAt` is the version the editor loaded; a newer one is `409 notes_changed`.
+ */
+export const UpdateNoteRequestSchema = Schema.Struct({
+  ...ContentChange,
   pinned: Schema.optional(Bool),
   archived: Schema.optional(Bool),
-  expectedUpdatedAt: Schema.optional(IsoDateSchema),
 });
 export type UpdateNoteRequest = Types.DeepMutable<typeof UpdateNoteRequestSchema.Type>;
 

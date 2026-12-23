@@ -8,7 +8,8 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { AnyRoute } from "@tanstack/react-router";
-import { dockItems, isTopScreen } from "@/components/layout/nav-items";
+import { SHARED_PATH_PREFIX } from "@toon/shared";
+import { activeModule, dockItems, isTopScreen } from "@/components/layout/nav-items";
 import { WEB_MODULES } from "@/modules";
 import { buildPersistPolicy } from "@/modules/persist";
 import type { WebModule } from "@/modules/types";
@@ -39,7 +40,15 @@ for (const { id, readKey, allKey } of MODULES) {
   const screens = [...read("routes.tsx").matchAll(/import\(\s*"\.\/(features\/[^"]+)"\s*\)/g)].map(
     (match) => `${match[1]}.tsx`,
   );
-  const paths = fullPaths(module.route);
+  const sharedScreens = existsSync(join(dir, "shared-routes.tsx"))
+    ? [...read("shared-routes.tsx").matchAll(/import\(\s*"\.\/(features\/[^"]+)"\s*\)/g)].map(
+        (match) => `${match[1]}.tsx`,
+      )
+    : [];
+  const paths = [
+    ...fullPaths(module.route),
+    ...(module.sharedRoutes ?? []).flatMap((route) => fullPaths(route, SHARED_PATH_PREFIX)),
+  ];
 
   /** The file and every file of the module it imports statically. */
   function graph(entry: string, seen = new Set<string>()): Set<string> {
@@ -71,6 +80,18 @@ for (const { id, readKey, allKey } of MODULES) {
         const component = (route.options as { component?: { preload?: unknown } }).component;
         expect(typeof component?.preload).toBe("function");
       }
+    });
+
+    test("the pages behind share links are lazy, below /shared/<id>, in the module's colour and no top screen", () => {
+      expect(sharedScreens).toHaveLength((module.sharedRoutes ?? []).length);
+      for (const route of module.sharedRoutes ?? []) {
+        const { path, component } = route.options as { path: string; component?: { preload?: unknown } };
+        expect(path).toMatch(new RegExp(`^${id}/\\$token(/|$)`));
+        expect(typeof component?.preload).toBe("function");
+        expect(activeModule(`${SHARED_PATH_PREFIX}/${path}`, WEB_MODULES)?.id).toBe(id);
+        expect(isTopScreen(`${SHARED_PATH_PREFIX}/${path}`, WEB_MODULES)).toBe(false);
+      }
+      for (const screen of sharedScreens) expect(read(screen), screen).toMatch(/<ScreenHeader[\s>]/);
     });
 
     test("it can stand in the dock, in a tone of its own", () => {
@@ -105,7 +126,7 @@ for (const { id, readKey, allKey } of MODULES) {
 
     test("no other module's directory and no unprefixed link", () => {
       const others = WEB_MODULES.map((other) => other.id).filter((other) => other !== id);
-      for (const entry of ["index.ts", ...screens]) {
+      for (const entry of ["index.ts", ...screens, ...sharedScreens]) {
         for (const file of graph(entry)) {
           const source = read(file);
           for (const other of others) expect(source, file).not.toContain(`"@/modules/${other}/`);

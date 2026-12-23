@@ -25,6 +25,7 @@ import type { HouseholdInvites } from "./households/invites.service.ts";
 import { householdServicesLayer } from "./households/layer.ts";
 import { HouseholdModules } from "./households/modules.ts";
 import { UploadReferences } from "./media/references.ts";
+import { ShareLinks } from "./share/shareLinks.ts";
 
 /** Every service `coreServicesLayer()` provides. */
 export type CoreServices =
@@ -37,11 +38,14 @@ export type CoreServices =
   | AuthServices
   | Households
   | HouseholdInvites
-  | AuthBootstrap;
+  | AuthBootstrap
+  | ShareLinks;
 
 /** The core services: the auth and households tiers over the base tier. */
 export function coreServicesLayer() {
-  return Layer.mergeAll(authServicesLayer(), householdServicesLayer()).pipe(Layer.provideMerge(baseServicesLayer()));
+  return Layer.mergeAll(authServicesLayer(), householdServicesLayer(), ShareLinks.layer).pipe(
+    Layer.provideMerge(baseServicesLayer()),
+  );
 }
 
 /**

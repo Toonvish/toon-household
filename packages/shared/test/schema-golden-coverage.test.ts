@@ -75,9 +75,10 @@ for (const entry of allCases) {
  * The modules written after the move to Effect (the calendar, plan m8 P22; ADR 0022's three): their schemas never had a
  * Zod form, so the golden corpus (made once from Zod 4.5.4, ADR 0013) cannot cover them. Their names are read from the
  * module's SOURCE files, and each must have an ok and a not-ok case in `<module>-schemas.test.ts` instead (asserted
- * below): a stricter guard, not a relaxed one.
+ * below): a stricter guard, not a relaxed one. `share` is no module: the share links' two files (ADR 0023).
  */
-const MODULES_WITHOUT_GOLDEN = ["calendar", "contracts", "notes", "pantry"] as const;
+const MODULES_WITHOUT_GOLDEN = ["calendar", "contracts", "notes", "pantry", "share"] as const;
+const SHARE_FILES = ["../src/core/schemas/share.ts", "../src/modules/recipe/schemas/shared.ts"];
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
@@ -88,7 +89,10 @@ function sourceFiles(dir: string): string[] {
   );
 }
 const schemaNamesOf = (module: string): string[] =>
-  sourceFiles(join(import.meta.dir, "../src/modules", module)).flatMap((file) =>
+  (module === "share"
+    ? SHARE_FILES.map((file) => join(import.meta.dir, file))
+    : sourceFiles(join(import.meta.dir, "../src/modules", module))
+  ).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(/^export const (\w+Schema)\b/gm)].map((match) => match[1]!),
   );
 const excludedNames = new Set(MODULES_WITHOUT_GOLDEN.flatMap(schemaNamesOf));
@@ -260,7 +264,7 @@ describe("coverage of the exported schemas", () => {
   test.each(MODULES_WITHOUT_GOLDEN)("every %s schema is exported and has cases in its own test", (module) => {
     const names = schemaNamesOf(module);
     const source = readFileSync(join(import.meta.dir, `${module}-schemas.test.ts`), "utf8");
-    expect(names.length).toBeGreaterThan(5);
+    expect(names.length).toBeGreaterThan(module === "share" ? 3 : 5);
     for (const name of names) {
       expect(allSchemaExports, name).toContain(name);
       expect(source.includes(`  ${name}: {`), `${name} has no CASES row in ${module}-schemas.test.ts`).toBe(true);

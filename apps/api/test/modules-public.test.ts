@@ -62,6 +62,13 @@ describe("(a) logPathOf (P15)", () => {
     ["/api/households/h1/calendar/occurrences?from=2027-01-01", "/api/households/h1/calendar/occurrences"],
     ["/uploads/a.jpg?sig=secret&exp=1", "/uploads/a.jpg"],
     ["/api/health", "/api/health"],
+    // Share links (ADR 0023): the API below `/api/<id>/shared/`, whatever follows the token, and the page.
+    [`/api/recipe/shared/${TOKEN}`, "/api/recipe/shared/<redacted>"],
+    [`/api/notes/shared/${TOKEN}/items/i1?x=1`, "/api/notes/shared/<redacted>"],
+    [`//API/notes//Shared/${TOKEN}`, "/API/notes/Shared/<redacted>"],
+    [`/shared/notes/${TOKEN}/edit`, "/shared/notes/<redacted>"],
+    ["/shared/notes/", "/shared/notes/"],
+    ["/api/households/h1/notes/entries/n1/share", "/api/households/h1/notes/entries/n1/share"],
   ];
   for (const [url, expected] of cases) {
     test(`${url} -> ${expected}`, () => {
@@ -202,6 +209,34 @@ describe("(b) moduleRoutesLayer refuses a miswired public API at build (P2)", ()
     const message = await buildFailure(publicModule({ apis: [Api], handlers }), "/api/calendar/feed/x.ics");
     expect(message).toContain("POST /api/calendar/feed/:file");
     expect(message).toContain("a public endpoint must be a GET");
+  });
+
+  test("below /api/<id>/shared/ a POST is fine, but the token comes first and the boundary stays alone", async () => {
+    const appWith = (path: `/${string}`, gated: boolean) => {
+      const Group = HttpApiGroup.make("test.shared").add(HttpApiEndpoint.post("write", path));
+      const Api = publicModuleApi(
+        "calendar",
+        HttpApi.make("test.shared").add(gated ? Group.pipe(chain(RequireVerifiedEmail)) : Group),
+      );
+      const handlers = HttpApiBuilder.group(Api, "test.shared", (h) =>
+        h.handle(
+          "write",
+          Effect.fn("test.shared.write")(function* () {
+            return json({ ok: true });
+          }),
+          UNINTERRUPTIBLE,
+        ),
+      );
+      return publicModule({ apis: [Api], handlers });
+    };
+    const served = moduleApp([appWith("/shared/:token/items", false)]);
+    expect((await served.request("/api/calendar/shared/abc/items", { method: "POST" })).status).toBe(200);
+    expect(await buildFailure(appWith("/shared/list", false), "/api/calendar/shared/list")).toContain(
+      "a public endpoint must be a GET",
+    );
+    expect(await buildFailure(appWith("/shared/:token", true), "/api/calendar/shared/abc")).toContain(
+      "exactly one middleware, ApiErrorBoundary",
+    );
   });
 
   test("a USER path below /api/<id>/feed/ dies (the log redaction would hide a session route)", async () => {

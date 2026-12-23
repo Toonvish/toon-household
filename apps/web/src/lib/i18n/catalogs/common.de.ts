@@ -125,6 +125,24 @@ export const commonDe = {
   /* ----------------------------------- Label.tsx ----------------------------- */
   "common.label.optional": "(optional)",
 
+  /* ----------------------- components/share, SharedShell.tsx ----------------- */
+  "common.share.title": "Per Link teilen",
+  "common.share.link": "Link",
+  "common.share.create": "Link erstellen",
+  "common.share.send": "Senden",
+  "common.share.copy": "Link kopieren",
+  "common.share.copied": "Link kopiert",
+  "common.share.copyFailed": "Kopieren nicht möglich",
+  "common.share.end": "Link beenden",
+  "common.share.endTitle": "Link beenden?",
+  "common.share.endBody":
+    "Wer den Link schon hat, kommt damit nicht mehr herein. Teilst du später wieder, entsteht ein neuer.",
+  "common.share.ended": "Der Link ist beendet",
+  "common.share.goneTitle": "Hier ist nichts mehr",
+  "common.share.goneBody":
+    "Der Link wurde beendet oder ist nicht vollständig. Frag am besten die Person, die ihn dir geschickt hat.",
+  "common.share.offline": "Offline – Änderungen sind erst wieder mit Verbindung möglich.",
+
   /* -------------------------------- lib/session.tsx --------------------------- */
   "common.session.offlineSaveBlocked": "Offline — Änderungen können nicht gespeichert werden.",
   "common.session.emailUnverifiedBlocked":

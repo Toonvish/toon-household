@@ -2,8 +2,8 @@
  * Mounts the build's modules (SPEC §2, D8):
  *
  *   userApi       -> /api/<id>/…                          (user-scoped, no household; never below /api/<id>/feed/)
- *   publicApi     -> /api/<id>/feed/…                     behind ApiErrorBoundary ONLY: no session, the URL is the
- *                    credential (ADR 0017; the calendar's subscription feed); GET only, no catch-all
+ *   publicApi     -> /api/<id>/feed/… and /api/<id>/shared/:token/…  behind ApiErrorBoundary ONLY: no session, the URL is
+ *                    the credential; the feed is GET only (ADR 0017), a share link may write (ADR 0023); no catch-all
  *   householdApi  -> /api/households/:householdId/<id>/…  behind
  *                    ApiErrorBoundary -> RequireSession -> RequireHouseholdMember -> RequireModule
  *
@@ -16,9 +16,9 @@
  * - At layer build it ASSERTS, per module, that every household endpoint runs boundary, session, member, module as its
  *   four OUTERMOST middlewares (`householdModuleApi` attaches them; the attached-last runs first, P6) and lies BELOW
  *   `/api/households/:householdId/<id>/` (never the bare prefix: the catch-all below registers it), and that every user
- *   endpoint lies below `/api/<id>/` (never below `/api/<id>/feed/`), and that every public endpoint carries exactly
- *   `{ ApiErrorBoundary }`, is a `GET` and lies below `/api/<id>/feed/` (ADR 0017; an unknown path there falls to the
- *   global JSON 404, there is no public catch-all). A violation is an `Effect.die` naming the module and the endpoint, so a wiring
+ *   endpoint lies below `/api/<id>/` (never below a public prefix), and that every public endpoint carries exactly
+ *   `{ ApiErrorBoundary }` and is a `GET` below `/api/<id>/feed/` (ADR 0017) or lies below `/api/<id>/shared/:token`
+ *   (ADR 0023; an unknown path there falls to the global JSON 404, there is no public catch-all). A violation is an `Effect.die` naming the module and the endpoint, so a wiring
  *   bug fails the first build (a test, the boot), never a request in production.
  * - It registers each API with `HttpApiBuilder.layer(api)` over the module's `handlers` (one layer for every group of
  *   the module; `HttpApiBuilder.layer` dies when a group has no handler).
@@ -71,9 +71,12 @@ function userPrefix(id: SharedModuleId): `/${string}` {
   return `/api/${id}`;
 }
 
-/** Where a module's public routes live (`publicModuleApi` adds `/api/<id>`, the endpoints add `/feed/…`; ADR 0017). */
-function publicPrefix(id: SharedModuleId): `/${string}` {
-  return `/api/${id}/feed`;
+/**
+ * Where a module's public routes live (`publicModuleApi` adds `/api/<id>`): the calendar's feed (ADR 0017) and the share
+ * links (ADR 0023). `logPathOf` redacts what follows either.
+ */
+function publicPrefixes(id: SharedModuleId): { readonly feed: string; readonly shared: string } {
+  return { feed: `/api/${id}/feed`, shared: `/api/${id}/shared` };
 }
 
 /** What the assertion reads of an endpoint. */
@@ -135,28 +138,29 @@ const assertHouseholdApis = Effect.fn("moduleRoutesLayer.assertHouseholdApis")(f
 });
 
 /**
- * Every user endpoint of `apis` lies below `/api/<id>/` and NOT below `/api/<id>/feed/` (the public prefix, whose
- * last path segment `logPathOf` redacts in every log line: a session route there would lose its log path; ADR 0017);
- * dies with `wiringDefect` otherwise.
+ * Every user endpoint of `apis` lies below `/api/<id>/` and NOT below a public prefix (what follows one is redacted in
+ * every log line by `logPathOf`: a session route there would lose its log path; ADR 0017, 0023); dies with `wiringDefect`
+ * otherwise.
  */
 const assertUserApis = Effect.fn("moduleRoutesLayer.assertUserApis")(function* (
   id: SharedModuleId,
   apis: ReadonlyArray<AnyHttpApi>,
 ) {
   const prefix = userPrefix(id);
-  const reserved = publicPrefix(id);
+  const reserved = Object.values(publicPrefixes(id));
   for (const api of apis) {
     for (const { group, endpoint } of endpointsOf(api)) {
       if (!endpoint.path.startsWith(`${prefix}/`)) {
         return yield* Effect.die(wiringDefect(id, group, endpoint, `the path must lie below ${prefix}/`));
       }
-      if (endpoint.path.startsWith(`${reserved}/`)) {
+      const taken = reserved.find((path) => endpoint.path.startsWith(`${path}/`));
+      if (taken !== undefined) {
         return yield* Effect.die(
           wiringDefect(
             id,
             group,
             endpoint,
-            `a user path must not lie below ${reserved}/ (reserved for publicApi, ADR 0017)`,
+            `a user path must not lie below ${taken}/ (reserved for publicApi, ADR 0017, 0023)`,
           ),
         );
       }
@@ -165,31 +169,36 @@ const assertUserApis = Effect.fn("moduleRoutesLayer.assertUserApis")(function* (
 });
 
 /**
- * Every public endpoint of `apis` (ADR 0017): its middleware set is EXACTLY `{ ApiErrorBoundary }` (no session
- * middleware, so a cookie is never read), its method is `GET` (`HEAD` reaches it through the router's `HEAD` -> `GET`
- * fallback) and its path lies below `/api/<id>/feed/`. Dies with `wiringDefect` on the first endpoint that does not.
+ * Every public endpoint of `apis` (ADR 0017, 0023): its middleware set is EXACTLY `{ ApiErrorBoundary }` (no session
+ * middleware, so a cookie is never read). Below `/api/<id>/feed/` its method is `GET` (`HEAD` reaches it through the
+ * router's `HEAD` -> `GET` fallback); below `/api/<id>/shared/` the first segment is the link's `:token` and any method may
+ * be served. Dies with `wiringDefect` on the first endpoint that breaks a rule.
  */
 const assertPublicApis = Effect.fn("moduleRoutesLayer.assertPublicApis")(function* (
   id: SharedModuleId,
   apis: ReadonlyArray<AnyHttpApi>,
 ) {
-  const prefix = publicPrefix(id);
+  const prefixes = publicPrefixes(id);
   for (const api of apis) {
     for (const { group, endpoint } of endpointsOf(api)) {
-      const broken = publicRuleBroken(endpoint, prefix);
+      const broken = publicRuleBroken(endpoint, prefixes);
       if (broken !== undefined) return yield* Effect.die(wiringDefect(id, group, endpoint, broken));
     }
   }
 });
 
 /** The first rule of a public endpoint that `endpoint` breaks, or `undefined` (see `assertPublicApis`). */
-function publicRuleBroken(endpoint: EndpointShape, prefix: string): string | undefined {
+function publicRuleBroken(
+  endpoint: EndpointShape,
+  { feed, shared }: ReturnType<typeof publicPrefixes>,
+): string | undefined {
   const middlewares = [...endpoint.middlewares];
   if (middlewares.length !== 1 || middlewares[0] !== ApiErrorBoundary) {
     return "a public endpoint carries exactly one middleware, ApiErrorBoundary (build the API with publicModuleApi; no session middleware)";
   }
+  if (`${endpoint.path}/`.startsWith(`${shared}/:token/`)) return undefined;
   if (endpoint.method !== "GET") return "a public endpoint must be a GET";
-  if (!endpoint.path.startsWith(`${prefix}/`)) return `the path must lie below ${prefix}/`;
+  if (!endpoint.path.startsWith(`${feed}/`)) return `the path must lie below ${feed}/ or ${shared}/:token`;
   return undefined;
 }
 

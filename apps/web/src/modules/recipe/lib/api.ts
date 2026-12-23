@@ -28,6 +28,8 @@ import {
   RecipeListResponseSchema,
   RecipeResponseSchema,
   ScaledRecipeResponseSchema,
+  ShareLinkResponseSchema,
+  SharedRecipeResponseSchema,
   ShoppingBoughtListResponseSchema,
   ShoppingCatalogListResponseSchema,
   ShoppingListDetailResponseSchema,
@@ -167,6 +169,20 @@ export const RecipeApi = {
 
   createRecipe: (householdId: string, body: CreateRecipeRequest, options?: RequestOptions) =>
     sendJson("POST", RecipeResponseSchema, `/api/households/${householdId}/recipe/recipes`, body, options),
+
+  /** The share link of a recipe (ADR 0023). */
+  fetchRecipeShare: (householdId: string, recipeId: string) =>
+    getJson(ShareLinkResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}/share`),
+
+  shareRecipe: (householdId: string, recipeId: string) =>
+    sendJson("POST", ShareLinkResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}/share`),
+
+  unshareRecipe: (householdId: string, recipeId: string) =>
+    sendVoid("DELETE", `/api/households/${householdId}/recipe/recipes/${recipeId}/share`),
+
+  /** Behind a share link: no household and no session, the token is the credential. */
+  fetchSharedRecipe: (token: string) =>
+    getJson(SharedRecipeResponseSchema, `/api/recipe/shared/${encodeURIComponent(token)}`),
 
   fetchRecipe: (householdId: string, recipeId: string, options?: RequestOptions) =>
     getJson(RecipeResponseSchema, `/api/households/${householdId}/recipe/recipes/${recipeId}`, options),

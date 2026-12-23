@@ -7,6 +7,7 @@
  * cannot express, so the infinite variant is built here on the SAME key prefix.
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ShareLinkSource } from "@/components/share/ShareLinkDialog";
 import type {
   CreateRecipeRequest,
   Difficulty,
@@ -243,5 +244,25 @@ export function duplicatePayload(recipe: RecipeDetail): CreateRecipeRequest {
     })),
     tags: recipe.tags.map((tag) => tag.name),
     collectionIds: [...recipe.collectionIds],
+  };
+}
+
+/** The recipe behind a share link (ADR 0023): `["toon","shared","recipe",<token>]`, never persisted. */
+export function useSharedRecipe(token: string) {
+  return useQuery({
+    queryKey: ["toon", "shared", "recipe", token],
+    queryFn: ({ signal }) => runPromise(RecipeApi.fetchSharedRecipe(token), { signal }),
+    select: ({ recipe }) => recipe,
+    staleTime: STALE_TIME.detail,
+  });
+}
+
+/** What `ShareLinkDialog` needs to know about a recipe's link. */
+export function recipeShareSource(householdId: string, recipeId: string): ShareLinkSource {
+  return {
+    queryKey: ["toon", "household", householdId, "recipe", "share", recipeId],
+    load: (signal) => runPromise(RecipeApi.fetchRecipeShare(householdId, recipeId), { signal }),
+    create: () => runPromise(RecipeApi.shareRecipe(householdId, recipeId)),
+    end: () => runPromise(RecipeApi.unshareRecipe(householdId, recipeId)),
   };
 }

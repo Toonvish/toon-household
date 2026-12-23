@@ -206,6 +206,8 @@ const NEW_GERMAN_NAMESPACES = new Map<string, string>([
   ["pantry.", "M11 pantry module, no source repository (ADR 0022)"],
   ["server.pantry.", "M11 pantry module's server messages (ADR 0022)"],
   ["common.form.", "M11 the shared form bar and draft form (ADR 0022)"],
+  ["common.share.", "M12 share links (ADR 0023)"],
+  ["recipe.share.", "M12 share links (ADR 0023)"],
 ]);
 
 function isNewGermanKey(key: string): boolean {

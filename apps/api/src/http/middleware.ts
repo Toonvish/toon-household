@@ -204,7 +204,8 @@ export function userModuleApi<
  * A module's PUBLIC API (ADR 0017; plan `docs/plans/m9-calendar-feed.md` P2): every path prefixed with `/api/<id>`,
  * `ApiErrorBoundary` and NOTHING else. No session middleware runs and no cookie is read: the URL itself is the
  * credential (a capability URL, as the signed `/uploads` URLs are). `moduleRoutesLayer` asserts that every endpoint
- * carries exactly the boundary, is a `GET` and lies below `/api/<id>/feed/` (the one place `logPathOf` redacts).
+ * carries exactly the boundary and is a `GET` below `/api/<id>/feed/` or lies below `/api/<id>/shared/:token` (ADR 0023),
+ * the two places `logPathOf` redacts.
  */
 export function publicModuleApi<
   const Mod extends SharedModuleId,

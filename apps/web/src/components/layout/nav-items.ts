@@ -1,5 +1,5 @@
 import { House, LayoutGrid, type LucideIcon } from "lucide-react";
-import type { ModuleId } from "@toon/shared";
+import { SHARED_PATH_PREFIX, type ModuleId } from "@toon/shared";
 import type { MessageKey } from "@/lib/i18n";
 import type { ModuleTone, WebModule } from "@/modules/types";
 
@@ -72,9 +72,14 @@ function below(pathname: string, path: string): boolean {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-/** The module whose `basePath` prefixes `pathname`, if any: the active module (SPEC §5). */
+/**
+ * The module whose `basePath` prefixes `pathname`, if any: the active module (SPEC §5). The page behind a share link,
+ * `/shared/notes/…`, speaks its module's colour too (ADR 0023).
+ */
 export function activeModule(pathname: string, modules: readonly WebModule[]): WebModule | undefined {
-  return modules.find((module) => below(pathname, module.basePath));
+  return modules.find(
+    ({ basePath }) => below(pathname, basePath) || below(pathname, `${SHARED_PATH_PREFIX}${basePath}`),
+  );
 }
 
 /**

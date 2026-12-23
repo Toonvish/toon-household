@@ -39,6 +39,7 @@ const CORE_TABLES = [
   "oauth_accounts",
   "password_reset_tokens",
   "sessions",
+  "share_links",
   "users",
 ];
 
@@ -108,7 +109,7 @@ describe("error envelope", () => {
 });
 
 describe("schema + migrations", () => {
-  test("migrations create all ten core tables", async () => {
+  test("migrations create all eleven core tables", async () => {
     // Module tables carry their prefix (SPEC D7); recipe-module.test.ts,
     // finance-module.test.ts and calendar-module.test.ts check those.
     const result = await client.execute(

@@ -22,11 +22,13 @@ export interface RecipeHeroProps {
   tags: ReadonlyArray<Pick<Tag, "name" | "kind">>;
   /** Round `scrim` buttons over the photo's right corner. */
   actions: ReactNode;
+  /** Without the way back to the library: the page behind a share link. */
+  standalone?: boolean;
   /** Under the title: the facts row, the description, on a tablet the main buttons. */
   children: ReactNode;
 }
 
-export function RecipeHero({ title, image, imageAlt, tags, actions, children }: RecipeHeroProps) {
+export function RecipeHero({ title, image, imageAlt, tags, actions, standalone = false, children }: RecipeHeroProps) {
   const t = useT();
   const corner = "absolute top-[calc(var(--inset-top)+0.75rem)] z-10 flex gap-2";
   return (
@@ -58,16 +60,18 @@ export function RecipeHero({ title, image, imageAlt, tags, actions, children }: 
         {children}
       </div>
 
-      <div data-print="hide" className={cn(corner, "left-3")}>
-        <AppLink
-          to="/recipe"
-          aria-label={t("recipe.recipes.detail.backAriaLabel")}
-          title={t("recipe.recipes.detail.backAriaLabel")}
-          className={iconButtonClasses({ variant: "scrim" })}
-        >
-          <ArrowLeft aria-hidden="true" />
-        </AppLink>
-      </div>
+      {standalone ? null : (
+        <div data-print="hide" className={cn(corner, "left-3")}>
+          <AppLink
+            to="/recipe"
+            aria-label={t("recipe.recipes.detail.backAriaLabel")}
+            title={t("recipe.recipes.detail.backAriaLabel")}
+            className={iconButtonClasses({ variant: "scrim" })}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </AppLink>
+        </div>
+      )}
       <div data-print="hide" className={cn(corner, "right-3")}>
         {actions}
       </div>

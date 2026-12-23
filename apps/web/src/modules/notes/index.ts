@@ -9,6 +9,7 @@ import type { WebModule } from "@/modules/types";
 import { notesDe } from "./catalogs/de.ts";
 import { notesEn } from "./catalogs/en.ts";
 import { notesRouteTree } from "./routes";
+import { notesSharedRoutes } from "./shared-routes";
 import { NotesStatusLine } from "./StatusLine";
 import { PinnedListBlock } from "./TodayBlock";
 
@@ -18,6 +19,7 @@ export const notesModule = {
   icon: NotebookPen,
   basePath: "/notes",
   route: notesRouteTree,
+  sharedRoutes: notesSharedRoutes,
   tone: "pink",
   sections: [
     { to: "/notes", labelKey: "notes.nav.all", icon: NotebookPen, exact: true },

@@ -28,6 +28,11 @@ export function json(body: unknown): ServerResponse {
   return HttpServerResponse.jsonUnsafe(body, { status: 200 });
 }
 
+/** 200 + JSON behind a share link (ADR 0023): kept by no cache, so an ended link shows nothing, and by no search engine. */
+export function sharedJson(body: unknown): ServerResponse {
+  return HttpServerResponse.setHeaders(json(body), { "cache-control": "private, no-store", "x-robots-tag": "noindex" });
+}
+
 /** 201 + JSON, with a `Location` header when `location` is given (`created(c, body, location)`). */
 export function created(body: unknown, location?: string): ServerResponse {
   const response = HttpServerResponse.jsonUnsafe(body, { status: 201 });

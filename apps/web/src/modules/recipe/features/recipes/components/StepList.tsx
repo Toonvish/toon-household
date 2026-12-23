@@ -3,14 +3,14 @@
  * navigating away and back. The whole step is the button; its number turns into a check.
  */
 import { Check } from "lucide-react";
-import type { RecipeStepRecord } from "@toon/shared";
+import type { SharedRecipe } from "@toon/shared";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { groupBySection } from "../lib/format";
 import type { CheckedSteps } from "../lib/hooks";
 
 export interface StepListProps {
-  steps: readonly RecipeStepRecord[];
+  steps: SharedRecipe["steps"];
   checked: CheckedSteps;
   className?: string;
 }

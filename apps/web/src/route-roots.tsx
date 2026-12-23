@@ -1,6 +1,6 @@
 /**
  * The shell-free roots of the route tree (plan m2-recipe-module §1 decisions 10 and 15):
- * `rootRoute`, the pathless `appRoute` (WITHOUT its component) and the pathless
+ * `rootRoute`, the pathless `appRoute` and `/shared` (both WITHOUT their component) and the pathless
  * `householdScopedRoute`, plus the `pick` / `optionalString` search-param helpers.
  *
  * WHY A SEPARATE FILE. A module owns its layout route (SPEC §2: `WebModule.route`), so
@@ -79,6 +79,15 @@ export const rootRoute = createRootRoute({
 export const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
+});
+
+/**
+ * `/shared`: the pages behind share links (ADR 0023), readable without a session. The parent of a module's `sharedRoutes`;
+ * its frame (`SharedShell`) is attached by `router.tsx`, as `appRoute`'s is.
+ */
+export const sharedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/shared",
 });
 
 /**

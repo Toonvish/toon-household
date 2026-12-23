@@ -97,6 +97,23 @@ export const commonEn: LocaleCatalog<CommonCatalog> = {
 
   "common.label.optional": "(optional)",
 
+  /* ----------------------- components/share, SharedShell.tsx ----------------- */
+  "common.share.title": "Share by link",
+  "common.share.link": "Link",
+  "common.share.create": "Create link",
+  "common.share.send": "Send",
+  "common.share.copy": "Copy link",
+  "common.share.copied": "Link copied",
+  "common.share.copyFailed": "Copying is not possible",
+  "common.share.end": "End link",
+  "common.share.endTitle": "End the link?",
+  "common.share.endBody":
+    "Whoever has the link can no longer open it. If you share again later, there will be a new one.",
+  "common.share.ended": "The link has ended",
+  "common.share.goneTitle": "Nothing here any more",
+  "common.share.goneBody": "The link was ended or is incomplete. Ask the person who sent it to you.",
+  "common.share.offline": "Offline – changes are possible again once you are connected.",
+
   "common.session.offlineSaveBlocked": "Offline — changes cannot be saved right now.",
   "common.session.emailUnverifiedBlocked":
     "Please confirm your e-mail address first — until then you can only read along.",

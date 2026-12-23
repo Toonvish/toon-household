@@ -43,6 +43,13 @@ describe("recipe screen headers", () => {
     expect(read("./features/recipes/RecipeDetailPage.tsx")).toMatch(/<ScreenHeader[\s/>]/);
   });
 
+  test("the page behind a share link: the same hero, the header while it has none", () => {
+    expect(read("shared-routes.tsx")).toContain('import("./features/recipes/SharedRecipePage")');
+    const source = read("./features/recipes/SharedRecipePage.tsx");
+    expect(source).toMatch(/<ScreenHeader[\s/>]/);
+    expect(source).toMatch(/<RecipeHero\s+standalone/);
+  });
+
   test("the exemption list is exactly the recipe detail, and its file exists", () => {
     expect(Object.keys(EXEMPT)).toEqual(["./features/recipes/RecipeDetailPage.tsx"]);
     for (const [file, reason] of Object.entries(EXEMPT)) {

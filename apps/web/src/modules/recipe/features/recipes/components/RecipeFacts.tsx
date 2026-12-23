@@ -13,17 +13,12 @@ import { optionalMinutes, optionalServings } from "../lib/format";
 export interface RecipeFactsProps {
   recipe: Pick<
     RecipeDetail,
-    | "servingsAmount"
-    | "servingsUnit"
-    | "prepMinutes"
-    | "cookMinutes"
-    | "totalMinutes"
-    | "lastCookedAt"
-    | "difficulty"
-    | "rating"
-  >;
+    "servingsAmount" | "servingsUnit" | "prepMinutes" | "cookMinutes" | "totalMinutes" | "difficulty"
+  > &
+    // The household's own; the page behind a share link has neither.
+    Partial<Pick<RecipeDetail, "lastCookedAt" | "rating">>;
   /** "Zuletzt geplant: …", already composed. */
-  lastPlanned: string | undefined;
+  lastPlanned?: string;
 }
 
 export function RecipeFacts({ recipe, lastPlanned }: RecipeFactsProps) {

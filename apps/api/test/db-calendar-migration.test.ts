@@ -81,6 +81,7 @@ describe("migration 0004_calendar", () => {
       "0005_calendar_feed",
       "0006_shopping_primary",
       "0007_contracts_notes_pantry",
+      "0008_share_links",
     ]);
     const tables = (
       await client.execute(

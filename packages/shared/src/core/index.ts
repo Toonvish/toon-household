@@ -4,6 +4,7 @@ export * from "./schemas/common.ts";
 export * from "./schemas/user.ts";
 export * from "./schemas/household.ts";
 export * from "./schemas/auth.ts";
+export * from "./schemas/share.ts";
 export * from "./text.ts";
 export * from "./calendar.ts";
 export * from "./dates.ts";

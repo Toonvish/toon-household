@@ -74,6 +74,13 @@ export const notesDe = {
     "Diese Notiz wurde geändert, während du sie bearbeitet hast. Speicherst du trotzdem, gilt deine Fassung.",
   "notes.form.conflictOverwrite": "Trotzdem speichern",
 
+  "notes.board.shared": "Per Link geteilt",
+  "notes.share.action": "Per Link teilen",
+  "notes.share.active": "Per Link geteilt",
+  "notes.share.aboutList": "Wer den Link hat, kann die Liste ohne Anmeldung lesen, abhaken und ändern.",
+  "notes.share.aboutText": "Wer den Link hat, kann die Notiz ohne Anmeldung lesen und ändern.",
+  "notes.share.visitor": "Alle mit diesem Link können mitschreiben.",
+
   "notes.status.count": { one: "1 Notiz", other: "{count} Notizen" },
   "notes.status.pinned": "{count} angeheftet",
   "notes.status.empty": "Noch nichts notiert",

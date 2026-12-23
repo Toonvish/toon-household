@@ -24,6 +24,10 @@ describe("runtime rules", () => {
       "/api/households/h1/contracts/overview",
       "/api/households/h1/notes/entries",
       "/api/households/h1/pantry/items",
+      // A share link ends at once: neither its state nor what it shows may come from a cache (ADR 0023).
+      "/api/households/h1/recipe/recipes/r1/share",
+      "/api/recipe/shared/token",
+      "/api/notes/shared/token",
       // A path that also contains a cached word: the network-only rule comes first.
       "/api/households/h1/recipe/imports?from=/recipe/recipes",
     ]) {
@@ -34,6 +38,7 @@ describe("runtime rules", () => {
   test("recipes, tags and collections are network-first, uploads cache-first, the rest untouched", () => {
     for (const area of ["recipes", "tags", "collections"])
       expect(at(`/api/households/h1/recipe/${area}`)).toBe("network-first");
+    expect(at("/api/households/h1/recipe/recipes/share")).toBe("network-first");
     expect(at("/uploads/a.jpg.thumb.webp?exp=1&sig=2")).toBe("cache-first");
     expect(at("/api/health")).toBeUndefined();
     expect(at("/api/households/h1")).toBeUndefined();

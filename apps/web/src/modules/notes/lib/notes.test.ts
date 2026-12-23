@@ -15,6 +15,7 @@ const note = (patch: Partial<Note> = {}): Note => ({
   items: [item("a"), item("b", true)],
   pinned: true,
   archived: false,
+  shared: false,
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
   ...patch,

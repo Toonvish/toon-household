@@ -71,6 +71,12 @@ export interface WebModule<Id extends ModuleId = ModuleId> {
    * and the shell they import — out of the manifest's static import graph (decision 15).
    */
   route: AnyRoute;
+  /**
+   * The pages behind the module's share links (ADR 0023): `/shared/<id>/$token…`, each with
+   * `getParentRoute: () => sharedRoute` (`@/route-roots`), readable without a session. Lazy, like every screen; they read
+   * `/api/<id>/shared/:token` and never the household's data. In a file of their own (`shared-routes.tsx`).
+   */
+  sharedRoutes?: readonly AnyRoute[];
   /** The module's one colour (ADR 0020): header band, dock, Home blocks. No two modules share a tone. */
   tone: ModuleTone;
   /**

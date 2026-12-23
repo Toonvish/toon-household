@@ -25,6 +25,7 @@ import { recipeDe, recipeEn } from "./catalogs/index.ts";
 import { registerShoppingMutationDefaults } from "./features/shopping/lib/offline";
 import { recipeDayItems } from "./lib/day-items";
 import { recipeRouteTree } from "./routes";
+import { recipeSharedRoutes } from "./shared-routes";
 import { useRecipeShoppingTarget } from "./shopping-target";
 import { ShoppingQuickAdd } from "./ShoppingQuickAdd";
 import { RecipeStatusLine } from "./StatusLine";
@@ -36,6 +37,7 @@ export const recipeModule = {
   icon: BookOpen,
   basePath: "/recipe",
   route: recipeRouteTree,
+  sharedRoutes: recipeSharedRoutes,
   tone: "lime",
   sections: [
     { to: "/recipe", labelKey: "recipe.nav.library", icon: BookOpen, exact: true },

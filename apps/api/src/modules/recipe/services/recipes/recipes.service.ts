@@ -52,6 +52,7 @@ import { toPublicUser } from "../../../../core/services/households/mappers.ts";
 import { checkCanModifyOwned } from "../../../../core/services/households/membership.ts";
 import { foldText, likeStoredFold, toCountMap, unique } from "../../../../core/services/households/support.ts";
 import { toIngredientRecord, toRecipe, toStepRecord } from "./mappers.ts";
+import { ShareLinks } from "../../../../core/services/share/shareLinks.ts";
 import { RemoteImages } from "./remoteImage.ts";
 import { RecipeTags } from "./tags.service.ts";
 
@@ -261,6 +262,7 @@ export class Recipes extends Context.Service<
       const database = yield* Database;
       const tagService = yield* RecipeTags;
       const images = yield* RemoteImages;
+      const shareLinks = yield* ShareLinks;
 
       const loadRecipeRow = Effect.fn("Recipes.loadRecipeRow")(function* (householdId: string, recipeId: string) {
         const [row] = yield* database.use((db) =>
@@ -660,6 +662,7 @@ export class Recipes extends Context.Service<
         const row = yield* loadRecipeRow(membership.householdId, recipeId);
         yield* assertCanModifyRecipe(membership, row);
         yield* database.use((db) => db.delete(recipes).where(eq(recipes.id, recipeId)));
+        yield* shareLinks.end({ moduleId: "recipe", householdId: membership.householdId, entityId: recipeId });
       });
 
       const setRecipeImage = Effect.fn("Recipes.setRecipeImage")(function* (

@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Eye, ListOrdered, X } from "lucide-react";
-import type { RecipeIngredient, RecipeStepRecord } from "@toon/shared";
+import type { RecipeIngredient, SharedRecipe } from "@toon/shared";
 import { Button, IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
@@ -17,7 +17,7 @@ import { useWakeLock, type CheckedSteps } from "../lib/hooks";
 
 export interface CookModeProps {
   title: string;
-  steps: readonly RecipeStepRecord[];
+  steps: SharedRecipe["steps"];
   /** Already scaled to the chosen servings. */
   ingredients: readonly RecipeIngredient[];
   checked: CheckedSteps;

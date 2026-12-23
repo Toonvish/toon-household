@@ -6,6 +6,8 @@
  *   root                  SessionProvider + Outlet; notFound -> NotFoundPage
  *     public              /login  /register  /oauth/callback  /invite/$token
  *                         /forgot-password  /reset-password/$token  /verify-email/$token
+ *     /shared             SharedShell + Outlet (attached here); the modules' `sharedRoutes`, no session (ADR 0023)
+ *                         /shared/recipe/$token  /shared/notes/$token  /shared/notes/$token/edit
  *     app (pathless)      RequireAuth + AppShell + Outlet (attached here, see AppLayout)
  *       /modules  /households  /households/$householdId  /settings
  *                         session only: how a user WITHOUT a household gets one
@@ -35,6 +37,7 @@
 import { Outlet, createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { NotFoundPage } from "@/components/layout/NotFoundPage";
+import { SharedShell } from "@/components/layout/SharedShell";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { ForgotPasswordPage } from "@/core/features/auth/ForgotPasswordPage";
 import { InvitePage } from "@/core/features/auth/InvitePage";
@@ -44,8 +47,8 @@ import { RegisterPage } from "@/core/features/auth/RegisterPage";
 import { ResetPasswordPage } from "@/core/features/auth/ResetPasswordPage";
 import { VerifyEmailPage } from "@/core/features/auth/VerifyEmailPage";
 import { RequireAuth } from "@/lib/session";
-import { WEB_MODULES } from "@/modules";
-import { appRoute, householdScopedRoute, pick, rootRoute } from "@/route-roots";
+import { WEB_MODULES, type WebModule } from "@/modules";
+import { appRoute, householdScopedRoute, pick, rootRoute, sharedRoute } from "@/route-roots";
 
 /* -------------------------------------------------------------------------- */
 /* public routes                                                              */
@@ -128,6 +131,17 @@ function AppLayout() {
  */
 appRoute.update({ component: AppLayout });
 
+/** The frame of the pages behind share links, attached here for the same reason. */
+sharedRoute.update({
+  component: function SharedLayout() {
+    return (
+      <SharedShell>
+        <Outlet />
+      </SharedShell>
+    );
+  },
+});
+
 const homeRoute = createRoute({
   getParentRoute: () => householdScopedRoute,
   path: "/",
@@ -161,6 +175,14 @@ const modulesRoute = createRoute({
  * plan's `LINKS` grep does. Nav items keep their own `NavPath` union (nav-items.ts).
  */
 const moduleRoutes = WEB_MODULES.map((module) => module.route);
+
+/** What the modules show behind share links (ADR 0023); most have nothing. */
+const moduleSharedRoutes = (WEB_MODULES as readonly WebModule[]).flatMap(
+  ({ sharedRoutes }) => sharedRoutes ?? [],
+) as SharedRouteOf<(typeof WEB_MODULES)[number]>[];
+
+/** The concrete types again, so the registered tree stays strict: an `AnyRoute` in it would let every `<Link>` pass. */
+type SharedRouteOf<Module> = Module extends { sharedRoutes: readonly (infer Route)[] } ? Route : never;
 
 /* -------------------------------------------------------------------------- */
 /* session-only screens                                                       */
@@ -198,6 +220,7 @@ const routeTree = rootRoute.addChildren([
   verifyEmailRoute,
   oauthCallbackRoute,
   inviteRoute,
+  sharedRoute.addChildren(moduleSharedRoutes),
   appRoute.addChildren([
     // Needs an active household.
     householdScopedRoute.addChildren([homeRoute, ...moduleRoutes]),

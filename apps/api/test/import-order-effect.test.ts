@@ -140,6 +140,7 @@ describe("import order does not matter for the Effect composition", () => {
     "./src/modules/recipe/routes/shopping.ts",
     "./src/modules/recipe/routes/plan.ts",
     "./src/modules/recipe/routes/cards.ts",
+    "./src/modules/recipe/routes/share.ts",
     "./src/modules/finance/routes/balance.ts",
     "./src/modules/finance/routes/categories.ts",
     "./src/modules/finance/routes/participants.ts",

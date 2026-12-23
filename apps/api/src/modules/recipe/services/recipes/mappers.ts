@@ -1,7 +1,16 @@
 /**
  * Row -> contract mappers for recipes, ingredients, steps, tags, collections.
  */
-import type { Collection, Difficulty, Recipe, RecipeIngredientRecord, RecipeStepRecord, Tag } from "@toon/shared";
+import type {
+  Collection,
+  Difficulty,
+  Recipe,
+  RecipeDetail,
+  RecipeIngredientRecord,
+  RecipeStepRecord,
+  SharedRecipe,
+  Tag,
+} from "@toon/shared";
 import type { CollectionRow, RecipeIngredientRow, RecipeRow, RecipeStepRow, TagRow } from "../../../../db/schema.ts";
 import { toIso, toIsoOrNull } from "../../../../lib/http.ts";
 import { signUploadUrl } from "../../../../lib/uploadUrls.ts";
@@ -43,6 +52,26 @@ export function toRecipe(row: RecipeRow): Recipe {
     // Derived, stored, one writer (services/recipes/cookLog.ts) — see the column
     // comment in db/schema.ts for why this is not a per-query join.
     lastCookedAt: toIsoOrNull(row.lastCookedAt),
+  };
+}
+
+/** What a share link shows (ADR 0023). Named field by field: a new column of a recipe is private until it is listed here. */
+export function toSharedRecipe(recipe: RecipeDetail): SharedRecipe {
+  return {
+    title: recipe.title,
+    description: recipe.description ?? null,
+    imageUrl: recipe.imageUrl ?? null,
+    sourceUrl: recipe.sourceUrl ?? null,
+    sourceName: recipe.sourceName ?? null,
+    servingsAmount: recipe.servingsAmount ?? null,
+    servingsUnit: recipe.servingsUnit ?? null,
+    prepMinutes: recipe.prepMinutes ?? null,
+    cookMinutes: recipe.cookMinutes ?? null,
+    totalMinutes: recipe.totalMinutes ?? null,
+    difficulty: recipe.difficulty ?? null,
+    course: recipe.tags.find((tag) => tag.kind === "course")?.name ?? null,
+    ingredients: recipe.ingredients.map(({ recipeId: _recipeId, ...ingredient }) => ingredient),
+    steps: recipe.steps.map(({ recipeId: _recipeId, ...step }) => step),
   };
 }
 

@@ -214,14 +214,15 @@ ApiErrorBoundary  ->  RequireSession  ->  RequireHouseholdMember  ->  RequireMod
   endpoint where needed; finance's ledger groups add `RequireFinanceParticipant` after it.
 - A module's `userApi` (recipe's `/api/recipe/cards`) runs `RequireSession` itself and is **not**
   behind `RequireModule`: the data belongs to the user, not to a household.
-- **Public module routes** (ADR 0017). A module's `publicApi` is built with `publicModuleApi(id, …)`
+- **Public module routes** (ADR 0017, 0023). A module's `publicApi` is built with `publicModuleApi(id, …)`
   (`apps/api/src/http/middleware.ts`) and runs `ApiErrorBoundary` ONLY: no session middleware, no cookie is read, the
   URL is the credential (a capability URL, like the signed `/uploads` URLs). `moduleRoutesLayer` asserts at build that
-  every public endpoint carries exactly that one middleware, is a `GET` (`HEAD` through the router's fallback) and lies
-  below `/api/<id>/feed/`, and refuses a `userApi` path there; there is no catch-all for it (an unknown path is the
-  fallback's `404`). The request log and the boundary's log print a path below `/api/<id>/feed/` as
-  `/api/<id>/feed/<redacted>.ics` (`logPathOf`, `apps/api/src/http/request.ts`). The one public route is the calendar's
-  subscription feed (see "Calendar module" → "Subscription feed").
+  every public endpoint carries exactly that one middleware and is a `GET` (`HEAD` through the router's fallback)
+  below `/api/<id>/feed/` or lies below `/api/<id>/shared/:token` (any method), and refuses a `userApi` path there; there
+  is no catch-all for it (an unknown path is the fallback's `404`). The request log and the boundary's log print
+  `<redacted>` for what follows either prefix, and for the token of the page `/shared/<id>/<token>` (`logPathOf`,
+  `apps/api/src/http/request.ts`). The public routes are the calendar's subscription feed (see "Calendar module" →
+  "Subscription feed") and the share links (see "Recipe module" and "Notes module" → "Share links").
 - **Unknown paths below a module.** `moduleRoutesLayer` (`apps/api/src/modules/mount.ts`) registers one catch-all per
   household module on `/api/households/:householdId/<id>/*`: it runs `RequireSession`, `RequireHouseholdMember` and
   `RequireModule` and then answers the JSON `404 not_found`, so an unknown path below a module still answers `401`
@@ -336,6 +337,7 @@ In-memory sliding windows, one process (`apps/api/src/core/services/auth/rateLim
 | `oauth` | `GET /api/auth/oauth/:provider/callback` | client IP | 20 per 1 min |
 | `household-create` | `POST /api/households` | user id | 5 per 1 hour |
 | `invite-mail` | `POST /api/households/:householdId/invites` with an `email` | user id | 10 per 1 hour |
+| `shared-note` | every change through `/api/notes/shared/:token` | note id and client IP | 1200 per 1 hour |
 
 A link-only invite and a claim invite without an address send nothing and are not metered. The recipe
 module adds its own import limit (10 per minute per user) and an OCR concurrency gate; see its section.
@@ -728,6 +730,7 @@ sections; core tables are not.
 | `household_members` | `(household_id, user_id)` unique, `role` `owner` / `admin` / `member`. |
 | `household_invites` | `email` (NULL for an addressless claim invite), `role`, the raw `token` (unique), `status` `pending` / `accepted` / `revoked` / `expired`, `invited_by`, `accepted_by`, `expires_at`, and `claims_user_id` (the placeholder a claim invite turns into an account; cascades with it). |
 | `household_modules` | `(household_id, module_id)` primary key: the enabled state; `enabled_at`; `settings` module-owned JSON text. |
+| `share_links` | The raw `token` (primary key), `household_id` (cascade), `module_id`, `entity_id`, `created_at`. Unique on `(module_id, entity_id)`: one link per recipe or note (ADR 0023). |
 | `legacy_ids` | The idempotency ledger of `bun run migrate:legacy`: `(table, legacy_source, legacy_id)` primary key, `new_id`. The SQL column is named `table`. |
 
 `password_reset_tokens` and `email_verification_tokens` store a **hash**, never the token, the deliberate
@@ -837,6 +840,25 @@ Notes
   `tags` array appears. `CreateTagRequest.kind` defaults to `'free'` server-side.
 - Tag and course **names are CONTENT** (German recipe vocabulary), never routed through the locale
   catalogs — see CLAUDE.md's interface-vs-content gotcha.
+
+### Share links — `apps/api/src/modules/recipe/routes/share.ts`
+
+A recipe by link, to read without an account (ADR 0023). Any member makes and ends it; one link per recipe.
+
+| Method | Path | Auth | Request | Response | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/households/:householdId/recipe/recipes/:recipeId/share` | household:member+module:recipe | – | `ShareLinkResponse` | 200, 401, 403, 404 |
+| POST | `/api/households/:householdId/recipe/recipes/:recipeId/share` | household:member+module:recipe+verified | – | `ShareLinkResponse` | 200, 401, 403, 403 `email_unverified`, 404 |
+| DELETE | `/api/households/:householdId/recipe/recipes/:recipeId/share` | household:member+module:recipe+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| GET | `/api/recipe/shared/:token` | public:share-token | – | `SharedRecipeResponse` | 200, 404 `not_found` |
+
+Notes
+- **`POST`** answers the link that is there, or makes one. `url` is `<first WEB_ORIGIN>/shared/recipe/<token>`; `share` is `null` while there is none.
+  `DELETE` ends it at once and is fine when there is none; the next link has another token. Deleting the recipe ends it too.
+- **`SharedRecipe`** is what one cooks from. The household, the author, the rating, the household's own notes, the free tags, the
+  collections and when it was cooked are left out; `course` is the name of the course tag.
+- Behind a link every refusal is the same `404 not_found` (unknown or malformed token, a note's token, module switched off), and every answer carries
+  `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`.
 
 ### Imports — `apps/api/src/modules/recipe/routes/imports.ts`
 
@@ -1524,6 +1546,27 @@ Notes
 - **`updatedAt` is the version of the content**: a change of title, body or entries moves it; ticking, pinning and archiving do not. `PATCH` with `expectedUpdatedAt` is refused with `409 notes_changed` when somebody changed the content since; without it the last write wins.
 - **`PATCH { items }`** replaces the entries in the order sent. An entry with the `id` of one of this note's entries keeps its tick; any other `id` is a new entry.
 - **`POST …/items`** adds at the end, **`POST …/uncheck`** takes every tick away. A list holds at most 200 entries.
+
+### Share links — apps/api/src/modules/notes/routes/share.ts
+
+A text or a list by link, to read AND edit without an account (ADR 0023). The link itself is as a recipe's ("Recipe module" → "Share links").
+
+| Method | Path | Auth | Request | Response | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/households/:householdId/notes/entries/:noteId/share` | household:member+module:notes | – | `ShareLinkResponse` | 200, 401, 403, 404 |
+| POST | `/api/households/:householdId/notes/entries/:noteId/share` | household:member+module:notes+verified | – | `ShareLinkResponse` | 200, 401, 403, 403 `email_unverified`, 404 |
+| DELETE | `/api/households/:householdId/notes/entries/:noteId/share` | household:member+module:notes+verified | – | – | 204, 401, 403, 403 `email_unverified`, 404 |
+| GET | `/api/notes/shared/:token` | public:share-token | – | `SharedNote` | 200, 404 `not_found` |
+| PATCH | `/api/notes/shared/:token` | public:share-token | `UpdateSharedNoteRequest` | `SharedNote` | 200, 404 `not_found`, 409 `notes_changed`, 409 `notes_list_full`, 422, 429 `rate_limited` |
+| POST | `/api/notes/shared/:token/items` | public:share-token | `AddNoteItemsRequest` | `SharedNote` | 200, 404 `not_found`, 409 `notes_not_a_list`, 409 `notes_list_full`, 422, 429 `rate_limited` |
+| PATCH | `/api/notes/shared/:token/items/:itemId` | public:share-token | `UpdateNoteItemRequest` | `SharedNote` | 200, 404 `not_found`, 422, 429 `rate_limited` |
+| POST | `/api/notes/shared/:token/uncheck` | public:share-token | – | `SharedNote` | 200, 404 `not_found`, 409 `notes_not_a_list`, 429 `rate_limited` |
+
+Notes
+
+- A visitor changes title, text and entries under the rules above. Pinning, archiving, deleting and ending the link stay with the household; `pinned` and `archived` in a `PATCH` are ignored.
+- `SharedNote` is `kind`, `title`, `body`, `items` and `updatedAt`. An archived note stays reachable until its link ends.
+- `Note.shared` tells the household that a link exists.
 
 ### Tables (SQLite, `apps/api/src/modules/notes/schema.ts`)
 

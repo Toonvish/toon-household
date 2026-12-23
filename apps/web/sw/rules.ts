@@ -47,6 +47,9 @@ export const RUNTIME_RULES: readonly RuntimeRule[] = [
   { pattern: /\/api\/recipe\/cards/, handler: "network-only" },
   { pattern: /\/api\/households\/[^/]+\/finance\//, handler: "network-only" },
   { pattern: /\/api\/households\/[^/]+\/(calendar|contracts|notes|pantry)\//, handler: "network-only" },
+  // Share links (ADR 0023): whether something is shared, and what a link shows, end the moment somebody ends the link.
+  { pattern: /\/api\/households\/[^/]+\/recipe\/recipes\/[^/]+\/share$/, handler: "network-only" },
+  { pattern: /\/api\/(recipe|notes)\/shared\//, handler: "network-only" },
   {
     // Fresh when there is a connection, cached when the wifi in the kitchen gives up. The short timeout is what makes
     // that feel fast rather than like a hang.

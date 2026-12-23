@@ -30,7 +30,7 @@ export interface EditNoteDraft {
   items: NoteItemDraft[];
 }
 
-export function editNoteDraft(note: Note): EditNoteDraft {
+export function editNoteDraft(note: Pick<Note, "title" | "body" | "items">): EditNoteDraft {
   return {
     title: note.title,
     body: note.body,

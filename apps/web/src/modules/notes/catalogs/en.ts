@@ -73,6 +73,13 @@ export const notesEn: LocaleCatalog<NotesCatalog> = {
     "This note was changed while you were editing it. If you save anyway, your version counts.",
   "notes.form.conflictOverwrite": "Save anyway",
 
+  "notes.board.shared": "Shared by link",
+  "notes.share.action": "Share by link",
+  "notes.share.active": "Shared by link",
+  "notes.share.aboutList": "Anyone with the link can read, tick and change the list without signing in.",
+  "notes.share.aboutText": "Anyone with the link can read and change the note without signing in.",
+  "notes.share.visitor": "Everyone with this link can write here.",
+
   "notes.status.count": { one: "1 note", other: "{count} notes" },
   "notes.status.pinned": "{count} pinned",
   "notes.status.empty": "Nothing noted yet",

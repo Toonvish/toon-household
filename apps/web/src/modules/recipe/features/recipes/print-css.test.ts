@@ -28,12 +28,21 @@ describe("print.css [hidden] override", () => {
 });
 
 describe("phone detail hides its action row in print", () => {
-  const page = readFileSync(join(import.meta.dir, "RecipeDetailPage.tsx"), "utf8");
+  // What both recipe pages show below the hero, the household's and the one behind a share link (ADR 0023).
+  const page = readFileSync(join(import.meta.dir, "components/RecipeBody.tsx"), "utf8");
 
   // The servings scaler and "Zur Einkaufsliste" are interactive controls (m4 plan §9.8, m7 O1): in every
   // branch the nearest `data-print="hide"` above them must be their own wrapper. On the phone the wrapper
   // sits inside the `hidden={activeTab ...}` panel, so it has to come AFTER that panel's opening tag.
   const targets = ["<ServingsScaler", 't("recipe.recipes.detail.addToShoppingList")'];
+
+  test("both pages hand it the `.recipe-print` it must stand in directly", () => {
+    for (const file of ["RecipeDetailPage.tsx", "SharedRecipePage.tsx"]) {
+      const source = readFileSync(join(import.meta.dir, file), "utf8");
+      expect(source, file).toMatch(/<article className="recipe-print [^"]*">[\s\S]*^ {6}<RecipeBody/m);
+      expect(source, file).toContain('import "./print.css";');
+    }
+  });
 
   for (const needle of targets) {
     test(`every ${needle} sits under a data-print="hide" wrapper opened after its panel`, () => {

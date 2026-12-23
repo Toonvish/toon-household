@@ -15,12 +15,13 @@ import {
 } from "@toon/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { Clock, Context, Effect, Layer } from "effect";
+import { ShareLinks } from "../../../core/services/share/shareLinks.ts";
 import { Database } from "../../../db/database.ts";
 import { ApiFailure, type DatabaseError, NotFound } from "../../../lib/errors.ts";
 import { toIso } from "../../../lib/http.ts";
 import { type NotesItemRow, type NotesNoteRow, notesItems, notesNotes } from "../schema.ts";
 
-function toNoteDto(row: NotesNoteRow, items: readonly NotesItemRow[]): Note {
+function toNoteDto(row: NotesNoteRow, items: readonly NotesItemRow[], shared: boolean): Note {
   return {
     id: row.id,
     kind: row.kind,
@@ -29,6 +30,7 @@ function toNoteDto(row: NotesNoteRow, items: readonly NotesItemRow[]): Note {
     items: items.filter((item) => item.noteId === row.id).map(({ id, text, done }) => ({ id, text, done })),
     pinned: row.pinned,
     archived: row.archived,
+    shared,
     createdAt: toIso(row.createdAt),
     updatedAt: toIso(row.updatedAt),
   };
@@ -41,6 +43,7 @@ export class Notes extends Context.Service<
   {
     /** Every note, archived ones too. */
     readonly list: (householdId: string) => Effect.Effect<Array<Note>, DatabaseError>;
+    readonly get: (householdId: string, noteId: string) => Effect.Effect<Note, NotFound | DatabaseError>;
     readonly create: (householdId: string, input: CreateNoteRequest) => Effect.Effect<Note, DatabaseError>;
     readonly update: (householdId: string, noteId: string, input: UpdateNoteRequest) => NoteResult;
     readonly remove: (householdId: string, noteId: string) => Effect.Effect<void, NotFound | DatabaseError>;
@@ -54,6 +57,7 @@ export class Notes extends Context.Service<
     this,
     Effect.gen(function* () {
       const database = yield* Database;
+      const shareLinks = yield* ShareLinks;
 
       const loadRow = Effect.fnUntraced(function* (householdId: string, noteId: string) {
         const row = (yield* database.use((db) =>
@@ -78,7 +82,8 @@ export class Notes extends Context.Service<
 
       const load = Effect.fnUntraced(function* (householdId: string, noteId: string) {
         const row = yield* loadRow(householdId, noteId);
-        return toNoteDto(row, yield* itemsOf(noteId));
+        const share = yield* shareLinks.get({ moduleId: "notes", householdId, entityId: noteId });
+        return toNoteDto(row, yield* itemsOf(noteId), share !== null);
       });
 
       const loadList = Effect.fnUntraced(function* (householdId: string, noteId: string) {
@@ -112,7 +117,8 @@ export class Notes extends Context.Service<
           if (siblings === undefined) byNote.set(item.noteId, [item]);
           else siblings.push(item);
         }
-        return rows.map((row) => toNoteDto(row, byNote.get(row.id) ?? []));
+        const shared = yield* shareLinks.sharedIds("notes", householdId);
+        return rows.map((row) => toNoteDto(row, byNote.get(row.id) ?? [], shared.has(row.id)));
       });
 
       const create = Effect.fn("Notes.create")(function* (householdId: string, input: CreateNoteRequest) {
@@ -142,7 +148,7 @@ export class Notes extends Context.Service<
             if (items.length > 0) yield* database.use((db) => db.insert(notesItems).values(items));
           }),
         );
-        return toNoteDto(row, items);
+        return toNoteDto(row, items, false);
       });
 
       const update = Effect.fn("Notes.update")(function* (
@@ -204,6 +210,7 @@ export class Notes extends Context.Service<
             .returning({ id: notesNotes.id }),
         );
         if (removed.length === 0) return yield* new NotFound();
+        yield* shareLinks.end({ moduleId: "notes", householdId, entityId: noteId });
       });
 
       const addItems = Effect.fn("Notes.addItems")(function* (
@@ -261,7 +268,7 @@ export class Notes extends Context.Service<
         return yield* load(householdId, noteId);
       });
 
-      return Notes.of({ list, create, update, remove, addItems, setDone, uncheckAll });
+      return Notes.of({ list, get: load, create, update, remove, addItems, setDone, uncheckAll });
     }),
   );
 }

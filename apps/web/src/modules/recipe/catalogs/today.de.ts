@@ -1,6 +1,6 @@
 import type { NamespaceCatalog } from "@toon/shared";
 
-/** New German of the redesign (ADR 0020): section tabs, Home blocks, the create sheet, the status line. */
+/** New German: section tabs, Home blocks, the create sheet, the status line (ADR 0020), the share link (ADR 0023). */
 export const todayDe = {
   "recipe.nav.library": "Bibliothek",
   "recipe.nav.plan": "Wochenplan",
@@ -17,6 +17,8 @@ export const todayDe = {
   "recipe.today.more": { one: "und 1 weiteres Gericht", other: "und {count} weitere Gerichte" },
   "recipe.today.toBuy": { one: "1 Sache einkaufen", other: "{count} Sachen einkaufen" },
   "recipe.today.nothingToBuy": "Nichts einzukaufen",
+  "recipe.share.about":
+    "Wer den Link hat, kann das Rezept ohne Anmeldung ansehen. Bewertung, Notizen und eure Gruppe bleiben privat.",
   "recipe.status.recipes": { one: "1 Rezept", other: "{count} Rezepte" },
   "recipe.status.toBuy": { one: "1 Sache einzukaufen", other: "{count} Sachen einzukaufen" },
 } as const satisfies NamespaceCatalog<"recipe">;

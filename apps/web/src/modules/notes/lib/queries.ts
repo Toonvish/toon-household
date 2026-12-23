@@ -1,16 +1,26 @@
 /**
  * One persisted read under `["toon","household",<id>,"notes","entries"]`; writes are online only (`@/lib/online-write`).
- * A tick is optimistic. Ticks run one after the other (`scope`) and only the last one refetches, or a refetch between two
- * quick taps would show the second box open again for a moment.
+ * A tick is optimistic (`./ticks`).
  */
-import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { CreateNoteRequest, Note, NoteListResponse, UpdateNoteRequest } from "@toon/shared";
-import { useToast } from "@/components/ui/Toast";
-import { useOfflineGuard, useOnlineMutation } from "@/lib/online-write";
+import type { ShareLinkSource } from "@/components/share/ShareLinkDialog";
+import { useOnlineMutation } from "@/lib/online-write";
 import { STALE_TIME } from "@/lib/queries";
 import { runPromise } from "@/lib/runtime";
 import { useRequiredHouseholdId } from "@/lib/session";
-import { NotesApi, addNoteItems, createNote, deleteNote, setNoteItemDone, uncheckNote, updateNote } from "./api";
+import {
+  NotesApi,
+  addNoteItems,
+  createNote,
+  deleteNote,
+  setNoteItemDone,
+  shareNote,
+  uncheckNote,
+  unshareNote,
+  updateNote,
+} from "./api";
+import { LIVE_INTERVAL_MS, unlessTicking, useNoteTicks } from "./ticks";
 
 export const notesKeys = {
   all: (householdId: string) => ["toon", "household", householdId, "notes"] as const,
@@ -20,14 +30,26 @@ export const notesKeys = {
 export const notesQuery = (householdId: string) =>
   queryOptions({
     queryKey: notesKeys.entries(householdId),
-    queryFn: ({ signal }) => runPromise(NotesApi.fetchNotes(householdId), { signal }),
+    queryFn: ({ signal, client, queryKey }) =>
+      unlessTicking(
+        client,
+        queryKey,
+        [...notesKeys.all(householdId), "tick"],
+        runPromise(NotesApi.fetchNotes(householdId), { signal }),
+      ),
     staleTime: STALE_TIME.list,
     networkMode: "offlineFirst",
   });
 
-export function useNotes() {
+/** `liveNoteId`: the note on the screen. While it is shared, somebody outside may be writing: it is asked again and again. */
+export function useNotes({ liveNoteId }: { liveNoteId?: string } = {}) {
   const householdId = useRequiredHouseholdId();
-  return { householdId, query: useQuery(notesQuery(householdId)) };
+  const query = useQuery({
+    ...notesQuery(householdId),
+    refetchInterval: ({ state }) =>
+      state.data?.items.some((note) => note.id === liveNoteId && note.shared) ? LIVE_INTERVAL_MS : false,
+  });
+  return { householdId, query };
 }
 
 export const useCreateNote = (householdId: string) =>
@@ -46,7 +68,7 @@ export const useUncheckNote = (householdId: string, noteId: string) =>
   useOnlineMutation(() => uncheckNote(householdId, noteId), notesKeys.all(householdId));
 
 /** The cached note with one entry's tick changed. */
-export function withItemDone(note: Note, itemId: string, done: boolean): Note {
+export function withItemDone<T extends Pick<Note, "items">>(note: T, itemId: string, done: boolean): T {
   return { ...note, items: note.items.map((item) => (item.id === itemId ? { ...item, done } : item)) };
 }
 
@@ -68,29 +90,23 @@ export function applyItemDone(
 
 export function useSetNoteItemDone(householdId: string, noteId: string) {
   const queryClient = useQueryClient();
-  const guard = useOfflineGuard();
-  const toast = useToast();
-  const mutationKey = [...notesKeys.all(householdId), "tick"];
-  const mutation = useMutation({
-    mutationKey,
-    scope: { id: mutationKey.join(":") },
-    mutationFn: (vars: { itemId: string; done: boolean }) =>
-      setNoteItemDone(householdId, noteId, vars.itemId, vars.done),
-    networkMode: "always",
-    onMutate: async (vars) => {
-      await queryClient.cancelQueries({ queryKey: notesKeys.all(householdId) });
-      applyItemDone(queryClient, householdId, { noteId, ...vars });
-    },
-    onError: (error, vars) => {
-      applyItemDone(queryClient, householdId, { noteId, itemId: vars.itemId, done: !vars.done });
-      toast.fromError(error);
-    },
-    onSettled: () => {
-      if (queryClient.isMutating({ mutationKey }) > 1) return;
-      return queryClient.invalidateQueries({ queryKey: notesKeys.all(householdId) });
-    },
+  const queryKey = notesKeys.all(householdId);
+  return useNoteTicks({
+    queryKey,
+    mutationKey: [...queryKey, "tick"],
+    send: (itemId, done) => setNoteItemDone(householdId, noteId, itemId, done),
+    apply: (itemId, done) => applyItemDone(queryClient, householdId, { noteId, itemId, done }),
   });
-  return (itemId: string, done: boolean): void => {
-    if (guard()) mutation.mutate({ itemId, done });
+}
+
+/** What {@link ShareLinkDialog} needs to know about this note's link (ADR 0023). */
+export function noteShareSource(householdId: string, noteId: string): ShareLinkSource {
+  return {
+    queryKey: [...notesKeys.all(householdId), "share", noteId],
+    load: (signal) => runPromise(NotesApi.fetchNoteShare(householdId, noteId), { signal }),
+    create: () => shareNote(householdId, noteId),
+    end: () => unshareNote(householdId, noteId),
+    // The note itself says whether it is shared.
+    invalidateKey: notesKeys.all(householdId),
   };
 }
